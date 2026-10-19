@@ -23,7 +23,7 @@ static void my_application_activate(GApplication* application) {
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
 
   // The app draws its own title bar, so the window has no platform frame.
-  gtk_window_set_title(window, "flutter_application");
+  gtk_window_set_title(window, "SAM");
   gtk_window_set_decorated(window, FALSE);
 
   gtk_window_set_default_size(window, 1280, 720);
