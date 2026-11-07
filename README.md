@@ -24,6 +24,7 @@ component authentication <<Domain + Application>>
 component student <<Domain + Application>>
 component sam <<Adapter + Infrastructure>>
 component credential_store <<Adapter + Infrastructure>>
+component evaluation_form <<Adapter + Infrastructure>>
 
 ui --> gui_application
 
@@ -31,11 +32,14 @@ gui_application --> authentication
 gui_application --> student
 gui_application --> sam
 gui_application --> credential_store
+gui_application --> evaluation_form
 
 sam --> authentication
 sam --> student
 
 credential_store --> authentication
+
+evaluation_form --> student
 @enduml
 ```
 
@@ -43,7 +47,7 @@ credential_store --> authentication
 facade, and wires the widget tree), so it owns `<<Main>>`; `gui_application`
 exposes an `ApplicationFacade` that translates use cases into FRB-friendly
 DTOs, making it an `<<Adapter>>` for the delivery mechanism rather than the
-outermost layer. `sam` and `credential_store` implement gateway/store ports
+outermost layer. `sam`, `credential_store` and `evaluation_form` implement gateway/store ports
 declared by `authentication` and `student` (dependency inversion), which is
 why the arrows point from adapter to domain and never the reverse.
 
