@@ -6,6 +6,7 @@ use student::application::gateways::{EvaluationFormGateway, EvaluationFormGatewa
 use student::domain::entities::{Evaluation, EvaluationFormDetails, Instrument, TestType};
 
 const REGULAR_FONT_SIZE: f32 = 10.0;
+const PAGE_HEIGHT: f32 = 842.23;
 
 #[test]
 fn a_corrupt_template_is_reported_as_a_render_failure() {
@@ -179,6 +180,78 @@ fn template_without_font_resources() -> Option<Vec<u8>> {
     Some(bytes)
 }
 
+#[test]
+fn the_test_date_is_written_with_a_padded_day_and_month() {
+    assert!(first_page_text(&details()).is_some_and(|text| text.contains("07/03/2026")));
+}
+
+#[test]
+fn an_x_marks_the_row_of_the_chosen_test_type() {
+    let rows = [
+        (TestType::YouthService, 74.4),
+        (TestType::OfficialService, 99.4),
+        (TestType::Officialization, 122.9),
+        (TestType::Exchange, 148.2),
+        (TestType::Return, 171.4),
+    ];
+
+    for (test_type, baseline_from_top) in rows {
+        let drawn = drawn_on_form(&with_evaluation(Evaluation::Test {
+            test_type,
+            practical_only: false,
+        }))
+        .unwrap();
+
+        let marks: Vec<&Drawn> = drawn.iter().filter(|text| text.text == b"X").collect();
+
+        assert_eq!(marks.len(), 1, "{test_type:?} should be marked once");
+        assert!(
+            (marks[0].baseline_from_top - baseline_from_top).abs() < 0.1,
+            "{test_type:?} marked at {}",
+            marks[0].baseline_from_top
+        );
+        assert_eq!(marks[0].base_font, b"Helvetica");
+    }
+}
+
+#[test]
+fn a_practical_only_test_is_noted_in_regular_type_after_the_label() {
+    let drawn = drawn_on_form(&with_evaluation(Evaluation::Test {
+        test_type: TestType::OfficialService,
+        practical_only: true,
+    }))
+    .unwrap();
+
+    let note = drawn
+        .iter()
+        .find(|text| text.text == winansi("(Somente Prática Instrumental)"))
+        .unwrap();
+
+    assert_eq!(note.base_font, b"Helvetica");
+    assert!((note.baseline_from_top - 99.4).abs() < 0.1);
+}
+
+#[test]
+fn a_full_test_carries_no_practical_only_note() {
+    let drawn = drawn_on_form(&details()).unwrap();
+
+    assert!(!drawn.iter().any(|text| text.text.starts_with(b"(Somente")));
+}
+
+#[test]
+fn an_msa_conclusion_is_written_in_bold_on_the_officialization_row_without_any_x() {
+    let drawn = drawn_on_form(&with_evaluation(Evaluation::MsaConclusion)).unwrap();
+
+    let conclusion = drawn
+        .iter()
+        .find(|text| text.text == winansi("CONCLUSÃO MSA"))
+        .unwrap();
+
+    assert_eq!(conclusion.base_font, b"Helvetica-Bold");
+    assert!((conclusion.baseline_from_top - 122.9).abs() < 1.0);
+    assert!(!drawn.iter().any(|text| text.text == b"X"));
+}
+
 fn details() -> EvaluationFormDetails {
     EvaluationFormDetails {
         candidate_name: "Maria Conceição".to_owned(),
@@ -250,4 +323,55 @@ fn file_name_for(candidate_name: &str) -> Option<String> {
         .render(&with_name(candidate_name))
         .ok()
         .map(|document| document.file_name)
+}
+
+fn with_evaluation(evaluation: Evaluation) -> EvaluationFormDetails {
+    EvaluationFormDetails {
+        evaluation,
+        ..details()
+    }
+}
+
+fn drawn_on_form(details: &EvaluationFormDetails) -> Option<Vec<Drawn>> {
+    let form = rendered(details)?;
+    let page = *form.get_pages().get(&1)?;
+    let fonts = form.get_page_fonts(page).ok()?;
+    let content = form.get_and_decode_page_content(page).ok()?;
+    let mut base_font: Vec<u8> = Vec::new();
+    let mut baseline_from_top: f32 = 0.0;
+    let mut drawn: Vec<Drawn> = Vec::new();
+
+    for operation in content.operations {
+        match (operation.operator.as_str(), operation.operands.as_slice()) {
+            ("Tf", [Object::Name(name), ..]) => {
+                base_font = fonts
+                    .get(name)?
+                    .get(b"BaseFont")
+                    .ok()?
+                    .as_name()
+                    .ok()?
+                    .to_vec();
+            }
+            ("Td", [_, y]) => baseline_from_top = PAGE_HEIGHT - y.as_float().ok()?,
+            ("Tj", [Object::String(text, _)]) if base_font.starts_with(b"Helvetica") => {
+                drawn.push(Drawn {
+                    text: text.clone(),
+                    base_font: base_font.clone(),
+                    baseline_from_top,
+                });
+            }
+            _ => {}
+        }
+    }
+    Some(drawn)
+}
+
+struct Drawn {
+    text: Vec<u8>,
+    base_font: Vec<u8>,
+    baseline_from_top: f32,
+}
+
+fn winansi(text: &str) -> Vec<u8> {
+    text.chars().filter_map(|c| u8::try_from(c).ok()).collect()
 }

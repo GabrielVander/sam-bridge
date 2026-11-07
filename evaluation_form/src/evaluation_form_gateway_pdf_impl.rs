@@ -3,7 +3,9 @@ use std::iter::once;
 use lopdf::content::{Content, Operation};
 use lopdf::{Dictionary, Document, Object, ObjectId, Stream, StringFormat, dictionary};
 use student::application::gateways::{EvaluationFormGateway, EvaluationFormGatewayError};
-use student::domain::entities::{EvaluationFormDetails, EvaluationFormDocument, Instrument};
+use student::domain::entities::{
+    Evaluation, EvaluationFormDetails, EvaluationFormDocument, Instrument, TestType,
+};
 
 const BUNDLED_TEMPLATE: &[u8] = include_bytes!("../assets/ficha_de_avaliacao.pdf");
 
@@ -11,6 +13,7 @@ const FORM_TITLE: &str = "FICHA DE AVALIAÇÃO";
 const CHARACTERS_ILLEGAL_IN_FILE_NAMES: [char; 9] = ['/', '\\', ':', '*', '?', '"', '<', '>', '|'];
 const FORM_PAGE: u32 = 1;
 const FONT_RESOURCE_NAME: &str = "EvaluationFormFont";
+const BOLD_FONT_RESOURCE_NAME: &str = "EvaluationFormBoldFont";
 const REGULAR_FONT_SIZE: f32 = 10.0;
 const AVERAGE_CAPITAL_WIDTH_IN_EMS: f32 = 0.7;
 const PAGE_HEIGHT: f32 = 842.23;
@@ -34,6 +37,23 @@ const MUNICIPALITY: Field = Field {
     baseline_from_top: 245.0,
     max_width: 146.0,
 };
+const TEST_DATE: Field = Field {
+    x: 505.0,
+    baseline_from_top: 217.0,
+    max_width: 70.0,
+};
+const TEST_DATE_FORMAT: &str = "%d/%m/%Y";
+const OFFICIALIZATION_ROW_BASELINE: f32 = 122.9;
+const PRACTICAL_ONLY_NOTE: &str = "(Somente Prática Instrumental)";
+const PRACTICAL_ONLY_GAP: f32 = 4.0;
+// Any larger and the note crosses the frame on the longest row, Reunião de Jovens e Menores.
+const PRACTICAL_ONLY_FONT_SIZE: f32 = 13.0;
+const MSA_CONCLUSION: &str = "CONCLUSÃO MSA";
+const MSA_CONCLUSION_X: f32 = 379.5;
+const MSA_CONCLUSION_FONT_SIZE: f32 = 14.0;
+const TEST_TYPE_MARK_X: f32 = 169.0;
+// The gap between the template's parentheses only fits an X this small.
+const TEST_TYPE_MARK_FONT_SIZE: f32 = 11.0;
 
 pub struct EvaluationFormGatewayPdfImpl {
     template: Vec<u8>,
@@ -79,7 +99,7 @@ impl EvaluationFormGatewayPdfImpl {
             .get(&FORM_PAGE)
             .ok_or(lopdf::Error::PageNumberNotFound(FORM_PAGE))?;
 
-        add_font(&mut document, form_page)?;
+        add_fonts(&mut document, form_page)?;
         isolate_existing_content(&mut document, form_page)?;
         document.add_page_contents(form_page, overlay(details).encode()?)?;
 
@@ -97,20 +117,25 @@ fn file_name_for(candidate_name: &str) -> String {
     format!("{name} - {FORM_TITLE}.pdf")
 }
 
-fn add_font(document: &mut Document, page: ObjectId) -> Result<(), lopdf::Error> {
-    let font: ObjectId = document.add_object(dictionary! {
-        "Type" => "Font",
-        "Subtype" => "Type1",
-        "BaseFont" => "Helvetica",
-        "Encoding" => "WinAnsiEncoding",
-    });
+fn add_fonts(document: &mut Document, page: ObjectId) -> Result<(), lopdf::Error> {
+    let regular: ObjectId = add_font(document, "Helvetica");
+    let bold: ObjectId = add_font(document, "Helvetica-Bold");
     let resources: &Dictionary = document.get_or_create_resources(page)?.as_dict()?;
     let fonts: ObjectId = resources.get(b"Font")?.as_reference()?;
+    let fonts: &mut Dictionary = document.get_dictionary_mut(fonts)?;
 
-    document
-        .get_dictionary_mut(fonts)?
-        .set(FONT_RESOURCE_NAME, font);
+    fonts.set(FONT_RESOURCE_NAME, regular);
+    fonts.set(BOLD_FONT_RESOURCE_NAME, bold);
     Ok(())
+}
+
+fn add_font(document: &mut Document, base_font: &str) -> ObjectId {
+    document.add_object(dictionary! {
+        "Type" => "Font",
+        "Subtype" => "Type1",
+        "BaseFont" => base_font,
+        "Encoding" => "WinAnsiEncoding",
+    })
 }
 
 // The template may leave a transformed graphics state behind, which would displace the overlay.
@@ -134,18 +159,83 @@ fn add_content_stream(document: &mut Document, content: &[u8]) -> ObjectId {
 
 fn overlay(details: &EvaluationFormDetails) -> Content<Vec<Operation>> {
     let instrument: &str = details.instrument.as_ref().map_or("", instrument_name);
-    let fields: [(&Field, &str); 4] = [
+    let test_date: String = details.test_date.format(TEST_DATE_FORMAT).to_string();
+    let fields: [(&Field, &str); 5] = [
         (&CANDIDATE_NAME, &details.candidate_name),
         (&INSTRUMENT, instrument),
         (&CONGREGATION, &details.congregation),
         (&MUNICIPALITY, &details.municipality),
+        (&TEST_DATE, &test_date),
     ];
 
     Content {
         operations: fields
             .into_iter()
             .flat_map(|(field, text)| draw(field, text))
+            .chain(evaluation_marks(details.evaluation))
             .collect(),
+    }
+}
+
+fn evaluation_marks(evaluation: Evaluation) -> Vec<Operation> {
+    match evaluation {
+        Evaluation::Test {
+            test_type,
+            practical_only,
+        } => {
+            let row: TestTypeRow = row_of(test_type);
+            let mark: [Operation; 5] = draw_text(
+                FONT_RESOURCE_NAME,
+                TEST_TYPE_MARK_FONT_SIZE,
+                TEST_TYPE_MARK_X,
+                row.baseline_from_top,
+                b"X".to_vec(),
+            );
+            let note: Option<[Operation; 5]> = practical_only.then(|| {
+                draw_text(
+                    FONT_RESOURCE_NAME,
+                    PRACTICAL_ONLY_FONT_SIZE,
+                    row.label_end + PRACTICAL_ONLY_GAP,
+                    row.baseline_from_top,
+                    winansi(PRACTICAL_ONLY_NOTE),
+                )
+            });
+
+            mark.into_iter().chain(note.into_iter().flatten()).collect()
+        }
+        Evaluation::MsaConclusion => draw_text(
+            BOLD_FONT_RESOURCE_NAME,
+            MSA_CONCLUSION_FONT_SIZE,
+            MSA_CONCLUSION_X,
+            OFFICIALIZATION_ROW_BASELINE,
+            winansi(MSA_CONCLUSION),
+        )
+        .to_vec(),
+    }
+}
+
+const fn row_of(test_type: TestType) -> TestTypeRow {
+    match test_type {
+        TestType::YouthService => TestTypeRow {
+            baseline_from_top: 74.4,
+            label_end: 385.9,
+        },
+        TestType::OfficialService => TestTypeRow {
+            baseline_from_top: 99.4,
+            label_end: 267.3,
+        },
+        TestType::Officialization => TestTypeRow {
+            baseline_from_top: OFFICIALIZATION_ROW_BASELINE,
+            label_end: 270.5,
+        },
+        TestType::Exchange => TestTypeRow {
+            baseline_from_top: 148.2,
+            label_end: 223.0,
+        },
+        TestType::Return => TestTypeRow {
+            baseline_from_top: 171.4,
+            label_end: 238.5,
+        },
     }
 }
 
@@ -178,23 +268,33 @@ fn instrument_name(instrument: &Instrument) -> &str {
 }
 
 fn draw(field: &Field, text: &str) -> [Operation; 5] {
-    let text: Vec<u8> = winansi_uppercase(text);
+    let text: Vec<u8> = winansi(&text.to_uppercase());
 
+    draw_text(
+        FONT_RESOURCE_NAME,
+        font_size_fitting(field.max_width, &text),
+        field.x,
+        field.baseline_from_top,
+        text,
+    )
+}
+
+fn draw_text(
+    font: &str,
+    size: f32,
+    x: f32,
+    baseline_from_top: f32,
+    text: Vec<u8>,
+) -> [Operation; 5] {
     [
         Operation::new("BT", vec![]),
         Operation::new(
             "Tf",
-            vec![
-                Object::Name(FONT_RESOURCE_NAME.as_bytes().to_vec()),
-                font_size_fitting(field.max_width, &text).into(),
-            ],
+            vec![Object::Name(font.as_bytes().to_vec()), size.into()],
         ),
         Operation::new(
             "Td",
-            vec![
-                field.x.into(),
-                (PAGE_HEIGHT - field.baseline_from_top).into(),
-            ],
+            vec![x.into(), (PAGE_HEIGHT - baseline_from_top).into()],
         ),
         Operation::new("Tj", vec![Object::String(text, StringFormat::Literal)]),
         Operation::new("ET", vec![]),
@@ -207,11 +307,15 @@ fn font_size_fitting(max_width: f32, text: &[u8]) -> f32 {
     (max_width / (characters * AVERAGE_CAPITAL_WIDTH_IN_EMS)).min(REGULAR_FONT_SIZE)
 }
 
-fn winansi_uppercase(text: &str) -> Vec<u8> {
-    text.to_uppercase()
-        .chars()
+fn winansi(text: &str) -> Vec<u8> {
+    text.chars()
         .map(|character| u8::try_from(character).unwrap_or(b'?'))
         .collect()
+}
+
+struct TestTypeRow {
+    baseline_from_top: f32,
+    label_end: f32,
 }
 
 struct Field {
