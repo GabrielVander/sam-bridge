@@ -1,0 +1,174 @@
+use std::sync::{Arc, Mutex};
+
+use pretty_assertions::assert_eq;
+use student::application::gateways::{
+    EvaluationFormGateway, EvaluationFormGatewayError, FailureKind, StudentGateway,
+    StudentGatewayError,
+};
+use student::application::use_cases::{GenerateEvaluationFormError, GenerateEvaluationFormUseCase};
+use student::domain::entities::{
+    EvaluationFormDetails, EvaluationFormDocument, Instrument, Location, MusicianLevel,
+    OrganistLevel, Student, StudentId, StudentPosition,
+};
+
+#[test]
+fn a_student_missing_from_the_records_is_not_found() {
+    let result = generate_for("unknown", Ok(vec![]), Ok(document()));
+
+    assert_eq!(result, Err(GenerateEvaluationFormError::StudentNotFound));
+}
+
+#[test]
+fn a_failure_to_retrieve_students_is_propagated() {
+    let error = StudentGatewayError::UnableToPerformOperation {
+        kind: FailureKind::Transient,
+        details: "offline".to_owned(),
+    };
+
+    let result = generate_for("1", Err(error.clone()), Ok(document()));
+
+    assert_eq!(result, Err(GenerateEvaluationFormError::Students(error)));
+}
+
+#[test]
+fn a_failure_to_render_the_form_is_propagated() {
+    let error = EvaluationFormGatewayError::UnableToRender {
+        details: "corrupt template".to_owned(),
+    };
+
+    let result = generate_for("1", Ok(vec![organist("1")]), Err(error.clone()));
+
+    assert_eq!(result, Err(GenerateEvaluationFormError::Rendering(error)));
+}
+
+#[test]
+fn the_form_carries_the_details_of_the_student_with_the_given_id() {
+    let form_gateway = Arc::new(FakeEvaluationFormGateway::returning(Ok(document())));
+
+    let result = use_case(Ok(vec![organist("1"), organist("2")]), form_gateway.clone())
+        .execute(&StudentId::new("2".to_owned()));
+
+    assert_eq!(result, Ok(document()));
+    assert_eq!(
+        form_gateway.rendered(),
+        Some(EvaluationFormDetails {
+            candidate_name: "Maria".to_owned(),
+            instrument: None,
+            congregation: "Centro".to_owned(),
+            municipality: "São Carlos".to_owned(),
+        })
+    );
+}
+
+#[test]
+fn the_form_of_a_musician_names_their_instrument() {
+    let form_gateway = Arc::new(FakeEvaluationFormGateway::returning(Ok(document())));
+    let musician = student(
+        "1",
+        StudentPosition::Musician {
+            level: MusicianLevel::Candidate,
+            instrument: Some(Instrument::Trumpet),
+        },
+    );
+
+    let _ =
+        use_case(Ok(vec![musician]), form_gateway.clone()).execute(&StudentId::new("1".to_owned()));
+
+    assert_eq!(
+        form_gateway
+            .rendered()
+            .and_then(|details| details.instrument),
+        Some(Instrument::Trumpet)
+    );
+}
+
+fn generate_for(
+    id: &str,
+    students: Result<Vec<Student>, StudentGatewayError>,
+    rendering: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
+) -> Result<EvaluationFormDocument, GenerateEvaluationFormError> {
+    use_case(
+        students,
+        Arc::new(FakeEvaluationFormGateway::returning(rendering)),
+    )
+    .execute(&StudentId::new(id.to_owned()))
+}
+
+fn use_case(
+    students: Result<Vec<Student>, StudentGatewayError>,
+    evaluation_form_gateway: Arc<FakeEvaluationFormGateway>,
+) -> GenerateEvaluationFormUseCase {
+    GenerateEvaluationFormUseCase::new(
+        Arc::new(FakeStudentGateway { result: students }),
+        evaluation_form_gateway,
+    )
+}
+
+fn document() -> EvaluationFormDocument {
+    EvaluationFormDocument {
+        file_name: "form.pdf".to_owned(),
+        pdf_bytes: vec![1, 2, 3],
+    }
+}
+
+fn organist(id: &str) -> Student {
+    student(
+        id,
+        StudentPosition::Organist {
+            level: OrganistLevel::Candidate,
+        },
+    )
+}
+
+fn student(id: &str, position: StudentPosition) -> Student {
+    Student {
+        id: StudentId::new(id.to_owned()),
+        name: "Maria".to_owned(),
+        position,
+        location: Location {
+            description: "Centro | BR-SP-Araraquara-São Carlos".to_owned(),
+            congregation: "Centro".to_owned(),
+            municipality: "São Carlos".to_owned(),
+        },
+    }
+}
+
+struct FakeStudentGateway {
+    result: Result<Vec<Student>, StudentGatewayError>,
+}
+
+impl StudentGateway for FakeStudentGateway {
+    fn get_available_records(&self) -> Result<Vec<Student>, StudentGatewayError> {
+        self.result.clone()
+    }
+}
+
+struct FakeEvaluationFormGateway {
+    result: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
+    rendered: Mutex<Option<EvaluationFormDetails>>,
+}
+
+impl FakeEvaluationFormGateway {
+    const fn returning(result: Result<EvaluationFormDocument, EvaluationFormGatewayError>) -> Self {
+        Self {
+            result,
+            rendered: Mutex::new(None),
+        }
+    }
+
+    fn rendered(&self) -> Option<EvaluationFormDetails> {
+        self.rendered.lock().ok()?.clone()
+    }
+}
+
+impl EvaluationFormGateway for FakeEvaluationFormGateway {
+    fn render(
+        &self,
+        details: &EvaluationFormDetails,
+    ) -> Result<EvaluationFormDocument, EvaluationFormGatewayError> {
+        if let Ok(mut rendered) = self.rendered.lock() {
+            *rendered = Some(details.clone());
+        }
+        self.result.clone()
+    }
+}
