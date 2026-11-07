@@ -1,5 +1,5 @@
 use evaluation_form::EvaluationFormGatewayPdfImpl;
-use lopdf::{Document, Object};
+use lopdf::{Document, Object, dictionary};
 use pretty_assertions::assert_eq;
 use student::application::gateways::{EvaluationFormGateway, EvaluationFormGatewayError};
 use student::domain::entities::{EvaluationFormDetails, Instrument};
@@ -137,6 +137,45 @@ fn characters_no_file_system_accepts_are_left_out_of_the_file_name() {
         file_name_for(r#"A/B\C:D*E?F"G<H>I|J"#),
         Some("A B C D E F G H I J - FICHA DE AVALIAÇÃO.pdf".to_owned())
     );
+}
+
+#[test]
+fn a_template_without_font_resources_is_reported_as_a_render_failure() {
+    let template = template_without_font_resources().unwrap();
+
+    let result = EvaluationFormGatewayPdfImpl::new(&template).render(&details());
+
+    assert!(matches!(
+        result,
+        Err(EvaluationFormGatewayError::UnableToRender { .. })
+    ));
+}
+
+fn template_without_font_resources() -> Option<Vec<u8>> {
+    let mut template = Document::with_version("1.5");
+    let pages = template.new_object_id();
+    let page = template.add_object(dictionary! {
+        "Type" => "Page",
+        "Parent" => pages,
+        "Resources" => dictionary! {},
+    });
+    template.objects.insert(
+        pages,
+        Object::Dictionary(dictionary! {
+            "Type" => "Pages",
+            "Kids" => vec![Object::Reference(page)],
+            "Count" => 1,
+        }),
+    );
+    let catalog = template.add_object(dictionary! {
+        "Type" => "Catalog",
+        "Pages" => pages,
+    });
+    template.trailer.set("Root", catalog);
+
+    let mut bytes = Vec::new();
+    template.save_to(&mut bytes).ok()?;
+    Some(bytes)
 }
 
 fn details() -> EvaluationFormDetails {

@@ -104,15 +104,11 @@ fn add_font(document: &mut Document, page: ObjectId) -> Result<(), lopdf::Error>
         "BaseFont" => "Helvetica",
         "Encoding" => "WinAnsiEncoding",
     });
-    let fonts: ObjectId = document
-        .get_or_create_resources(page)?
-        .as_dict()?
-        .get(b"Font")?
-        .as_reference()?;
+    let resources: &Dictionary = document.get_or_create_resources(page)?.as_dict()?;
+    let fonts: ObjectId = resources.get(b"Font")?.as_reference()?;
 
     document
-        .get_object_mut(fonts)?
-        .as_dict_mut()?
+        .get_dictionary_mut(fonts)?
         .set(FONT_RESOURCE_NAME, font);
     Ok(())
 }
@@ -128,10 +124,7 @@ fn isolate_existing_content(document: &mut Document, page: ObjectId) -> Result<(
         .map(Object::Reference)
         .collect();
 
-    document
-        .get_object_mut(page)?
-        .as_dict_mut()?
-        .set("Contents", contents);
+    document.get_dictionary_mut(page)?.set("Contents", contents);
     Ok(())
 }
 
