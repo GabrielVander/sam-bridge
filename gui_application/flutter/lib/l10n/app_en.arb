@@ -74,6 +74,7 @@
   "generateEvaluationForm": "Generate evaluation form",
   "evaluationFormSaved": "Evaluation form saved",
   "evaluationFormGenerate": "Generate",
+  "evaluationFormMethod": "Method",
   "evaluationFormTestDate": "Test date",
   "evaluationFormTestType": "Test type",
   "evaluationFormPracticalOnly": "Instrumental practice only",

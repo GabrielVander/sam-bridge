@@ -60,6 +60,30 @@ void main() {
       }
     });
 
+    test('offers the suggested method', () async {
+      final presenter = fakeEvaluationFormPresenter(
+        suggest: ({required studentId}) async =>
+            testTypeSuggested(null, methodName: 'GALLI'),
+      );
+
+      await presenter.prepare('500132');
+
+      expect(
+        (presenter.stateValue as EvaluationFormChoosing).methodName,
+        'GALLI',
+      );
+    });
+
+    test('offers a blank method when none is suggested', () async {
+      final presenter = fakeEvaluationFormPresenter(
+        suggest: ({required studentId}) async => testTypeSuggested(null),
+      );
+
+      await presenter.prepare('500132');
+
+      expect((presenter.stateValue as EvaluationFormChoosing).methodName, '');
+    });
+
     test('offers nothing selected when there is no suggestion', () async {
       final presenter = fakeEvaluationFormPresenter(
         suggest: ({required studentId}) async => testTypeSuggested(null),
@@ -157,7 +181,11 @@ void main() {
               );
               expect(
                 evaluation,
-                testEvaluation(TestTypes.exchange, practicalOnly: true),
+                testEvaluation(
+                  TestTypes.exchange,
+                  practicalOnly: true,
+                  methodName: 'GALLI',
+                ),
               );
               return formGenerated(fileName: 'ANA - FICHA.pdf');
             },
@@ -170,7 +198,11 @@ void main() {
 
       await presenter.generate(
         '500132',
-        _choices(option: EvaluationOption.exchange, practicalOnly: true),
+        _choices(
+          option: EvaluationOption.exchange,
+          practicalOnly: true,
+          methodName: 'GALLI',
+        ),
       );
 
       expect(requestedStudent, '500132');
@@ -316,8 +348,10 @@ void main() {
 EvaluationFormChoices _choices({
   EvaluationOption option = EvaluationOption.officialService,
   bool practicalOnly = false,
+  String methodName = '',
 }) => EvaluationFormChoices(
   testDate: _chosenDate,
   option: option,
   practicalOnly: practicalOnly,
+  methodName: methodName,
 );

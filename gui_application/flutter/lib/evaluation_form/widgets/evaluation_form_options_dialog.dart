@@ -14,11 +14,13 @@ final DateTime _lastSelectableDate = DateTime(2100);
 final class EvaluationFormOptionsDialog extends StatefulWidget {
   final DateTime testDate;
   final EvaluationOption? option;
+  final String methodName;
 
   const EvaluationFormOptionsDialog({
     super.key,
     required this.testDate,
     required this.option,
+    required this.methodName,
   });
 
   @override
@@ -30,6 +32,7 @@ final class _State extends State<EvaluationFormOptionsDialog> {
       EvaluationFormOptionsPresenter(
         testDate: widget.testDate,
         option: widget.option,
+        methodName: widget.methodName,
       );
 
   @override
@@ -88,6 +91,17 @@ final class _State extends State<EvaluationFormOptionsDialog> {
                 onChanged: view.practicalOnlyAvailable
                     ? _presenter.choosePracticalOnly
                     : null,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: TextFormField(
+                  initialValue: view.methodName,
+                  enabled: view.methodAvailable,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.evaluationFormMethod,
+                  ),
+                  onChanged: _presenter.chooseMethodName,
+                ),
               ),
             ],
           ),

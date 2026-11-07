@@ -39,6 +39,6 @@ abstract final class EvaluationFormMapper {
   ) => EvaluationDto.test(
     testType: testType,
     practicalOnly: choices.practicalOnly,
-    methodName: '',
+    methodName: choices.methodName,
   );
 }

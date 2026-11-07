@@ -82,12 +82,17 @@ void _announceEvaluationForm(
   required String studentId,
 }) {
   switch (state) {
-    case EvaluationFormChoosing(:final testDate, :final option):
+    case EvaluationFormChoosing(
+      :final testDate,
+      :final option,
+      :final methodName,
+    ):
       unawaited(
         _chooseEvaluationFormOptions(
           context,
           testDate,
           option,
+          methodName,
           studentId: studentId,
         ),
       );
@@ -107,7 +112,8 @@ void _announceEvaluationForm(
 Future<void> _chooseEvaluationFormOptions(
   BuildContext context,
   DateTime testDate,
-  EvaluationOption? option, {
+  EvaluationOption? option,
+  String methodName, {
   required String studentId,
 }) async {
   final EvaluationFormPresenter presenter = context
@@ -117,8 +123,11 @@ Future<void> _chooseEvaluationFormOptions(
     studentId,
     await showDialog<EvaluationFormChoices>(
       context: context,
-      builder: (_) =>
-          EvaluationFormOptionsDialog(testDate: testDate, option: option),
+      builder: (_) => EvaluationFormOptionsDialog(
+        testDate: testDate,
+        option: option,
+        methodName: methodName,
+      ),
     ),
   );
 }

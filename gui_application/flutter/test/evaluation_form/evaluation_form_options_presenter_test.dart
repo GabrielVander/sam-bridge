@@ -67,8 +67,51 @@ void main() {
 
       expect(presenter.stateValue.practicalOnly, isTrue);
     });
+
+    test('starts from the given method, and confirms it', () {
+      final presenter = _presenter(EvaluationOption.officialService);
+
+      expect(presenter.stateValue.methodName, 'GALLI');
+      expect(presenter.stateValue.choices!.methodName, 'GALLI');
+    });
+
+    test('the method can be corrected, keeping everything else', () {
+      final presenter = _presenter(EvaluationOption.officialService);
+
+      presenter.choosePracticalOnly(true);
+      presenter.chooseMethodName('PARÉS');
+
+      final choices = presenter.stateValue.choices!;
+      expect(choices.methodName, 'PARÉS');
+      expect(choices.practicalOnly, isTrue);
+      expect(choices.option, EvaluationOption.officialService);
+    });
+
+    test('the method survives changing every other option', () {
+      final presenter = _presenter(EvaluationOption.officialService);
+
+      presenter.chooseMethodName('PARÉS');
+      presenter.chooseDate(DateTime(2026, 12, 25));
+      presenter.choosePracticalOnly(true);
+      presenter.chooseOption(EvaluationOption.exchange);
+
+      expect(presenter.stateValue.methodName, 'PARÉS');
+    });
+
+    test('an msa conclusion has no method to name', () {
+      final presenter = _presenter(EvaluationOption.officialService);
+      expect(presenter.stateValue.methodAvailable, isTrue);
+
+      presenter.chooseOption(EvaluationOption.msaConclusion);
+
+      expect(presenter.stateValue.methodAvailable, isFalse);
+    });
   });
 }
 
 EvaluationFormOptionsPresenter _presenter(EvaluationOption? option) =>
-    EvaluationFormOptionsPresenter(testDate: _today, option: option);
+    EvaluationFormOptionsPresenter(
+      testDate: _today,
+      option: option,
+      methodName: 'GALLI',
+    );

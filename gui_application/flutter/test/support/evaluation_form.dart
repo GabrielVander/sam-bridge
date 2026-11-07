@@ -43,8 +43,13 @@ GenerateEvaluationFormOutcomeDto formGenerated({
 GenerateEvaluationFormOutcomeDto formFailed(ErrorReportDto report) =>
     GenerateEvaluationFormOutcomeDto.failure(report: report);
 
-SuggestEvaluationDefaultsOutcomeDto testTypeSuggested(TestTypeDto? testType) =>
-    SuggestEvaluationDefaultsOutcomeDto.success(testType: testType);
+SuggestEvaluationDefaultsOutcomeDto testTypeSuggested(
+  TestTypeDto? testType, {
+  String? methodName,
+}) => SuggestEvaluationDefaultsOutcomeDto.success(
+  testType: testType,
+  methodName: methodName,
+);
 
 SuggestEvaluationDefaultsOutcomeDto suggestionFailed(ErrorReportDto report) =>
     SuggestEvaluationDefaultsOutcomeDto.failure(report: report);
@@ -72,9 +77,10 @@ EvaluationFormPresenter fakeEvaluationFormPresenter({
 
 EvaluationFormPresenter fakeEvaluationFormPresenterSuggesting(
   Object? suggestion, {
+  String? methodName,
   required GenerateEvaluationFormUseCase generate,
 }) => fakeEvaluationFormPresenter(
   suggest: ({required studentId}) async =>
-      testTypeSuggested(suggestion as TestTypeDto?),
+      testTypeSuggested(suggestion as TestTypeDto?, methodName: methodName),
   generate: generate,
 );

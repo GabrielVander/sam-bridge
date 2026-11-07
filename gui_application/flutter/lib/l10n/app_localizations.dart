@@ -542,6 +542,12 @@ abstract class AppLocalizations {
   /// **'Gerar'**
   String get evaluationFormGenerate;
 
+  /// No description provided for @evaluationFormMethod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Método'**
+  String get evaluationFormMethod;
+
   /// No description provided for @evaluationFormTestDate.
   ///
   /// In pt, this message translates to:

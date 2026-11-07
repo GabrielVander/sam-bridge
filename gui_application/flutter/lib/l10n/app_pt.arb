@@ -116,6 +116,7 @@
   "generateEvaluationForm": "Gerar ficha de avaliação",
   "evaluationFormSaved": "Ficha de avaliação salva",
   "evaluationFormGenerate": "Gerar",
+  "evaluationFormMethod": "Método",
   "evaluationFormTestDate": "Data do teste",
   "evaluationFormTestType": "Tipo de teste",
   "evaluationFormPracticalOnly": "Somente Prática Instrumental",

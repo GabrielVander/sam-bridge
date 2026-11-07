@@ -10,6 +10,8 @@ import '../support/lessons.dart';
 
 const String _generateTooltip = 'Gerar ficha de avaliação';
 
+final Finder _methodField = find.widgetWithText(TextFormField, 'Método');
+
 void main() {
   group('StudentScreen evaluation form', () {
     testWidgets('offers the form even when the lessons cannot be loaded', (
@@ -36,6 +38,57 @@ void main() {
       expect(received.studentId, '500132');
       expect(received.date, (2026, 11, 7));
       expect(received.evaluation, testEvaluation(TestTypes.officialService));
+    });
+
+    testWidgets('offers the suggested method, which reaches the form', (
+      tester,
+    ) async {
+      final received = _ReceivedForm(methodName: 'GALLI');
+      await pumpStudent(tester, evaluationFormPresenter: received.presenter());
+
+      await _openOptions(tester);
+
+      expect(find.text('GALLI'), findsOneWidget);
+
+      await _confirm(tester);
+
+      expect(
+        received.evaluation,
+        testEvaluation(TestTypes.officialService, methodName: 'GALLI'),
+      );
+    });
+
+    testWidgets('the method can be corrected before generating', (
+      tester,
+    ) async {
+      final received = _ReceivedForm(methodName: 'GALLI');
+      await pumpStudent(tester, evaluationFormPresenter: received.presenter());
+
+      await _openOptions(tester);
+      await tester.enterText(_methodField, 'PARÉS');
+      await tester.pump();
+      await _confirm(tester);
+
+      expect(
+        received.evaluation,
+        testEvaluation(TestTypes.officialService, methodName: 'PARÉS'),
+      );
+    });
+
+    testWidgets('the method cannot be edited for an msa conclusion', (
+      tester,
+    ) async {
+      final received = _ReceivedForm(methodName: 'GALLI');
+      await pumpStudent(tester, evaluationFormPresenter: received.presenter());
+
+      await _openOptions(tester);
+      await _tapOption(tester, 'Conclusão MSA');
+
+      expect(tester.widget<TextFormField>(_methodField).enabled, isFalse);
+
+      await _confirm(tester);
+
+      expect(received.evaluation, msaConclusionEvaluation);
     });
 
     testWidgets('generates for the chosen date', (tester) async {
@@ -138,6 +191,7 @@ void main() {
       expect(find.text('Instrumental practice only'), findsOneWidget);
       expect(find.text('Test date'), findsOneWidget);
       expect(find.text('Test type'), findsOneWidget);
+      expect(find.text('Method'), findsOneWidget);
 
       await tester.tap(find.text('Generate'));
       await tester.pumpAndSettle();
@@ -440,14 +494,16 @@ Future<void> _confirm(WidgetTester tester) async {
 
 final class _ReceivedForm {
   final Object? suggestion;
+  final String? methodName;
   String? studentId;
   (int, int, int)? date;
   Object? evaluation;
 
-  _ReceivedForm({this.suggestion = TestTypes.officialService});
+  _ReceivedForm({this.suggestion = TestTypes.officialService, this.methodName});
 
   EvaluationFormPresenter presenter() => fakeEvaluationFormPresenterSuggesting(
     suggestion,
+    methodName: methodName,
     generate:
         ({required studentId, required testDate, required evaluation}) async {
           this.studentId = studentId;

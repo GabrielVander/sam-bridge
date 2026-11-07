@@ -44,12 +44,16 @@ class EvaluationFormPresenter extends CubitSignal<EvaluationFormState> {
       final outcome = await _suggestEvaluationDefaults(studentId: studentId);
 
       return switch (outcome) {
-        SuggestEvaluationDefaultsOutcomeDto_Success(:final testType) =>
+        SuggestEvaluationDefaultsOutcomeDto_Success(
+          :final testType,
+          :final methodName,
+        ) =>
           EvaluationFormChoosing(
             testDate: _today(),
             option: testType == null
                 ? null
                 : EvaluationFormMapper.optionOf(testType),
+            methodName: methodName ?? '',
           ),
         SuggestEvaluationDefaultsOutcomeDto_Failure(:final report) =>
           EvaluationFormFailed(
@@ -125,7 +129,12 @@ final class EvaluationFormPreparing extends EvaluationFormState {
 final class EvaluationFormChoosing extends EvaluationFormState {
   final DateTime testDate;
   final EvaluationOption? option;
-  const EvaluationFormChoosing({required this.testDate, required this.option});
+  final String methodName;
+  const EvaluationFormChoosing({
+    required this.testDate,
+    required this.option,
+    required this.methodName,
+  });
 }
 
 final class EvaluationFormGenerating extends EvaluationFormState {

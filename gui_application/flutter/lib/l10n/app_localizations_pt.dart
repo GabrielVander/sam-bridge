@@ -256,6 +256,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get evaluationFormGenerate => 'Gerar';
 
   @override
+  String get evaluationFormMethod => 'Método';
+
+  @override
   String get evaluationFormTestDate => 'Data do teste';
 
   @override
