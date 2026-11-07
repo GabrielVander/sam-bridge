@@ -219,6 +219,21 @@ fn every_suggested_test_type_crosses_the_bridge() {
 }
 
 #[test]
+fn every_test_type_maps_to_its_bridge_type() {
+    let test_types = [
+        (TestType::YouthService, TestTypeDto::YouthService),
+        (TestType::OfficialService, TestTypeDto::OfficialService),
+        (TestType::Officialization, TestTypeDto::Officialization),
+        (TestType::Exchange, TestTypeDto::Exchange),
+        (TestType::Return, TestTypeDto::Return),
+    ];
+
+    for (test_type, dto) in test_types {
+        assert_eq!(TestTypeDto::from(test_type), dto);
+    }
+}
+
+#[test]
 fn a_failure_to_suggest_is_reported() {
     let result = FakeSam::default().build().suggest_test_type("1".to_owned());
 
