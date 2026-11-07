@@ -1,8 +1,9 @@
+use chrono::NaiveDate;
 use evaluation_form::EvaluationFormGatewayPdfImpl;
 use lopdf::{Document, Object, dictionary};
 use pretty_assertions::assert_eq;
 use student::application::gateways::{EvaluationFormGateway, EvaluationFormGatewayError};
-use student::domain::entities::{EvaluationFormDetails, Instrument};
+use student::domain::entities::{Evaluation, EvaluationFormDetails, Instrument, TestType};
 
 const REGULAR_FONT_SIZE: f32 = 10.0;
 
@@ -184,6 +185,11 @@ fn details() -> EvaluationFormDetails {
         instrument: None,
         congregation: "Jardim Palmares".to_owned(),
         municipality: "São Carlos".to_owned(),
+        test_date: NaiveDate::from_ymd_opt(2026, 3, 7).unwrap_or_default(),
+        evaluation: Evaluation::Test {
+            test_type: TestType::OfficialService,
+            practical_only: false,
+        },
     }
 }
 

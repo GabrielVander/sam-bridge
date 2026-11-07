@@ -20,7 +20,7 @@ use student::application::gateways::{
 };
 use student::application::use_cases::{
     AssessStudentProgressUseCase, GenerateEvaluationFormUseCase,
-    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase,
+    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase, SuggestTestTypeUseCase,
 };
 
 use crate::api::ApplicationFacade;
@@ -133,9 +133,10 @@ pub fn build_application_with(
             sam_student_lessons_gateway,
         ),
         GenerateEvaluationFormUseCase::new(
-            sam_student_gateway,
+            sam_student_gateway.clone(),
             Arc::new(EvaluationFormGatewayPdfImpl::bundled()),
         ),
+        SuggestTestTypeUseCase::new(sam_student_gateway),
     ))
 }
 

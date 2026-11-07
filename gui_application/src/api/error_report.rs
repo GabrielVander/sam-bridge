@@ -119,7 +119,7 @@ impl From<EvaluationFormError> for ErrorReportDto {
                 kind: ErrorKindDto::UnexpectedResponse,
                 details: error.to_string(),
             },
-            EvaluationFormError::Rendering(_) => Self {
+            EvaluationFormError::InvalidTestDate | EvaluationFormError::Rendering(_) => Self {
                 kind: ErrorKindDto::Unknown,
                 details: error.to_string(),
             },

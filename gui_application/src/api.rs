@@ -10,13 +10,16 @@ use ::authentication::application::use_cases::{
 };
 use student::application::use_cases::{
     AssessStudentProgressUseCase, GenerateEvaluationFormUseCase,
-    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase,
+    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase, SuggestTestTypeUseCase,
 };
 use student::domain::entities::StudentId;
 
 use crate::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
 use crate::api::error_report::ErrorReportDto;
-use crate::api::evaluation_form::GenerateEvaluationFormOutcomeDto;
+use crate::api::evaluation_form::{
+    EvaluationDto, GenerateEvaluationFormOutcomeDto, SuggestTestTypeOutcomeDto,
+};
+use crate::api::lessons::DateDto;
 use crate::api::lessons::RetrieveStudentLessonsOutcomeDto;
 use crate::api::progress::AssessStudentProgressOutcomeDto;
 use crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
@@ -37,6 +40,7 @@ pub struct ApplicationFacade {
     retrieve_student_lessons: RetrieveStudentLessonsUseCase,
     assess_student_progress: AssessStudentProgressUseCase,
     generate_evaluation_form: GenerateEvaluationFormUseCase,
+    suggest_test_type: SuggestTestTypeUseCase,
 }
 
 impl ApplicationFacade {
@@ -50,6 +54,7 @@ impl ApplicationFacade {
         retrieve_student_lessons: RetrieveStudentLessonsUseCase,
         assess_student_progress: AssessStudentProgressUseCase,
         generate_evaluation_form: GenerateEvaluationFormUseCase,
+        suggest_test_type: SuggestTestTypeUseCase,
     ) -> Self {
         Self {
             login_and_remember_credentials,
@@ -59,6 +64,7 @@ impl ApplicationFacade {
             retrieve_student_lessons,
             assess_student_progress,
             generate_evaluation_form,
+            suggest_test_type,
         }
     }
 
@@ -99,9 +105,27 @@ impl ApplicationFacade {
     }
 
     #[must_use]
-    pub fn generate_evaluation_form(&self, student_id: String) -> GenerateEvaluationFormOutcomeDto {
-        self.generate_evaluation_form
+    pub fn suggest_test_type(&self, student_id: String) -> SuggestTestTypeOutcomeDto {
+        self.suggest_test_type
             .execute(&StudentId::new(student_id))
+            .into()
+    }
+
+    #[must_use]
+    pub fn generate_evaluation_form(
+        &self,
+        student_id: String,
+        test_date: DateDto,
+        evaluation: EvaluationDto,
+    ) -> GenerateEvaluationFormOutcomeDto {
+        chrono::NaiveDate::try_from(test_date)
+            .and_then(|test_date| {
+                self.generate_evaluation_form.execute(
+                    &StudentId::new(student_id),
+                    test_date,
+                    evaluation.into(),
+                )
+            })
             .into()
     }
 }

@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 student = { workspace = true }
+chrono = { workspace = true }
 lopdf = { workspace = true }
 
 [dev-dependencies]

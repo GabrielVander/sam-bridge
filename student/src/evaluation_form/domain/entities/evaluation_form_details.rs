@@ -1,3 +1,6 @@
+use chrono::NaiveDate;
+
+use crate::evaluation_form::domain::entities::Evaluation;
 use crate::shared::domain::entities::Instrument;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
@@ -6,4 +9,6 @@ pub struct EvaluationFormDetails {
     pub instrument: Option<Instrument>,
     pub congregation: String,
     pub municipality: String,
+    pub test_date: NaiveDate,
+    pub evaluation: Evaluation,
 }

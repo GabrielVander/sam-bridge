@@ -1,5 +1,6 @@
 use std::sync::{Arc, Mutex};
 
+use chrono::NaiveDate;
 use pretty_assertions::assert_eq;
 use student::application::gateways::{
     EvaluationFormGateway, EvaluationFormGatewayError, FailureKind, StudentGateway,
@@ -7,8 +8,8 @@ use student::application::gateways::{
 };
 use student::application::use_cases::{EvaluationFormError, GenerateEvaluationFormUseCase};
 use student::domain::entities::{
-    EvaluationFormDetails, EvaluationFormDocument, Instrument, Location, MusicianLevel,
-    OrganistLevel, Student, StudentId, StudentPosition,
+    Evaluation, EvaluationFormDetails, EvaluationFormDocument, Instrument, Location, MusicianLevel,
+    OrganistLevel, Student, StudentId, StudentPosition, TestType,
 };
 
 #[test]
@@ -45,8 +46,11 @@ fn a_failure_to_render_the_form_is_propagated() {
 fn the_form_carries_the_details_of_the_student_with_the_given_id() {
     let form_gateway = Arc::new(FakeEvaluationFormGateway::returning(Ok(document())));
 
-    let result = use_case(Ok(vec![organist("1"), organist("2")]), form_gateway.clone())
-        .execute(&StudentId::new("2".to_owned()));
+    let result = use_case(Ok(vec![organist("1"), organist("2")]), form_gateway.clone()).execute(
+        &StudentId::new("2".to_owned()),
+        test_date(),
+        a_test(),
+    );
 
     assert_eq!(result, Ok(document()));
     assert_eq!(
@@ -56,6 +60,8 @@ fn the_form_carries_the_details_of_the_student_with_the_given_id() {
             instrument: None,
             congregation: "Centro".to_owned(),
             municipality: "São Carlos".to_owned(),
+            test_date: test_date(),
+            evaluation: a_test(),
         })
     );
 }
@@ -71,14 +77,40 @@ fn the_form_of_a_musician_names_their_instrument() {
         },
     );
 
-    let _ =
-        use_case(Ok(vec![musician]), form_gateway.clone()).execute(&StudentId::new("1".to_owned()));
+    let _ = use_case(Ok(vec![musician]), form_gateway.clone()).execute(
+        &StudentId::new("1".to_owned()),
+        test_date(),
+        a_test(),
+    );
 
     assert_eq!(
         form_gateway
             .rendered()
             .and_then(|details| details.instrument),
         Some(Instrument::Trumpet)
+    );
+}
+
+#[test]
+fn an_msa_conclusion_leaves_out_the_instrument_of_a_musician() {
+    let form_gateway = Arc::new(FakeEvaluationFormGateway::returning(Ok(document())));
+    let musician = student(
+        "1",
+        StudentPosition::Musician {
+            level: MusicianLevel::Candidate,
+            instrument: Some(Instrument::Trumpet),
+        },
+    );
+
+    let _ = use_case(Ok(vec![musician]), form_gateway.clone()).execute(
+        &StudentId::new("1".to_owned()),
+        test_date(),
+        Evaluation::MsaConclusion,
+    );
+
+    assert_eq!(
+        form_gateway.rendered().map(|details| details.instrument),
+        Some(None)
     );
 }
 
@@ -91,7 +123,7 @@ fn generate_for(
         students,
         Arc::new(FakeEvaluationFormGateway::returning(rendering)),
     )
-    .execute(&StudentId::new(id.to_owned()))
+    .execute(&StudentId::new(id.to_owned()), test_date(), a_test())
 }
 
 fn use_case(
@@ -102,6 +134,17 @@ fn use_case(
         Arc::new(FakeStudentGateway { result: students }),
         evaluation_form_gateway,
     )
+}
+
+fn test_date() -> NaiveDate {
+    NaiveDate::from_ymd_opt(2026, 11, 7).unwrap_or_default()
+}
+
+const fn a_test() -> Evaluation {
+    Evaluation::Test {
+        test_type: TestType::OfficialService,
+        practical_only: true,
+    }
 }
 
 fn document() -> EvaluationFormDocument {

@@ -1,11 +1,13 @@
 use std::sync::Arc;
 
+use chrono::NaiveDate;
+
 use crate::evaluation_form::{
     application::{
         gateways::EvaluationFormGateway,
         use_cases::{EvaluationFormError, find_student::find_student},
     },
-    domain::entities::{EvaluationFormDetails, EvaluationFormDocument},
+    domain::entities::{Evaluation, EvaluationFormDetails, EvaluationFormDocument},
 };
 use crate::roster::application::gateways::StudentGateway;
 use crate::roster::domain::entities::{Student, StudentPosition};
@@ -28,14 +30,17 @@ impl GenerateEvaluationFormUseCase {
         }
     }
 
-    pub fn execute(&self, id: &StudentId) -> Result<EvaluationFormDocument, EvaluationFormError> {
+    pub fn execute(
+        &self,
+        id: &StudentId,
+        test_date: NaiveDate,
+        evaluation: Evaluation,
+    ) -> Result<EvaluationFormDocument, EvaluationFormError> {
         let student: Student = find_student(self.student_gateway.as_ref(), id)?;
 
-        let instrument: Option<Instrument> = match student.position {
-            StudentPosition::Musician { instrument, .. } => instrument,
-            StudentPosition::Organist { .. }
-            | StudentPosition::GemSecretary
-            | StudentPosition::Unknown(_) => None,
+        let instrument: Option<Instrument> = match evaluation {
+            Evaluation::Test { .. } => instrument_of(student.position),
+            Evaluation::MsaConclusion => None,
         };
 
         Ok(self
@@ -45,6 +50,17 @@ impl GenerateEvaluationFormUseCase {
                 instrument,
                 congregation: student.location.congregation,
                 municipality: student.location.municipality,
+                test_date,
+                evaluation,
             })?)
+    }
+}
+
+fn instrument_of(position: StudentPosition) -> Option<Instrument> {
+    match position {
+        StudentPosition::Musician { instrument, .. } => instrument,
+        StudentPosition::Organist { .. }
+        | StudentPosition::GemSecretary
+        | StudentPosition::Unknown(_) => None,
     }
 }

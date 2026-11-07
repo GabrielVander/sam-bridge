@@ -1,11 +1,18 @@
+use std::sync::Arc;
+
+use chrono::NaiveDate;
 use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
-use gui_application::api::evaluation_form::GenerateEvaluationFormOutcomeDto;
+use gui_application::api::evaluation_form::{
+    EvaluationDto, GenerateEvaluationFormOutcomeDto, SuggestTestTypeOutcomeDto, TestTypeDto,
+};
+use gui_application::api::lessons::DateDto;
 use pretty_assertions::assert_eq;
 use student::application::gateways::{
     EvaluationFormGatewayError, FailureKind, StudentGatewayError,
 };
 use student::domain::entities::{
-    EvaluationFormDocument, Location, Student, StudentId, StudentPosition,
+    Evaluation, EvaluationFormDetails, EvaluationFormDocument, Location, MusicianLevel, Student,
+    StudentId, StudentPosition, TestType,
 };
 
 #[path = "support/helpers.rs"]
@@ -87,6 +94,145 @@ fn a_failure_to_render_is_reported_with_its_details() {
     );
 }
 
+#[test]
+fn the_chosen_date_and_evaluation_reach_the_form() {
+    let evaluations = [
+        (
+            EvaluationDto::Test {
+                test_type: TestTypeDto::YouthService,
+                practical_only: true,
+            },
+            Evaluation::Test {
+                test_type: TestType::YouthService,
+                practical_only: true,
+            },
+        ),
+        (
+            EvaluationDto::Test {
+                test_type: TestTypeDto::OfficialService,
+                practical_only: false,
+            },
+            Evaluation::Test {
+                test_type: TestType::OfficialService,
+                practical_only: false,
+            },
+        ),
+        (
+            EvaluationDto::Test {
+                test_type: TestTypeDto::Officialization,
+                practical_only: false,
+            },
+            Evaluation::Test {
+                test_type: TestType::Officialization,
+                practical_only: false,
+            },
+        ),
+        (
+            EvaluationDto::Test {
+                test_type: TestTypeDto::Exchange,
+                practical_only: false,
+            },
+            Evaluation::Test {
+                test_type: TestType::Exchange,
+                practical_only: false,
+            },
+        ),
+        (
+            EvaluationDto::Test {
+                test_type: TestTypeDto::Return,
+                practical_only: false,
+            },
+            Evaluation::Test {
+                test_type: TestType::Return,
+                practical_only: false,
+            },
+        ),
+        (EvaluationDto::MsaConclusion, Evaluation::MsaConclusion),
+    ];
+
+    for (dto, evaluation) in evaluations {
+        let rendered = Arc::default();
+
+        let _ = FakeSam::default()
+            .listing(Ok(vec![student("1")]))
+            .recording_renders_in(Arc::clone(&rendered))
+            .build()
+            .generate_evaluation_form("1".to_owned(), date(2026, 11, 7), dto);
+
+        let details: Option<EvaluationFormDetails> = rendered.lock().unwrap().clone();
+        let details = details.unwrap();
+        assert_eq!(details.evaluation, evaluation);
+        assert_eq!(
+            details.test_date,
+            NaiveDate::from_ymd_opt(2026, 11, 7).unwrap()
+        );
+    }
+}
+
+#[test]
+fn an_impossible_test_date_is_reported_instead_of_rendered() {
+    let result = FakeSam::default()
+        .listing(Ok(vec![student("1")]))
+        .build()
+        .generate_evaluation_form("1".to_owned(), date(2026, 2, 31), a_test());
+
+    assert_eq!(
+        result,
+        GenerateEvaluationFormOutcomeDto::Failure {
+            report: ErrorReportDto {
+                kind: ErrorKindDto::Unknown,
+                details: "The test date is not a date on the calendar".to_owned(),
+            }
+        }
+    );
+}
+
+#[test]
+fn every_suggested_test_type_crosses_the_bridge() {
+    let suggestions = [
+        (MusicianLevel::Practice, Some(TestTypeDto::YouthService)),
+        (
+            MusicianLevel::YouthService,
+            Some(TestTypeDto::OfficialService),
+        ),
+        (
+            MusicianLevel::OfficialService,
+            Some(TestTypeDto::Officialization),
+        ),
+        (MusicianLevel::Officialized, None),
+    ];
+
+    for (level, test_type) in suggestions {
+        let result = FakeSam::default()
+            .listing(Ok(vec![Student {
+                position: StudentPosition::Musician {
+                    level,
+                    instrument: None,
+                },
+                ..student("1")
+            }]))
+            .build()
+            .suggest_test_type("1".to_owned());
+
+        assert_eq!(result, SuggestTestTypeOutcomeDto::Success { test_type });
+    }
+}
+
+#[test]
+fn a_failure_to_suggest_is_reported() {
+    let result = FakeSam::default().build().suggest_test_type("1".to_owned());
+
+    assert_eq!(
+        result,
+        SuggestTestTypeOutcomeDto::Failure {
+            report: ErrorReportDto {
+                kind: ErrorKindDto::UnexpectedResponse,
+                details: "The student is not among the available records".to_owned(),
+            }
+        }
+    );
+}
+
 fn generate(
     students: Result<Vec<Student>, StudentGatewayError>,
     rendering: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
@@ -95,7 +241,18 @@ fn generate(
         .listing(students)
         .rendering(rendering)
         .build()
-        .generate_evaluation_form("1".to_owned())
+        .generate_evaluation_form("1".to_owned(), date(2026, 11, 7), a_test())
+}
+
+const fn date(year: i32, month: u32, day: u32) -> DateDto {
+    DateDto { year, month, day }
+}
+
+const fn a_test() -> EvaluationDto {
+    EvaluationDto::Test {
+        test_type: TestTypeDto::OfficialService,
+        practical_only: false,
+    }
 }
 
 const fn document() -> EvaluationFormDocument {

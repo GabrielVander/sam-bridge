@@ -3,7 +3,8 @@ use std::time::Duration;
 use gui_application::api::ApplicationFacade;
 use gui_application::api::authentication::{LoginOutcomeDto, RestoreSessionOutcomeDto};
 use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
-use gui_application::api::evaluation_form::GenerateEvaluationFormOutcomeDto;
+use gui_application::api::evaluation_form::{EvaluationDto, GenerateEvaluationFormOutcomeDto};
+use gui_application::api::lessons::DateDto;
 use gui_application::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
 use gui_application::composition::{
     Config, REQUEST_TIMEOUT, build_application_with, http_client_builder,
@@ -211,7 +212,15 @@ fn a_listed_student_gets_a_filled_form_from_the_bundled_template() {
             .await;
         let (facade, _credential_dir) = facade_talking_to(&mock_server, REQUEST_TIMEOUT).unwrap();
 
-        let result = facade.generate_evaluation_form("7".to_owned());
+        let result = facade.generate_evaluation_form(
+            "7".to_owned(),
+            DateDto {
+                year: 2026,
+                month: 11,
+                day: 7,
+            },
+            EvaluationDto::MsaConclusion,
+        );
 
         assert!(matches!(
             result,

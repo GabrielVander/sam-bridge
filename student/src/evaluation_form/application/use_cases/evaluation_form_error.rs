@@ -9,6 +9,8 @@ pub enum EvaluationFormError {
     Students(#[from] StudentGatewayError),
     #[error("The student is not among the available records")]
     StudentNotFound,
+    #[error("The test date is not a date on the calendar")]
+    InvalidTestDate,
     #[error(transparent)]
     Rendering(#[from] EvaluationFormGatewayError),
 }

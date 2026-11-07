@@ -10,7 +10,18 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'evaluation_form.freezed.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `eq`, `fmt`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `try_from`
+
+@freezed
+sealed class EvaluationDto with _$EvaluationDto {
+  const EvaluationDto._();
+
+  const factory EvaluationDto.test({
+    required TestTypeDto testType,
+    required bool practicalOnly,
+  }) = EvaluationDto_Test;
+  const factory EvaluationDto.msaConclusion() = EvaluationDto_MsaConclusion;
+}
 
 @freezed
 sealed class GenerateEvaluationFormOutcomeDto
@@ -24,4 +35,23 @@ sealed class GenerateEvaluationFormOutcomeDto
   const factory GenerateEvaluationFormOutcomeDto.failure({
     required ErrorReportDto report,
   }) = GenerateEvaluationFormOutcomeDto_Failure;
+}
+
+@freezed
+sealed class SuggestTestTypeOutcomeDto with _$SuggestTestTypeOutcomeDto {
+  const SuggestTestTypeOutcomeDto._();
+
+  const factory SuggestTestTypeOutcomeDto.success({TestTypeDto? testType}) =
+      SuggestTestTypeOutcomeDto_Success;
+  const factory SuggestTestTypeOutcomeDto.failure({
+    required ErrorReportDto report,
+  }) = SuggestTestTypeOutcomeDto_Failure;
+}
+
+enum TestTypeDto {
+  youthService,
+  officialService,
+  officialization,
+  exchange,
+  return_,
 }

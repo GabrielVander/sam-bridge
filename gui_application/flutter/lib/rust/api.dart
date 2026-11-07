@@ -29,6 +29,8 @@ abstract class ApplicationFacade implements RustOpaqueInterface {
 
   Future<GenerateEvaluationFormOutcomeDto> generateEvaluationForm({
     required String studentId,
+    required DateDto testDate,
+    required EvaluationDto evaluation,
   });
 
   Future<LoginOutcomeDto> login({
@@ -43,6 +45,10 @@ abstract class ApplicationFacade implements RustOpaqueInterface {
   Future<RetrieveAllAvailableStudentsOutcomeDto> retrieveAllAvailableStudents();
 
   Future<RetrieveStudentLessonsOutcomeDto> retrieveStudentLessons({
+    required String studentId,
+  });
+
+  Future<SuggestTestTypeOutcomeDto> suggestTestType({
     required String studentId,
   });
 }

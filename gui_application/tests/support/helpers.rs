@@ -21,7 +21,7 @@ use student::application::gateways::{
 };
 use student::application::use_cases::{
     AssessStudentProgressUseCase, GenerateEvaluationFormUseCase,
-    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase,
+    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase, SuggestTestTypeUseCase,
 };
 use student::domain::entities::{
     EvaluationFormDetails, EvaluationFormDocument, MusicianProfile, Student, StudentId,
@@ -37,6 +37,7 @@ pub struct FakeSam {
     musician_profile: Result<MusicianProfile, MusicianProfileGatewayError>,
     lessons: Result<StudentLessons, StudentLessonsGatewayError>,
     rendering: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
+    rendered: Arc<Mutex<Option<EvaluationFormDetails>>>,
 }
 
 impl Default for FakeSam {
@@ -53,6 +54,7 @@ impl Default for FakeSam {
                 file_name: String::new(),
                 pdf_bytes: Vec::new(),
             }),
+            rendered: Arc::default(),
         }
     }
 }
@@ -126,6 +128,11 @@ impl FakeSam {
     }
 
     #[must_use]
+    pub fn recording_renders_in(self, rendered: Arc<Mutex<Option<EvaluationFormDetails>>>) -> Self {
+        Self { rendered, ..self }
+    }
+
+    #[must_use]
     pub fn build(self) -> ApplicationFacade {
         let authorizer: Arc<dyn AuthorizeCredentialGateway> =
             Arc::new(Answering(self.authorization));
@@ -148,7 +155,14 @@ impl FakeSam {
             RetrieveAllAvailableStudentsUseCase::new(students.clone()),
             RetrieveStudentLessonsUseCase::new(lessons.clone()),
             AssessStudentProgressUseCase::new(Arc::new(Answering(self.musician_profile)), lessons),
-            GenerateEvaluationFormUseCase::new(students, Arc::new(Answering(self.rendering))),
+            GenerateEvaluationFormUseCase::new(
+                students.clone(),
+                Arc::new(RecordingRenderer {
+                    result: self.rendering,
+                    rendered: self.rendered,
+                }),
+            ),
+            SuggestTestTypeUseCase::new(students),
         )
     }
 }
@@ -167,14 +181,18 @@ impl StudentGateway for Answering<Result<Vec<Student>, StudentGatewayError>> {
     }
 }
 
-impl EvaluationFormGateway
-    for Answering<Result<EvaluationFormDocument, EvaluationFormGatewayError>>
-{
+struct RecordingRenderer {
+    result: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
+    rendered: Arc<Mutex<Option<EvaluationFormDetails>>>,
+}
+
+impl EvaluationFormGateway for RecordingRenderer {
     fn render(
         &self,
-        _: &EvaluationFormDetails,
+        details: &EvaluationFormDetails,
     ) -> Result<EvaluationFormDocument, EvaluationFormGatewayError> {
-        self.0.clone()
+        *self.rendered.lock().unwrap_or_else(PoisonError::into_inner) = Some(details.clone());
+        self.result.clone()
     }
 }
 
