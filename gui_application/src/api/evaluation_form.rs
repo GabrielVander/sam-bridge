@@ -1,14 +1,19 @@
 use chrono::NaiveDate;
 use student::application::use_cases::EvaluationFormError;
-use student::domain::entities::{Evaluation, EvaluationFormDocument, TestType};
+use student::domain::entities::{Evaluation, EvaluationDefaults, EvaluationFormDocument, TestType};
 
 use crate::api::error_report::ErrorReportDto;
 use crate::api::lessons::DateDto;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SuggestEvaluationDefaultsOutcomeDto {
-    Success { test_type: Option<TestTypeDto> },
-    Failure { report: ErrorReportDto },
+    Success {
+        test_type: Option<TestTypeDto>,
+        method_name: Option<String>,
+    },
+    Failure {
+        report: ErrorReportDto,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -56,11 +61,12 @@ impl From<Result<EvaluationFormDocument, EvaluationFormError>>
     }
 }
 
-impl From<Result<Option<TestType>, EvaluationFormError>> for SuggestEvaluationDefaultsOutcomeDto {
-    fn from(result: Result<Option<TestType>, EvaluationFormError>) -> Self {
+impl From<Result<EvaluationDefaults, EvaluationFormError>> for SuggestEvaluationDefaultsOutcomeDto {
+    fn from(result: Result<EvaluationDefaults, EvaluationFormError>) -> Self {
         match result {
-            Ok(test_type) => Self::Success {
-                test_type: test_type.map(TestTypeDto::from),
+            Ok(defaults) => Self::Success {
+                test_type: defaults.test_type.map(TestTypeDto::from),
+                method_name: defaults.method_name,
             },
             Err(error) => Self::Failure {
                 report: error.into(),

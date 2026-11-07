@@ -1253,8 +1253,10 @@ impl SseDecode for crate::api::evaluation_form::SuggestEvaluationDefaultsOutcome
             0 => {
                 let mut var_testType =
                     <Option<crate::api::evaluation_form::TestTypeDto>>::sse_decode(deserializer);
+                let mut var_methodName = <Option<String>>::sse_decode(deserializer);
                 return crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto::Success {
                     test_type: var_testType,
+                    method_name: var_methodName,
                 };
             }
             1 => {
@@ -2020,7 +2022,13 @@ impl flutter_rust_bridge::IntoDart
         match self {
             crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto::Success {
                 test_type,
-            } => [0.into_dart(), test_type.into_into_dart().into_dart()].into_dart(),
+                method_name,
+            } => [
+                0.into_dart(),
+                test_type.into_into_dart().into_dart(),
+                method_name.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto::Failure {
                 report,
             } => [1.into_dart(), report.into_into_dart().into_dart()].into_dart(),
@@ -2691,11 +2699,13 @@ impl SseEncode for crate::api::evaluation_form::SuggestEvaluationDefaultsOutcome
         match self {
             crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto::Success {
                 test_type,
+                method_name,
             } => {
                 <i32>::sse_encode(0, serializer);
                 <Option<crate::api::evaluation_form::TestTypeDto>>::sse_encode(
                     test_type, serializer,
                 );
+                <Option<String>>::sse_encode(method_name, serializer);
             }
             crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto::Failure {
                 report,

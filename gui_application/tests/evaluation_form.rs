@@ -12,8 +12,8 @@ use student::application::gateways::{
     EvaluationFormGatewayError, FailureKind, StudentGatewayError,
 };
 use student::domain::entities::{
-    Evaluation, EvaluationFormDetails, EvaluationFormDocument, Location, MusicianLevel, Student,
-    StudentId, StudentPosition, TestType,
+    Evaluation, EvaluationFormDetails, EvaluationFormDocument, Lesson, Location, MusicianLevel,
+    Student, StudentId, StudentLessons, StudentPosition, TestType,
 };
 
 #[path = "support/helpers.rs"]
@@ -217,7 +217,10 @@ fn every_suggested_test_type_crosses_the_bridge() {
 
         assert_eq!(
             result,
-            SuggestEvaluationDefaultsOutcomeDto::Success { test_type }
+            SuggestEvaluationDefaultsOutcomeDto::Success {
+                test_type,
+                method_name: None,
+            }
         );
     }
 }
@@ -235,6 +238,29 @@ fn every_test_type_maps_to_its_bridge_type() {
     for (test_type, dto) in test_types {
         assert_eq!(TestTypeDto::from(test_type), dto);
     }
+}
+
+#[test]
+fn the_suggested_method_crosses_the_bridge() {
+    let result = FakeSam::default()
+        .listing(Ok(vec![student("1")]))
+        .teaching(Ok(StudentLessons {
+            msa: vec![],
+            method: vec![Lesson {
+                method: Some("GALLI - FLAUTA".to_owned()),
+                ..Lesson::default()
+            }],
+        }))
+        .build()
+        .suggest_evaluation_defaults("1".to_owned());
+
+    assert_eq!(
+        result,
+        SuggestEvaluationDefaultsOutcomeDto::Success {
+            test_type: None,
+            method_name: Some("GALLI".to_owned()),
+        }
+    );
 }
 
 #[test]

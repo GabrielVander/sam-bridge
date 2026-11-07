@@ -144,13 +144,16 @@ pub fn build_application_with(
         ),
         assess_student_progress: AssessStudentProgressUseCase::new(
             sam_musician_profile_gateway,
-            sam_student_lessons_gateway,
+            sam_student_lessons_gateway.clone(),
         ),
         generate_evaluation_form: GenerateEvaluationFormUseCase::new(
             sam_student_gateway.clone(),
             Arc::new(EvaluationFormGatewayPdfImpl::bundled()),
         ),
-        suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase::new(sam_student_gateway),
+        suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase::new(
+            sam_student_gateway,
+            sam_student_lessons_gateway,
+        ),
     }))
 }
 

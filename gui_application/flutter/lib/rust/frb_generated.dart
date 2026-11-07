@@ -1091,6 +1091,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 0:
         return SuggestEvaluationDefaultsOutcomeDto_Success(
           testType: dco_decode_opt_box_autoadd_test_type_dto(arr[1]),
+          methodName: dco_decode_opt_String(arr[2]),
         );
       case 1:
         return SuggestEvaluationDefaultsOutcomeDto_Failure(
@@ -1836,8 +1837,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         var var_testType = sse_decode_opt_box_autoadd_test_type_dto(
           deserializer,
         );
+        var var_methodName = sse_decode_opt_String(deserializer);
         return SuggestEvaluationDefaultsOutcomeDto_Success(
           testType: var_testType,
+          methodName: var_methodName,
         );
       case 1:
         var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
@@ -2526,9 +2529,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     switch (self) {
       case SuggestEvaluationDefaultsOutcomeDto_Success(
         testType: final testType,
+        methodName: final methodName,
       ):
         sse_encode_i_32(0, serializer);
         sse_encode_opt_box_autoadd_test_type_dto(testType, serializer);
+        sse_encode_opt_String(methodName, serializer);
       case SuggestEvaluationDefaultsOutcomeDto_Failure(report: final report):
         sse_encode_i_32(1, serializer);
         sse_encode_box_autoadd_error_report_dto(report, serializer);

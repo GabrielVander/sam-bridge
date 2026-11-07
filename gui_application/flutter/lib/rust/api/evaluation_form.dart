@@ -44,6 +44,7 @@ sealed class SuggestEvaluationDefaultsOutcomeDto
 
   const factory SuggestEvaluationDefaultsOutcomeDto.success({
     TestTypeDto? testType,
+    String? methodName,
   }) = SuggestEvaluationDefaultsOutcomeDto_Success;
   const factory SuggestEvaluationDefaultsOutcomeDto.failure({
     required ErrorReportDto report,

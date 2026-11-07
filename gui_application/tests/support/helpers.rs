@@ -163,7 +163,7 @@ impl FakeSam {
             retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(lessons.clone()),
             assess_student_progress: AssessStudentProgressUseCase::new(
                 Arc::new(Answering(self.musician_profile)),
-                lessons,
+                lessons.clone(),
             ),
             generate_evaluation_form: GenerateEvaluationFormUseCase::new(
                 students.clone(),
@@ -172,7 +172,7 @@ impl FakeSam {
                     rendered: self.rendered,
                 }),
             ),
-            suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase::new(students),
+            suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase::new(students, lessons),
         })
     }
 }
