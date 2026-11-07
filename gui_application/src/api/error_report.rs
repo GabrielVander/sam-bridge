@@ -5,7 +5,7 @@ use shared_kernel::failure_kind::FailureKind;
 use student::application::gateways::{
     MusicianProfileGatewayError, StudentGatewayError, StudentLessonsGatewayError,
 };
-use student::application::use_cases::AssessStudentProgressError;
+use student::application::use_cases::{AssessStudentProgressError, GenerateEvaluationFormError};
 use student::domain::entities::AssessError;
 
 use crate::composition::StartupError;
@@ -104,6 +104,22 @@ impl From<AssessStudentProgressError> for ErrorReportDto {
             | AssessStudentProgressError::Assessment(
                 AssessError::UnknownLevel(_) | AssessError::UnpublishedRequirements(_),
             ) => Self {
+                kind: ErrorKindDto::Unknown,
+                details: error.to_string(),
+            },
+        }
+    }
+}
+
+impl From<GenerateEvaluationFormError> for ErrorReportDto {
+    fn from(error: GenerateEvaluationFormError) -> Self {
+        match error {
+            GenerateEvaluationFormError::Students(error) => error.into(),
+            GenerateEvaluationFormError::StudentNotFound => Self {
+                kind: ErrorKindDto::UnexpectedResponse,
+                details: error.to_string(),
+            },
+            GenerateEvaluationFormError::Rendering(_) => Self {
                 kind: ErrorKindDto::Unknown,
                 details: error.to_string(),
             },

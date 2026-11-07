@@ -3,6 +3,7 @@ use std::time::Duration;
 use gui_application::api::ApplicationFacade;
 use gui_application::api::authentication::{LoginOutcomeDto, RestoreSessionOutcomeDto};
 use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
+use gui_application::api::evaluation_form::GenerateEvaluationFormOutcomeDto;
 use gui_application::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
 use gui_application::composition::{
     Config, REQUEST_TIMEOUT, build_application_with, http_client_builder,
@@ -190,6 +191,34 @@ fn when_the_http_client_cannot_be_built_the_application_reports_why() {
         "the details should include the underlying cause, got: {}",
         report.details
     );
+}
+
+#[test]
+fn a_listed_student_gets_a_filled_form_from_the_bundled_template() {
+    smol::block_on(async {
+        let mock_server: MockServer = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/painel"))
+            .respond_with(ResponseTemplate::new(200))
+            .mount(&mock_server)
+            .await;
+        Mock::given(method("GET"))
+            .and(path("/alunos/listagem"))
+            .respond_with(json_response(
+                r#"{"data":[["7","Ana Lima","CENTRO | BR-SP-ARARAQUARA-IBATE","MÚSICO","VIOLA","RJM"]]}"#,
+            ))
+            .mount(&mock_server)
+            .await;
+        let (facade, _credential_dir) = facade_talking_to(&mock_server, REQUEST_TIMEOUT).unwrap();
+
+        let result = facade.generate_evaluation_form("7".to_owned());
+
+        assert!(matches!(
+            result,
+            GenerateEvaluationFormOutcomeDto::Success { file_name, pdf_bytes }
+                if file_name == "ANA LIMA - FICHA DE AVALIAÇÃO.pdf" && pdf_bytes.starts_with(b"%PDF")
+        ));
+    });
 }
 
 fn facade_talking_to(

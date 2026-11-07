@@ -1,5 +1,6 @@
 pub mod authentication;
 pub mod error_report;
+pub mod evaluation_form;
 pub mod lessons;
 pub mod progress;
 pub mod roster;
@@ -8,13 +9,14 @@ use ::authentication::application::use_cases::{
     LoginAndRememberCredentialsUseCase, LogoutUseCase, RestoreSessionUseCase,
 };
 use student::application::use_cases::{
-    AssessStudentProgressUseCase, RetrieveAllAvailableStudentsUseCase,
-    RetrieveStudentLessonsUseCase,
+    AssessStudentProgressUseCase, GenerateEvaluationFormUseCase,
+    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase,
 };
 use student::domain::entities::StudentId;
 
 use crate::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
 use crate::api::error_report::ErrorReportDto;
+use crate::api::evaluation_form::GenerateEvaluationFormOutcomeDto;
 use crate::api::lessons::RetrieveStudentLessonsOutcomeDto;
 use crate::api::progress::AssessStudentProgressOutcomeDto;
 use crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
@@ -34,6 +36,7 @@ pub struct ApplicationFacade {
     retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase,
     retrieve_student_lessons: RetrieveStudentLessonsUseCase,
     assess_student_progress: AssessStudentProgressUseCase,
+    generate_evaluation_form: GenerateEvaluationFormUseCase,
 }
 
 impl ApplicationFacade {
@@ -46,6 +49,7 @@ impl ApplicationFacade {
         retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase,
         retrieve_student_lessons: RetrieveStudentLessonsUseCase,
         assess_student_progress: AssessStudentProgressUseCase,
+        generate_evaluation_form: GenerateEvaluationFormUseCase,
     ) -> Self {
         Self {
             login_and_remember_credentials,
@@ -54,6 +58,7 @@ impl ApplicationFacade {
             retrieve_all_available_students,
             retrieve_student_lessons,
             assess_student_progress,
+            generate_evaluation_form,
         }
     }
 
@@ -89,6 +94,13 @@ impl ApplicationFacade {
     #[must_use]
     pub fn assess_student_progress(&self, student_id: String) -> AssessStudentProgressOutcomeDto {
         self.assess_student_progress
+            .execute(&StudentId::new(student_id))
+            .into()
+    }
+
+    #[must_use]
+    pub fn generate_evaluation_form(&self, student_id: String) -> GenerateEvaluationFormOutcomeDto {
+        self.generate_evaluation_form
             .execute(&StudentId::new(student_id))
             .into()
     }

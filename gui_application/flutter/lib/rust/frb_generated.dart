@@ -6,6 +6,7 @@
 import 'api.dart';
 import 'api/authentication.dart';
 import 'api/error_report.dart';
+import 'api/evaluation_form.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
@@ -72,7 +73,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.14.0-beta.2';
 
   @override
-  int get rustContentHash => -1485014675;
+  int get rustContentHash => -2136983385;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -86,6 +87,12 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 abstract class RustLibApi extends BaseApi {
   Future<AssessStudentProgressOutcomeDto>
   crateApiApplicationFacadeAssessStudentProgress({
+    required ApplicationFacade that,
+    required String studentId,
+  });
+
+  Future<GenerateEvaluationFormOutcomeDto>
+  crateApiApplicationFacadeGenerateEvaluationForm({
     required ApplicationFacade that,
     required String studentId,
   });
@@ -177,6 +184,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<GenerateEvaluationFormOutcomeDto>
+  crateApiApplicationFacadeGenerateEvaluationForm({
+    required ApplicationFacade that,
+    required String studentId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+            that,
+            serializer,
+          );
+          sse_encode_String(studentId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 2,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_generate_evaluation_form_outcome_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiApplicationFacadeGenerateEvaluationFormConstMeta,
+        argValues: [that, studentId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiApplicationFacadeGenerateEvaluationFormConstMeta =>
+      const TaskConstMeta(
+        debugName: "ApplicationFacade_generate_evaluation_form",
+        argNames: ["that", "studentId"],
+      );
+
+  @override
   Future<LoginOutcomeDto> crateApiApplicationFacadeLogin({
     required ApplicationFacade that,
     required String email,
@@ -195,7 +241,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 3,
             port: port_,
           );
         },
@@ -231,7 +277,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 4,
             port: port_,
           );
         },
@@ -267,7 +313,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 5,
             port: port_,
           );
         },
@@ -304,7 +350,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 6,
             port: port_,
           );
         },
@@ -346,7 +392,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 7,
             port: port_,
           );
         },
@@ -379,7 +425,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 8,
             port: port_,
           );
         },
@@ -587,6 +633,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   double dco_decode_f_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as double;
+  }
+
+  @protected
+  GenerateEvaluationFormOutcomeDto
+  dco_decode_generate_evaluation_form_outcome_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = dcoDecodeList(raw);
+    switch (dcoDecodePrimitiveInt(arr[0])) {
+      case 0:
+        return GenerateEvaluationFormOutcomeDto_Success(
+          fileName: dco_decode_String(arr[1]),
+          pdfBytes: dco_decode_list_prim_u_8_strict(arr[2]),
+        );
+      case 1:
+        return GenerateEvaluationFormOutcomeDto_Failure(
+          report: dco_decode_box_autoadd_error_report_dto(arr[1]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
   }
 
   @protected
@@ -1148,6 +1214,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   double sse_decode_f_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getFloat64();
+  }
+
+  @protected
+  GenerateEvaluationFormOutcomeDto
+  sse_decode_generate_evaluation_form_outcome_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_fileName = sse_decode_String(deserializer);
+        var var_pdfBytes = sse_decode_list_prim_u_8_strict(deserializer);
+        return GenerateEvaluationFormOutcomeDto_Success(
+          fileName: var_fileName,
+          pdfBytes: var_pdfBytes,
+        );
+      case 1:
+        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
+        return GenerateEvaluationFormOutcomeDto_Failure(report: var_report);
+      default:
+        throw UnimplementedError('');
+    }
   }
 
   @protected
@@ -1793,6 +1883,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_generate_evaluation_form_outcome_dto(
+    GenerateEvaluationFormOutcomeDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case GenerateEvaluationFormOutcomeDto_Success(
+        fileName: final fileName,
+        pdfBytes: final pdfBytes,
+      ):
+        sse_encode_i_32(0, serializer);
+        sse_encode_String(fileName, serializer);
+        sse_encode_list_prim_u_8_strict(pdfBytes, serializer);
+      case GenerateEvaluationFormOutcomeDto_Failure(report: final report):
+        sse_encode_i_32(1, serializer);
+        sse_encode_box_autoadd_error_report_dto(report, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_i_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putInt32(self);
@@ -2218,6 +2328,13 @@ class ApplicationFacadeImpl extends RustOpaque implements ApplicationFacade {
   Future<AssessStudentProgressOutcomeDto> assessStudentProgress({
     required String studentId,
   }) => RustLib.instance.api.crateApiApplicationFacadeAssessStudentProgress(
+    that: this,
+    studentId: studentId,
+  );
+
+  Future<GenerateEvaluationFormOutcomeDto> generateEvaluationForm({
+    required String studentId,
+  }) => RustLib.instance.api.crateApiApplicationFacadeGenerateEvaluationForm(
     that: this,
     studentId: studentId,
   );

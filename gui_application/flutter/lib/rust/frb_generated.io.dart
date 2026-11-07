@@ -6,6 +6,7 @@
 import 'api.dart';
 import 'api/authentication.dart';
 import 'api/error_report.dart';
+import 'api/evaluation_form.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
@@ -104,6 +105,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double dco_decode_f_64(dynamic raw);
+
+  @protected
+  GenerateEvaluationFormOutcomeDto
+  dco_decode_generate_evaluation_form_outcome_dto(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -280,6 +285,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double sse_decode_f_64(SseDeserializer deserializer);
+
+  @protected
+  GenerateEvaluationFormOutcomeDto
+  sse_decode_generate_evaluation_form_outcome_dto(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -495,6 +504,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_generate_evaluation_form_outcome_dto(
+    GenerateEvaluationFormOutcomeDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);

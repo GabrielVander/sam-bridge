@@ -5,6 +5,7 @@
 
 import 'api/authentication.dart';
 import 'api/error_report.dart';
+import 'api/evaluation_form.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
@@ -23,6 +24,10 @@ Future<ApplicationFacade> buildMainApplication({
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ApplicationFacade>>
 abstract class ApplicationFacade implements RustOpaqueInterface {
   Future<AssessStudentProgressOutcomeDto> assessStudentProgress({
+    required String studentId,
+  });
+
+  Future<GenerateEvaluationFormOutcomeDto> generateEvaluationForm({
     required String studentId,
   });
 

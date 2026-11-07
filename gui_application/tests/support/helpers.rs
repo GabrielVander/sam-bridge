@@ -15,14 +15,18 @@ use authentication::application::use_cases::{
 use authentication::domain::entities::{Credential, Email, Password};
 use gui_application::api::ApplicationFacade;
 use student::application::gateways::{
-    MusicianProfileGateway, MusicianProfileGatewayError, StudentGateway, StudentGatewayError,
-    StudentLessonsGateway, StudentLessonsGatewayError,
+    EvaluationFormGateway, EvaluationFormGatewayError, MusicianProfileGateway,
+    MusicianProfileGatewayError, StudentGateway, StudentGatewayError, StudentLessonsGateway,
+    StudentLessonsGatewayError,
 };
 use student::application::use_cases::{
-    AssessStudentProgressUseCase, RetrieveAllAvailableStudentsUseCase,
-    RetrieveStudentLessonsUseCase,
+    AssessStudentProgressUseCase, GenerateEvaluationFormUseCase,
+    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase,
 };
-use student::domain::entities::{MusicianProfile, Student, StudentId, StudentLessons};
+use student::domain::entities::{
+    EvaluationFormDetails, EvaluationFormDocument, MusicianProfile, Student, StudentId,
+    StudentLessons,
+};
 
 pub struct FakeSam {
     authorization: Result<AuthorizationResult, AuthorizationError>,
@@ -32,6 +36,7 @@ pub struct FakeSam {
     students: Result<Vec<Student>, StudentGatewayError>,
     musician_profile: Result<MusicianProfile, MusicianProfileGatewayError>,
     lessons: Result<StudentLessons, StudentLessonsGatewayError>,
+    rendering: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
 }
 
 impl Default for FakeSam {
@@ -44,6 +49,10 @@ impl Default for FakeSam {
             students: Ok(Vec::new()),
             musician_profile: Err(MusicianProfileGatewayError::NotFound),
             lessons: Ok(StudentLessons::default()),
+            rendering: Ok(EvaluationFormDocument {
+                file_name: String::new(),
+                pdf_bytes: Vec::new(),
+            }),
         }
     }
 }
@@ -109,6 +118,14 @@ impl FakeSam {
     }
 
     #[must_use]
+    pub fn rendering(
+        self,
+        rendering: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
+    ) -> Self {
+        Self { rendering, ..self }
+    }
+
+    #[must_use]
     pub fn build(self) -> ApplicationFacade {
         let authorizer: Arc<dyn AuthorizeCredentialGateway> =
             Arc::new(Answering(self.authorization));
@@ -118,6 +135,7 @@ impl FakeSam {
             save_failure: self.save_failure,
         });
         let lessons: Arc<dyn StudentLessonsGateway> = Arc::new(Answering(self.lessons));
+        let students: Arc<dyn StudentGateway> = Arc::new(Answering(self.students));
 
         ApplicationFacade::new(
             LoginAndRememberCredentialsUseCase::new(authorizer.clone(), credential_store.clone()),
@@ -127,9 +145,10 @@ impl FakeSam {
                 authorizer,
             ),
             LogoutUseCase::new(credential_store),
-            RetrieveAllAvailableStudentsUseCase::new(Arc::new(Answering(self.students))),
+            RetrieveAllAvailableStudentsUseCase::new(students.clone()),
             RetrieveStudentLessonsUseCase::new(lessons.clone()),
             AssessStudentProgressUseCase::new(Arc::new(Answering(self.musician_profile)), lessons),
+            GenerateEvaluationFormUseCase::new(students, Arc::new(Answering(self.rendering))),
         )
     }
 }
@@ -144,6 +163,17 @@ impl AuthorizeCredentialGateway for Answering<Result<AuthorizationResult, Author
 
 impl StudentGateway for Answering<Result<Vec<Student>, StudentGatewayError>> {
     fn get_available_records(&self) -> Result<Vec<Student>, StudentGatewayError> {
+        self.0.clone()
+    }
+}
+
+impl EvaluationFormGateway
+    for Answering<Result<EvaluationFormDocument, EvaluationFormGatewayError>>
+{
+    fn render(
+        &self,
+        _: &EvaluationFormDetails,
+    ) -> Result<EvaluationFormDocument, EvaluationFormGatewayError> {
         self.0.clone()
     }
 }

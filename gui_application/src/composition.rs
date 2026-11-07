@@ -7,6 +7,7 @@ use authentication::application::use_cases::{
     LoginAndRememberCredentialsUseCase, LogoutUseCase, RestoreSessionUseCase,
 };
 use credential_store::FileCredentialStore;
+use evaluation_form::EvaluationFormGatewayPdfImpl;
 use sam::{
     authentication::adapters::gateways::AuthorizationGatewaySamImpl,
     client::{CacheTtl, SamClient, SamClientCacheDecorator, SamClientImpl, SystemClock},
@@ -18,8 +19,8 @@ use student::application::gateways::{
     MusicianProfileGateway, StudentGateway, StudentLessonsGateway,
 };
 use student::application::use_cases::{
-    AssessStudentProgressUseCase, RetrieveAllAvailableStudentsUseCase,
-    RetrieveStudentLessonsUseCase,
+    AssessStudentProgressUseCase, GenerateEvaluationFormUseCase,
+    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase,
 };
 
 use crate::api::ApplicationFacade;
@@ -113,7 +114,7 @@ pub fn build_application_with(
         Arc::new(StudentGatewaySamImpl::new(sam_client.clone()));
 
     let retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase =
-        RetrieveAllAvailableStudentsUseCase::new(sam_student_gateway);
+        RetrieveAllAvailableStudentsUseCase::new(sam_student_gateway.clone());
 
     let sam_student_lessons_gateway: Arc<dyn StudentLessonsGateway> =
         Arc::new(StudentLessonsGatewaySamImpl::new(sam_client.clone()));
@@ -130,6 +131,10 @@ pub fn build_application_with(
         AssessStudentProgressUseCase::new(
             sam_musician_profile_gateway,
             sam_student_lessons_gateway,
+        ),
+        GenerateEvaluationFormUseCase::new(
+            sam_student_gateway,
+            Arc::new(EvaluationFormGatewayPdfImpl::bundled()),
         ),
     ))
 }
