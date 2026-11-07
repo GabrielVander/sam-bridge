@@ -102,50 +102,60 @@ fn the_chosen_date_and_evaluation_reach_the_form() {
             EvaluationDto::Test {
                 test_type: TestTypeDto::YouthService,
                 practical_only: true,
+                method_name: "GALLI".to_owned(),
             },
             Evaluation::Test {
                 test_type: TestType::YouthService,
                 practical_only: true,
+                method_name: "GALLI".to_owned(),
             },
         ),
         (
             EvaluationDto::Test {
                 test_type: TestTypeDto::OfficialService,
                 practical_only: false,
+                method_name: "GALLI".to_owned(),
             },
             Evaluation::Test {
                 test_type: TestType::OfficialService,
                 practical_only: false,
+                method_name: "GALLI".to_owned(),
             },
         ),
         (
             EvaluationDto::Test {
                 test_type: TestTypeDto::Officialization,
                 practical_only: false,
+                method_name: "GALLI".to_owned(),
             },
             Evaluation::Test {
                 test_type: TestType::Officialization,
                 practical_only: false,
+                method_name: "GALLI".to_owned(),
             },
         ),
         (
             EvaluationDto::Test {
                 test_type: TestTypeDto::Exchange,
                 practical_only: false,
+                method_name: "GALLI".to_owned(),
             },
             Evaluation::Test {
                 test_type: TestType::Exchange,
                 practical_only: false,
+                method_name: "GALLI".to_owned(),
             },
         ),
         (
             EvaluationDto::Test {
                 test_type: TestTypeDto::Return,
                 practical_only: false,
+                method_name: "GALLI".to_owned(),
             },
             Evaluation::Test {
                 test_type: TestType::Return,
                 practical_only: false,
+                method_name: "GALLI".to_owned(),
             },
         ),
         (EvaluationDto::MsaConclusion, Evaluation::MsaConclusion),
@@ -295,10 +305,11 @@ const fn date(year: i32, month: u32, day: u32) -> DateDto {
     DateDto { year, month, day }
 }
 
-const fn a_test() -> EvaluationDto {
+fn a_test() -> EvaluationDto {
     EvaluationDto::Test {
         test_type: TestTypeDto::OfficialService,
         practical_only: false,
+        method_name: "GALLI".to_owned(),
     }
 }
 

@@ -19,6 +19,7 @@ sealed class EvaluationDto with _$EvaluationDto {
   const factory EvaluationDto.test({
     required TestTypeDto testType,
     required bool practicalOnly,
+    required String methodName,
   }) = EvaluationDto_Test;
   const factory EvaluationDto.msaConclusion() = EvaluationDto_MsaConclusion;
 }

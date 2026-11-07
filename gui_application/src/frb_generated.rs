@@ -685,9 +685,11 @@ impl SseDecode for crate::api::evaluation_form::EvaluationDto {
                 let mut var_testType =
                     <crate::api::evaluation_form::TestTypeDto>::sse_decode(deserializer);
                 let mut var_practicalOnly = <bool>::sse_decode(deserializer);
+                let mut var_methodName = <String>::sse_decode(deserializer);
                 return crate::api::evaluation_form::EvaluationDto::Test {
                     test_type: var_testType,
                     practical_only: var_practicalOnly,
+                    method_name: var_methodName,
                 };
             }
             1 => {
@@ -1565,10 +1567,12 @@ impl flutter_rust_bridge::IntoDart for crate::api::evaluation_form::EvaluationDt
             crate::api::evaluation_form::EvaluationDto::Test {
                 test_type,
                 practical_only,
+                method_name,
             } => [
                 0.into_dart(),
                 test_type.into_into_dart().into_dart(),
                 practical_only.into_into_dart().into_dart(),
+                method_name.into_into_dart().into_dart(),
             ]
             .into_dart(),
             crate::api::evaluation_form::EvaluationDto::MsaConclusion => {
@@ -2223,10 +2227,12 @@ impl SseEncode for crate::api::evaluation_form::EvaluationDto {
             crate::api::evaluation_form::EvaluationDto::Test {
                 test_type,
                 practical_only,
+                method_name,
             } => {
                 <i32>::sse_encode(0, serializer);
                 <crate::api::evaluation_form::TestTypeDto>::sse_encode(test_type, serializer);
                 <bool>::sse_encode(practical_only, serializer);
+                <String>::sse_encode(method_name, serializer);
             }
             crate::api::evaluation_form::EvaluationDto::MsaConclusion => {
                 <i32>::sse_encode(1, serializer);

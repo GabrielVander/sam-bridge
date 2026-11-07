@@ -12,6 +12,7 @@ const BUNDLED_TEMPLATE: &[u8] = include_bytes!("../assets/ficha_de_avaliacao.pdf
 const FORM_TITLE: &str = "FICHA DE AVALIAÇÃO";
 const CHARACTERS_ILLEGAL_IN_FILE_NAMES: [char; 9] = ['/', '\\', ':', '*', '?', '"', '<', '>', '|'];
 const FORM_PAGE: u32 = 1;
+const PRACTICAL_TEST_PAGE: u32 = 2;
 const FONT_RESOURCE_NAME: &str = "EvaluationFormFont";
 const BOLD_FONT_RESOURCE_NAME: &str = "EvaluationFormBoldFont";
 const REGULAR_FONT_SIZE: f32 = 10.0;
@@ -41,6 +42,11 @@ const TEST_DATE: Field = Field {
     x: 505.0,
     baseline_from_top: 217.0,
     max_width: 70.0,
+};
+const METHOD_NAME: Field = Field {
+    x: 136.8,
+    baseline_from_top: 125.0,
+    max_width: 92.0,
 };
 const TEST_DATE_FORMAT: &str = "%d/%m/%Y";
 const OFFICIALIZATION_ROW_BASELINE: f32 = 122.9;
@@ -94,19 +100,32 @@ impl EvaluationFormGateway for EvaluationFormGatewayPdfImpl {
 impl EvaluationFormGatewayPdfImpl {
     fn fill_template(&self, details: &EvaluationFormDetails) -> Result<Vec<u8>, lopdf::Error> {
         let mut document: Document = Document::load_mem(&self.template)?;
-        let form_page: ObjectId = *document
-            .get_pages()
-            .get(&FORM_PAGE)
-            .ok_or(lopdf::Error::PageNumberNotFound(FORM_PAGE))?;
-
-        add_fonts(&mut document, form_page)?;
-        isolate_existing_content(&mut document, form_page)?;
-        document.add_page_contents(form_page, overlay(details).encode()?)?;
+        overlay_page(&mut document, FORM_PAGE, &overlay(details))?;
+        overlay_page(
+            &mut document,
+            PRACTICAL_TEST_PAGE,
+            &practical_test_overlay(&details.evaluation),
+        )?;
 
         let mut pdf_bytes: Vec<u8> = Vec::new();
         document.save_to(&mut pdf_bytes)?;
         Ok(pdf_bytes)
     }
+}
+
+fn overlay_page(
+    document: &mut Document,
+    page_number: u32,
+    content: &Content<Vec<Operation>>,
+) -> Result<(), lopdf::Error> {
+    let page: ObjectId = *document
+        .get_pages()
+        .get(&page_number)
+        .ok_or(lopdf::Error::PageNumberNotFound(page_number))?;
+
+    add_fonts(document, page)?;
+    isolate_existing_content(document, page)?;
+    document.add_page_contents(page, content.encode()?)
 }
 
 fn file_name_for(candidate_name: &str) -> String {
@@ -172,18 +191,30 @@ fn overlay(details: &EvaluationFormDetails) -> Content<Vec<Operation>> {
         operations: fields
             .into_iter()
             .flat_map(|(field, text)| draw(field, text))
-            .chain(evaluation_marks(details.evaluation))
+            .chain(evaluation_marks(&details.evaluation))
             .collect(),
     }
 }
 
-fn evaluation_marks(evaluation: Evaluation) -> Vec<Operation> {
+fn practical_test_overlay(evaluation: &Evaluation) -> Content<Vec<Operation>> {
+    let method_name: &str = match evaluation {
+        Evaluation::Test { method_name, .. } => method_name,
+        Evaluation::MsaConclusion => "",
+    };
+
+    Content {
+        operations: draw(&METHOD_NAME, method_name).to_vec(),
+    }
+}
+
+fn evaluation_marks(evaluation: &Evaluation) -> Vec<Operation> {
     match evaluation {
         Evaluation::Test {
             test_type,
             practical_only,
+            ..
         } => {
-            let row: TestTypeRow = row_of(test_type);
+            let row: TestTypeRow = row_of(*test_type);
             let mark: [Operation; 5] = draw_text(
                 FONT_RESOURCE_NAME,
                 TEST_TYPE_MARK_FONT_SIZE,

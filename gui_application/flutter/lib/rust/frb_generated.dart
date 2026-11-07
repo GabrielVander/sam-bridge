@@ -702,6 +702,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return EvaluationDto_Test(
           testType: dco_decode_test_type_dto(arr[1]),
           practicalOnly: dco_decode_bool(arr[2]),
+          methodName: dco_decode_String(arr[3]),
         );
       case 1:
         return EvaluationDto_MsaConclusion();
@@ -1348,9 +1349,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 0:
         var var_testType = sse_decode_test_type_dto(deserializer);
         var var_practicalOnly = sse_decode_bool(deserializer);
+        var var_methodName = sse_decode_String(deserializer);
         return EvaluationDto_Test(
           testType: var_testType,
           practicalOnly: var_practicalOnly,
+          methodName: var_methodName,
         );
       case 1:
         return EvaluationDto_MsaConclusion();
@@ -2096,10 +2099,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case EvaluationDto_Test(
         testType: final testType,
         practicalOnly: final practicalOnly,
+        methodName: final methodName,
       ):
         sse_encode_i_32(0, serializer);
         sse_encode_test_type_dto(testType, serializer);
         sse_encode_bool(practicalOnly, serializer);
+        sse_encode_String(methodName, serializer);
       case EvaluationDto_MsaConclusion():
         sse_encode_i_32(1, serializer);
     }

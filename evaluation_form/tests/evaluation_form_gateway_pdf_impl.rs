@@ -199,6 +199,7 @@ fn an_x_marks_the_row_of_the_chosen_test_type() {
         let drawn = drawn_on_form(&with_evaluation(Evaluation::Test {
             test_type,
             practical_only: false,
+            method_name: "GALLI".to_owned(),
         }))
         .unwrap();
 
@@ -219,6 +220,7 @@ fn a_practical_only_test_is_noted_in_regular_type_after_the_label() {
     let drawn = drawn_on_form(&with_evaluation(Evaluation::Test {
         test_type: TestType::OfficialService,
         practical_only: true,
+        method_name: "GALLI".to_owned(),
     }))
     .unwrap();
 
@@ -252,6 +254,43 @@ fn an_msa_conclusion_is_written_in_bold_on_the_officialization_row_without_any_x
     assert!(!drawn.iter().any(|text| text.text == b"X"));
 }
 
+#[test]
+fn the_method_is_written_in_capitals_on_its_row_of_the_second_page() {
+    let drawn = drawn_on(
+        &with_evaluation(Evaluation::Test {
+            test_type: TestType::OfficialService,
+            practical_only: false,
+            method_name: "Almeida Dias".to_owned(),
+        }),
+        2,
+    )
+    .unwrap();
+
+    let method = drawn
+        .iter()
+        .find(|text| text.text == b"ALMEIDA DIAS")
+        .unwrap();
+
+    assert_eq!(method.base_font, b"Helvetica");
+    assert!((method.baseline_from_top - 125.0).abs() < 0.1);
+}
+
+#[test]
+fn an_msa_conclusion_names_no_method() {
+    let drawn = drawn_on(&with_evaluation(Evaluation::MsaConclusion), 2).unwrap();
+
+    assert!(drawn.iter().all(|text| text.text.is_empty()));
+}
+
+#[test]
+fn the_second_page_keeps_its_content_under_the_method() {
+    assert!(
+        rendered(&details())
+            .and_then(|form| form.extract_text(&[2]).ok())
+            .is_some_and(|text| text.contains("PRÁTICA INSTRUMENTAL"))
+    );
+}
+
 fn details() -> EvaluationFormDetails {
     EvaluationFormDetails {
         candidate_name: "Maria Conceição".to_owned(),
@@ -262,6 +301,7 @@ fn details() -> EvaluationFormDetails {
         evaluation: Evaluation::Test {
             test_type: TestType::OfficialService,
             practical_only: false,
+            method_name: "GALLI".to_owned(),
         },
     }
 }
@@ -333,8 +373,12 @@ fn with_evaluation(evaluation: Evaluation) -> EvaluationFormDetails {
 }
 
 fn drawn_on_form(details: &EvaluationFormDetails) -> Option<Vec<Drawn>> {
+    drawn_on(details, 1)
+}
+
+fn drawn_on(details: &EvaluationFormDetails, page: u32) -> Option<Vec<Drawn>> {
     let form = rendered(details)?;
-    let page = *form.get_pages().get(&1)?;
+    let page = *form.get_pages().get(&page)?;
     let fonts = form.get_page_fonts(page).ok()?;
     let content = form.get_and_decode_page_content(page).ok()?;
     let mut base_font: Vec<u8> = Vec::new();

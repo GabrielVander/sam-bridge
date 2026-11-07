@@ -24,7 +24,12 @@ abstract final class TestTypes {
 EvaluationDto testEvaluation(
   TestTypeDto testType, {
   bool practicalOnly = false,
-}) => EvaluationDto.test(testType: testType, practicalOnly: practicalOnly);
+  String methodName = '',
+}) => EvaluationDto.test(
+  testType: testType,
+  practicalOnly: practicalOnly,
+  methodName: methodName,
+);
 
 const EvaluationDto msaConclusionEvaluation = EvaluationDto.msaConclusion();
 

@@ -25,11 +25,12 @@ pub enum TestTypeDto {
     Return,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EvaluationDto {
     Test {
         test_type: TestTypeDto,
         practical_only: bool,
+        method_name: String,
     },
     MsaConclusion,
 }
@@ -105,9 +106,11 @@ impl From<EvaluationDto> for Evaluation {
             EvaluationDto::Test {
                 test_type,
                 practical_only,
+                method_name,
             } => Self::Test {
                 test_type: test_type.into(),
                 practical_only,
+                method_name,
             },
             EvaluationDto::MsaConclusion => Self::MsaConclusion,
         }

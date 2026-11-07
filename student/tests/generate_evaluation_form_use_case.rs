@@ -140,10 +140,11 @@ fn test_date() -> NaiveDate {
     NaiveDate::from_ymd_opt(2026, 11, 7).unwrap_or_default()
 }
 
-const fn a_test() -> Evaluation {
+fn a_test() -> Evaluation {
     Evaluation::Test {
         test_type: TestType::OfficialService,
         practical_only: true,
+        method_name: "GALLI".to_owned(),
     }
 }
 

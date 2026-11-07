@@ -1,8 +1,9 @@
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 pub enum Evaluation {
     Test {
         test_type: TestType,
         practical_only: bool,
+        method_name: String,
     },
     MsaConclusion,
 }

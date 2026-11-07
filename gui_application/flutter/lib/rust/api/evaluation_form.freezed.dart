@@ -120,10 +120,10 @@ return msaConclusion(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( TestTypeDto testType,  bool practicalOnly)?  test,TResult Function()?  msaConclusion,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( TestTypeDto testType,  bool practicalOnly,  String methodName)?  test,TResult Function()?  msaConclusion,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case EvaluationDto_Test() when test != null:
-return test(_that.testType,_that.practicalOnly);case EvaluationDto_MsaConclusion() when msaConclusion != null:
+return test(_that.testType,_that.practicalOnly,_that.methodName);case EvaluationDto_MsaConclusion() when msaConclusion != null:
 return msaConclusion();case _:
   return orElse();
 
@@ -142,10 +142,10 @@ return msaConclusion();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( TestTypeDto testType,  bool practicalOnly)  test,required TResult Function()  msaConclusion,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( TestTypeDto testType,  bool practicalOnly,  String methodName)  test,required TResult Function()  msaConclusion,}) {final _that = this;
 switch (_that) {
 case EvaluationDto_Test():
-return test(_that.testType,_that.practicalOnly);case EvaluationDto_MsaConclusion():
+return test(_that.testType,_that.practicalOnly,_that.methodName);case EvaluationDto_MsaConclusion():
 return msaConclusion();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -160,10 +160,10 @@ return msaConclusion();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( TestTypeDto testType,  bool practicalOnly)?  test,TResult? Function()?  msaConclusion,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( TestTypeDto testType,  bool practicalOnly,  String methodName)?  test,TResult? Function()?  msaConclusion,}) {final _that = this;
 switch (_that) {
 case EvaluationDto_Test() when test != null:
-return test(_that.testType,_that.practicalOnly);case EvaluationDto_MsaConclusion() when msaConclusion != null:
+return test(_that.testType,_that.practicalOnly,_that.methodName);case EvaluationDto_MsaConclusion() when msaConclusion != null:
 return msaConclusion();case _:
   return null;
 
@@ -176,11 +176,12 @@ return msaConclusion();case _:
 
 
 class EvaluationDto_Test extends EvaluationDto {
-  const EvaluationDto_Test({required this.testType, required this.practicalOnly}): super._();
+  const EvaluationDto_Test({required this.testType, required this.practicalOnly, required this.methodName}): super._();
   
 
  final  TestTypeDto testType;
  final  bool practicalOnly;
+ final  String methodName;
 
 /// Create a copy of EvaluationDto
 /// with the given fields replaced by the non-null parameter values.
@@ -192,18 +193,18 @@ $EvaluationDto_TestCopyWith<EvaluationDto_Test> get copyWith => _$EvaluationDto_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is EvaluationDto_Test&&(identical(other.testType, testType) || other.testType == testType)&&(identical(other.practicalOnly, practicalOnly) || other.practicalOnly == practicalOnly));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is EvaluationDto_Test&&(identical(other.testType, testType) || other.testType == testType)&&(identical(other.practicalOnly, practicalOnly) || other.practicalOnly == practicalOnly)&&(identical(other.methodName, methodName) || other.methodName == methodName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,testType,practicalOnly);
+    return Object.hash(runtimeType,testType,practicalOnly,methodName);
 }
 
 @override
 String toString() {
-    return 'EvaluationDto.test(testType: $testType, practicalOnly: $practicalOnly)';
+    return 'EvaluationDto.test(testType: $testType, practicalOnly: $practicalOnly, methodName: $methodName)';
 }
 
 
@@ -214,7 +215,7 @@ abstract mixin class $EvaluationDto_TestCopyWith<$Res> implements $EvaluationDto
   factory $EvaluationDto_TestCopyWith(EvaluationDto_Test value, $Res Function(EvaluationDto_Test) _then) = _$EvaluationDto_TestCopyWithImpl;
 @useResult
 $Res call({
- TestTypeDto testType, bool practicalOnly
+ TestTypeDto testType, bool practicalOnly, String methodName
 });
 
 
@@ -231,11 +232,12 @@ class _$EvaluationDto_TestCopyWithImpl<$Res>
 
 /// Create a copy of EvaluationDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? testType = null,Object? practicalOnly = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? testType = null,Object? practicalOnly = null,Object? methodName = null,}) {
   return _then(EvaluationDto_Test(
 testType: null == testType ? _self.testType : testType // ignore: cast_nullable_to_non_nullable
 as TestTypeDto,practicalOnly: null == practicalOnly ? _self.practicalOnly : practicalOnly // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,methodName: null == methodName ? _self.methodName : methodName // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
