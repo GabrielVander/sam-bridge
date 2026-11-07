@@ -5,18 +5,18 @@ import 'package:flutter_application/evaluation_form/evaluation_form_choices.dart
 import 'package:flutter_application/evaluation_form/evaluation_form_mapper.dart';
 import 'package:flutter_application/evaluation_form/ports/generate_evaluation_form_use_case.dart';
 import 'package:flutter_application/evaluation_form/ports/save_file.dart';
-import 'package:flutter_application/evaluation_form/ports/suggest_test_type_use_case.dart';
+import 'package:flutter_application/evaluation_form/ports/suggest_evaluation_defaults_use_case.dart';
 import 'package:flutter_application/rust/api/evaluation_form.dart';
 
 class EvaluationFormPresenter extends CubitSignal<EvaluationFormState> {
-  final SuggestTestTypeUseCase _suggestTestType;
+  final SuggestEvaluationDefaultsUseCase _suggestEvaluationDefaults;
   final GenerateEvaluationFormUseCase _generateEvaluationForm;
   final SaveFile _saveFile;
   final DateTime Function() _today;
   int _latestRun = 0;
 
   EvaluationFormPresenter({
-    required this._suggestTestType,
+    required this._suggestEvaluationDefaults,
     required this._generateEvaluationForm,
     required this._saveFile,
     required this._today,
@@ -41,17 +41,17 @@ class EvaluationFormPresenter extends CubitSignal<EvaluationFormState> {
     progress: const EvaluationFormPreparing(),
     retry: () => prepare(studentId),
     work: (retry) async {
-      final outcome = await _suggestTestType(studentId: studentId);
+      final outcome = await _suggestEvaluationDefaults(studentId: studentId);
 
       return switch (outcome) {
-        SuggestTestTypeOutcomeDto_Success(:final testType) =>
+        SuggestEvaluationDefaultsOutcomeDto_Success(:final testType) =>
           EvaluationFormChoosing(
             testDate: _today(),
             option: testType == null
                 ? null
                 : EvaluationFormMapper.optionOf(testType),
           ),
-        SuggestTestTypeOutcomeDto_Failure(:final report) =>
+        SuggestEvaluationDefaultsOutcomeDto_Failure(:final report) =>
           EvaluationFormFailed(
             ErrorReportMapper.toViewModel(report),
             retry: retry,

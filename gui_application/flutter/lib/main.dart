@@ -98,7 +98,7 @@ Future<void> _start({
   );
   final EvaluationFormPresenter evaluationFormPresenter =
       EvaluationFormPresenter(
-        suggestTestType: application.suggestTestType,
+        suggestEvaluationDefaults: application.suggestEvaluationDefaults,
         generateEvaluationForm: application.generateEvaluationForm,
         saveFile: ({required suggestedName, required bytes}) async =>
             await FilePicker.saveFile(

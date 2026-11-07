@@ -204,9 +204,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   StudentSummaryDto dco_decode_student_summary_dto(dynamic raw);
 
   @protected
-  SuggestTestTypeOutcomeDto dco_decode_suggest_test_type_outcome_dto(
-    dynamic raw,
-  );
+  SuggestEvaluationDefaultsOutcomeDto
+  dco_decode_suggest_evaluation_defaults_outcome_dto(dynamic raw);
 
   @protected
   TestTypeDto dco_decode_test_type_dto(dynamic raw);
@@ -432,7 +431,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  SuggestTestTypeOutcomeDto sse_decode_suggest_test_type_outcome_dto(
+  SuggestEvaluationDefaultsOutcomeDto
+  sse_decode_suggest_evaluation_defaults_outcome_dto(
     SseDeserializer deserializer,
   );
 
@@ -716,8 +716,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_suggest_test_type_outcome_dto(
-    SuggestTestTypeOutcomeDto self,
+  void sse_encode_suggest_evaluation_defaults_outcome_dto(
+    SuggestEvaluationDefaultsOutcomeDto self,
     SseSerializer serializer,
   );
 

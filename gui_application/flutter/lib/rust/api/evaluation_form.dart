@@ -38,14 +38,16 @@ sealed class GenerateEvaluationFormOutcomeDto
 }
 
 @freezed
-sealed class SuggestTestTypeOutcomeDto with _$SuggestTestTypeOutcomeDto {
-  const SuggestTestTypeOutcomeDto._();
+sealed class SuggestEvaluationDefaultsOutcomeDto
+    with _$SuggestEvaluationDefaultsOutcomeDto {
+  const SuggestEvaluationDefaultsOutcomeDto._();
 
-  const factory SuggestTestTypeOutcomeDto.success({TestTypeDto? testType}) =
-      SuggestTestTypeOutcomeDto_Success;
-  const factory SuggestTestTypeOutcomeDto.failure({
+  const factory SuggestEvaluationDefaultsOutcomeDto.success({
+    TestTypeDto? testType,
+  }) = SuggestEvaluationDefaultsOutcomeDto_Success;
+  const factory SuggestEvaluationDefaultsOutcomeDto.failure({
     required ErrorReportDto report,
-  }) = SuggestTestTypeOutcomeDto_Failure;
+  }) = SuggestEvaluationDefaultsOutcomeDto_Failure;
 }
 
 enum TestTypeDto {

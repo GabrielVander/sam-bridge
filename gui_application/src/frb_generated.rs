@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.14.0-beta.2";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 884802777;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -388579530;
 
 // Section: executor
 
@@ -424,7 +424,7 @@ fn wire__crate__api__ApplicationFacade_retrieve_student_lessons_impl(
         },
     )
 }
-fn wire__crate__api__ApplicationFacade_suggest_test_type_impl(
+fn wire__crate__api__ApplicationFacade_suggest_evaluation_defaults_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -432,7 +432,7 @@ fn wire__crate__api__ApplicationFacade_suggest_test_type_impl(
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "ApplicationFacade_suggest_test_type",
+            debug_name: "ApplicationFacade_suggest_evaluation_defaults",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
@@ -467,10 +467,11 @@ fn wire__crate__api__ApplicationFacade_suggest_test_type_impl(
                         }
                     }
                     let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = Ok::<_, ()>(crate::api::ApplicationFacade::suggest_test_type(
-                        &*api_that_guard,
-                        api_student_id,
-                    ))?;
+                    let output_ok =
+                        Ok::<_, ()>(crate::api::ApplicationFacade::suggest_evaluation_defaults(
+                            &*api_that_guard,
+                            api_student_id,
+                        ))?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -1244,7 +1245,7 @@ impl SseDecode for crate::api::roster::StudentSummaryDto {
     }
 }
 
-impl SseDecode for crate::api::evaluation_form::SuggestTestTypeOutcomeDto {
+impl SseDecode for crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut tag_ = <i32>::sse_decode(deserializer);
@@ -1252,14 +1253,14 @@ impl SseDecode for crate::api::evaluation_form::SuggestTestTypeOutcomeDto {
             0 => {
                 let mut var_testType =
                     <Option<crate::api::evaluation_form::TestTypeDto>>::sse_decode(deserializer);
-                return crate::api::evaluation_form::SuggestTestTypeOutcomeDto::Success {
+                return crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto::Success {
                     test_type: var_testType,
                 };
             }
             1 => {
                 let mut var_report =
                     <crate::api::error_report::ErrorReportDto>::sse_decode(deserializer);
-                return crate::api::evaluation_form::SuggestTestTypeOutcomeDto::Failure {
+                return crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto::Failure {
                     report: var_report,
                 };
             }
@@ -1352,7 +1353,7 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        8 => wire__crate__api__ApplicationFacade_suggest_test_type_impl(
+        8 => wire__crate__api__ApplicationFacade_suggest_evaluation_defaults_impl(
             port,
             ptr,
             rust_vec_len,
@@ -2012,15 +2013,17 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::roster::StudentSummaryDto>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::evaluation_form::SuggestTestTypeOutcomeDto {
+impl flutter_rust_bridge::IntoDart
+    for crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto
+{
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
-            crate::api::evaluation_form::SuggestTestTypeOutcomeDto::Success { test_type } => {
-                [0.into_dart(), test_type.into_into_dart().into_dart()].into_dart()
-            }
-            crate::api::evaluation_form::SuggestTestTypeOutcomeDto::Failure { report } => {
-                [1.into_dart(), report.into_into_dart().into_dart()].into_dart()
-            }
+            crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto::Success {
+                test_type,
+            } => [0.into_dart(), test_type.into_into_dart().into_dart()].into_dart(),
+            crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto::Failure {
+                report,
+            } => [1.into_dart(), report.into_into_dart().into_dart()].into_dart(),
             _ => {
                 unimplemented!("");
             }
@@ -2028,13 +2031,15 @@ impl flutter_rust_bridge::IntoDart for crate::api::evaluation_form::SuggestTestT
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::evaluation_form::SuggestTestTypeOutcomeDto
+    for crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::evaluation_form::SuggestTestTypeOutcomeDto>
-    for crate::api::evaluation_form::SuggestTestTypeOutcomeDto
+impl
+    flutter_rust_bridge::IntoIntoDart<
+        crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto,
+    > for crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto
 {
-    fn into_into_dart(self) -> crate::api::evaluation_form::SuggestTestTypeOutcomeDto {
+    fn into_into_dart(self) -> crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto {
         self
     }
 }
@@ -2680,17 +2685,21 @@ impl SseEncode for crate::api::roster::StudentSummaryDto {
     }
 }
 
-impl SseEncode for crate::api::evaluation_form::SuggestTestTypeOutcomeDto {
+impl SseEncode for crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         match self {
-            crate::api::evaluation_form::SuggestTestTypeOutcomeDto::Success { test_type } => {
+            crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto::Success {
+                test_type,
+            } => {
                 <i32>::sse_encode(0, serializer);
                 <Option<crate::api::evaluation_form::TestTypeDto>>::sse_encode(
                     test_type, serializer,
                 );
             }
-            crate::api::evaluation_form::SuggestTestTypeOutcomeDto::Failure { report } => {
+            crate::api::evaluation_form::SuggestEvaluationDefaultsOutcomeDto::Failure {
+                report,
+            } => {
                 <i32>::sse_encode(1, serializer);
                 <crate::api::error_report::ErrorReportDto>::sse_encode(report, serializer);
             }

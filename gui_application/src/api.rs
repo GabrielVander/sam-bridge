@@ -10,7 +10,7 @@ use student::domain::entities::StudentId;
 use crate::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
 use crate::api::error_report::ErrorReportDto;
 use crate::api::evaluation_form::{
-    EvaluationDto, GenerateEvaluationFormOutcomeDto, SuggestTestTypeOutcomeDto,
+    EvaluationDto, GenerateEvaluationFormOutcomeDto, SuggestEvaluationDefaultsOutcomeDto,
 };
 use crate::api::lessons::DateDto;
 use crate::api::lessons::RetrieveStudentLessonsOutcomeDto;
@@ -79,9 +79,12 @@ impl ApplicationFacade {
     }
 
     #[must_use]
-    pub fn suggest_test_type(&self, student_id: String) -> SuggestTestTypeOutcomeDto {
+    pub fn suggest_evaluation_defaults(
+        &self,
+        student_id: String,
+    ) -> SuggestEvaluationDefaultsOutcomeDto {
         self.use_cases
-            .suggest_test_type
+            .suggest_evaluation_defaults
             .execute(&StudentId::new(student_id))
             .into()
     }

@@ -48,7 +48,7 @@ abstract class ApplicationFacade implements RustOpaqueInterface {
     required String studentId,
   });
 
-  Future<SuggestTestTypeOutcomeDto> suggestTestType({
+  Future<SuggestEvaluationDefaultsOutcomeDto> suggestEvaluationDefaults({
     required String studentId,
   });
 }

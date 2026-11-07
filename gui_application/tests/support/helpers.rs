@@ -22,7 +22,8 @@ use student::application::gateways::{
 };
 use student::application::use_cases::{
     AssessStudentProgressUseCase, GenerateEvaluationFormUseCase,
-    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase, SuggestTestTypeUseCase,
+    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase,
+    SuggestEvaluationDefaultsUseCase,
 };
 use student::domain::entities::{
     EvaluationFormDetails, EvaluationFormDocument, MusicianProfile, Student, StudentId,
@@ -171,7 +172,7 @@ impl FakeSam {
                     rendered: self.rendered,
                 }),
             ),
-            suggest_test_type: SuggestTestTypeUseCase::new(students),
+            suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase::new(students),
         })
     }
 }

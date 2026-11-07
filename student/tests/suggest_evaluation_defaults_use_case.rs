@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use pretty_assertions::assert_eq;
 use student::application::gateways::{FailureKind, StudentGateway, StudentGatewayError};
-use student::application::use_cases::{EvaluationFormError, SuggestTestTypeUseCase};
+use student::application::use_cases::{EvaluationFormError, SuggestEvaluationDefaultsUseCase};
 use student::domain::entities::{
     Instrument, Location, MusicianLevel, OrganistLevel, Student, StudentId, StudentPosition,
     TestType,
@@ -27,8 +27,9 @@ fn positions_with_no_next_test_on_the_form_suggest_nothing() {
 
 #[test]
 fn a_student_missing_from_the_records_is_not_found() {
-    let result = SuggestTestTypeUseCase::new(Arc::new(FakeStudentGateway { result: Ok(vec![]) }))
-        .execute(&StudentId::new("1".to_owned()));
+    let result =
+        SuggestEvaluationDefaultsUseCase::new(Arc::new(FakeStudentGateway { result: Ok(vec![]) }))
+            .execute(&StudentId::new("1".to_owned()));
 
     assert_eq!(result, Err(EvaluationFormError::StudentNotFound));
 }
@@ -40,7 +41,7 @@ fn a_failure_to_retrieve_students_is_propagated() {
         details: "offline".to_owned(),
     };
 
-    let result = SuggestTestTypeUseCase::new(Arc::new(FakeStudentGateway {
+    let result = SuggestEvaluationDefaultsUseCase::new(Arc::new(FakeStudentGateway {
         result: Err(error.clone()),
     }))
     .execute(&StudentId::new("1".to_owned()));
@@ -67,7 +68,7 @@ fn a_musician_is_suggested_the_test_after_their_level() {
 }
 
 fn suggestion_for(position: StudentPosition) -> Result<Option<TestType>, EvaluationFormError> {
-    SuggestTestTypeUseCase::new(Arc::new(FakeStudentGateway {
+    SuggestEvaluationDefaultsUseCase::new(Arc::new(FakeStudentGateway {
         result: Ok(vec![Student {
             id: StudentId::new("1".to_owned()),
             name: "Ana".to_owned(),

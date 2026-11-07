@@ -20,7 +20,8 @@ use student::application::gateways::{
 };
 use student::application::use_cases::{
     AssessStudentProgressUseCase, GenerateEvaluationFormUseCase,
-    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase, SuggestTestTypeUseCase,
+    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase,
+    SuggestEvaluationDefaultsUseCase,
 };
 
 use crate::api::ApplicationFacade;
@@ -44,7 +45,7 @@ pub struct UseCases {
     pub retrieve_student_lessons: RetrieveStudentLessonsUseCase,
     pub assess_student_progress: AssessStudentProgressUseCase,
     pub generate_evaluation_form: GenerateEvaluationFormUseCase,
-    pub suggest_test_type: SuggestTestTypeUseCase,
+    pub suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase,
 }
 
 pub struct Config {
@@ -149,7 +150,7 @@ pub fn build_application_with(
             sam_student_gateway.clone(),
             Arc::new(EvaluationFormGatewayPdfImpl::bundled()),
         ),
-        suggest_test_type: SuggestTestTypeUseCase::new(sam_student_gateway),
+        suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase::new(sam_student_gateway),
     }))
 }
 

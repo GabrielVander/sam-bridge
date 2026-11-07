@@ -9,11 +9,11 @@ use crate::roster::domain::entities::{Student, StudentPosition};
 use crate::shared::domain::entities::{MusicianLevel, StudentId};
 
 #[derive(Clone)]
-pub struct SuggestTestTypeUseCase {
+pub struct SuggestEvaluationDefaultsUseCase {
     student_gateway: Arc<dyn StudentGateway>,
 }
 
-impl SuggestTestTypeUseCase {
+impl SuggestEvaluationDefaultsUseCase {
     pub fn new(student_gateway: Arc<dyn StudentGateway>) -> Self {
         Self { student_gateway }
     }

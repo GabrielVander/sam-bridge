@@ -6,7 +6,7 @@ use crate::api::error_report::ErrorReportDto;
 use crate::api::lessons::DateDto;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum SuggestTestTypeOutcomeDto {
+pub enum SuggestEvaluationDefaultsOutcomeDto {
     Success { test_type: Option<TestTypeDto> },
     Failure { report: ErrorReportDto },
 }
@@ -56,7 +56,7 @@ impl From<Result<EvaluationFormDocument, EvaluationFormError>>
     }
 }
 
-impl From<Result<Option<TestType>, EvaluationFormError>> for SuggestTestTypeOutcomeDto {
+impl From<Result<Option<TestType>, EvaluationFormError>> for SuggestEvaluationDefaultsOutcomeDto {
     fn from(result: Result<Option<TestType>, EvaluationFormError>) -> Self {
         match result {
             Ok(test_type) => Self::Success {

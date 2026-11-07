@@ -573,7 +573,7 @@ as ErrorReportDto,
 }
 
 /// @nodoc
-mixin _$SuggestTestTypeOutcomeDto {
+mixin _$SuggestEvaluationDefaultsOutcomeDto {
 
 
 
@@ -581,7 +581,7 @@ mixin _$SuggestTestTypeOutcomeDto {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SuggestTestTypeOutcomeDto);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SuggestEvaluationDefaultsOutcomeDto);
 }
 
 
@@ -590,20 +590,20 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-    return 'SuggestTestTypeOutcomeDto()';
+    return 'SuggestEvaluationDefaultsOutcomeDto()';
 }
 
 
 }
 
 /// @nodoc
-class $SuggestTestTypeOutcomeDtoCopyWith<$Res>  {
-$SuggestTestTypeOutcomeDtoCopyWith(SuggestTestTypeOutcomeDto _, $Res Function(SuggestTestTypeOutcomeDto) __);
+class $SuggestEvaluationDefaultsOutcomeDtoCopyWith<$Res>  {
+$SuggestEvaluationDefaultsOutcomeDtoCopyWith(SuggestEvaluationDefaultsOutcomeDto _, $Res Function(SuggestEvaluationDefaultsOutcomeDto) __);
 }
 
 
-/// Adds pattern-matching-related methods to [SuggestTestTypeOutcomeDto].
-extension SuggestTestTypeOutcomeDtoPatterns on SuggestTestTypeOutcomeDto {
+/// Adds pattern-matching-related methods to [SuggestEvaluationDefaultsOutcomeDto].
+extension SuggestEvaluationDefaultsOutcomeDtoPatterns on SuggestEvaluationDefaultsOutcomeDto {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -616,11 +616,11 @@ extension SuggestTestTypeOutcomeDtoPatterns on SuggestTestTypeOutcomeDto {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SuggestTestTypeOutcomeDto_Success value)?  success,TResult Function( SuggestTestTypeOutcomeDto_Failure value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SuggestEvaluationDefaultsOutcomeDto_Success value)?  success,TResult Function( SuggestEvaluationDefaultsOutcomeDto_Failure value)?  failure,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case SuggestTestTypeOutcomeDto_Success() when success != null:
-return success(_that);case SuggestTestTypeOutcomeDto_Failure() when failure != null:
+case SuggestEvaluationDefaultsOutcomeDto_Success() when success != null:
+return success(_that);case SuggestEvaluationDefaultsOutcomeDto_Failure() when failure != null:
 return failure(_that);case _:
   return orElse();
 
@@ -639,11 +639,11 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SuggestTestTypeOutcomeDto_Success value)  success,required TResult Function( SuggestTestTypeOutcomeDto_Failure value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SuggestEvaluationDefaultsOutcomeDto_Success value)  success,required TResult Function( SuggestEvaluationDefaultsOutcomeDto_Failure value)  failure,}){
 final _that = this;
 switch (_that) {
-case SuggestTestTypeOutcomeDto_Success():
-return success(_that);case SuggestTestTypeOutcomeDto_Failure():
+case SuggestEvaluationDefaultsOutcomeDto_Success():
+return success(_that);case SuggestEvaluationDefaultsOutcomeDto_Failure():
 return failure(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -658,11 +658,11 @@ return failure(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SuggestTestTypeOutcomeDto_Success value)?  success,TResult? Function( SuggestTestTypeOutcomeDto_Failure value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SuggestEvaluationDefaultsOutcomeDto_Success value)?  success,TResult? Function( SuggestEvaluationDefaultsOutcomeDto_Failure value)?  failure,}){
 final _that = this;
 switch (_that) {
-case SuggestTestTypeOutcomeDto_Success() when success != null:
-return success(_that);case SuggestTestTypeOutcomeDto_Failure() when failure != null:
+case SuggestEvaluationDefaultsOutcomeDto_Success() when success != null:
+return success(_that);case SuggestEvaluationDefaultsOutcomeDto_Failure() when failure != null:
 return failure(_that);case _:
   return null;
 
@@ -682,8 +682,8 @@ return failure(_that);case _:
 
 @optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( TestTypeDto? testType)?  success,TResult Function( ErrorReportDto report)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case SuggestTestTypeOutcomeDto_Success() when success != null:
-return success(_that.testType);case SuggestTestTypeOutcomeDto_Failure() when failure != null:
+case SuggestEvaluationDefaultsOutcomeDto_Success() when success != null:
+return success(_that.testType);case SuggestEvaluationDefaultsOutcomeDto_Failure() when failure != null:
 return failure(_that.report);case _:
   return orElse();
 
@@ -704,8 +704,8 @@ return failure(_that.report);case _:
 
 @optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( TestTypeDto? testType)  success,required TResult Function( ErrorReportDto report)  failure,}) {final _that = this;
 switch (_that) {
-case SuggestTestTypeOutcomeDto_Success():
-return success(_that.testType);case SuggestTestTypeOutcomeDto_Failure():
+case SuggestEvaluationDefaultsOutcomeDto_Success():
+return success(_that.testType);case SuggestEvaluationDefaultsOutcomeDto_Failure():
 return failure(_that.report);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -722,8 +722,8 @@ return failure(_that.report);}
 
 @optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( TestTypeDto? testType)?  success,TResult? Function( ErrorReportDto report)?  failure,}) {final _that = this;
 switch (_that) {
-case SuggestTestTypeOutcomeDto_Success() when success != null:
-return success(_that.testType);case SuggestTestTypeOutcomeDto_Failure() when failure != null:
+case SuggestEvaluationDefaultsOutcomeDto_Success() when success != null:
+return success(_that.testType);case SuggestEvaluationDefaultsOutcomeDto_Failure() when failure != null:
 return failure(_that.report);case _:
   return null;
 
@@ -735,23 +735,23 @@ return failure(_that.report);case _:
 /// @nodoc
 
 
-class SuggestTestTypeOutcomeDto_Success extends SuggestTestTypeOutcomeDto {
-  const SuggestTestTypeOutcomeDto_Success({this.testType}): super._();
+class SuggestEvaluationDefaultsOutcomeDto_Success extends SuggestEvaluationDefaultsOutcomeDto {
+  const SuggestEvaluationDefaultsOutcomeDto_Success({this.testType}): super._();
   
 
  final  TestTypeDto? testType;
 
-/// Create a copy of SuggestTestTypeOutcomeDto
+/// Create a copy of SuggestEvaluationDefaultsOutcomeDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$SuggestTestTypeOutcomeDto_SuccessCopyWith<SuggestTestTypeOutcomeDto_Success> get copyWith => _$SuggestTestTypeOutcomeDto_SuccessCopyWithImpl<SuggestTestTypeOutcomeDto_Success>(this, _$identity);
+$SuggestEvaluationDefaultsOutcomeDto_SuccessCopyWith<SuggestEvaluationDefaultsOutcomeDto_Success> get copyWith => _$SuggestEvaluationDefaultsOutcomeDto_SuccessCopyWithImpl<SuggestEvaluationDefaultsOutcomeDto_Success>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SuggestTestTypeOutcomeDto_Success&&(identical(other.testType, testType) || other.testType == testType));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SuggestEvaluationDefaultsOutcomeDto_Success&&(identical(other.testType, testType) || other.testType == testType));
 }
 
 
@@ -762,15 +762,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'SuggestTestTypeOutcomeDto.success(testType: $testType)';
+    return 'SuggestEvaluationDefaultsOutcomeDto.success(testType: $testType)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $SuggestTestTypeOutcomeDto_SuccessCopyWith<$Res> implements $SuggestTestTypeOutcomeDtoCopyWith<$Res> {
-  factory $SuggestTestTypeOutcomeDto_SuccessCopyWith(SuggestTestTypeOutcomeDto_Success value, $Res Function(SuggestTestTypeOutcomeDto_Success) _then) = _$SuggestTestTypeOutcomeDto_SuccessCopyWithImpl;
+abstract mixin class $SuggestEvaluationDefaultsOutcomeDto_SuccessCopyWith<$Res> implements $SuggestEvaluationDefaultsOutcomeDtoCopyWith<$Res> {
+  factory $SuggestEvaluationDefaultsOutcomeDto_SuccessCopyWith(SuggestEvaluationDefaultsOutcomeDto_Success value, $Res Function(SuggestEvaluationDefaultsOutcomeDto_Success) _then) = _$SuggestEvaluationDefaultsOutcomeDto_SuccessCopyWithImpl;
 @useResult
 $Res call({
  TestTypeDto? testType
@@ -781,17 +781,17 @@ $Res call({
 
 }
 /// @nodoc
-class _$SuggestTestTypeOutcomeDto_SuccessCopyWithImpl<$Res>
-    implements $SuggestTestTypeOutcomeDto_SuccessCopyWith<$Res> {
-  _$SuggestTestTypeOutcomeDto_SuccessCopyWithImpl(this._self, this._then);
+class _$SuggestEvaluationDefaultsOutcomeDto_SuccessCopyWithImpl<$Res>
+    implements $SuggestEvaluationDefaultsOutcomeDto_SuccessCopyWith<$Res> {
+  _$SuggestEvaluationDefaultsOutcomeDto_SuccessCopyWithImpl(this._self, this._then);
 
-  final SuggestTestTypeOutcomeDto_Success _self;
-  final $Res Function(SuggestTestTypeOutcomeDto_Success) _then;
+  final SuggestEvaluationDefaultsOutcomeDto_Success _self;
+  final $Res Function(SuggestEvaluationDefaultsOutcomeDto_Success) _then;
 
-/// Create a copy of SuggestTestTypeOutcomeDto
+/// Create a copy of SuggestEvaluationDefaultsOutcomeDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? testType = freezed,}) {
-  return _then(SuggestTestTypeOutcomeDto_Success(
+  return _then(SuggestEvaluationDefaultsOutcomeDto_Success(
 testType: freezed == testType ? _self.testType : testType // ignore: cast_nullable_to_non_nullable
 as TestTypeDto?,
   ));
@@ -803,23 +803,23 @@ as TestTypeDto?,
 /// @nodoc
 
 
-class SuggestTestTypeOutcomeDto_Failure extends SuggestTestTypeOutcomeDto {
-  const SuggestTestTypeOutcomeDto_Failure({required this.report}): super._();
+class SuggestEvaluationDefaultsOutcomeDto_Failure extends SuggestEvaluationDefaultsOutcomeDto {
+  const SuggestEvaluationDefaultsOutcomeDto_Failure({required this.report}): super._();
   
 
  final  ErrorReportDto report;
 
-/// Create a copy of SuggestTestTypeOutcomeDto
+/// Create a copy of SuggestEvaluationDefaultsOutcomeDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$SuggestTestTypeOutcomeDto_FailureCopyWith<SuggestTestTypeOutcomeDto_Failure> get copyWith => _$SuggestTestTypeOutcomeDto_FailureCopyWithImpl<SuggestTestTypeOutcomeDto_Failure>(this, _$identity);
+$SuggestEvaluationDefaultsOutcomeDto_FailureCopyWith<SuggestEvaluationDefaultsOutcomeDto_Failure> get copyWith => _$SuggestEvaluationDefaultsOutcomeDto_FailureCopyWithImpl<SuggestEvaluationDefaultsOutcomeDto_Failure>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SuggestTestTypeOutcomeDto_Failure&&(identical(other.report, report) || other.report == report));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SuggestEvaluationDefaultsOutcomeDto_Failure&&(identical(other.report, report) || other.report == report));
 }
 
 
@@ -830,15 +830,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'SuggestTestTypeOutcomeDto.failure(report: $report)';
+    return 'SuggestEvaluationDefaultsOutcomeDto.failure(report: $report)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $SuggestTestTypeOutcomeDto_FailureCopyWith<$Res> implements $SuggestTestTypeOutcomeDtoCopyWith<$Res> {
-  factory $SuggestTestTypeOutcomeDto_FailureCopyWith(SuggestTestTypeOutcomeDto_Failure value, $Res Function(SuggestTestTypeOutcomeDto_Failure) _then) = _$SuggestTestTypeOutcomeDto_FailureCopyWithImpl;
+abstract mixin class $SuggestEvaluationDefaultsOutcomeDto_FailureCopyWith<$Res> implements $SuggestEvaluationDefaultsOutcomeDtoCopyWith<$Res> {
+  factory $SuggestEvaluationDefaultsOutcomeDto_FailureCopyWith(SuggestEvaluationDefaultsOutcomeDto_Failure value, $Res Function(SuggestEvaluationDefaultsOutcomeDto_Failure) _then) = _$SuggestEvaluationDefaultsOutcomeDto_FailureCopyWithImpl;
 @useResult
 $Res call({
  ErrorReportDto report
@@ -849,17 +849,17 @@ $Res call({
 
 }
 /// @nodoc
-class _$SuggestTestTypeOutcomeDto_FailureCopyWithImpl<$Res>
-    implements $SuggestTestTypeOutcomeDto_FailureCopyWith<$Res> {
-  _$SuggestTestTypeOutcomeDto_FailureCopyWithImpl(this._self, this._then);
+class _$SuggestEvaluationDefaultsOutcomeDto_FailureCopyWithImpl<$Res>
+    implements $SuggestEvaluationDefaultsOutcomeDto_FailureCopyWith<$Res> {
+  _$SuggestEvaluationDefaultsOutcomeDto_FailureCopyWithImpl(this._self, this._then);
 
-  final SuggestTestTypeOutcomeDto_Failure _self;
-  final $Res Function(SuggestTestTypeOutcomeDto_Failure) _then;
+  final SuggestEvaluationDefaultsOutcomeDto_Failure _self;
+  final $Res Function(SuggestEvaluationDefaultsOutcomeDto_Failure) _then;
 
-/// Create a copy of SuggestTestTypeOutcomeDto
+/// Create a copy of SuggestEvaluationDefaultsOutcomeDto
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? report = null,}) {
-  return _then(SuggestTestTypeOutcomeDto_Failure(
+  return _then(SuggestEvaluationDefaultsOutcomeDto_Failure(
 report: null == report ? _self.report : report // ignore: cast_nullable_to_non_nullable
 as ErrorReportDto,
   ));

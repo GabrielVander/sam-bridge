@@ -73,7 +73,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.14.0-beta.2';
 
   @override
-  int get rustContentHash => 884802777;
+  int get rustContentHash => -388579530;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -124,7 +124,8 @@ abstract class RustLibApi extends BaseApi {
     required String studentId,
   });
 
-  Future<SuggestTestTypeOutcomeDto> crateApiApplicationFacadeSuggestTestType({
+  Future<SuggestEvaluationDefaultsOutcomeDto>
+  crateApiApplicationFacadeSuggestEvaluationDefaults({
     required ApplicationFacade that,
     required String studentId,
   });
@@ -425,7 +426,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<SuggestTestTypeOutcomeDto> crateApiApplicationFacadeSuggestTestType({
+  Future<SuggestEvaluationDefaultsOutcomeDto>
+  crateApiApplicationFacadeSuggestEvaluationDefaults({
     required ApplicationFacade that,
     required String studentId,
   }) {
@@ -446,19 +448,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_suggest_test_type_outcome_dto,
+          decodeSuccessData: sse_decode_suggest_evaluation_defaults_outcome_dto,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiApplicationFacadeSuggestTestTypeConstMeta,
+        constMeta: kCrateApiApplicationFacadeSuggestEvaluationDefaultsConstMeta,
         argValues: [that, studentId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiApplicationFacadeSuggestTestTypeConstMeta =>
+  TaskConstMeta
+  get kCrateApiApplicationFacadeSuggestEvaluationDefaultsConstMeta =>
       const TaskConstMeta(
-        debugName: "ApplicationFacade_suggest_test_type",
+        debugName: "ApplicationFacade_suggest_evaluation_defaults",
         argNames: ["that", "studentId"],
       );
 
@@ -1080,18 +1083,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  SuggestTestTypeOutcomeDto dco_decode_suggest_test_type_outcome_dto(
-    dynamic raw,
-  ) {
+  SuggestEvaluationDefaultsOutcomeDto
+  dco_decode_suggest_evaluation_defaults_outcome_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = dcoDecodeList(raw);
     switch (dcoDecodePrimitiveInt(arr[0])) {
       case 0:
-        return SuggestTestTypeOutcomeDto_Success(
+        return SuggestEvaluationDefaultsOutcomeDto_Success(
           testType: dco_decode_opt_box_autoadd_test_type_dto(arr[1]),
         );
       case 1:
-        return SuggestTestTypeOutcomeDto_Failure(
+        return SuggestEvaluationDefaultsOutcomeDto_Failure(
           report: dco_decode_box_autoadd_error_report_dto(arr[1]),
         );
       default:
@@ -1822,7 +1824,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  SuggestTestTypeOutcomeDto sse_decode_suggest_test_type_outcome_dto(
+  SuggestEvaluationDefaultsOutcomeDto
+  sse_decode_suggest_evaluation_defaults_outcome_dto(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -1833,10 +1836,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         var var_testType = sse_decode_opt_box_autoadd_test_type_dto(
           deserializer,
         );
-        return SuggestTestTypeOutcomeDto_Success(testType: var_testType);
+        return SuggestEvaluationDefaultsOutcomeDto_Success(
+          testType: var_testType,
+        );
       case 1:
         var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
-        return SuggestTestTypeOutcomeDto_Failure(report: var_report);
+        return SuggestEvaluationDefaultsOutcomeDto_Failure(report: var_report);
       default:
         throw UnimplementedError('');
     }
@@ -2513,16 +2518,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_suggest_test_type_outcome_dto(
-    SuggestTestTypeOutcomeDto self,
+  void sse_encode_suggest_evaluation_defaults_outcome_dto(
+    SuggestEvaluationDefaultsOutcomeDto self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     switch (self) {
-      case SuggestTestTypeOutcomeDto_Success(testType: final testType):
+      case SuggestEvaluationDefaultsOutcomeDto_Success(
+        testType: final testType,
+      ):
         sse_encode_i_32(0, serializer);
         sse_encode_opt_box_autoadd_test_type_dto(testType, serializer);
-      case SuggestTestTypeOutcomeDto_Failure(report: final report):
+      case SuggestEvaluationDefaultsOutcomeDto_Failure(report: final report):
         sse_encode_i_32(1, serializer);
         sse_encode_box_autoadd_error_report_dto(report, serializer);
     }
@@ -2625,9 +2632,9 @@ class ApplicationFacadeImpl extends RustOpaque implements ApplicationFacade {
     studentId: studentId,
   );
 
-  Future<SuggestTestTypeOutcomeDto> suggestTestType({
+  Future<SuggestEvaluationDefaultsOutcomeDto> suggestEvaluationDefaults({
     required String studentId,
-  }) => RustLib.instance.api.crateApiApplicationFacadeSuggestTestType(
+  }) => RustLib.instance.api.crateApiApplicationFacadeSuggestEvaluationDefaults(
     that: this,
     studentId: studentId,
   );

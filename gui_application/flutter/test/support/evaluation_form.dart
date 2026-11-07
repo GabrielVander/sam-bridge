@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_application/evaluation_form/evaluation_form_presenter.dart';
 import 'package:flutter_application/evaluation_form/ports/generate_evaluation_form_use_case.dart';
 import 'package:flutter_application/evaluation_form/ports/save_file.dart';
-import 'package:flutter_application/evaluation_form/ports/suggest_test_type_use_case.dart';
+import 'package:flutter_application/evaluation_form/ports/suggest_evaluation_defaults_use_case.dart';
 import 'package:flutter_application/rust/api/error_report.dart';
 import 'package:flutter_application/rust/api/evaluation_form.dart';
 
@@ -38,22 +38,22 @@ GenerateEvaluationFormOutcomeDto formGenerated({
 GenerateEvaluationFormOutcomeDto formFailed(ErrorReportDto report) =>
     GenerateEvaluationFormOutcomeDto.failure(report: report);
 
-SuggestTestTypeOutcomeDto testTypeSuggested(TestTypeDto? testType) =>
-    SuggestTestTypeOutcomeDto.success(testType: testType);
+SuggestEvaluationDefaultsOutcomeDto testTypeSuggested(TestTypeDto? testType) =>
+    SuggestEvaluationDefaultsOutcomeDto.success(testType: testType);
 
-SuggestTestTypeOutcomeDto suggestionFailed(ErrorReportDto report) =>
-    SuggestTestTypeOutcomeDto.failure(report: report);
+SuggestEvaluationDefaultsOutcomeDto suggestionFailed(ErrorReportDto report) =>
+    SuggestEvaluationDefaultsOutcomeDto.failure(report: report);
 
 Pending<GenerateEvaluationFormOutcomeDto> pendingForm() => Pending();
 
-Pending<SuggestTestTypeOutcomeDto> pendingSuggestion() => Pending();
+Pending<SuggestEvaluationDefaultsOutcomeDto> pendingSuggestion() => Pending();
 
 EvaluationFormPresenter fakeEvaluationFormPresenter({
-  SuggestTestTypeUseCase? suggest,
+  SuggestEvaluationDefaultsUseCase? suggest,
   GenerateEvaluationFormUseCase? generate,
   SaveFile? save,
 }) => EvaluationFormPresenter(
-  suggestTestType:
+  suggestEvaluationDefaults:
       suggest ??
       ({required studentId}) async =>
           testTypeSuggested(TestTypes.officialService),

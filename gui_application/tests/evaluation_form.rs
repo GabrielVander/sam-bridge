@@ -3,7 +3,8 @@ use std::sync::Arc;
 use chrono::NaiveDate;
 use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
 use gui_application::api::evaluation_form::{
-    EvaluationDto, GenerateEvaluationFormOutcomeDto, SuggestTestTypeOutcomeDto, TestTypeDto,
+    EvaluationDto, GenerateEvaluationFormOutcomeDto, SuggestEvaluationDefaultsOutcomeDto,
+    TestTypeDto,
 };
 use gui_application::api::lessons::DateDto;
 use pretty_assertions::assert_eq;
@@ -212,9 +213,12 @@ fn every_suggested_test_type_crosses_the_bridge() {
                 ..student("1")
             }]))
             .build()
-            .suggest_test_type("1".to_owned());
+            .suggest_evaluation_defaults("1".to_owned());
 
-        assert_eq!(result, SuggestTestTypeOutcomeDto::Success { test_type });
+        assert_eq!(
+            result,
+            SuggestEvaluationDefaultsOutcomeDto::Success { test_type }
+        );
     }
 }
 
@@ -235,11 +239,13 @@ fn every_test_type_maps_to_its_bridge_type() {
 
 #[test]
 fn a_failure_to_suggest_is_reported() {
-    let result = FakeSam::default().build().suggest_test_type("1".to_owned());
+    let result = FakeSam::default()
+        .build()
+        .suggest_evaluation_defaults("1".to_owned());
 
     assert_eq!(
         result,
-        SuggestTestTypeOutcomeDto::Failure {
+        SuggestEvaluationDefaultsOutcomeDto::Failure {
             report: ErrorReportDto {
                 kind: ErrorKindDto::UnexpectedResponse,
                 details: "The student is not among the available records".to_owned(),
