@@ -208,6 +208,8 @@ fn unknown_fields_and_extra_columns_are_ignored() {
             position: StudentPosition::Unknown("R".to_owned()),
             location: Location {
                 description: "L".to_owned(),
+                congregation: "L".to_owned(),
+                municipality: String::new(),
             },
         }]))
     );
@@ -223,6 +225,8 @@ fn missing_trailing_columns_are_read_as_empty() {
             position: StudentPosition::Unknown(String::new()),
             location: Location {
                 description: String::new(),
+                congregation: String::new(),
+                municipality: String::new(),
             },
         }]))
     );
@@ -440,6 +444,31 @@ fn a_location_without_markup_is_unchanged() {
         "SOME PLAIN LOCATION"
     );
     assert_eq!(student_located_at("").unwrap().location.description, "");
+}
+
+#[test]
+fn the_location_splits_into_congregation_and_municipality() {
+    let location: Location = student_located_at(LOCATION).unwrap().location;
+
+    assert_eq!(location.congregation, "JARDIM PALMARES DO SUL");
+    assert_eq!(location.municipality, "SÃO CARLOS");
+}
+
+#[test]
+fn a_hyphenated_municipality_stays_whole() {
+    let location: Location = student_located_at("CENTRO | BR-SP-SOROCABA-EMBU-GUAÇU")
+        .unwrap()
+        .location;
+
+    assert_eq!(location.municipality, "EMBU-GUAÇU");
+}
+
+#[test]
+fn a_region_too_short_to_name_a_municipality_leaves_it_blank() {
+    let location: Location = student_located_at("CENTRO | BR-SP").unwrap().location;
+
+    assert_eq!(location.congregation, "CENTRO");
+    assert_eq!(location.municipality, "");
 }
 
 fn build_gateway(mock_server: &MockServer) -> Result<StudentGatewaySamImpl, reqwest::Error> {

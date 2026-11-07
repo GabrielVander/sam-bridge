@@ -219,6 +219,8 @@ fn student(position: StudentPosition) -> Student {
         position,
         location: Location {
             description: "Somewhere".to_owned(),
+            congregation: "Somewhere".to_owned(),
+            municipality: String::new(),
         },
     }
 }

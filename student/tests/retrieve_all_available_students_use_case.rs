@@ -69,6 +69,8 @@ fn propagates_gateway_errors_with_their_kind_and_details() {
 fn location_described_as(description: &str) -> Location {
     Location {
         description: description.to_owned(),
+        congregation: description.to_owned(),
+        municipality: String::new(),
     }
 }
 
