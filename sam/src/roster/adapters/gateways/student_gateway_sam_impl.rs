@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use student::{
     application::gateways::{StudentGateway, StudentGatewayError},
-    domain::entities::{OrganistLevel, Student, StudentId, StudentPosition},
+    domain::entities::{Location, OrganistLevel, Student, StudentId, StudentPosition},
 };
 
 use crate::client::{SamClient, SamStudent};
@@ -38,7 +38,9 @@ impl From<SamStudent> for Student {
             &sam_student.level,
             &sam_student.instrument,
         );
-        let location: String = clean_location(&sam_student.location);
+        let location: Location = Location {
+            description: clean_location(&sam_student.location),
+        };
 
         Self {
             id: StudentId::new(sam_student.id),

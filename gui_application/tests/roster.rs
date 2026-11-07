@@ -5,7 +5,7 @@ use gui_application::api::roster::{
 use pretty_assertions::assert_eq;
 use student::application::gateways::{FailureKind, StudentGatewayError};
 use student::domain::entities::{
-    Instrument, MusicianLevel, OrganistLevel, Student, StudentId, StudentPosition,
+    Instrument, Location, MusicianLevel, OrganistLevel, Student, StudentId, StudentPosition,
 };
 
 #[path = "support/helpers.rs"]
@@ -217,7 +217,9 @@ fn student(position: StudentPosition) -> Student {
         id: StudentId::new("1".to_owned()),
         name: "Someone".to_owned(),
         position,
-        location: "Somewhere".to_owned(),
+        location: Location {
+            description: "Somewhere".to_owned(),
+        },
     }
 }
 

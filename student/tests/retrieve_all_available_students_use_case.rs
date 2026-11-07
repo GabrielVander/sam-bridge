@@ -5,7 +5,9 @@ use student::{
         gateways::{FailureKind, StudentGateway, StudentGatewayError},
         use_cases::RetrieveAllAvailableStudentsUseCase,
     },
-    domain::entities::{Instrument, MusicianLevel, OrganistLevel, Student, StudentPosition},
+    domain::entities::{
+        Instrument, Location, MusicianLevel, OrganistLevel, Student, StudentPosition,
+    },
 };
 
 use pretty_assertions::assert_eq;
@@ -20,13 +22,13 @@ fn returns_every_available_student() {
                 level: MusicianLevel::Candidate,
                 instrument: Some(Instrument::Violin),
             },
-            location: "Location A".to_string(),
+            location: location_described_as("Location A"),
         },
         Student {
             id: StudentId::new("2".to_owned()),
             name: "Student B".to_string(),
             position: StudentPosition::GemSecretary,
-            location: "Location B".to_string(),
+            location: location_described_as("Location B"),
         },
         Student {
             id: StudentId::new("3".to_owned()),
@@ -34,7 +36,7 @@ fn returns_every_available_student() {
             position: StudentPosition::Organist {
                 level: OrganistLevel::YouthServiceHalfHour,
             },
-            location: "Location A".to_string(),
+            location: location_described_as("Location A"),
         },
     ];
 
@@ -62,6 +64,12 @@ fn propagates_gateway_errors_with_their_kind_and_details() {
     let result: Result<Vec<Student>, StudentGatewayError> = use_case.execute();
 
     assert_eq!(result, Err(error));
+}
+
+fn location_described_as(description: &str) -> Location {
+    Location {
+        description: description.to_owned(),
+    }
 }
 
 struct FakeStudentGateway {

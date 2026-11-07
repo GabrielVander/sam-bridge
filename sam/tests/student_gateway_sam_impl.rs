@@ -7,7 +7,7 @@ use sam::http::SamOperations;
 use sam::roster::adapters::gateways::StudentGatewaySamImpl;
 use student::application::gateways::{FailureKind, StudentGateway, StudentGatewayError};
 use student::domain::entities::{
-    Instrument, MusicianLevel, OrganistLevel, Student, StudentId, StudentPosition,
+    Instrument, Location, MusicianLevel, OrganistLevel, Student, StudentId, StudentPosition,
 };
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -52,7 +52,7 @@ fn given_accessible_dashboard_students_should_be_retrieved_and_mapped() {
         assert_eq!(students[0].id.as_str(), "99998");
         assert_eq!(students[0].name, "PEDRO ÁLVARES CABRAL");
         assert_eq!(
-            students[0].location,
+            students[0].location.description,
             "JARDIM PALMARES DO NORTE | BR-SP-ARARAQUARA-SÃO CARLOS"
         );
         assert_eq!(
@@ -206,7 +206,9 @@ fn unknown_fields_and_extra_columns_are_ignored() {
             id: StudentId::new("1".to_owned()),
             name: "N".to_owned(),
             position: StudentPosition::Unknown("R".to_owned()),
-            location: "L".to_owned(),
+            location: Location {
+                description: "L".to_owned(),
+            },
         }]))
     );
 }
@@ -219,7 +221,9 @@ fn missing_trailing_columns_are_read_as_empty() {
             id: StudentId::new("1".to_owned()),
             name: "NAME".to_owned(),
             position: StudentPosition::Unknown(String::new()),
-            location: String::new(),
+            location: Location {
+                description: String::new(),
+            },
         }]))
     );
 }
@@ -421,7 +425,7 @@ fn positions_other_than_musician_ignore_the_instrument_column() {
 #[test]
 fn html_markup_is_stripped_from_the_location() {
     assert_eq!(
-        student_located_at(LOCATION).unwrap().location,
+        student_located_at(LOCATION).unwrap().location.description,
         "JARDIM PALMARES DO SUL | BR-SP-ARARAQUARA-SÃO CARLOS"
     );
 }
@@ -429,10 +433,13 @@ fn html_markup_is_stripped_from_the_location() {
 #[test]
 fn a_location_without_markup_is_unchanged() {
     assert_eq!(
-        student_located_at("SOME PLAIN LOCATION").unwrap().location,
+        student_located_at("SOME PLAIN LOCATION")
+            .unwrap()
+            .location
+            .description,
         "SOME PLAIN LOCATION"
     );
-    assert_eq!(student_located_at("").unwrap().location, "");
+    assert_eq!(student_located_at("").unwrap().location.description, "");
 }
 
 fn build_gateway(mock_server: &MockServer) -> Result<StudentGatewaySamImpl, reqwest::Error> {
