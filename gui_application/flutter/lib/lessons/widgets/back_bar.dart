@@ -5,8 +5,9 @@ import 'package:go_router/go_router.dart';
 
 final class BackBar extends StatelessWidget {
   final String? studentName;
+  final Widget trailing;
 
-  const BackBar({super.key, this.studentName});
+  const BackBar({super.key, this.studentName, required this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +44,9 @@ final class BackBar extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-          ],
+          ] else
+            const Spacer(),
+          trailing,
         ],
       ),
     );

@@ -113,6 +113,8 @@
   "lessonsNoMsa": "Nenhuma lição aprovada registrada.",
   "lessonsNoMethod": "Nenhuma lição de método registrada.",
   "back": "Voltar",
+  "generateEvaluationForm": "Gerar ficha de avaliação",
+  "evaluationFormSaved": "Ficha de avaliação salva",
   "studentList": "Lista de alunos",
   "progressTitle": "Progresso",
   "progressTowards": "Rumo a: {level}",

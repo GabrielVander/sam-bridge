@@ -248,6 +248,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get back => 'Back';
 
   @override
+  String get generateEvaluationForm => 'Generate evaluation form';
+
+  @override
+  String get evaluationFormSaved => 'Evaluation form saved';
+
+  @override
   String get studentList => 'Student list';
 
   @override

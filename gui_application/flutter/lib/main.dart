@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application/app.dart';
 import 'package:flutter_application/authentication/auth_presenter.dart';
 import 'package:flutter_application/errors/error_report_mapper.dart';
+import 'package:flutter_application/evaluation_form/evaluation_form_presenter.dart';
 import 'package:flutter_application/lessons/lessons_presenter.dart';
 import 'package:flutter_application/roster/students_presenter.dart';
 import 'package:flutter_application/settings/settings_presenter.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_application/rust/frb_generated.dart';
 import 'package:flutter_application/window/desktop_window.dart'
     if (dart.library.js_interop) 'package:flutter_application/window/desktop_window_web.dart';
 import 'package:flutter_application/window/window_controls.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -94,6 +96,17 @@ Future<void> _start({
     retrieveStudentLessons: application.retrieveStudentLessons,
     assessStudentProgress: application.assessStudentProgress,
   );
+  final EvaluationFormPresenter evaluationFormPresenter =
+      EvaluationFormPresenter(
+        generateEvaluationForm: application.generateEvaluationForm,
+        saveFile: ({required suggestedName, required bytes}) async =>
+            await FilePicker.saveFile(
+              fileName: suggestedName,
+              bytes: bytes,
+              mimeType: 'application/pdf',
+            ) !=
+            null,
+      );
 
   await authPresenter.restoreSession();
 
@@ -103,6 +116,7 @@ Future<void> _start({
       authPresenter: authPresenter,
       studentsPresenter: studentsPresenter,
       lessonsPresenter: lessonsPresenter,
+      evaluationFormPresenter: evaluationFormPresenter,
       settingsPresenter: settingsPresenter,
       windowControls: windowControls,
     ),

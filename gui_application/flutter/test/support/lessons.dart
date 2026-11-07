@@ -1,5 +1,6 @@
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application/evaluation_form/evaluation_form_presenter.dart';
 import 'package:flutter_application/lessons/lessons_presenter.dart';
 import 'package:flutter_application/lessons/student_screen.dart';
 import 'package:flutter_application/rust/api/error_report.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_application/rust/api/lessons.dart';
 import 'package:flutter_application/rust/api/progress.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'evaluation_form.dart';
 import 'localization.dart';
 import 'pending.dart';
 
@@ -115,28 +117,61 @@ Future<void> pumpStudent(
   WidgetTester tester, {
   List<RetrieveStudentLessonsOutcomeDto> lessons = const [],
   AssessStudentProgressOutcomeDto? progress,
+  EvaluationFormPresenter? evaluationFormPresenter,
   Locale locale = portuguese,
 }) async {
-  final remainingLessons = [...lessons];
-  final presenter = LessonsPresenter(
-    retrieveStudentLessons: ({required studentId}) async =>
-        remainingLessons.isEmpty
-        ? lessonsRetrieved()
-        : remainingLessons.removeAt(0),
-    assessStudentProgress: ({required studentId}) async =>
-        progress ?? noInstrumentAssigned(),
-  );
-
   await tester.pumpWidget(
-    BlocSignalProvider<LessonsPresenter>.value(
-      value: presenter,
-      child: localizedApp(
-        locale: locale,
-        home: const StudentScreen(studentId: '500132'),
-      ),
+    _studentApp(
+      lessons: lessons,
+      progress: progress,
+      evaluationFormPresenter: evaluationFormPresenter,
+      locale: locale,
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// The progress indicator of a form being generated never lets `pumpAndSettle` finish.
+Future<void> pumpStudentWhileGenerating(
+  WidgetTester tester,
+  EvaluationFormPresenter evaluationFormPresenter,
+) async {
+  await tester.pumpWidget(
+    _studentApp(evaluationFormPresenter: evaluationFormPresenter),
+  );
+  await tester.pump();
+  await tester.pump();
+}
+
+Widget _studentApp({
+  List<RetrieveStudentLessonsOutcomeDto> lessons = const [],
+  AssessStudentProgressOutcomeDto? progress,
+  EvaluationFormPresenter? evaluationFormPresenter,
+  Locale locale = portuguese,
+}) {
+  final remainingLessons = [...lessons];
+
+  return MultiBlocSignalProvider(
+    providers: [
+      BlocSignalProvider<LessonsPresenter>.value(
+        value: LessonsPresenter(
+          retrieveStudentLessons: ({required studentId}) async =>
+              remainingLessons.isEmpty
+              ? lessonsRetrieved()
+              : remainingLessons.removeAt(0),
+          assessStudentProgress: ({required studentId}) async =>
+              progress ?? noInstrumentAssigned(),
+        ),
+      ),
+      BlocSignalProvider<EvaluationFormPresenter>.value(
+        value: evaluationFormPresenter ?? fakeEvaluationFormPresenter(),
+      ),
+    ],
+    child: localizedApp(
+      locale: locale,
+      home: const StudentScreen(studentId: '500132'),
+    ),
+  );
 }
 
 RetrieveStudentLessonsOutcomeDto lessonsRetrieved([

@@ -1,6 +1,7 @@
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application/authentication/auth_presenter.dart';
+import 'package:flutter_application/evaluation_form/evaluation_form_presenter.dart';
 import 'package:flutter_application/l10n/app_localizations.dart';
 import 'package:flutter_application/l10n/l10n.dart';
 import 'package:flutter_application/lessons/lessons_presenter.dart';
@@ -15,6 +16,7 @@ class SamSiteApp extends StatefulWidget {
   final AuthPresenter authPresenter;
   final StudentsPresenter studentsPresenter;
   final LessonsPresenter lessonsPresenter;
+  final EvaluationFormPresenter evaluationFormPresenter;
   final SettingsPresenter settingsPresenter;
   final WindowControls? windowControls;
 
@@ -24,6 +26,7 @@ class SamSiteApp extends StatefulWidget {
     required this.authPresenter,
     required this.studentsPresenter,
     required this.lessonsPresenter,
+    required this.evaluationFormPresenter,
     required this.settingsPresenter,
     this.windowControls,
   });
@@ -49,6 +52,9 @@ class _SamSiteAppState extends State<SamSiteApp> {
         ),
         BlocSignalProvider<LessonsPresenter>.value(
           value: widget.lessonsPresenter,
+        ),
+        BlocSignalProvider<EvaluationFormPresenter>.value(
+          value: widget.evaluationFormPresenter,
         ),
         BlocSignalProvider<SettingsPresenter>.value(
           value: widget.settingsPresenter,

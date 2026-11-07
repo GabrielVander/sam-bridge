@@ -71,6 +71,8 @@
   "lessonsNoMsa": "No approved lessons recorded.",
   "lessonsNoMethod": "No method lessons recorded.",
   "back": "Back",
+  "generateEvaluationForm": "Generate evaluation form",
+  "evaluationFormSaved": "Evaluation form saved",
   "studentList": "Student list",
   "progressTitle": "Progress",
   "progressTowards": "Next: {level}",

@@ -524,6 +524,18 @@ abstract class AppLocalizations {
   /// **'Voltar'**
   String get back;
 
+  /// No description provided for @generateEvaluationForm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar ficha de avaliação'**
+  String get generateEvaluationForm;
+
+  /// No description provided for @evaluationFormSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficha de avaliação salva'**
+  String get evaluationFormSaved;
+
   /// No description provided for @studentList.
   ///
   /// In pt, this message translates to:

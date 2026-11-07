@@ -247,6 +247,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get back => 'Voltar';
 
   @override
+  String get generateEvaluationForm => 'Gerar ficha de avaliação';
+
+  @override
+  String get evaluationFormSaved => 'Ficha de avaliação salva';
+
+  @override
   String get studentList => 'Lista de alunos';
 
   @override

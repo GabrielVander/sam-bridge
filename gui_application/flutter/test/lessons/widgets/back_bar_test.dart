@@ -48,7 +48,12 @@ Future<void> pumpBackBar(WidgetTester tester, {String? studentName}) {
       ),
       GoRoute(
         path: '/student',
-        builder: (_, _) => Scaffold(body: BackBar(studentName: studentName)),
+        builder: (_, _) => Scaffold(
+          body: BackBar(
+            studentName: studentName,
+            trailing: const SizedBox.shrink(),
+          ),
+        ),
       ),
     ],
   );

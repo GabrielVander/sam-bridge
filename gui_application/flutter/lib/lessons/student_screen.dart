@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application/errors/error_message.dart';
+import 'package:flutter_application/errors/error_report.dart';
+import 'package:flutter_application/evaluation_form/evaluation_form_presenter.dart';
+import 'package:flutter_application/evaluation_form/widgets/evaluation_form_button.dart';
 import 'package:flutter_application/l10n/l10n.dart';
 import 'package:flutter_application/lessons/lessons_presenter.dart';
 import 'package:flutter_application/lessons/widgets/back_bar.dart';
@@ -28,37 +33,86 @@ final class _StudentScreenState extends State<StudentScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<LessonsPresenter>().load(widget.studentId);
+      context.read<EvaluationFormPresenter>().reset();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        children: [
-          BackBar(studentName: widget.studentName),
-          const Divider(height: 1),
-          Expanded(
-            child: BlocSignalBuilder<LessonsPresenter, LessonsState>(
-              builder: (context, state) => switch (state) {
-                LessonsLoading() => const LoadingIndicator(),
-                LessonsLoaded(:final view, :final progress) => _StudentDetail(
-                  view: view,
-                  progress: progress,
-                ),
-                LessonsFailure(:final report) => ErrorPanel(
-                  report: report,
-                  onRetry: () =>
-                      context.read<LessonsPresenter>().load(widget.studentId),
-                ),
-                _ => const SizedBox.shrink(),
-              },
+    return BlocSignalListener<EvaluationFormPresenter, EvaluationFormState>(
+      listener: (context, state) =>
+          _announceEvaluationForm(context, state, studentId: widget.studentId),
+      child: Scaffold(
+        body: Column(
+          children: [
+            BackBar(
+              studentName: widget.studentName,
+              trailing: EvaluationFormButton(studentId: widget.studentId),
             ),
-          ),
-        ],
+            const Divider(height: 1),
+            Expanded(
+              child: BlocSignalBuilder<LessonsPresenter, LessonsState>(
+                builder: (context, state) => switch (state) {
+                  LessonsLoading() => const LoadingIndicator(),
+                  LessonsLoaded(:final view, :final progress) => _StudentDetail(
+                    view: view,
+                    progress: progress,
+                  ),
+                  LessonsFailure(:final report) => ErrorPanel(
+                    report: report,
+                    onRetry: () =>
+                        context.read<LessonsPresenter>().load(widget.studentId),
+                  ),
+                  _ => const SizedBox.shrink(),
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+void _announceEvaluationForm(
+  BuildContext context,
+  EvaluationFormState state, {
+  required String studentId,
+}) {
+  switch (state) {
+    case EvaluationFormSaved():
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.evaluationFormSaved)));
+    case EvaluationFormFailed(:final report):
+      unawaited(
+        _showEvaluationFormFailure(context, report, studentId: studentId),
+      );
+    case EvaluationFormIdle() || EvaluationFormGenerating():
+      break;
+  }
+}
+
+Future<void> _showEvaluationFormFailure(
+  BuildContext context,
+  ErrorReport report, {
+  required String studentId,
+}) {
+  final EvaluationFormPresenter presenter = context
+      .read<EvaluationFormPresenter>();
+
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) => Dialog(
+      child: ErrorPanel(
+        report: report,
+        onRetry: () {
+          Navigator.of(dialogContext).pop();
+          unawaited(presenter.generate(studentId));
+        },
+      ),
+    ),
+  );
 }
 
 final class _StudentDetail extends StatelessWidget {
