@@ -12,7 +12,7 @@ final class EvaluationFormButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocSignalBuilder<EvaluationFormPresenter, EvaluationFormState>(
       builder: (context, state) => switch (state) {
-        EvaluationFormGenerating() => IconButton(
+        EvaluationFormPreparing() || EvaluationFormGenerating() => IconButton(
           tooltip: context.l10n.generateEvaluationForm,
           icon: const SizedBox.square(
             dimension: 24,
@@ -21,12 +21,13 @@ final class EvaluationFormButton extends StatelessWidget {
           onPressed: null,
         ),
         EvaluationFormIdle() ||
+        EvaluationFormChoosing() ||
         EvaluationFormSaved() ||
         EvaluationFormFailed() => IconButton(
           tooltip: context.l10n.generateEvaluationForm,
           icon: const Icon(Icons.description_outlined),
           onPressed: () =>
-              context.read<EvaluationFormPresenter>().generate(studentId),
+              context.read<EvaluationFormPresenter>().prepare(studentId),
         ),
       },
     );

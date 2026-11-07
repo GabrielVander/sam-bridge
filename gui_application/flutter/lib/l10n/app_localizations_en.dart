@@ -254,6 +254,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evaluationFormSaved => 'Evaluation form saved';
 
   @override
+  String get evaluationFormGenerate => 'Generate';
+
+  @override
+  String get evaluationFormTestDate => 'Test date';
+
+  @override
+  String get evaluationFormTestType => 'Test type';
+
+  @override
+  String get evaluationFormPracticalOnly => 'Instrumental practice only';
+
+  @override
+  String get evaluationOptionYouthService => 'Youth Meeting';
+
+  @override
+  String get evaluationOptionOfficialService => 'Official Service';
+
+  @override
+  String get evaluationOptionOfficialization => 'Officialization';
+
+  @override
+  String get evaluationOptionExchange => 'Instrument change';
+
+  @override
+  String get evaluationOptionReturning => 'Return';
+
+  @override
+  String get evaluationOptionMsaConclusion => 'MSA conclusion';
+
+  @override
   String get studentList => 'Student list';
 
   @override

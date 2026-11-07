@@ -10,8 +10,6 @@ import 'package:flutter_application/startup_failure_app.dart';
 import 'package:flutter_application/version.dart';
 import 'package:flutter_application/rust/api.dart';
 import 'package:flutter_application/rust/api/error_report.dart';
-import 'package:flutter_application/rust/api/evaluation_form.dart';
-import 'package:flutter_application/rust/api/lessons.dart';
 import 'package:flutter_application/rust/frb_generated.dart';
 import 'package:flutter_application/window/desktop_window.dart'
     if (dart.library.js_interop) 'package:flutter_application/window/desktop_window_web.dart';
@@ -100,22 +98,8 @@ Future<void> _start({
   );
   final EvaluationFormPresenter evaluationFormPresenter =
       EvaluationFormPresenter(
-        generateEvaluationForm: ({required studentId}) {
-          final DateTime today = DateTime.now();
-
-          return application.generateEvaluationForm(
-            studentId: studentId,
-            testDate: DateDto(
-              year: today.year,
-              month: today.month,
-              day: today.day,
-            ),
-            evaluation: const EvaluationDto.test(
-              testType: TestTypeDto.officialService,
-              practicalOnly: false,
-            ),
-          );
-        },
+        suggestTestType: application.suggestTestType,
+        generateEvaluationForm: application.generateEvaluationForm,
         saveFile: ({required suggestedName, required bytes}) async =>
             await FilePicker.saveFile(
               fileName: suggestedName,
@@ -123,6 +107,7 @@ Future<void> _start({
               mimeType: 'application/pdf',
             ) !=
             null,
+        today: DateTime.now,
       );
 
   await authPresenter.restoreSession();

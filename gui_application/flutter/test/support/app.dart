@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application/app.dart';
 import 'package:flutter_application/authentication/auth_presenter.dart';
-import 'package:flutter_application/evaluation_form/evaluation_form_presenter.dart';
 import 'package:flutter_application/lessons/lessons_presenter.dart';
 import 'package:flutter_application/roster/students_presenter.dart';
 import 'package:flutter_application/rust/api/authentication.dart';
@@ -54,10 +53,7 @@ Future<SamSiteApp> composeFakeApp({
     authPresenter: authPresenter,
     studentsPresenter: studentsPresenter,
     lessonsPresenter: lessonsPresenter,
-    evaluationFormPresenter: EvaluationFormPresenter(
-      generateEvaluationForm: ({required studentId}) async => formGenerated(),
-      saveFile: ({required suggestedName, required bytes}) async => true,
-    ),
+    evaluationFormPresenter: fakeEvaluationFormPresenter(),
     settingsPresenter: SettingsPresenter(
       rememberedLanguage: rememberedLanguage,
     ),

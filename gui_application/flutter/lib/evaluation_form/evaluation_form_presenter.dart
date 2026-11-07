@@ -1,55 +1,112 @@
 import 'package:bloc_signals/bloc_signals.dart';
 import 'package:flutter_application/errors/error_report.dart';
 import 'package:flutter_application/errors/error_report_mapper.dart';
+import 'package:flutter_application/evaluation_form/evaluation_form_choices.dart';
+import 'package:flutter_application/evaluation_form/evaluation_form_mapper.dart';
 import 'package:flutter_application/evaluation_form/ports/generate_evaluation_form_use_case.dart';
 import 'package:flutter_application/evaluation_form/ports/save_file.dart';
+import 'package:flutter_application/evaluation_form/ports/suggest_test_type_use_case.dart';
 import 'package:flutter_application/rust/api/evaluation_form.dart';
 
 class EvaluationFormPresenter extends CubitSignal<EvaluationFormState> {
+  final SuggestTestTypeUseCase _suggestTestType;
   final GenerateEvaluationFormUseCase _generateEvaluationForm;
   final SaveFile _saveFile;
-  int _latestGeneration = 0;
+  final DateTime Function() _today;
+  int _latestRun = 0;
 
   EvaluationFormPresenter({
+    required this._suggestTestType,
     required this._generateEvaluationForm,
     required this._saveFile,
+    required this._today,
   }) : super(initialState: const EvaluationFormIdle());
 
   void reset() {
-    _latestGeneration++;
+    _latestRun++;
     emit(const EvaluationFormIdle());
   }
 
-  Future<void> generate(String studentId) async {
-    final int thisGeneration = ++_latestGeneration;
-    void emitIfLatest(EvaluationFormState state) {
-      if (thisGeneration == _latestGeneration) emit(state);
+  /// Continues with the [choices] from the options dialog, or stops when it was
+  /// dismissed.
+  Future<void> proceed(String studentId, EvaluationFormChoices? choices) async {
+    if (choices == null) {
+      reset();
+    } else {
+      await generate(studentId, choices);
     }
+  }
 
-    emit(const EvaluationFormGenerating());
+  Future<void> prepare(String studentId) => _run(
+    progress: const EvaluationFormPreparing(),
+    retry: () => prepare(studentId),
+    work: (retry) async {
+      final outcome = await _suggestTestType(studentId: studentId);
+
+      return switch (outcome) {
+        SuggestTestTypeOutcomeDto_Success(:final testType) =>
+          EvaluationFormChoosing(
+            testDate: _today(),
+            option: testType == null
+                ? null
+                : EvaluationFormMapper.optionOf(testType),
+          ),
+        SuggestTestTypeOutcomeDto_Failure(:final report) =>
+          EvaluationFormFailed(
+            ErrorReportMapper.toViewModel(report),
+            retry: retry,
+          ),
+      };
+    },
+  );
+
+  Future<void> generate(String studentId, EvaluationFormChoices choices) =>
+      _run(
+        progress: const EvaluationFormGenerating(),
+        retry: () => generate(studentId, choices),
+        work: (retry) async {
+          final outcome = await _generateEvaluationForm(
+            studentId: studentId,
+            testDate: EvaluationFormMapper.dateOf(choices.testDate),
+            evaluation: EvaluationFormMapper.evaluationOf(choices),
+          );
+
+          return switch (outcome) {
+            GenerateEvaluationFormOutcomeDto_Success(
+              :final fileName,
+              :final pdfBytes,
+            ) =>
+              await _saveFile(suggestedName: fileName, bytes: pdfBytes)
+                  ? const EvaluationFormSaved()
+                  : const EvaluationFormIdle(),
+            GenerateEvaluationFormOutcomeDto_Failure(:final report) =>
+              EvaluationFormFailed(
+                ErrorReportMapper.toViewModel(report),
+                retry: retry,
+              ),
+          };
+        },
+      );
+
+  Future<void> _run({
+    required EvaluationFormState progress,
+    required Future<void> Function() retry,
+    required Future<EvaluationFormState> Function(Future<void> Function() retry)
+    work,
+  }) async {
+    final int thisRun = ++_latestRun;
+    emit(progress);
+
+    EvaluationFormState result;
     try {
-      final outcome = await _generateEvaluationForm(studentId: studentId);
-
-      switch (outcome) {
-        case GenerateEvaluationFormOutcomeDto_Success(
-          :final fileName,
-          :final pdfBytes,
-        ):
-          final bool saved = await _saveFile(
-            suggestedName: fileName,
-            bytes: pdfBytes,
-          );
-          emitIfLatest(
-            saved ? const EvaluationFormSaved() : const EvaluationFormIdle(),
-          );
-        case GenerateEvaluationFormOutcomeDto_Failure(:final report):
-          emitIfLatest(
-            EvaluationFormFailed(ErrorReportMapper.toViewModel(report)),
-          );
-      }
+      result = await work(retry);
     } catch (e) {
-      emitIfLatest(EvaluationFormFailed(ErrorReportMapper.fromThrown(e)));
+      result = EvaluationFormFailed(
+        ErrorReportMapper.fromThrown(e),
+        retry: retry,
+      );
     }
+    if (thisRun == _latestRun) emit(result);
   }
 }
 
@@ -59,6 +116,16 @@ sealed class EvaluationFormState {
 
 final class EvaluationFormIdle extends EvaluationFormState {
   const EvaluationFormIdle();
+}
+
+final class EvaluationFormPreparing extends EvaluationFormState {
+  const EvaluationFormPreparing();
+}
+
+final class EvaluationFormChoosing extends EvaluationFormState {
+  final DateTime testDate;
+  final EvaluationOption? option;
+  const EvaluationFormChoosing({required this.testDate, required this.option});
 }
 
 final class EvaluationFormGenerating extends EvaluationFormState {
@@ -71,5 +138,6 @@ final class EvaluationFormSaved extends EvaluationFormState {
 
 final class EvaluationFormFailed extends EvaluationFormState {
   final ErrorReport report;
-  const EvaluationFormFailed(this.report);
+  final Future<void> Function() retry;
+  const EvaluationFormFailed(this.report, {required this.retry});
 }

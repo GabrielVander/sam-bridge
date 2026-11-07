@@ -1,0 +1,72 @@
+import 'package:bloc_signals/bloc_signals.dart';
+import 'package:flutter_application/evaluation_form/evaluation_form_choices.dart';
+
+class EvaluationFormOptionsPresenter
+    extends CubitSignal<EvaluationFormOptionsView> {
+  EvaluationFormOptionsPresenter({
+    required DateTime testDate,
+    required EvaluationOption? option,
+  }) : super(
+         initialState: EvaluationFormOptionsView(
+           testDate: testDate,
+           option: option,
+           practicalOnly: false,
+         ),
+       );
+
+  void choosePracticalOnly(bool? practicalOnly) {
+    emit(
+      EvaluationFormOptionsView(
+        testDate: stateValue.testDate,
+        option: stateValue.option,
+        practicalOnly: practicalOnly ?? false,
+      ),
+    );
+  }
+
+  void chooseDate(DateTime? picked) {
+    if (picked == null) return;
+    emit(
+      EvaluationFormOptionsView(
+        testDate: picked,
+        option: stateValue.option,
+        practicalOnly: stateValue.practicalOnly,
+      ),
+    );
+  }
+
+  void chooseOption(EvaluationOption? option) {
+    emit(
+      EvaluationFormOptionsView(
+        testDate: stateValue.testDate,
+        option: option,
+        practicalOnly:
+            stateValue.practicalOnly &&
+            option != EvaluationOption.msaConclusion,
+      ),
+    );
+  }
+}
+
+final class EvaluationFormOptionsView {
+  final DateTime testDate;
+  final EvaluationOption? option;
+  final bool practicalOnly;
+
+  const EvaluationFormOptionsView({
+    required this.testDate,
+    required this.option,
+    required this.practicalOnly,
+  });
+
+  bool get practicalOnlyAvailable => option != EvaluationOption.msaConclusion;
+
+  EvaluationFormChoices? get choices => switch (option) {
+    final EvaluationOption option => EvaluationFormChoices(
+      testDate: testDate,
+      option: option,
+      practicalOnly: practicalOnly,
+    ),
+    null => null,
+  };
+}

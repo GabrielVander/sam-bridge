@@ -4,8 +4,10 @@ import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application/errors/error_message.dart';
 import 'package:flutter_application/errors/error_report.dart';
+import 'package:flutter_application/evaluation_form/evaluation_form_choices.dart';
 import 'package:flutter_application/evaluation_form/evaluation_form_presenter.dart';
 import 'package:flutter_application/evaluation_form/widgets/evaluation_form_button.dart';
+import 'package:flutter_application/evaluation_form/widgets/evaluation_form_options_dialog.dart';
 import 'package:flutter_application/l10n/l10n.dart';
 import 'package:flutter_application/lessons/lessons_presenter.dart';
 import 'package:flutter_application/lessons/widgets/back_bar.dart';
@@ -80,40 +82,63 @@ void _announceEvaluationForm(
   required String studentId,
 }) {
   switch (state) {
+    case EvaluationFormChoosing(:final testDate, :final option):
+      unawaited(
+        _chooseEvaluationFormOptions(
+          context,
+          testDate,
+          option,
+          studentId: studentId,
+        ),
+      );
     case EvaluationFormSaved():
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(context.l10n.evaluationFormSaved)));
-    case EvaluationFormFailed(:final report):
-      unawaited(
-        _showEvaluationFormFailure(context, report, studentId: studentId),
-      );
-    case EvaluationFormIdle() || EvaluationFormGenerating():
+    case EvaluationFormFailed(:final report, :final retry):
+      unawaited(_showEvaluationFormFailure(context, report, retry));
+    case EvaluationFormIdle() ||
+        EvaluationFormPreparing() ||
+        EvaluationFormGenerating():
       break;
   }
 }
 
-Future<void> _showEvaluationFormFailure(
+Future<void> _chooseEvaluationFormOptions(
   BuildContext context,
-  ErrorReport report, {
+  DateTime testDate,
+  EvaluationOption? option, {
   required String studentId,
-}) {
+}) async {
   final EvaluationFormPresenter presenter = context
       .read<EvaluationFormPresenter>();
 
-  return showDialog<void>(
-    context: context,
-    builder: (dialogContext) => Dialog(
-      child: ErrorPanel(
-        report: report,
-        onRetry: () {
-          Navigator.of(dialogContext).pop();
-          unawaited(presenter.generate(studentId));
-        },
-      ),
+  await presenter.proceed(
+    studentId,
+    await showDialog<EvaluationFormChoices>(
+      context: context,
+      builder: (_) =>
+          EvaluationFormOptionsDialog(testDate: testDate, option: option),
     ),
   );
 }
+
+Future<void> _showEvaluationFormFailure(
+  BuildContext context,
+  ErrorReport report,
+  Future<void> Function() retry,
+) => showDialog<void>(
+  context: context,
+  builder: (dialogContext) => Dialog(
+    child: ErrorPanel(
+      report: report,
+      onRetry: () {
+        Navigator.of(dialogContext).pop();
+        unawaited(retry());
+      },
+    ),
+  ),
+);
 
 final class _StudentDetail extends StatelessWidget {
   final StudentLessonsView view;

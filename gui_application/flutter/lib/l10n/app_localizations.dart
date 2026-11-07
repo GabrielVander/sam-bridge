@@ -536,6 +536,66 @@ abstract class AppLocalizations {
   /// **'Ficha de avaliação salva'**
   String get evaluationFormSaved;
 
+  /// No description provided for @evaluationFormGenerate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar'**
+  String get evaluationFormGenerate;
+
+  /// No description provided for @evaluationFormTestDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data do teste'**
+  String get evaluationFormTestDate;
+
+  /// No description provided for @evaluationFormTestType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo de teste'**
+  String get evaluationFormTestType;
+
+  /// No description provided for @evaluationFormPracticalOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Somente Prática Instrumental'**
+  String get evaluationFormPracticalOnly;
+
+  /// No description provided for @evaluationOptionYouthService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reunião de Jovens e Menores'**
+  String get evaluationOptionYouthService;
+
+  /// No description provided for @evaluationOptionOfficialService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Culto Oficial'**
+  String get evaluationOptionOfficialService;
+
+  /// No description provided for @evaluationOptionOfficialization.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oficialização'**
+  String get evaluationOptionOfficialization;
+
+  /// No description provided for @evaluationOptionExchange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Troca'**
+  String get evaluationOptionExchange;
+
+  /// No description provided for @evaluationOptionReturning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Retorno'**
+  String get evaluationOptionReturning;
+
+  /// No description provided for @evaluationOptionMsaConclusion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conclusão MSA'**
+  String get evaluationOptionMsaConclusion;
+
   /// No description provided for @studentList.
   ///
   /// In pt, this message translates to:
