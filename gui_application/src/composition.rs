@@ -36,6 +36,17 @@ pub fn build_application(
     build_application_with(config, data_directory, http_client_builder(REQUEST_TIMEOUT))
 }
 
+pub struct UseCases {
+    pub login_and_remember_credentials: LoginAndRememberCredentialsUseCase,
+    pub restore_session: RestoreSessionUseCase,
+    pub logout: LogoutUseCase,
+    pub retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase,
+    pub retrieve_student_lessons: RetrieveStudentLessonsUseCase,
+    pub assess_student_progress: AssessStudentProgressUseCase,
+    pub generate_evaluation_form: GenerateEvaluationFormUseCase,
+    pub suggest_test_type: SuggestTestTypeUseCase,
+}
+
 pub struct Config {
     pub base_url: String,
     pub auth_endpoint: String,
@@ -122,22 +133,24 @@ pub fn build_application_with(
     let sam_musician_profile_gateway: Arc<dyn MusicianProfileGateway> =
         Arc::new(MusicianProfileGatewaySamImpl::new(sam_client));
 
-    Ok(ApplicationFacade::new(
+    Ok(ApplicationFacade::new(UseCases {
         login_and_remember_credentials,
         restore_session,
         logout,
         retrieve_all_available_students,
-        RetrieveStudentLessonsUseCase::new(sam_student_lessons_gateway.clone()),
-        AssessStudentProgressUseCase::new(
+        retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(
+            sam_student_lessons_gateway.clone(),
+        ),
+        assess_student_progress: AssessStudentProgressUseCase::new(
             sam_musician_profile_gateway,
             sam_student_lessons_gateway,
         ),
-        GenerateEvaluationFormUseCase::new(
+        generate_evaluation_form: GenerateEvaluationFormUseCase::new(
             sam_student_gateway.clone(),
             Arc::new(EvaluationFormGatewayPdfImpl::bundled()),
         ),
-        SuggestTestTypeUseCase::new(sam_student_gateway),
-    ))
+        suggest_test_type: SuggestTestTypeUseCase::new(sam_student_gateway),
+    }))
 }
 
 pub fn http_client_builder(timeout: Duration) -> reqwest::blocking::ClientBuilder {

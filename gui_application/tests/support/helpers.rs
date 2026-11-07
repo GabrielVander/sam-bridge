@@ -14,6 +14,7 @@ use authentication::application::use_cases::{
 };
 use authentication::domain::entities::{Credential, Email, Password};
 use gui_application::api::ApplicationFacade;
+use gui_application::composition::UseCases;
 use student::application::gateways::{
     EvaluationFormGateway, EvaluationFormGatewayError, MusicianProfileGateway,
     MusicianProfileGatewayError, StudentGateway, StudentGatewayError, StudentLessonsGateway,
@@ -144,26 +145,34 @@ impl FakeSam {
         let lessons: Arc<dyn StudentLessonsGateway> = Arc::new(Answering(self.lessons));
         let students: Arc<dyn StudentGateway> = Arc::new(Answering(self.students));
 
-        ApplicationFacade::new(
-            LoginAndRememberCredentialsUseCase::new(authorizer.clone(), credential_store.clone()),
-            RestoreSessionUseCase::new(
+        ApplicationFacade::new(UseCases {
+            login_and_remember_credentials: LoginAndRememberCredentialsUseCase::new(
+                authorizer.clone(),
+                credential_store.clone(),
+            ),
+            restore_session: RestoreSessionUseCase::new(
                 credential_store.clone(),
                 credential_store.clone(),
                 authorizer,
             ),
-            LogoutUseCase::new(credential_store),
-            RetrieveAllAvailableStudentsUseCase::new(students.clone()),
-            RetrieveStudentLessonsUseCase::new(lessons.clone()),
-            AssessStudentProgressUseCase::new(Arc::new(Answering(self.musician_profile)), lessons),
-            GenerateEvaluationFormUseCase::new(
+            logout: LogoutUseCase::new(credential_store),
+            retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(
+                students.clone(),
+            ),
+            retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(lessons.clone()),
+            assess_student_progress: AssessStudentProgressUseCase::new(
+                Arc::new(Answering(self.musician_profile)),
+                lessons,
+            ),
+            generate_evaluation_form: GenerateEvaluationFormUseCase::new(
                 students.clone(),
                 Arc::new(RecordingRenderer {
                     result: self.rendering,
                     rendered: self.rendered,
                 }),
             ),
-            SuggestTestTypeUseCase::new(students),
-        )
+            suggest_test_type: SuggestTestTypeUseCase::new(students),
+        })
     }
 }
 
