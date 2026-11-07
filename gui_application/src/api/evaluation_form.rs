@@ -1,4 +1,4 @@
-use student::application::use_cases::GenerateEvaluationFormError;
+use student::application::use_cases::EvaluationFormError;
 use student::domain::entities::EvaluationFormDocument;
 
 use crate::api::error_report::ErrorReportDto;
@@ -14,10 +14,10 @@ pub enum GenerateEvaluationFormOutcomeDto {
     },
 }
 
-impl From<Result<EvaluationFormDocument, GenerateEvaluationFormError>>
+impl From<Result<EvaluationFormDocument, EvaluationFormError>>
     for GenerateEvaluationFormOutcomeDto
 {
-    fn from(result: Result<EvaluationFormDocument, GenerateEvaluationFormError>) -> Self {
+    fn from(result: Result<EvaluationFormDocument, EvaluationFormError>) -> Self {
         match result {
             Ok(document) => Self::Success {
                 file_name: document.file_name,

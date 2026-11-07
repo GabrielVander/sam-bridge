@@ -1,12 +1,13 @@
 use std::sync::Arc;
 
-use thiserror::Error;
-
 use crate::evaluation_form::{
-    application::gateways::{EvaluationFormGateway, EvaluationFormGatewayError},
+    application::{
+        gateways::EvaluationFormGateway,
+        use_cases::{EvaluationFormError, find_student::find_student},
+    },
     domain::entities::{EvaluationFormDetails, EvaluationFormDocument},
 };
-use crate::roster::application::gateways::{StudentGateway, StudentGatewayError};
+use crate::roster::application::gateways::StudentGateway;
 use crate::roster::domain::entities::{Student, StudentPosition};
 use crate::shared::domain::entities::{Instrument, StudentId};
 
@@ -27,16 +28,8 @@ impl GenerateEvaluationFormUseCase {
         }
     }
 
-    pub fn execute(
-        &self,
-        id: &StudentId,
-    ) -> Result<EvaluationFormDocument, GenerateEvaluationFormError> {
-        let student: Student = self
-            .student_gateway
-            .get_available_records()?
-            .into_iter()
-            .find(|student| student.id == *id)
-            .ok_or(GenerateEvaluationFormError::StudentNotFound)?;
+    pub fn execute(&self, id: &StudentId) -> Result<EvaluationFormDocument, EvaluationFormError> {
+        let student: Student = find_student(self.student_gateway.as_ref(), id)?;
 
         let instrument: Option<Instrument> = match student.position {
             StudentPosition::Musician { instrument, .. } => instrument,
@@ -54,14 +47,4 @@ impl GenerateEvaluationFormUseCase {
                 municipality: student.location.municipality,
             })?)
     }
-}
-
-#[derive(Error, Debug, Clone, PartialEq, Eq)]
-pub enum GenerateEvaluationFormError {
-    #[error(transparent)]
-    Students(#[from] StudentGatewayError),
-    #[error("The student is not among the available records")]
-    StudentNotFound,
-    #[error(transparent)]
-    Rendering(#[from] EvaluationFormGatewayError),
 }

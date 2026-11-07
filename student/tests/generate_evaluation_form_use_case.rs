@@ -5,7 +5,7 @@ use student::application::gateways::{
     EvaluationFormGateway, EvaluationFormGatewayError, FailureKind, StudentGateway,
     StudentGatewayError,
 };
-use student::application::use_cases::{GenerateEvaluationFormError, GenerateEvaluationFormUseCase};
+use student::application::use_cases::{EvaluationFormError, GenerateEvaluationFormUseCase};
 use student::domain::entities::{
     EvaluationFormDetails, EvaluationFormDocument, Instrument, Location, MusicianLevel,
     OrganistLevel, Student, StudentId, StudentPosition,
@@ -15,7 +15,7 @@ use student::domain::entities::{
 fn a_student_missing_from_the_records_is_not_found() {
     let result = generate_for("unknown", Ok(vec![]), Ok(document()));
 
-    assert_eq!(result, Err(GenerateEvaluationFormError::StudentNotFound));
+    assert_eq!(result, Err(EvaluationFormError::StudentNotFound));
 }
 
 #[test]
@@ -27,7 +27,7 @@ fn a_failure_to_retrieve_students_is_propagated() {
 
     let result = generate_for("1", Err(error.clone()), Ok(document()));
 
-    assert_eq!(result, Err(GenerateEvaluationFormError::Students(error)));
+    assert_eq!(result, Err(EvaluationFormError::Students(error)));
 }
 
 #[test]
@@ -38,7 +38,7 @@ fn a_failure_to_render_the_form_is_propagated() {
 
     let result = generate_for("1", Ok(vec![organist("1")]), Err(error.clone()));
 
-    assert_eq!(result, Err(GenerateEvaluationFormError::Rendering(error)));
+    assert_eq!(result, Err(EvaluationFormError::Rendering(error)));
 }
 
 #[test]
@@ -86,7 +86,7 @@ fn generate_for(
     id: &str,
     students: Result<Vec<Student>, StudentGatewayError>,
     rendering: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
-) -> Result<EvaluationFormDocument, GenerateEvaluationFormError> {
+) -> Result<EvaluationFormDocument, EvaluationFormError> {
     use_case(
         students,
         Arc::new(FakeEvaluationFormGateway::returning(rendering)),
