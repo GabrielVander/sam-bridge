@@ -5,6 +5,7 @@ members = [
   "gui_application",
   "authentication",
   "credential_store",
+  "evaluation_form",
   "shared_kernel",
 ]
 resolver = "3"
@@ -12,6 +13,7 @@ resolver = "3"
 [workspace.dependencies]
 authentication = { path = "authentication" }
 credential_store = { path = "credential_store" }
+evaluation_form = { path = "evaluation_form" }
 student = { path = "student" }
 sam = { path = "sam" }
 shared_kernel = { path = "shared_kernel" }
@@ -29,6 +31,7 @@ reqwest = { version = "0.13.5", features = [
 cocoon = { version = "0.5.0", default-features = false }
 flutter_rust_bridge = "=2.14.0-beta.2"
 getrandom = "0.4.3"
+lopdf = { version = "0.47.0", default-features = false }
 scraper = "0.27.0"
 serde = "1.0.229"
 serde_json = "1.0.151"

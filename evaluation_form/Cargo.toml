@@ -1,0 +1,14 @@
+[package]
+name = "evaluation_form"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+student = { workspace = true }
+lopdf = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+
+[lints]
+workspace = true

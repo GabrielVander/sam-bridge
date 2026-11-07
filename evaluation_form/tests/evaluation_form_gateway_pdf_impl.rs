@@ -1,0 +1,208 @@
+use evaluation_form::EvaluationFormGatewayPdfImpl;
+use lopdf::{Document, Object};
+use pretty_assertions::assert_eq;
+use student::application::gateways::{EvaluationFormGateway, EvaluationFormGatewayError};
+use student::domain::entities::{EvaluationFormDetails, Instrument};
+
+const REGULAR_FONT_SIZE: f32 = 10.0;
+
+#[test]
+fn a_corrupt_template_is_reported_as_a_render_failure() {
+    let result = EvaluationFormGatewayPdfImpl::new(b"not a pdf").render(&details());
+
+    assert!(matches!(
+        result,
+        Err(EvaluationFormGatewayError::UnableToRender { .. })
+    ));
+}
+
+#[test]
+fn the_bundled_template_renders_with_all_its_pages() {
+    assert_eq!(
+        rendered(&details()).map(|form| form.get_pages().len()),
+        Some(2)
+    );
+}
+
+#[test]
+fn the_candidate_name_is_written_in_capitals_on_the_first_page() {
+    assert!(first_page_text(&with_name("Ana Lima")).is_some_and(|text| text.contains("ANA LIMA")));
+}
+
+#[test]
+fn the_location_is_written_on_the_first_page() {
+    let text = first_page_text(&EvaluationFormDetails {
+        congregation: "Vila Nery".to_owned(),
+        municipality: "Ibate".to_owned(),
+        ..details()
+    });
+
+    assert!(text.as_ref().is_some_and(|text| text.contains("VILA NERY")));
+    assert!(text.is_some_and(|text| text.contains("IBATE")));
+}
+
+#[test]
+fn an_unrecognised_instrument_is_written_as_reported() {
+    let text = first_page_text(&with_instrument(Instrument::Unknown(
+        "Bombardino".to_owned(),
+    )));
+
+    assert!(text.is_some_and(|text| text.contains("BOMBARDINO")));
+}
+
+#[test]
+fn every_instrument_is_named_in_portuguese() {
+    let names = [
+        (Instrument::Violin, "VIOLINO"),
+        (Instrument::Viola, "VIOLA"),
+        (Instrument::Cello, "VIOLONCELO"),
+        (Instrument::Flute, "FLAUTA"),
+        (Instrument::Oboe, "OBO\u{c9}"),
+        (Instrument::Bassoon, "FAGOTE"),
+        (Instrument::Clarinet, "CLARINETE"),
+        (Instrument::AltoClarinet, "CLARINETE ALTO"),
+        (Instrument::BassClarinet, "CLARINETE BAIXO"),
+        (Instrument::AltoSaxophone, "SAXOFONE ALTO"),
+        (Instrument::CurvedSopranoSaxophone, "SAXOFONE SOPRANO CURVO"),
+        (
+            Instrument::StraightSopranoSaxophone,
+            "SAXOFONE SOPRANO RETO",
+        ),
+        (Instrument::TenorSaxophone, "SAXOFONE TENOR"),
+        (Instrument::Trumpet, "TROMPETE"),
+        (Instrument::Cornet, "CORNET"),
+        (Instrument::Flugelhorn, "FLUGELHORN"),
+        (Instrument::FrenchHorn, "TROMPA"),
+        (Instrument::Trombone, "TROMBONE"),
+        (Instrument::Euphonium, "EUPHONIUM"),
+        (Instrument::Tuba, "TUBA"),
+        (Instrument::EnglishHorn, "CORNE INGL\u{ca}S"),
+        (Instrument::ContraltoViolin, "VIOLINO CONTRALTO"),
+    ];
+
+    for (instrument, name) in names {
+        let text = first_page_text(&with_instrument(instrument.clone()));
+
+        assert!(
+            text.is_some_and(|text| text.contains(name)),
+            "{instrument:?} should be written as {name}"
+        );
+    }
+}
+
+#[test]
+fn a_character_the_font_cannot_show_becomes_a_question_mark() {
+    assert!(
+        first_page_text(&with_name("Ana \u{4e2d} Lima"))
+            .is_some_and(|text| text.contains("ANA ? LIMA"))
+    );
+}
+
+#[test]
+fn accented_capitals_survive() {
+    assert!(
+        first_page_text(&with_name("Conceição")).is_some_and(|text| text.contains("CONCEIÇÃO"))
+    );
+}
+
+#[test]
+fn a_short_text_uses_the_regular_font_size() {
+    assert_eq!(
+        font_size_of("ANA LIMA", &with_name("Ana Lima")),
+        Some(REGULAR_FONT_SIZE)
+    );
+}
+
+#[test]
+fn a_text_too_long_for_its_box_is_written_smaller_and_whole() {
+    let name = "Maria da Conceição Aparecida de Oliveira Santos Pereira Rodrigues Junior";
+
+    assert!(
+        font_size_of(&name.to_uppercase(), &with_name(name))
+            .is_some_and(|size| size < REGULAR_FONT_SIZE)
+    );
+}
+
+#[test]
+fn the_suggested_file_name_is_the_capitalised_name_followed_by_the_form_title() {
+    assert_eq!(
+        file_name_for("Ana Lima"),
+        Some("ANA LIMA - FICHA DE AVALIAÇÃO.pdf".to_owned())
+    );
+}
+
+#[test]
+fn characters_no_file_system_accepts_are_left_out_of_the_file_name() {
+    assert_eq!(
+        file_name_for(r#"A/B\C:D*E?F"G<H>I|J"#),
+        Some("A B C D E F G H I J - FICHA DE AVALIAÇÃO.pdf".to_owned())
+    );
+}
+
+fn details() -> EvaluationFormDetails {
+    EvaluationFormDetails {
+        candidate_name: "Maria Conceição".to_owned(),
+        instrument: None,
+        congregation: "Jardim Palmares".to_owned(),
+        municipality: "São Carlos".to_owned(),
+    }
+}
+
+fn rendered(details: &EvaluationFormDetails) -> Option<Document> {
+    let document = EvaluationFormGatewayPdfImpl::bundled()
+        .render(details)
+        .ok()?;
+
+    Document::load_mem(&document.pdf_bytes).ok()
+}
+
+fn first_page_text(details: &EvaluationFormDetails) -> Option<String> {
+    rendered(details)?.extract_text(&[1]).ok()
+}
+
+fn with_name(candidate_name: &str) -> EvaluationFormDetails {
+    EvaluationFormDetails {
+        candidate_name: candidate_name.to_owned(),
+        ..details()
+    }
+}
+
+fn with_instrument(instrument: Instrument) -> EvaluationFormDetails {
+    EvaluationFormDetails {
+        instrument: Some(instrument),
+        ..details()
+    }
+}
+
+fn font_size_of(text: &str, details: &EvaluationFormDetails) -> Option<f32> {
+    let form = rendered(details)?;
+    let content = form
+        .get_and_decode_page_content(*form.get_pages().get(&1)?)
+        .ok()?;
+    let expected: Vec<u8> = text.chars().filter_map(|c| u8::try_from(c).ok()).collect();
+    let mut size: Option<f32> = None;
+
+    for operation in content.operations {
+        match operation.operator.as_str() {
+            "Tf" => {
+                size = operation
+                    .operands
+                    .get(1)
+                    .and_then(|operand| operand.as_float().ok());
+            }
+            "Tj" if matches!(operation.operands.first(), Some(Object::String(bytes, _)) if *bytes == expected) =>
+            {
+                return size;
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+fn file_name_for(candidate_name: &str) -> Option<String> {
+    EvaluationFormGatewayPdfImpl::bundled()
+        .render(&with_name(candidate_name))
+        .ok()
+        .map(|document| document.file_name)
+}
