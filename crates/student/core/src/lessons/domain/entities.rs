@@ -3,6 +3,7 @@ mod method_book;
 mod musician_profile;
 mod progress;
 mod progression_level;
+mod requirement_catalog;
 mod requirements;
 
 pub use lesson::*;
