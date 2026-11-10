@@ -191,21 +191,6 @@ impl StudentGateway for Answering<Result<Vec<Student>, StudentGatewayError>> {
     }
 }
 
-struct RecordingRenderer {
-    result: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
-    rendered: Arc<Mutex<Option<EvaluationFormDetails>>>,
-}
-
-impl EvaluationFormGateway for RecordingRenderer {
-    fn render(
-        &self,
-        details: &EvaluationFormDetails,
-    ) -> Result<EvaluationFormDocument, EvaluationFormGatewayError> {
-        *self.rendered.lock().unwrap_or_else(PoisonError::into_inner) = Some(details.clone());
-        self.result.clone()
-    }
-}
-
 impl MusicianProfileGateway for Answering<Result<MusicianProfile, MusicianProfileGatewayError>> {
     fn get_by_id(&self, _id: &StudentId) -> Result<MusicianProfile, MusicianProfileGatewayError> {
         self.0.clone()
@@ -218,6 +203,21 @@ impl StudentLessonsGateway for Answering<Result<StudentLessons, StudentLessonsGa
         _id: &StudentId,
     ) -> Result<StudentLessons, StudentLessonsGatewayError> {
         self.0.clone()
+    }
+}
+
+struct RecordingRenderer {
+    result: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
+    rendered: Arc<Mutex<Option<EvaluationFormDetails>>>,
+}
+
+impl EvaluationFormGateway for RecordingRenderer {
+    fn render(
+        &self,
+        details: &EvaluationFormDetails,
+    ) -> Result<EvaluationFormDocument, EvaluationFormGatewayError> {
+        *self.rendered.lock().unwrap_or_else(PoisonError::into_inner) = Some(details.clone());
+        self.result.clone()
     }
 }
 

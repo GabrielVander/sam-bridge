@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use chrono::NaiveDate;
 use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
@@ -96,88 +96,39 @@ fn a_failure_to_render_is_reported_with_its_details() {
 }
 
 #[test]
-fn the_chosen_date_and_evaluation_reach_the_form() {
+fn the_chosen_evaluation_reaches_the_form() {
     let evaluations = [
-        (
-            EvaluationDto::Test {
-                test_type: TestTypeDto::YouthService,
-                practical_only: true,
-                method_name: "GALLI".to_owned(),
-            },
-            Evaluation::Test {
-                test_type: TestType::YouthService,
-                practical_only: true,
-                method_name: "GALLI".to_owned(),
-            },
+        test_pair(TestTypeDto::YouthService, TestType::YouthService, true),
+        test_pair(
+            TestTypeDto::OfficialService,
+            TestType::OfficialService,
+            false,
         ),
-        (
-            EvaluationDto::Test {
-                test_type: TestTypeDto::OfficialService,
-                practical_only: false,
-                method_name: "GALLI".to_owned(),
-            },
-            Evaluation::Test {
-                test_type: TestType::OfficialService,
-                practical_only: false,
-                method_name: "GALLI".to_owned(),
-            },
+        test_pair(
+            TestTypeDto::Officialization,
+            TestType::Officialization,
+            false,
         ),
-        (
-            EvaluationDto::Test {
-                test_type: TestTypeDto::Officialization,
-                practical_only: false,
-                method_name: "GALLI".to_owned(),
-            },
-            Evaluation::Test {
-                test_type: TestType::Officialization,
-                practical_only: false,
-                method_name: "GALLI".to_owned(),
-            },
-        ),
-        (
-            EvaluationDto::Test {
-                test_type: TestTypeDto::Exchange,
-                practical_only: false,
-                method_name: "GALLI".to_owned(),
-            },
-            Evaluation::Test {
-                test_type: TestType::Exchange,
-                practical_only: false,
-                method_name: "GALLI".to_owned(),
-            },
-        ),
-        (
-            EvaluationDto::Test {
-                test_type: TestTypeDto::Return,
-                practical_only: false,
-                method_name: "GALLI".to_owned(),
-            },
-            Evaluation::Test {
-                test_type: TestType::Return,
-                practical_only: false,
-                method_name: "GALLI".to_owned(),
-            },
-        ),
+        test_pair(TestTypeDto::Exchange, TestType::Exchange, false),
+        test_pair(TestTypeDto::Return, TestType::Return, false),
         (EvaluationDto::MsaConclusion, Evaluation::MsaConclusion),
     ];
 
     for (dto, evaluation) in evaluations {
-        let rendered = Arc::default();
+        let rendered: Option<EvaluationFormDetails> = rendered_for(date(2026, 11, 7), dto);
 
-        let _ = FakeSam::default()
-            .listing(Ok(vec![student("1")]))
-            .recording_renders_in(Arc::clone(&rendered))
-            .build()
-            .generate_evaluation_form("1".to_owned(), date(2026, 11, 7), dto);
-
-        let details: Option<EvaluationFormDetails> = rendered.lock().unwrap().clone();
-        let details = details.unwrap();
-        assert_eq!(details.evaluation, evaluation);
-        assert_eq!(
-            details.test_date,
-            NaiveDate::from_ymd_opt(2026, 11, 7).unwrap()
-        );
+        assert_eq!(rendered.map(|details| details.evaluation), Some(evaluation));
     }
+}
+
+#[test]
+fn the_chosen_date_reaches_the_form() {
+    let rendered: Option<EvaluationFormDetails> = rendered_for(date(2026, 11, 7), a_test());
+
+    assert_eq!(
+        rendered.map(|details| details.test_date),
+        NaiveDate::from_ymd_opt(2026, 11, 7)
+    );
 }
 
 #[test]
@@ -299,6 +250,37 @@ fn generate(
         .rendering(rendering)
         .build()
         .generate_evaluation_form("1".to_owned(), date(2026, 11, 7), a_test())
+}
+
+fn rendered_for(test_date: DateDto, evaluation: EvaluationDto) -> Option<EvaluationFormDetails> {
+    let rendered: Arc<Mutex<Option<EvaluationFormDetails>>> = Arc::default();
+
+    let _ = FakeSam::default()
+        .listing(Ok(vec![student("1")]))
+        .recording_renders_in(Arc::clone(&rendered))
+        .build()
+        .generate_evaluation_form("1".to_owned(), test_date, evaluation);
+
+    rendered.lock().ok()?.clone()
+}
+
+fn test_pair(
+    dto: TestTypeDto,
+    test_type: TestType,
+    practical_only: bool,
+) -> (EvaluationDto, Evaluation) {
+    (
+        EvaluationDto::Test {
+            test_type: dto,
+            practical_only,
+            method_name: "GALLI".to_owned(),
+        },
+        Evaluation::Test {
+            test_type,
+            practical_only,
+            method_name: "GALLI".to_owned(),
+        },
+    )
 }
 
 const fn date(year: i32, month: u32, day: u32) -> DateDto {
