@@ -4,8 +4,8 @@ use authentication::{
 };
 use std::sync::Arc;
 
-use crate::client::{SamClient, SamClientError, SamCredentials};
-use crate::diagnostics::{error_chain, failure_kind};
+use crate::portal::client::{SamClient, SamClientError, SamCredentials};
+use crate::portal::diagnostics::{error_chain, failure_kind};
 
 pub struct AuthorizationGatewaySamImpl {
     client: Arc<dyn SamClient>,

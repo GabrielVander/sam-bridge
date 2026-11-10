@@ -1,4 +1,4 @@
-use sam_portal::diagnostics::error_chain;
+use sam_portal::portal::diagnostics::error_chain;
 use thiserror::Error;
 
 #[test]

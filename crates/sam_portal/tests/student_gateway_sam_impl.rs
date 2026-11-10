@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use sam_portal::client::{
+use sam_portal::portal::client::{
     SamClient, SamClientError, SamClientImpl, SamCredentials, SamStudent, StudentLessonsPage,
 };
-use sam_portal::http::SamOperations;
+use sam_portal::portal::http::SamOperations;
 use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
 use student::application::gateways::{FailureKind, StudentGateway, StudentGatewayError};
 use student::domain::entities::{

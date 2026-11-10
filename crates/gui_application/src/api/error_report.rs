@@ -1,6 +1,6 @@
 use authentication::application::gateways::{AuthorizationError, SaveCredentialGatewayError};
 use authentication::application::use_cases::LogoutError;
-use sam_portal::diagnostics::error_chain;
+use sam_portal::portal::diagnostics::error_chain;
 use shared_kernel::failure_kind::FailureKind;
 use student::application::gateways::{
     MusicianProfileGatewayError, StudentGatewayError, StudentLessonsGatewayError,

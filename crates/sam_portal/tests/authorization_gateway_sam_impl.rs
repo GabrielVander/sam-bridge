@@ -5,8 +5,8 @@ use authentication::application::gateways::{
 };
 use authentication::domain::entities::{Credential, Email, Password};
 use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
-use sam_portal::client::SamClientImpl;
-use sam_portal::http::SamOperations;
+use sam_portal::portal::client::SamClientImpl;
+use sam_portal::portal::http::SamOperations;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

@@ -1,9 +1,9 @@
 #![allow(dead_code)]
 
-use sam_portal::client::{
+use sam_portal::portal::client::{
     SamClient, SamClientError, SamClientImpl, SamCredentials, SamStudent, StudentLessonsPage,
 };
-use sam_portal::http::SamOperations;
+use sam_portal::portal::http::SamOperations;
 
 pub const UNREACHABLE_SITE: &str = "http://127.0.0.1:1";
 

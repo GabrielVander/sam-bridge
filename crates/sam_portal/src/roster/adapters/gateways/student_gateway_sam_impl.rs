@@ -4,9 +4,9 @@ use student::{
     domain::entities::{Location, OrganistLevel, Student, StudentId, StudentPosition},
 };
 
-use crate::client::{SamClient, SamStudent};
-use crate::diagnostics::{error_chain, failure_kind};
-use crate::shared::musicians::{MUSICIAN_ROLE, parse_instrument, parse_musician_level};
+use crate::portal::client::{SamClient, SamStudent};
+use crate::portal::diagnostics::{error_chain, failure_kind};
+use crate::portal::musician_vocabulary::{MUSICIAN_ROLE, parse_instrument, parse_musician_level};
 
 const LOCATION_SEPARATOR: &str = " | ";
 

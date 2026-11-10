@@ -10,9 +10,11 @@ use encrypted_file_store::FileCredentialStore;
 use evaluation_form_pdf::EvaluationFormGatewayPdfImpl;
 use sam_portal::{
     authentication::adapters::gateways::AuthorizationGatewaySamImpl,
-    client::{CacheTtl, SamClient, SamClientCacheDecorator, SamClientImpl, SystemClock},
-    http::SamOperations,
     lessons::adapters::gateways::{MusicianProfileGatewaySamImpl, StudentLessonsGatewaySamImpl},
+    portal::{
+        client::{CacheTtl, SamClient, SamClientCacheDecorator, SamClientImpl, SystemClock},
+        http::SamOperations,
+    },
     roster::adapters::gateways::StudentGatewaySamImpl,
 };
 use student::application::gateways::{

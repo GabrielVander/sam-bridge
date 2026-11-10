@@ -7,9 +7,11 @@ use authentication::application::gateways::{
 };
 use authentication::domain::entities::{Credential, Email, Password};
 use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
-use sam_portal::client::{CacheTtl, Clock, SamClient, SamClientCacheDecorator, SamClientImpl};
 use sam_portal::lessons::adapters::gateways::{
     MusicianProfileGatewaySamImpl, StudentLessonsGatewaySamImpl,
+};
+use sam_portal::portal::client::{
+    CacheTtl, Clock, SamClient, SamClientCacheDecorator, SamClientImpl,
 };
 use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
 use student::application::gateways::{

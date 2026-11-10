@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use sam_portal::client::SamClientImpl;
-use sam_portal::http::SamOperations;
 use sam_portal::lessons::adapters::gateways::MusicianProfileGatewaySamImpl;
+use sam_portal::portal::client::SamClientImpl;
+use sam_portal::portal::http::SamOperations;
 use student::application::gateways::{
     FailureKind, MusicianProfileGateway, MusicianProfileGatewayError,
 };

@@ -2,9 +2,9 @@ use std::sync::Arc;
 use student::application::gateways::{StudentLessonsGateway, StudentLessonsGatewayError};
 use student::domain::entities::{Clef, Lesson, Range, StudentId, StudentLessons};
 
-use crate::client::{MsaLesson, MtdLesson, SamClient, StudentLessonsPage};
-use crate::diagnostics::{error_chain, failure_kind};
 use crate::lessons::adapters::gateways::method_books::recognize_method_books;
+use crate::portal::client::{MsaLesson, MtdLesson, SamClient, StudentLessonsPage};
+use crate::portal::diagnostics::{error_chain, failure_kind};
 
 pub struct StudentLessonsGatewaySamImpl {
     client: Arc<dyn SamClient>,

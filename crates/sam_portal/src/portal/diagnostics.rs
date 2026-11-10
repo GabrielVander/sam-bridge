@@ -2,7 +2,7 @@ use std::error::Error;
 
 use shared_kernel::failure_kind::FailureKind;
 
-use crate::client::SamClientError;
+use crate::portal::client::SamClientError;
 
 const MAX_CHARS: usize = 500;
 const KEPT_CHARS_WHEN_TRUNCATED: usize = 499;

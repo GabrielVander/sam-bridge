@@ -1,6 +1,6 @@
 use std::vec::IntoIter;
 
-use crate::parsing::dom::{
+use crate::portal::pages::dom::{
     descendants_with_tag, find_descendant, find_descendant_with_id, optional_cell, row_id,
 };
 

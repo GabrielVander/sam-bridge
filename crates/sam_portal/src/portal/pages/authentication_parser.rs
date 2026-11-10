@@ -1,4 +1,4 @@
-use crate::http::SamResponse;
+use crate::portal::http::SamResponse;
 
 const INVALID_CREDENTIALS_MARKER: &str = "<p>* Oops... O usuário ou senha incorretos!</p>";
 

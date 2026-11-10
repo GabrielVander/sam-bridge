@@ -1,11 +1,11 @@
 use thiserror::Error;
 
-use crate::http::{SamOperationError, SamOperations, SamResponse};
-use crate::parsing::{
+use crate::portal::http::{SamOperationError, SamOperations, SamResponse};
+use crate::portal::pages::{
     self, AuthResponse, DashboardResponse, parse_authentication_response, parse_dashboard_response,
 };
 
-pub use crate::parsing::{MsaLesson, MtdLesson, SamStudent, StudentLessonsPage};
+pub use crate::portal::pages::{MsaLesson, MtdLesson, SamStudent, StudentLessonsPage};
 
 pub trait SamClient: Send + Sync {
     fn login(&self, credentials: &SamCredentials) -> Result<(), SamClientError>;
@@ -71,7 +71,7 @@ impl SamClient for SamClientImpl {
             .students_listing()
             .map_err(SamClientError::from)?;
 
-        parsing::parse_students_listing(status_of(&response), &response.body).map_err(|e| {
+        pages::parse_students_listing(status_of(&response), &response.body).map_err(|e| {
             SamClientError::UnexpectedResponse {
                 context: format!("{e:#}"),
             }
@@ -90,7 +90,7 @@ impl SamClient for SamClientImpl {
             return Err(SamClientError::SessionExpired);
         }
 
-        parsing::parse_student_lessons_page(status, &response.body).map_err(|e| {
+        pages::parse_student_lessons_page(status, &response.body).map_err(|e| {
             SamClientError::UnexpectedResponse {
                 context: e.to_string(),
             }

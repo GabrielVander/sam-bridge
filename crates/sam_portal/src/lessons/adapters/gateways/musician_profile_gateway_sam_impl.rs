@@ -2,9 +2,9 @@ use std::sync::Arc;
 use student::application::gateways::{MusicianProfileGateway, MusicianProfileGatewayError};
 use student::domain::entities::{MusicianProfile, StudentId};
 
-use crate::client::{SamClient, SamStudent};
-use crate::diagnostics::{error_chain, failure_kind};
-use crate::shared::musicians::{MUSICIAN_ROLE, parse_instrument, parse_musician_level};
+use crate::portal::client::{SamClient, SamStudent};
+use crate::portal::diagnostics::{error_chain, failure_kind};
+use crate::portal::musician_vocabulary::{MUSICIAN_ROLE, parse_instrument, parse_musician_level};
 
 pub struct MusicianProfileGatewaySamImpl {
     client: Arc<dyn SamClient>,
