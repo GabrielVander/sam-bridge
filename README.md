@@ -212,12 +212,14 @@ Common commands (from the repository root unless noted):
 
 ```sh
 # Rust
+cargo fmt --all
 cargo test --workspace
 cargo clippy --workspace --all-targets
 cargo llvm-cov nextest --workspace --summary-only --ignore-filename-regex 'frb_generated\.rs|/tests/support/'
 
 # Flutter (inside crates/gui_application/flutter)
 flutter pub get
+dart format .
 flutter analyze
 flutter test
 flutter run linux
@@ -250,3 +252,101 @@ supported, Flutter falls back to the first entry of the generated
 `supportedLocales`, which gen-l10n sorts alphabetically, so a new language
 sorting before `en` must come with a `localeResolutionCallback` to keep English
 as the fallback.
+
+## Contributing
+
+The general engineering principles (commits, Clean Code, Clean Architecture,
+Canon TDD) are in `CLAUDE.md`. The conventions below are specific to this
+project.
+
+### Crates
+
+- `authentication`, `student`: domain and use cases, organised as vertical
+  slices (`<slice>/{domain,application/{gateways,use_cases}}`). They declare
+  gateway ports and never know about HTTP or HTML.
+- `shared_kernel`: `FailureKind`, shared by both core crates.
+- `sam`: implements the gateways (reqwest and scraper).
+- `credential_store`: encrypted file store (cocoon).
+- `evaluation_form`: fills the bundled PDF template (lopdf).
+- `gui_application`: FRB adapter. `src/api/` is the only module FRB scans.
+  `src/composition.rs` wires everything and is invisible to Dart.
+
+Core crates must never depend on `sam`, `credential_store`, `evaluation_form`
+or `gui_application`.
+
+The bounded contexts are `authentication` and `student`, and `shared_kernel`
+holds only what both genuinely share. Code uses the domain's ubiquitous language
+in English. User-facing text (pt-BR and English) appears only in the ARB files.
+The exception is the evaluation form, a fixed-language pt-BR document whatever
+the app language: its instrument names and file name live in the
+`evaluation_form` crate.
+
+### Design conventions
+
+- Humble Presenter (Humble Object): presenters hold all presentation logic and
+  state and expose ready-to-render view models. Widgets only render the view
+  model and forward user events to the presenter, with no decisions of their
+  own.
+- YAGNI: build only what a current test or requirement needs. No speculative
+  parameters, abstractions, extension points or configuration.
+- KISS: prefer the simplest design that works, and add indirection only when it
+  removes real complexity.
+- DRY: every piece of knowledge has a single, authoritative representation.
+  Remove duplicated knowledge, not code that merely looks alike but would change
+  for different reasons.
+- Use GoF patterns only when a concrete problem calls for one.
+- Step Down Rule, in Rust and Dart alike: each public function comes first,
+  followed by the functions it calls. Tests come first, then their helpers. A
+  type comes after the code that composes, returns or emits it (a presenter
+  before its states, an outcome DTO before the DTOs it holds). A sealed base
+  precedes its variants, a trait its implementations, a widget its `State`, and
+  a type keeps its `impl` blocks. Named constants stay at the top of the file,
+  below the imports.
+
+### Rust
+
+- Tests are integration tests in `crates/<crate>/tests/` against the public API.
+  SAM HTTP is faked with wiremock.
+- Shared test helpers live in `crates/<crate>/tests/support/helpers.rs`, loaded
+  with `#[path = "support/helpers.rs"] mod support;`. A top-level
+  `tests/support.rs` would compile as its own test binary.
+- Clippy is strict: pedantic and nursery, and it denies
+  unwrap/expect/panic/indexing/`as`/arithmetic side effects outside tests. Shared
+  test helpers that are not `#[test]` fns return `Option` or `Result` instead of
+  panicking.
+- Rust is a dated nightly pinned in `rust-toolchain.toml` and
+  `crates/gui_application/rust-toolchain.toml`. Keep the two in sync. The Flutter
+  build rejects a bare `nightly` channel, so the pin must stay dated.
+
+### Bridge rules (`crates/gui_application/src/api/`)
+
+- Bridge types take a `Dto` suffix. Enums use struct variants
+  (`Success { students }`), never tuple variants.
+- Send enums and `DateDto` across the bridge, never preformatted strings. Dart
+  mappers turn DTOs into semantic view models (enums, `DateTime`). Widgets
+  resolve user-facing text through `context.l10n` and format dates with the
+  current locale.
+- Errors cross as `ErrorReportDto { kind, details }`. Every error-to-report
+  mapping is in `api/error_report.rs`. `details` is the error source chain and
+  must never contain credentials.
+- `ApplicationFacade` methods are one-liners that hold use cases, never gateways.
+
+### Flutter
+
+- Each feature folder (`authentication/`, `roster/`, `lessons/`) holds its
+  presenter, mapper, view models, screens and `ports/` (use-case typedefs).
+- Tests keep FRB types inside `test/support/`.
+- Tests find widgets by label, tooltip or text, never by position.
+- Timer-based code needs an explicit `pump(Duration)`, because `pumpAndSettle`
+  won't advance timers.
+
+### Before committing
+
+- Run the formatters listed under Development, even when they change code you
+  did not touch.
+- Coverage targets 100% of hand-written lines, measured by `scripts/coverage.sh`.
+- Regenerate and commit the FRB bindings after changing anything under
+  `crates/gui_application/src/api/`, and the localizations after changing an ARB
+  file.
+- Commit scopes in use: `auth`, `student`, `sam`, `credential_store`,
+  `evaluation_form`, `gui`, `docs`, `tooling` (toolchains and dependencies).
