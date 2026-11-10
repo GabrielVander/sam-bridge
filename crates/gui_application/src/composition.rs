@@ -82,9 +82,30 @@ pub fn build_application_with(
     data_directory: &Path,
     http_client_builder: reqwest::blocking::ClientBuilder,
 ) -> Result<ApplicationFacade, StartupError> {
-    let file_credential_store: Arc<FileCredentialStore> =
+    let credential_store: Arc<FileCredentialStore> =
         Arc::new(FileCredentialStore::under(data_directory));
+    let sam_client: Arc<dyn SamClient> = build_sam_client(config, http_client_builder)?;
 
+    let authentication: AuthenticationUseCases =
+        authentication_use_cases(credential_store, sam_client.clone());
+    let student: StudentUseCases = student_use_cases(sam_client);
+
+    Ok(ApplicationFacade::new(UseCases {
+        login_and_remember_credentials: authentication.login_and_remember_credentials,
+        restore_session: authentication.restore_session,
+        logout: authentication.logout,
+        retrieve_all_available_students: student.retrieve_all_available_students,
+        retrieve_student_lessons: student.retrieve_student_lessons,
+        assess_student_progress: student.assess_student_progress,
+        generate_evaluation_form: student.generate_evaluation_form,
+        suggest_evaluation_defaults: student.suggest_evaluation_defaults,
+    }))
+}
+
+fn build_sam_client(
+    config: &Config,
+    http_client_builder: reqwest::blocking::ClientBuilder,
+) -> Result<Arc<dyn SamClient>, StartupError> {
     let reqwest_client: reqwest::blocking::Client = http_client_builder
         .build()
         .map_err(StartupError::HttpClient)?;
@@ -98,65 +119,69 @@ pub fn build_application_with(
         &config.student_lessons_endpoint,
     );
 
-    let sam_client: Arc<dyn SamClient> = Arc::new(SamClientCacheDecorator::new(
+    Ok(Arc::new(SamClientCacheDecorator::new(
         Arc::new(SamClientImpl::new(sam_operations)),
         Arc::new(SystemClock),
         CacheTtl {
             students: STUDENTS_CACHE_TTL,
             lessons: LESSONS_CACHE_TTL,
         },
-    ));
+    )))
+}
 
-    let sam_credential_gateway: Arc<dyn AuthorizeCredentialGateway> =
-        Arc::new(AuthorizationGatewaySamImpl::new(sam_client.clone()));
+fn authentication_use_cases(
+    credential_store: Arc<FileCredentialStore>,
+    sam_client: Arc<dyn SamClient>,
+) -> AuthenticationUseCases {
+    let authorization: Arc<dyn AuthorizeCredentialGateway> =
+        Arc::new(AuthorizationGatewaySamImpl::new(sam_client));
 
-    let login_and_remember_credentials: LoginAndRememberCredentialsUseCase =
-        LoginAndRememberCredentialsUseCase::new(
-            sam_credential_gateway.clone(),
-            file_credential_store.clone(),
-        );
+    AuthenticationUseCases {
+        login_and_remember_credentials: LoginAndRememberCredentialsUseCase::new(
+            authorization.clone(),
+            credential_store.clone(),
+        ),
+        logout: LogoutUseCase::new(credential_store.clone()),
+        restore_session: RestoreSessionUseCase::new(
+            credential_store.clone(),
+            credential_store,
+            authorization,
+        ),
+    }
+}
 
-    let logout: LogoutUseCase = LogoutUseCase::new(file_credential_store.clone());
-
-    let restore_session: RestoreSessionUseCase = RestoreSessionUseCase::new(
-        file_credential_store.clone(),
-        file_credential_store,
-        sam_credential_gateway,
-    );
-
-    let sam_student_gateway: Arc<dyn StudentGateway> =
+fn student_use_cases(sam_client: Arc<dyn SamClient>) -> StudentUseCases {
+    let students: Arc<dyn StudentGateway> =
         Arc::new(StudentGatewaySamImpl::new(sam_client.clone()));
-
-    let retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase =
-        RetrieveAllAvailableStudentsUseCase::new(sam_student_gateway.clone());
-
-    let sam_student_lessons_gateway: Arc<dyn StudentLessonsGateway> =
+    let lessons: Arc<dyn StudentLessonsGateway> =
         Arc::new(StudentLessonsGatewaySamImpl::new(sam_client.clone()));
-
-    let sam_musician_profile_gateway: Arc<dyn MusicianProfileGateway> =
+    let profiles: Arc<dyn MusicianProfileGateway> =
         Arc::new(MusicianProfileGatewaySamImpl::new(sam_client));
 
-    Ok(ApplicationFacade::new(UseCases {
-        login_and_remember_credentials,
-        restore_session,
-        logout,
-        retrieve_all_available_students,
-        retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(
-            sam_student_lessons_gateway.clone(),
-        ),
-        assess_student_progress: AssessStudentProgressUseCase::new(
-            sam_musician_profile_gateway,
-            sam_student_lessons_gateway.clone(),
-        ),
+    StudentUseCases {
+        retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(students.clone()),
+        retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(lessons.clone()),
+        assess_student_progress: AssessStudentProgressUseCase::new(profiles, lessons.clone()),
         generate_evaluation_form: GenerateEvaluationFormUseCase::new(
-            sam_student_gateway.clone(),
+            students.clone(),
             Arc::new(EvaluationFormGatewayPdfImpl::bundled()),
         ),
-        suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase::new(
-            sam_student_gateway,
-            sam_student_lessons_gateway,
-        ),
-    }))
+        suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase::new(students, lessons),
+    }
+}
+
+struct AuthenticationUseCases {
+    login_and_remember_credentials: LoginAndRememberCredentialsUseCase,
+    restore_session: RestoreSessionUseCase,
+    logout: LogoutUseCase,
+}
+
+struct StudentUseCases {
+    retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase,
+    retrieve_student_lessons: RetrieveStudentLessonsUseCase,
+    assess_student_progress: AssessStudentProgressUseCase,
+    generate_evaluation_form: GenerateEvaluationFormUseCase,
+    suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase,
 }
 
 pub fn http_client_builder(timeout: Duration) -> reqwest::blocking::ClientBuilder {
