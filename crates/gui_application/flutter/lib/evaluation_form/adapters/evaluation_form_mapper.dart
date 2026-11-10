@@ -1,4 +1,4 @@
-import 'package:sam_bridge/evaluation_form/evaluation_form_choices.dart';
+import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_choices.dart';
 import 'package:sam_bridge/rust/api/evaluation_form.dart';
 import 'package:sam_bridge/rust/api/lessons.dart';
 

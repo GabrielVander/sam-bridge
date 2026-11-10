@@ -1,4 +1,4 @@
-import 'package:sam_bridge/evaluation_form/evaluation_form_choices.dart';
+import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_choices.dart';
 import 'package:sam_bridge/l10n/app_localizations.dart';
 
 extension EvaluationOptionName on AppLocalizations {

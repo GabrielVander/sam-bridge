@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:sam_bridge/evaluation_form/evaluation_form_choices.dart';
-import 'package:sam_bridge/evaluation_form/evaluation_form_options_presenter.dart';
-import 'package:sam_bridge/evaluation_form/evaluation_option_name.dart';
-import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:intl/intl.dart';
+import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_choices.dart';
+import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_options_presenter.dart';
+import 'package:sam_bridge/evaluation_form/ui/evaluation_option_name.dart';
+import 'package:sam_bridge/l10n/l10n.dart';
 
 final DateTime _firstSelectableDate = DateTime(2000);
 final DateTime _lastSelectableDate = DateTime(2100);

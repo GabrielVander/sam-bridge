@@ -2,7 +2,7 @@ import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
-import 'package:sam_bridge/evaluation_form/evaluation_form_presenter.dart';
+import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.dart';
 import 'package:sam_bridge/l10n/app_localizations.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
