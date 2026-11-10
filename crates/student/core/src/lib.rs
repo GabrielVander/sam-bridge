@@ -25,4 +25,8 @@ pub mod domain {
         pub use crate::musician::domain::entities::*;
         pub use crate::roster::domain::entities::*;
     }
+
+    pub mod services {
+        pub use crate::lessons::domain::services::*;
+    }
 }

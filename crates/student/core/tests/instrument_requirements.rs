@@ -1,8 +1,9 @@
 use pretty_assertions::assert_eq;
 use student::domain::entities::{
     Instrument, InstrumentRequirements, Lesson, MethodBook, MusicianLevel, ProgressAssessment,
-    ProgressionLevel, TestRequirement, assess,
+    ProgressionLevel, TestRequirement,
 };
+use student::domain::services::assess;
 
 #[path = "support/helpers.rs"]
 mod support;

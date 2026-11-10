@@ -5,7 +5,10 @@ use crate::lessons::{
         MusicianProfileGateway, MusicianProfileGatewayError, StudentLessonsGateway,
         StudentLessonsGatewayError,
     },
-    domain::entities::{AssessError, ProgressAssessment, assess},
+    domain::{
+        entities::{AssessError, ProgressAssessment},
+        services::assess,
+    },
 };
 use crate::musician::domain::entities::StudentId;
 use thiserror::Error;
