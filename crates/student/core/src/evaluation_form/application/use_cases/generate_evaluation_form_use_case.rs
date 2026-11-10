@@ -9,9 +9,9 @@ use crate::evaluation_form::{
     },
     domain::entities::{Evaluation, EvaluationFormDetails, EvaluationFormDocument},
 };
+use crate::musician::domain::entities::{Instrument, StudentId};
 use crate::roster::application::gateways::StudentGateway;
 use crate::roster::domain::entities::{Student, StudentPosition};
-use crate::shared::domain::entities::{Instrument, StudentId};
 
 #[derive(Clone)]
 pub struct GenerateEvaluationFormUseCase {

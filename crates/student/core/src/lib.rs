@@ -1,7 +1,7 @@
 mod evaluation_form;
 mod lessons;
+mod musician;
 mod roster;
-mod shared;
 
 pub mod application {
     pub mod gateways {
@@ -22,7 +22,7 @@ pub mod domain {
     pub mod entities {
         pub use crate::evaluation_form::domain::entities::*;
         pub use crate::lessons::domain::entities::*;
+        pub use crate::musician::domain::entities::*;
         pub use crate::roster::domain::entities::*;
-        pub use crate::shared::domain::entities::*;
     }
 }

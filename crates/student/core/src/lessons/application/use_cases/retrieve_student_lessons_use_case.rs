@@ -4,7 +4,7 @@ use crate::lessons::{
     application::gateways::{StudentLessonsGateway, StudentLessonsGatewayError},
     domain::entities::StudentLessons,
 };
-use crate::shared::domain::entities::StudentId;
+use crate::musician::domain::entities::StudentId;
 
 #[derive(Clone)]
 pub struct RetrieveStudentLessonsUseCase {

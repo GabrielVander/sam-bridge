@@ -1,7 +1,7 @@
+mod credential;
 mod login;
 mod logout;
 mod remembered_credentials;
-mod shared;
 
 pub mod application {
     pub mod use_cases {
@@ -19,6 +19,6 @@ pub mod application {
 
 pub mod domain {
     pub mod entities {
-        pub use crate::shared::domain::entities::*;
+        pub use crate::credential::domain::entities::*;
     }
 }

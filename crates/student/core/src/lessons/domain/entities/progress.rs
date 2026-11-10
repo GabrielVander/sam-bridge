@@ -2,7 +2,7 @@ use crate::lessons::domain::entities::{
     InstrumentRequirements, Lesson, MethodAlternative, MethodBook, MethodComponent,
     MethodMilestone, ProgressionLevel, Range, TestRequirement,
 };
-use crate::shared::domain::entities::{Instrument, MusicianLevel};
+use crate::musician::domain::entities::{Instrument, MusicianLevel};
 use thiserror::Error;
 
 pub fn assess(

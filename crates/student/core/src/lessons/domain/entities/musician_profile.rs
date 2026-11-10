@@ -1,4 +1,4 @@
-use crate::shared::domain::entities::{Instrument, MusicianLevel};
+use crate::musician::domain::entities::{Instrument, MusicianLevel};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MusicianProfile {

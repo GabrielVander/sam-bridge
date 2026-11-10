@@ -6,9 +6,9 @@ use crate::evaluation_form::{
 };
 use crate::lessons::application::gateways::StudentLessonsGateway;
 use crate::lessons::domain::entities::Lesson;
+use crate::musician::domain::entities::{MusicianLevel, StudentId};
 use crate::roster::application::gateways::StudentGateway;
 use crate::roster::domain::entities::{Student, StudentPosition};
-use crate::shared::domain::entities::{MusicianLevel, StudentId};
 
 const METHOD_TITLE_SEPARATOR: &str = " - ";
 

@@ -7,7 +7,7 @@ use crate::lessons::{
     },
     domain::entities::{AssessError, ProgressAssessment, assess},
 };
-use crate::shared::domain::entities::StudentId;
+use crate::musician::domain::entities::StudentId;
 use thiserror::Error;
 
 #[derive(Clone)]

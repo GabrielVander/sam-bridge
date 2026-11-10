@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 use crate::lessons::domain::entities::{MusicianProfile, StudentLessons};
-use crate::shared::domain::entities::StudentId;
+use crate::musician::domain::entities::StudentId;
 use shared_kernel::failure_kind::FailureKind;
 
 pub trait StudentLessonsGateway: Send + Sync {

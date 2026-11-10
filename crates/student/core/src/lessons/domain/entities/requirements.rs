@@ -1,5 +1,5 @@
 use crate::lessons::domain::entities::{MethodBook, ProgressionLevel};
-use crate::shared::domain::entities::Instrument;
+use crate::musician::domain::entities::Instrument;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InstrumentRequirements {
