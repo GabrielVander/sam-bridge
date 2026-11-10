@@ -24,19 +24,18 @@ fn a_candidate_without_lessons_has_only_the_first_checkpoint() {
         !assessment
             .checkpoints
             .iter()
-            .any(|c| c.status == CheckpointStatus::ReadyForExam)
+            .any(|checkpoint| checkpoint.status == CheckpointStatus::ReadyForExam)
     );
-    assert!((assessment.overall_checkpoint_percent - 20.0).abs() < 0.1);
-    assert!(
-        is_about(assessment.msa_relative_percent, 0.0),
-        "got {}",
-        assessment.msa_relative_percent
-    );
-    assert!(
-        is_about(assessment.method_relative_percent, 0.0),
-        "got {}",
-        assessment.method_relative_percent
-    );
+    assert_about(assessment.overall_checkpoint_percent, 20.0);
+}
+
+#[test]
+fn a_candidate_without_lessons_has_made_no_progress_towards_the_next_level() {
+    let assessment: ProgressAssessment =
+        assess(&MusicianLevel::Candidate, Instrument::Violin, &[], &[]).unwrap();
+
+    assert_about(assessment.msa_relative_percent, 0.0);
+    assert_about(assessment.method_relative_percent, 0.0);
 }
 
 #[test]
@@ -49,14 +48,8 @@ fn the_assigned_level_and_every_level_below_it_are_achieved() {
     )
     .unwrap();
 
-    let statuses: Vec<(ProgressionLevel, CheckpointStatus)> = assessment
-        .checkpoints
-        .iter()
-        .map(|c| (c.level, c.status))
-        .collect();
-
     assert_eq!(
-        statuses,
+        statuses_of(&assessment),
         vec![
             (ProgressionLevel::Candidate, CheckpointStatus::Achieved),
             (ProgressionLevel::Practice, CheckpointStatus::Achieved),
@@ -77,14 +70,8 @@ fn a_musician_rehearsing_at_the_youth_meeting_has_reached_the_youth_meeting() {
     )
     .unwrap();
 
-    let statuses: Vec<(ProgressionLevel, CheckpointStatus)> = assessment
-        .checkpoints
-        .iter()
-        .map(|c| (c.level, c.status))
-        .collect();
-
     assert_eq!(
-        statuses,
+        statuses_of(&assessment),
         vec![
             (ProgressionLevel::Candidate, CheckpointStatus::Achieved),
             (ProgressionLevel::Practice, CheckpointStatus::Achieved),
@@ -100,14 +87,8 @@ fn a_musician_in_practice_has_reached_practice_but_not_the_youth_meeting() {
     let assessment: ProgressAssessment =
         assess(&MusicianLevel::Practice, Instrument::Violin, &[], &[]).unwrap();
 
-    let statuses: Vec<(ProgressionLevel, CheckpointStatus)> = assessment
-        .checkpoints
-        .iter()
-        .map(|c| (c.level, c.status))
-        .collect();
-
     assert_eq!(
-        statuses,
+        statuses_of(&assessment),
         vec![
             (ProgressionLevel::Candidate, CheckpointStatus::Achieved),
             (ProgressionLevel::Practice, CheckpointStatus::Achieved),
@@ -217,15 +198,10 @@ fn an_officialized_musician_has_completed_the_whole_journey() {
     let assessment: ProgressAssessment =
         assess(&MusicianLevel::Officialized, Instrument::Violin, &[], &[]).unwrap();
 
-    assert!(
-        assessment
-            .checkpoints
-            .iter()
-            .all(|c| c.status == CheckpointStatus::Achieved)
-    );
+    assert!(assessment.checkpoints.iter().all(Checkpoint::is_achieved));
     assert_eq!(assessment.next_level, None);
-    assert!((assessment.overall_checkpoint_percent - 100.0).abs() < f64::EPSILON);
-    assert!((assessment.combined_percent - 100.0).abs() < f64::EPSILON);
+    assert_about(assessment.overall_checkpoint_percent, 100.0);
+    assert_about(assessment.combined_percent, 100.0);
 }
 
 #[test]
@@ -238,21 +214,9 @@ fn lessons_without_recorded_progress_contribute_nothing() {
     )
     .unwrap();
 
-    assert!(
-        is_about(assessment.msa_relative_percent, 0.0),
-        "got {}",
-        assessment.msa_relative_percent
-    );
-    assert!(
-        is_about(assessment.method_relative_percent, 0.0),
-        "got {}",
-        assessment.method_relative_percent
-    );
-    assert!(
-        is_about(assessment.combined_percent, 0.0),
-        "got {}",
-        assessment.combined_percent
-    );
+    assert_about(assessment.msa_relative_percent, 0.0);
+    assert_about(assessment.method_relative_percent, 0.0);
+    assert_about(assessment.combined_percent, 0.0);
 }
 
 #[test]
@@ -265,11 +229,7 @@ fn unreadable_progress_contributes_nothing() {
     )
     .unwrap();
 
-    assert!(
-        is_about(assessment.msa_relative_percent, 0.0),
-        "got {}",
-        assessment.msa_relative_percent
-    );
+    assert_about(assessment.msa_relative_percent, 0.0);
 }
 
 #[test]
@@ -286,7 +246,7 @@ fn the_furthest_lesson_counts_not_the_latest() {
     )
     .unwrap();
 
-    assert!((assessment.msa_relative_percent - 100.0).abs() < 0.1);
+    assert_about(assessment.msa_relative_percent, 100.0);
     assert_eq!(assessment.next_level, Some(ProgressionLevel::YouthService));
 }
 
@@ -300,7 +260,7 @@ fn a_range_counts_up_to_its_upper_bound() {
     )
     .unwrap();
 
-    assert!((assessment.msa_relative_percent - 100.0).abs() < 0.1);
+    assert_about(assessment.msa_relative_percent, 100.0);
 }
 
 #[test]
@@ -313,7 +273,7 @@ fn msa_progress_is_the_share_of_the_required_phase_reached() {
     )
     .unwrap();
 
-    assert!((assessment.msa_relative_percent - 66.6).abs() < 0.5);
+    assert_about(assessment.msa_relative_percent, 8.0 / 12.0 * 100.0);
 }
 
 #[test]
@@ -326,16 +286,8 @@ fn overall_progress_adds_the_share_of_the_next_level_already_covered() {
     )
     .unwrap();
 
-    assert!(
-        is_about(assessment.combined_percent, 25.0),
-        "got {}",
-        assessment.combined_percent
-    );
-    assert!(
-        is_about(assessment.overall_checkpoint_percent, 25.0),
-        "got {}",
-        assessment.overall_checkpoint_percent
-    );
+    assert_about(assessment.combined_percent, 25.0);
+    assert_about(assessment.overall_checkpoint_percent, 25.0);
 }
 
 #[test]
@@ -389,11 +341,7 @@ fn a_method_lesson_counts_only_toward_the_book_it_was_recorded_in() {
 
     assert_eq!(meets_youth_service_method(&right_book), Some(true));
     assert_eq!(meets_youth_service_method(&other_book), Some(false));
-    assert!(
-        is_about(other_book.method_relative_percent, 0.0),
-        "got {}",
-        other_book.method_relative_percent
-    );
+    assert_about(other_book.method_relative_percent, 0.0);
 }
 
 #[test]
@@ -509,26 +457,31 @@ fn a_page_and_lesson_milestone_needs_both_targets_reached() {
 }
 
 #[test]
-fn milestones_that_the_lessons_cannot_measure_are_never_met_and_add_no_progress() {
-    let far_along: [Lesson; 1] = [method_lesson_in(MethodBook::RubankTrumpet, "999", "999")];
+fn a_complete_book_milestone_is_never_met_and_adds_no_progress() {
+    let assessment: ProgressAssessment = candidate_on(
+        Instrument::Trumpet,
+        &[method_lesson_in(MethodBook::RubankTrumpet, "999", "999")],
+    )
+    .unwrap();
 
-    let complete: ProgressAssessment = candidate_on(Instrument::Trumpet, &far_along).unwrap();
+    assert_eq!(meets_youth_service_method(&assessment), Some(false));
+    assert_about(assessment.method_relative_percent, 0.0);
+}
 
-    assert_eq!(meets_youth_service_method(&complete), Some(false));
-    assert!(
-        is_about(complete.method_relative_percent, 0.0),
-        "got {}",
-        complete.method_relative_percent
-    );
-
-    let module: ProgressAssessment = candidate_on(
+#[test]
+fn a_module_milestone_is_never_met() {
+    let assessment: ProgressAssessment = candidate_on(
         Instrument::Bassoon,
         &[method_lesson_in(MethodBook::Weissenborn, "0", "999")],
     )
     .unwrap();
-    assert_eq!(meets_youth_service_method(&module), Some(false));
 
-    let exercise_range: ProgressAssessment = assess(
+    assert_eq!(meets_youth_service_method(&assessment), Some(false));
+}
+
+#[test]
+fn an_exercise_range_milestone_is_never_met() {
+    let assessment: ProgressAssessment = assess(
         &MusicianLevel::YouthService,
         Instrument::Trumpet,
         &[msa_lesson("16", "16")],
@@ -537,7 +490,7 @@ fn milestones_that_the_lessons_cannot_measure_are_never_met_and_add_no_progress(
     .unwrap();
 
     assert!(
-        !checkpoint(&exercise_range, ProgressionLevel::OfficialService)
+        !checkpoint(&assessment, ProgressionLevel::OfficialService)
             .unwrap()
             .requirement
             .method_met
@@ -567,11 +520,7 @@ fn an_alternative_with_an_unmeasurable_component_is_never_met_but_its_measurable
     .unwrap();
 
     assert_eq!(meets_youth_service_method(&assessment), Some(false));
-    assert!(
-        is_about(assessment.method_relative_percent, 100.0),
-        "got {}",
-        assessment.method_relative_percent
-    );
+    assert_about(assessment.method_relative_percent, 100.0);
 }
 
 #[test]
@@ -586,15 +535,22 @@ fn an_alternatives_progress_is_the_average_of_its_measurable_components() {
     )
     .unwrap();
 
+    assert_about(assessment.method_relative_percent, 25.0);
+}
+
+fn assert_about(actual: f64, expected: f64) {
     assert!(
-        is_about(assessment.method_relative_percent, 25.0),
-        "got {}",
-        assessment.method_relative_percent
+        (actual - expected).abs() < 1e-9,
+        "expected {expected}, got {actual}"
     );
 }
 
-fn is_about(actual: f64, expected: f64) -> bool {
-    (actual - expected).abs() < 1e-9
+fn statuses_of(assessment: &ProgressAssessment) -> Vec<(ProgressionLevel, CheckpointStatus)> {
+    assessment
+        .checkpoints
+        .iter()
+        .map(|checkpoint| (checkpoint.level, checkpoint.status))
+        .collect()
 }
 
 fn candidate_on(
