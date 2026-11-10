@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:sam_bridge/design_system/ui/info_chip.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
@@ -12,9 +11,6 @@ final class LessonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final date = lesson.date;
-    final clef = lesson.clef;
-
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -22,45 +18,13 @@ final class LessonCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-              child: Icon(
-                lesson.kind == LessonKind.msa
-                    ? Icons.menu_book
-                    : Icons.music_note,
-                size: 18,
-                color: Theme.of(context).colorScheme.onSecondaryContainer,
-              ),
-            ),
+            _LessonKindAvatar(kind: lesson.kind),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        date == null
-                            ? '—'
-                            : DateFormat.yMd(
-                                Localizations.localeOf(context).toString(),
-                              ).format(date),
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      if (lesson.phase.isNotEmpty)
-                        InfoChip(label: context.l10n.lessonPhase(lesson.phase)),
-                      if (lesson.page.isNotEmpty)
-                        InfoChip(label: context.l10n.lessonPage(lesson.page)),
-                      if (lesson.lesson.isNotEmpty)
-                        InfoChip(
-                          label: context.l10n.lessonNumber(lesson.lesson),
-                        ),
-                    ],
-                  ),
+                  _LessonHeadline(lesson: lesson),
                   if (lesson.method.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Text(
@@ -70,28 +34,7 @@ final class LessonCard extends StatelessWidget {
                   ],
                   if (lesson.hasNotes) ...[
                     const SizedBox(height: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (clef != null)
-                          Text(
-                            context.l10n.lessonClef(
-                              context.l10n.clefName(clef),
-                            ),
-                          ),
-                        if (lesson.description.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(lesson.description),
-                        ],
-                        if (lesson.instructor.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            lesson.instructor,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
-                      ],
-                    ),
+                    _LessonNotes(lesson: lesson),
                   ],
                 ],
               ),
@@ -99,6 +42,83 @@ final class LessonCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+final class _LessonKindAvatar extends StatelessWidget {
+  final LessonKind kind;
+
+  const _LessonKindAvatar({required this.kind});
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return CircleAvatar(
+      radius: 18,
+      backgroundColor: colors.secondaryContainer,
+      child: Icon(
+        kind == LessonKind.msa ? Icons.menu_book : Icons.music_note,
+        size: 18,
+        color: colors.onSecondaryContainer,
+      ),
+    );
+  }
+}
+
+final class _LessonHeadline extends StatelessWidget {
+  final LessonItem lesson;
+
+  const _LessonHeadline({required this.lesson});
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime? date = lesson.date;
+
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          date == null ? '—' : context.shortDate(date),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        if (lesson.phase.isNotEmpty)
+          InfoChip(label: context.l10n.lessonPhase(lesson.phase)),
+        if (lesson.page.isNotEmpty)
+          InfoChip(label: context.l10n.lessonPage(lesson.page)),
+        if (lesson.lesson.isNotEmpty)
+          InfoChip(label: context.l10n.lessonNumber(lesson.lesson)),
+      ],
+    );
+  }
+}
+
+final class _LessonNotes extends StatelessWidget {
+  final LessonItem lesson;
+
+  const _LessonNotes({required this.lesson});
+
+  @override
+  Widget build(BuildContext context) {
+    final Clef? clef = lesson.clef;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (clef != null)
+          Text(context.l10n.lessonClef(context.l10n.clefName(clef))),
+        if (lesson.description.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(lesson.description),
+        ],
+        if (lesson.instructor.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(lesson.instructor, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ],
     );
   }
 }
