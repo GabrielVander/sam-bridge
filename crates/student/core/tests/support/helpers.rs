@@ -1,13 +1,29 @@
 #![allow(dead_code)]
 
 use student::application::gateways::{
-    MusicianProfileGateway, MusicianProfileGatewayError, StudentLessonsGateway,
-    StudentLessonsGatewayError,
+    MusicianProfileGateway, MusicianProfileGatewayError, StudentGateway, StudentGatewayError,
+    StudentLessonsGateway, StudentLessonsGatewayError,
 };
 use student::domain::entities::{
     Checkpoint, Lesson, MethodBook, MusicianProfile, ProgressAssessment, ProgressionLevel, Range,
-    StudentId, StudentLessons,
+    Student, StudentId, StudentLessons,
 };
+
+pub struct FakeStudentGateway {
+    result: Result<Vec<Student>, StudentGatewayError>,
+}
+
+impl FakeStudentGateway {
+    pub const fn returning(result: Result<Vec<Student>, StudentGatewayError>) -> Self {
+        Self { result }
+    }
+}
+
+impl StudentGateway for FakeStudentGateway {
+    fn get_available_records(&self) -> Result<Vec<Student>, StudentGatewayError> {
+        self.result.clone()
+    }
+}
 
 pub struct FakeStudentLessonsGateway {
     result: Result<StudentLessons, StudentLessonsGatewayError>,

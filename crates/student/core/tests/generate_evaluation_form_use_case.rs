@@ -3,14 +3,17 @@ use std::sync::{Arc, Mutex};
 use chrono::NaiveDate;
 use pretty_assertions::assert_eq;
 use student::application::gateways::{
-    EvaluationFormGateway, EvaluationFormGatewayError, FailureKind, StudentGateway,
-    StudentGatewayError,
+    EvaluationFormGateway, EvaluationFormGatewayError, FailureKind, StudentGatewayError,
 };
 use student::application::use_cases::{EvaluationFormError, GenerateEvaluationFormUseCase};
 use student::domain::entities::{
     Evaluation, EvaluationFormDetails, EvaluationFormDocument, Instrument, Location, MusicianLevel,
     OrganistLevel, Student, StudentId, StudentPosition, TestType,
 };
+
+#[path = "support/helpers.rs"]
+mod support;
+use support::FakeStudentGateway;
 
 #[test]
 fn a_student_missing_from_the_records_is_not_found() {
@@ -131,7 +134,7 @@ fn use_case(
     evaluation_form_gateway: Arc<FakeEvaluationFormGateway>,
 ) -> GenerateEvaluationFormUseCase {
     GenerateEvaluationFormUseCase::new(
-        Arc::new(FakeStudentGateway { result: students }),
+        Arc::new(FakeStudentGateway::returning(students)),
         evaluation_form_gateway,
     )
 }
@@ -174,16 +177,6 @@ fn student(id: &str, position: StudentPosition) -> Student {
             congregation: "Centro".to_owned(),
             municipality: "São Carlos".to_owned(),
         },
-    }
-}
-
-struct FakeStudentGateway {
-    result: Result<Vec<Student>, StudentGatewayError>,
-}
-
-impl StudentGateway for FakeStudentGateway {
-    fn get_available_records(&self) -> Result<Vec<Student>, StudentGatewayError> {
-        self.result.clone()
     }
 }
 

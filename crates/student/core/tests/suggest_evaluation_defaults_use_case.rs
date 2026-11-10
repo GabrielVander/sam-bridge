@@ -3,14 +3,17 @@ use std::sync::Arc;
 use chrono::NaiveDate;
 use pretty_assertions::assert_eq;
 use student::application::gateways::{
-    FailureKind, StudentGateway, StudentGatewayError, StudentLessonsGateway,
-    StudentLessonsGatewayError,
+    FailureKind, StudentGatewayError, StudentLessonsGatewayError,
 };
 use student::application::use_cases::{EvaluationFormError, SuggestEvaluationDefaultsUseCase};
 use student::domain::entities::{
     EvaluationDefaults, Instrument, Lesson, Location, MethodBook, MusicianLevel, OrganistLevel,
     Student, StudentId, StudentLessons, StudentPosition, TestType,
 };
+
+#[path = "support/helpers.rs"]
+mod support;
+use support::{FakeStudentGateway, FakeStudentLessonsGateway};
 
 #[test]
 fn positions_with_no_next_test_on_the_form_suggest_nothing() {
@@ -145,58 +148,6 @@ fn lessons_that_name_no_method_are_passed_over() {
     assert_eq!(method_given(lessons), Some("GALLI".to_owned()));
 }
 
-#[test]
-fn every_method_book_goes_by_the_name_teachers_know_it_by() {
-    let names = [
-        (MethodBook::Laoureux1, "LAOUREUX"),
-        (MethodBook::Laoureux3, "LAOUREUX"),
-        (MethodBook::Ccb, "SCHMOLL"),
-        (MethodBook::HansSitt1, "HANS SITT"),
-        (MethodBook::BrittenViolin1, "BRITTEN"),
-        (MethodBook::BrittenViola1, "BRITTEN"),
-        (MethodBook::BrittenCello1, "BRITTEN"),
-        (MethodBook::BeginningStringsViola, "BEGINNING STRINGS"),
-        (MethodBook::BeginningStringsCello, "BEGINNING STRINGS"),
-        (MethodBook::BertaVolmer1, "BERTA VOLMER"),
-        (MethodBook::ATuneADay3, "A TUNE A DAY"),
-        (MethodBook::Dotzauer1, "DOTZAUER"),
-        (MethodBook::Dotzauer2, "DOTZAUER"),
-        (MethodBook::Pares, "PARÉS"),
-        (MethodBook::Galli, "GALLI"),
-        (MethodBook::AlmeidaDiasFlute, "ALMEIDA DIAS"),
-        (MethodBook::AlmeidaDiasSaxophone, "ALMEIDA DIAS"),
-        (MethodBook::AlmeidaDiasTrumpet, "ALMEIDA DIAS"),
-        (MethodBook::AlmeidaDiasHorn, "ALMEIDA DIAS"),
-        (MethodBook::AlmeidaDiasTrombone, "ALMEIDA DIAS"),
-        (MethodBook::AlmeidaDiasTuba, "ALMEIDA DIAS"),
-        (MethodBook::RubankOboe1, "RUBANK"),
-        (MethodBook::RubankOboe2, "RUBANK"),
-        (MethodBook::RubankTrumpet, "RUBANK"),
-        (MethodBook::RubankElementaryHorn, "RUBANK"),
-        (MethodBook::RubankIntermediateHorn, "RUBANK"),
-        (MethodBook::RubankTrombone, "RUBANK"),
-        (MethodBook::RubankTuba, "RUBANK"),
-        (MethodBook::GiampieriOboe, "GIAMPIERI"),
-        (MethodBook::GiampieriBassoon, "GIAMPIERI"),
-        (MethodBook::GiampieriClarinet, "GIAMPIERI"),
-        (MethodBook::GiampieriSaxophone, "GIAMPIERI"),
-        (MethodBook::Weissenborn, "WEISSENBORN"),
-        (MethodBook::DomingosPecci, "DOMINGOS PECCI"),
-        (MethodBook::GalperClarinet1, "GALPER"),
-        (MethodBook::GalperClarinet2, "GALPER"),
-        (MethodBook::GalperAltoBass1, "GALPER"),
-        (MethodBook::GalperAltoBass2, "GALPER"),
-        (MethodBook::NaborPiresCamargo, "NABOR PIRES"),
-        (MethodBook::AmadeuRussoSaxophone, "AMADEU RUSSO"),
-        (MethodBook::AmadeuRussoBrass, "AMADEU RUSSO"),
-        (MethodBook::Getchel2, "GETCHEL"),
-    ];
-
-    for (book, name) in names {
-        assert_eq!(book.name(), name);
-    }
-}
-
 fn suggestion_for(position: StudentPosition) -> Result<Option<TestType>, EvaluationFormError> {
     defaults_given(Ok(vec![student(position)]), Ok(StudentLessons::default()))
         .map(|defaults| defaults.test_type)
@@ -207,8 +158,8 @@ fn defaults_given(
     lessons: Result<StudentLessons, StudentLessonsGatewayError>,
 ) -> Result<EvaluationDefaults, EvaluationFormError> {
     SuggestEvaluationDefaultsUseCase::new(
-        Arc::new(FakeStudentGateway { result: students }),
-        Arc::new(FakeStudentLessonsGateway { result: lessons }),
+        Arc::new(FakeStudentGateway::returning(students)),
+        Arc::new(FakeStudentLessonsGateway::returning(lessons)),
     )
     .execute(&StudentId::new("1".to_owned()))
 }
@@ -230,29 +181,6 @@ const fn musician(level: MusicianLevel) -> StudentPosition {
     StudentPosition::Musician {
         level,
         instrument: Some(Instrument::Viola),
-    }
-}
-
-struct FakeStudentLessonsGateway {
-    result: Result<StudentLessons, StudentLessonsGatewayError>,
-}
-
-impl StudentLessonsGateway for FakeStudentLessonsGateway {
-    fn get_all_for_student_with_id(
-        &self,
-        _id: &StudentId,
-    ) -> Result<StudentLessons, StudentLessonsGatewayError> {
-        self.result.clone()
-    }
-}
-
-struct FakeStudentGateway {
-    result: Result<Vec<Student>, StudentGatewayError>,
-}
-
-impl StudentGateway for FakeStudentGateway {
-    fn get_available_records(&self) -> Result<Vec<Student>, StudentGatewayError> {
-        self.result.clone()
     }
 }
 

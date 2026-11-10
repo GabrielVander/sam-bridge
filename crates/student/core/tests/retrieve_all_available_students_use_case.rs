@@ -2,7 +2,7 @@ use std::sync::Arc;
 use student::domain::entities::StudentId;
 use student::{
     application::{
-        gateways::{FailureKind, StudentGateway, StudentGatewayError},
+        gateways::{FailureKind, StudentGatewayError},
         use_cases::RetrieveAllAvailableStudentsUseCase,
     },
     domain::entities::{
@@ -12,8 +12,12 @@ use student::{
 
 use pretty_assertions::assert_eq;
 
+#[path = "support/helpers.rs"]
+mod support;
+use support::FakeStudentGateway;
+
 #[test]
-fn returns_every_available_student() {
+fn every_available_student_is_retrieved() {
     let students: [Student; 3] = [
         Student {
             id: StudentId::new("1".to_owned()),
@@ -40,7 +44,7 @@ fn returns_every_available_student() {
         },
     ];
 
-    let gateway: FakeStudentGateway = FakeStudentGateway::new(Ok(students.to_vec()));
+    let gateway: FakeStudentGateway = FakeStudentGateway::returning(Ok(students.to_vec()));
 
     let use_case: RetrieveAllAvailableStudentsUseCase =
         RetrieveAllAvailableStudentsUseCase::new(Arc::new(gateway));
@@ -51,12 +55,12 @@ fn returns_every_available_student() {
 }
 
 #[test]
-fn propagates_gateway_errors_with_their_kind_and_details() {
+fn a_failure_to_retrieve_students_keeps_its_kind_and_details() {
     let error: StudentGatewayError = StudentGatewayError::UnableToPerformOperation {
         kind: FailureKind::Unexpected,
         details: "missing table".to_owned(),
     };
-    let gateway: FakeStudentGateway = FakeStudentGateway::new(Err(error.clone()));
+    let gateway: FakeStudentGateway = FakeStudentGateway::returning(Err(error.clone()));
 
     let use_case: RetrieveAllAvailableStudentsUseCase =
         RetrieveAllAvailableStudentsUseCase::new(Arc::new(gateway));
@@ -71,21 +75,5 @@ fn location_described_as(description: &str) -> Location {
         description: description.to_owned(),
         congregation: description.to_owned(),
         municipality: String::new(),
-    }
-}
-
-struct FakeStudentGateway {
-    result: Result<Vec<Student>, StudentGatewayError>,
-}
-
-impl FakeStudentGateway {
-    const fn new(result: Result<Vec<Student>, StudentGatewayError>) -> Self {
-        Self { result }
-    }
-}
-
-impl StudentGateway for FakeStudentGateway {
-    fn get_available_records(&self) -> Result<Vec<Student>, StudentGatewayError> {
-        self.result.clone()
     }
 }

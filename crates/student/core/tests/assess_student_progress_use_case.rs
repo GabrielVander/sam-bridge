@@ -18,7 +18,7 @@ use support::{
 
 #[test]
 fn assesses_progress_from_the_gateways_profile_and_lessons() {
-    let use_case: AssessStudentProgressUseCase = use_case(
+    let result: Result<ProgressAssessment, AssessStudentProgressError> = assessment_given(
         Ok(musician(MusicianLevel::Candidate, Some(Instrument::Violin))),
         Ok(StudentLessons {
             msa: vec![msa_lesson("12", "12")],
@@ -26,9 +26,7 @@ fn assesses_progress_from_the_gateways_profile_and_lessons() {
         }),
     );
 
-    let assessment: ProgressAssessment = use_case
-        .execute(&StudentId::new("500132".to_owned()))
-        .expect("should succeed");
+    let assessment: ProgressAssessment = result.expect("should succeed");
 
     let youth_service: &Checkpoint =
         checkpoint(&assessment, ProgressionLevel::YouthService).expect("youth service checkpoint");
@@ -38,13 +36,10 @@ fn assesses_progress_from_the_gateways_profile_and_lessons() {
 
 #[test]
 fn propagates_profile_gateway_errors() {
-    let use_case: AssessStudentProgressUseCase = use_case(
+    let result: Result<ProgressAssessment, AssessStudentProgressError> = assessment_given(
         Err(MusicianProfileGatewayError::NotFound),
         Ok(StudentLessons::default()),
     );
-
-    let result: Result<ProgressAssessment, AssessStudentProgressError> =
-        use_case.execute(&StudentId::new("500132".to_owned()));
 
     assert_eq!(
         result,
@@ -62,24 +57,18 @@ fn propagates_profile_gateway_failures_with_their_kind_and_details() {
             details: "Session expired".to_owned(),
         };
 
-    let use_case: AssessStudentProgressUseCase =
-        use_case(Err(failure.clone()), Ok(StudentLessons::default()));
-
     let result: Result<ProgressAssessment, AssessStudentProgressError> =
-        use_case.execute(&StudentId::new("500132".to_owned()));
+        assessment_given(Err(failure.clone()), Ok(StudentLessons::default()));
 
     assert_eq!(result, Err(AssessStudentProgressError::Profile(failure)));
 }
 
 #[test]
 fn student_with_no_instrument_assigned_is_reported_without_fetching_lessons() {
-    let use_case: AssessStudentProgressUseCase = use_case(
+    let result: Result<ProgressAssessment, AssessStudentProgressError> = assessment_given(
         Ok(musician(MusicianLevel::Candidate, None)),
         Err(lessons_failure()),
     );
-
-    let result: Result<ProgressAssessment, AssessStudentProgressError> =
-        use_case.execute(&StudentId::new("500132".to_owned()));
 
     assert_eq!(
         result,
@@ -89,13 +78,10 @@ fn student_with_no_instrument_assigned_is_reported_without_fetching_lessons() {
 
 #[test]
 fn propagates_lessons_gateway_errors() {
-    let use_case: AssessStudentProgressUseCase = use_case(
+    let result: Result<ProgressAssessment, AssessStudentProgressError> = assessment_given(
         Ok(musician(MusicianLevel::Candidate, Some(Instrument::Violin))),
         Err(lessons_failure()),
     );
-
-    let result: Result<ProgressAssessment, AssessStudentProgressError> =
-        use_case.execute(&StudentId::new("500132".to_owned()));
 
     assert_eq!(
         result,
@@ -105,16 +91,13 @@ fn propagates_lessons_gateway_errors() {
 
 #[test]
 fn propagates_unknown_level_assessment_errors() {
-    let use_case: AssessStudentProgressUseCase = use_case(
+    let result: Result<ProgressAssessment, AssessStudentProgressError> = assessment_given(
         Ok(musician(
             MusicianLevel::Unknown("EXÓTICO".to_owned()),
             Some(Instrument::Violin),
         )),
         Ok(StudentLessons::default()),
     );
-
-    let result: Result<ProgressAssessment, AssessStudentProgressError> =
-        use_case.execute(&StudentId::new("500132".to_owned()));
 
     assert_eq!(
         result,
@@ -126,16 +109,13 @@ fn propagates_unknown_level_assessment_errors() {
 
 #[test]
 fn propagates_unpublished_requirements_assessment_errors() {
-    let use_case: AssessStudentProgressUseCase = use_case(
+    let result: Result<ProgressAssessment, AssessStudentProgressError> = assessment_given(
         Ok(musician(
             MusicianLevel::Candidate,
             Some(Instrument::AltoClarinet),
         )),
         Ok(StudentLessons::default()),
     );
-
-    let result: Result<ProgressAssessment, AssessStudentProgressError> =
-        use_case.execute(&StudentId::new("500132".to_owned()));
 
     assert_eq!(
         result,
@@ -145,14 +125,15 @@ fn propagates_unpublished_requirements_assessment_errors() {
     );
 }
 
-fn use_case(
+fn assessment_given(
     profile: Result<MusicianProfile, MusicianProfileGatewayError>,
     lessons: Result<StudentLessons, StudentLessonsGatewayError>,
-) -> AssessStudentProgressUseCase {
+) -> Result<ProgressAssessment, AssessStudentProgressError> {
     AssessStudentProgressUseCase::new(
         Arc::new(FakeMusicianProfileGateway::returning(profile)),
         Arc::new(FakeStudentLessonsGateway::returning(lessons)),
     )
+    .execute(&StudentId::new("500132".to_owned()))
 }
 
 const fn musician(level: MusicianLevel, instrument: Option<Instrument>) -> MusicianProfile {
