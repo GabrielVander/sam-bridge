@@ -14,7 +14,7 @@ trap 'rm -f "$rust_lcov"' EXIT
 
 echo "== Flutter"
 (
-  cd gui_application/flutter
+  cd crates/gui_application/flutter
   helper=$(mktemp -d)/coverage_helper_test.dart
   trap 'rm -rf "$(dirname "$helper")"' EXIT
 
@@ -39,7 +39,7 @@ cargo llvm-cov nextest --workspace \
   --status-level=fail --final-status-level=fail >/dev/null
 
 echo "== Combined"
-python3 - "$rust_lcov" gui_application/flutter/coverage/lcov.info <<'PY'
+python3 - "$rust_lcov" crates/gui_application/flutter/coverage/lcov.info <<'PY'
 import re, sys
 
 def totals(path, *, exclude=None):

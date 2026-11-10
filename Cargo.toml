@@ -1,22 +1,14 @@
 [workspace]
-members = [
-  "student",
-  "sam",
-  "gui_application",
-  "authentication",
-  "credential_store",
-  "evaluation_form",
-  "shared_kernel",
-]
+members = ["crates/*"]
 resolver = "3"
 
 [workspace.dependencies]
-authentication = { path = "authentication" }
-credential_store = { path = "credential_store" }
-evaluation_form = { path = "evaluation_form" }
-student = { path = "student" }
-sam = { path = "sam" }
-shared_kernel = { path = "shared_kernel" }
+authentication = { path = "crates/authentication" }
+credential_store = { path = "crates/credential_store" }
+evaluation_form = { path = "crates/evaluation_form" }
+student = { path = "crates/student" }
+sam = { path = "crates/sam" }
+shared_kernel = { path = "crates/shared_kernel" }
 anyhow = "1.0.104"
 thiserror = "2.0.21"
 chrono = "0.4.45"
