@@ -56,7 +56,7 @@ impl SaveCredentialGateway for FileCredentialStore {
             password: credential.password().as_str().to_owned(),
         };
 
-        self.save_sync(&stored).map_err(|error| {
+        self.encrypt_to_file(&stored).map_err(|error| {
             SaveCredentialGatewayError::UnableToPerformOperation {
                 details: format!("Unable to save the credential file: {error:#}"),
             }
@@ -66,7 +66,7 @@ impl SaveCredentialGateway for FileCredentialStore {
 
 impl LoadCredentialGateway for FileCredentialStore {
     fn load(&self) -> Option<Credential> {
-        self.load_sync().map(|stored| {
+        self.decrypt_from_file().map(|stored| {
             Credential::new(
                 Email::new(stored.email.clone()),
                 Password::new(stored.password.clone()),
@@ -77,11 +77,11 @@ impl LoadCredentialGateway for FileCredentialStore {
 
 impl ClearCredentialGateway for FileCredentialStore {
     fn clear(&self) -> Result<(), ClearCredentialGatewayError> {
-        self.clear_sync().map_err(
-            |error| ClearCredentialGatewayError::UnableToPerformOperation {
+        self.remove_credential_file().map_err(|error| {
+            ClearCredentialGatewayError::UnableToPerformOperation {
                 details: format!("Unable to remove the credential file: {error}"),
-            },
-        )
+            }
+        })
     }
 }
 
@@ -92,7 +92,7 @@ struct StoredCredential {
 }
 
 impl FileCredentialStore {
-    fn save_sync(&self, credential: &StoredCredential) -> anyhow::Result<()> {
+    fn encrypt_to_file(&self, credential: &StoredCredential) -> anyhow::Result<()> {
         let json: Zeroizing<Vec<u8>> = Zeroizing::new(serde_json::to_vec(credential)?);
         let ciphertext: Vec<u8> = self.encrypt(&json)?;
 
@@ -141,7 +141,7 @@ impl FileCredentialStore {
         Ok(())
     }
 
-    fn load_sync(&self) -> Option<StoredCredential> {
+    fn decrypt_from_file(&self) -> Option<StoredCredential> {
         let ciphertext: Vec<u8> = std::fs::read(&self.credential_path).ok()?;
         let plaintext: Zeroizing<Vec<u8>> = Zeroizing::new(self.decrypt(&ciphertext)?);
 
@@ -155,7 +155,7 @@ impl FileCredentialStore {
         cocoon.unwrap(ciphertext).ok()
     }
 
-    fn clear_sync(&self) -> std::io::Result<()> {
+    fn remove_credential_file(&self) -> std::io::Result<()> {
         match std::fs::remove_file(&self.credential_path) {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
             result => result,
