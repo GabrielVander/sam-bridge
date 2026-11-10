@@ -39,40 +39,40 @@ impl InstrumentRequirements {
                 test(
                     ProgressionLevel::YouthService,
                     vec![
-                        alt(vec![comp(MethodBook::Laoureux1, page(35))]),
-                        alt(vec![
-                            comp(MethodBook::Ccb, page_and_lesson(46, 113)),
-                            comp(MethodBook::HansSitt1, lesson(6)),
+                        alternative(vec![component(MethodBook::Laoureux1, page(35))]),
+                        alternative(vec![
+                            component(MethodBook::Ccb, page_and_lesson(46, 113)),
+                            component(MethodBook::HansSitt1, lesson(6)),
                         ]),
-                        alt(vec![comp(MethodBook::BrittenViolin1, page(40))]),
+                        alternative(vec![component(MethodBook::BrittenViolin1, page(40))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::OfficialService,
                     vec![
-                        alt(vec![
-                            comp(MethodBook::Laoureux1, complete()),
-                            comp(MethodBook::Laoureux3, page(15)),
+                        alternative(vec![
+                            component(MethodBook::Laoureux1, complete()),
+                            component(MethodBook::Laoureux3, page(15)),
                         ]),
-                        alt(vec![
-                            comp(MethodBook::Ccb, page_and_lesson(67, 162)),
-                            comp(MethodBook::HansSitt1, lesson(14)),
+                        alternative(vec![
+                            component(MethodBook::Ccb, page_and_lesson(67, 162)),
+                            component(MethodBook::HansSitt1, lesson(14)),
                         ]),
-                        alt(vec![comp(MethodBook::BrittenViolin1, page(55))]),
+                        alternative(vec![component(MethodBook::BrittenViolin1, page(55))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::Officialized,
                     vec![
-                        alt(vec![
-                            comp(MethodBook::Laoureux1, complete()),
-                            comp(MethodBook::Laoureux3, unmeasured()),
+                        alternative(vec![
+                            component(MethodBook::Laoureux1, complete()),
+                            component(MethodBook::Laoureux3, unmeasured()),
                         ]),
-                        alt(vec![
-                            comp(MethodBook::Ccb, complete()),
-                            comp(MethodBook::HansSitt1, complete()),
+                        alternative(vec![
+                            component(MethodBook::Ccb, complete()),
+                            component(MethodBook::HansSitt1, complete()),
                         ]),
-                        alt(vec![comp(MethodBook::BrittenViolin1, complete())]),
+                        alternative(vec![component(MethodBook::BrittenViolin1, complete())]),
                     ],
                 ),
             ],
@@ -85,31 +85,31 @@ impl InstrumentRequirements {
                 test(
                     ProgressionLevel::YouthService,
                     vec![
-                        alt(vec![
-                            comp(MethodBook::BeginningStringsViola, lesson(6)),
-                            comp(MethodBook::BertaVolmer1, page(31)),
+                        alternative(vec![
+                            component(MethodBook::BeginningStringsViola, lesson(6)),
+                            component(MethodBook::BertaVolmer1, page(31)),
                         ]),
-                        alt(vec![comp(MethodBook::BrittenViola1, page(40))]),
+                        alternative(vec![component(MethodBook::BrittenViola1, page(40))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::OfficialService,
                     vec![
-                        alt(vec![
-                            comp(MethodBook::BertaVolmer1, page(62)),
-                            comp(MethodBook::ATuneADay3, page(16)),
+                        alternative(vec![
+                            component(MethodBook::BertaVolmer1, page(62)),
+                            component(MethodBook::ATuneADay3, page(16)),
                         ]),
-                        alt(vec![comp(MethodBook::BrittenViola1, page(55))]),
+                        alternative(vec![component(MethodBook::BrittenViola1, page(55))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::Officialized,
                     vec![
-                        alt(vec![
-                            comp(MethodBook::BertaVolmer1, complete()),
-                            comp(MethodBook::ATuneADay3, complete()),
+                        alternative(vec![
+                            component(MethodBook::BertaVolmer1, complete()),
+                            component(MethodBook::ATuneADay3, complete()),
                         ]),
-                        alt(vec![comp(MethodBook::BrittenViola1, complete())]),
+                        alternative(vec![component(MethodBook::BrittenViola1, complete())]),
                     ],
                 ),
             ],
@@ -122,31 +122,31 @@ impl InstrumentRequirements {
                 test(
                     ProgressionLevel::YouthService,
                     vec![
-                        alt(vec![
-                            comp(MethodBook::BeginningStringsCello, lesson(6)),
-                            comp(MethodBook::Dotzauer1, page_and_lesson(34, 80)),
+                        alternative(vec![
+                            component(MethodBook::BeginningStringsCello, lesson(6)),
+                            component(MethodBook::Dotzauer1, page_and_lesson(34, 80)),
                         ]),
-                        alt(vec![comp(MethodBook::BrittenCello1, page(40))]),
+                        alternative(vec![component(MethodBook::BrittenCello1, page(40))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::OfficialService,
                     vec![
-                        alt(vec![
-                            comp(MethodBook::Dotzauer1, complete()),
-                            comp(MethodBook::Dotzauer2, page_and_lesson(3, 111)),
+                        alternative(vec![
+                            component(MethodBook::Dotzauer1, complete()),
+                            component(MethodBook::Dotzauer2, page_and_lesson(3, 111)),
                         ]),
-                        alt(vec![comp(MethodBook::BrittenCello1, page(52))]),
+                        alternative(vec![component(MethodBook::BrittenCello1, page(52))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::Officialized,
                     vec![
-                        alt(vec![
-                            comp(MethodBook::Dotzauer1, complete()),
-                            comp(MethodBook::Dotzauer2, page_and_lesson(19, 154)),
+                        alternative(vec![
+                            component(MethodBook::Dotzauer1, complete()),
+                            component(MethodBook::Dotzauer2, page_and_lesson(19, 154)),
                         ]),
-                        alt(vec![comp(MethodBook::BrittenCello1, complete())]),
+                        alternative(vec![component(MethodBook::BrittenCello1, complete())]),
                     ],
                 ),
             ],
@@ -159,25 +159,25 @@ impl InstrumentRequirements {
                 test(
                     ProgressionLevel::YouthService,
                     vec![
-                        alt(vec![comp(MethodBook::Pares, lesson(41))]),
-                        alt(vec![comp(MethodBook::Galli, page(41))]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasFlute, phase(13))]),
+                        alternative(vec![component(MethodBook::Pares, lesson(41))]),
+                        alternative(vec![component(MethodBook::Galli, page(41))]),
+                        alternative(vec![component(MethodBook::AlmeidaDiasFlute, phase(13))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::OfficialService,
                     vec![
-                        alt(vec![comp(MethodBook::Pares, lesson(62))]),
-                        alt(vec![comp(MethodBook::Galli, complete())]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasFlute, phase(25))]),
+                        alternative(vec![component(MethodBook::Pares, lesson(62))]),
+                        alternative(vec![component(MethodBook::Galli, complete())]),
+                        alternative(vec![component(MethodBook::AlmeidaDiasFlute, phase(25))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::Officialized,
                     vec![
-                        alt(vec![comp(MethodBook::Pares, complete())]),
-                        alt(vec![comp(MethodBook::Galli, complete())]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasFlute, complete())]),
+                        alternative(vec![component(MethodBook::Pares, complete())]),
+                        alternative(vec![component(MethodBook::Galli, complete())]),
+                        alternative(vec![component(MethodBook::AlmeidaDiasFlute, complete())]),
                     ],
                 ),
             ],
@@ -190,22 +190,22 @@ impl InstrumentRequirements {
                 test(
                     ProgressionLevel::YouthService,
                     vec![
-                        alt(vec![comp(MethodBook::RubankOboe1, complete())]),
-                        alt(vec![comp(MethodBook::GiampieriOboe, page(21))]),
+                        alternative(vec![component(MethodBook::RubankOboe1, complete())]),
+                        alternative(vec![component(MethodBook::GiampieriOboe, page(21))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::OfficialService,
                     vec![
-                        alt(vec![comp(MethodBook::RubankOboe2, page(16))]),
-                        alt(vec![comp(MethodBook::GiampieriOboe, page(30))]),
+                        alternative(vec![component(MethodBook::RubankOboe2, page(16))]),
+                        alternative(vec![component(MethodBook::GiampieriOboe, page(30))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::Officialized,
                     vec![
-                        alt(vec![comp(MethodBook::RubankOboe2, page(30))]),
-                        alt(vec![comp(MethodBook::GiampieriOboe, page(50))]),
+                        alternative(vec![component(MethodBook::RubankOboe2, page(30))]),
+                        alternative(vec![component(MethodBook::GiampieriOboe, page(50))]),
                     ],
                 ),
             ],
@@ -218,22 +218,22 @@ impl InstrumentRequirements {
                 test(
                     ProgressionLevel::YouthService,
                     vec![
-                        alt(vec![comp(MethodBook::GiampieriBassoon, page(18))]),
-                        alt(vec![comp(MethodBook::Weissenborn, module(12))]),
+                        alternative(vec![component(MethodBook::GiampieriBassoon, page(18))]),
+                        alternative(vec![component(MethodBook::Weissenborn, module(12))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::OfficialService,
                     vec![
-                        alt(vec![comp(MethodBook::GiampieriBassoon, page(26))]),
-                        alt(vec![comp(MethodBook::Weissenborn, module(18))]),
+                        alternative(vec![component(MethodBook::GiampieriBassoon, page(26))]),
+                        alternative(vec![component(MethodBook::Weissenborn, module(18))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::Officialized,
                     vec![
-                        alt(vec![comp(MethodBook::GiampieriBassoon, page(43))]),
-                        alt(vec![comp(MethodBook::Weissenborn, module(22))]),
+                        alternative(vec![component(MethodBook::GiampieriBassoon, page(43))]),
+                        alternative(vec![component(MethodBook::Weissenborn, module(22))]),
                     ],
                 ),
             ],
@@ -246,32 +246,32 @@ impl InstrumentRequirements {
                 test(
                     ProgressionLevel::YouthService,
                     vec![
-                        alt(vec![comp(MethodBook::GiampieriClarinet, page(28))]),
-                        alt(vec![comp(MethodBook::DomingosPecci, page(29))]),
-                        alt(vec![comp(MethodBook::GalperClarinet1, unmeasured())]),
+                        alternative(vec![component(MethodBook::GiampieriClarinet, page(28))]),
+                        alternative(vec![component(MethodBook::DomingosPecci, page(29))]),
+                        alternative(vec![component(MethodBook::GalperClarinet1, unmeasured())]),
                     ],
                 ),
                 test(
                     ProgressionLevel::OfficialService,
                     vec![
-                        alt(vec![comp(MethodBook::GiampieriClarinet, page(41))]),
-                        alt(vec![comp(MethodBook::DomingosPecci, page(36))]),
-                        alt(vec![comp(MethodBook::NaborPiresCamargo, lesson(36))]),
-                        alt(vec![
-                            comp(MethodBook::GalperClarinet1, complete()),
-                            comp(MethodBook::GalperClarinet2, page(18)),
+                        alternative(vec![component(MethodBook::GiampieriClarinet, page(41))]),
+                        alternative(vec![component(MethodBook::DomingosPecci, page(36))]),
+                        alternative(vec![component(MethodBook::NaborPiresCamargo, lesson(36))]),
+                        alternative(vec![
+                            component(MethodBook::GalperClarinet1, complete()),
+                            component(MethodBook::GalperClarinet2, page(18)),
                         ]),
                     ],
                 ),
                 test(
                     ProgressionLevel::Officialized,
                     vec![
-                        alt(vec![comp(MethodBook::GiampieriClarinet, page(63))]),
-                        alt(vec![comp(MethodBook::DomingosPecci, complete())]),
-                        alt(vec![comp(MethodBook::NaborPiresCamargo, complete())]),
-                        alt(vec![
-                            comp(MethodBook::GalperClarinet1, complete()),
-                            comp(MethodBook::GalperClarinet2, page(29)),
+                        alternative(vec![component(MethodBook::GiampieriClarinet, page(63))]),
+                        alternative(vec![component(MethodBook::DomingosPecci, complete())]),
+                        alternative(vec![component(MethodBook::NaborPiresCamargo, complete())]),
+                        alternative(vec![
+                            component(MethodBook::GalperClarinet1, complete()),
+                            component(MethodBook::GalperClarinet2, page(29)),
                         ]),
                     ],
                 ),
@@ -285,27 +285,27 @@ impl InstrumentRequirements {
                 test(
                     ProgressionLevel::YouthService,
                     vec![
-                        alt(vec![comp(MethodBook::GiampieriClarinet, page(28))]),
-                        alt(vec![comp(MethodBook::GalperAltoBass1, unmeasured())]),
+                        alternative(vec![component(MethodBook::GiampieriClarinet, page(28))]),
+                        alternative(vec![component(MethodBook::GalperAltoBass1, unmeasured())]),
                     ],
                 ),
                 test(
                     ProgressionLevel::OfficialService,
                     vec![
-                        alt(vec![comp(MethodBook::GiampieriClarinet, page(36))]),
-                        alt(vec![
-                            comp(MethodBook::GalperAltoBass1, complete()),
-                            comp(MethodBook::GalperAltoBass2, page(18)),
+                        alternative(vec![component(MethodBook::GiampieriClarinet, page(36))]),
+                        alternative(vec![
+                            component(MethodBook::GalperAltoBass1, complete()),
+                            component(MethodBook::GalperAltoBass2, page(18)),
                         ]),
                     ],
                 ),
                 test(
                     ProgressionLevel::Officialized,
                     vec![
-                        alt(vec![comp(MethodBook::GiampieriClarinet, complete())]),
-                        alt(vec![
-                            comp(MethodBook::GalperAltoBass1, complete()),
-                            comp(MethodBook::GalperAltoBass2, page(29)),
+                        alternative(vec![component(MethodBook::GiampieriClarinet, complete())]),
+                        alternative(vec![
+                            component(MethodBook::GalperAltoBass1, complete()),
+                            component(MethodBook::GalperAltoBass2, page(29)),
                         ]),
                     ],
                 ),
@@ -319,25 +319,28 @@ impl InstrumentRequirements {
                 test(
                     ProgressionLevel::YouthService,
                     vec![
-                        alt(vec![comp(MethodBook::GiampieriSaxophone, page(21))]),
-                        alt(vec![comp(MethodBook::AmadeuRussoSaxophone, page(25))]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasSaxophone, phase(13))]),
+                        alternative(vec![component(MethodBook::GiampieriSaxophone, page(21))]),
+                        alternative(vec![component(MethodBook::AmadeuRussoSaxophone, page(25))]),
+                        alternative(vec![component(MethodBook::AlmeidaDiasSaxophone, phase(13))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::OfficialService,
                     vec![
-                        alt(vec![comp(MethodBook::GiampieriSaxophone, page(30))]),
-                        alt(vec![comp(MethodBook::AmadeuRussoSaxophone, page(40))]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasSaxophone, phase(25))]),
+                        alternative(vec![component(MethodBook::GiampieriSaxophone, page(30))]),
+                        alternative(vec![component(MethodBook::AmadeuRussoSaxophone, page(40))]),
+                        alternative(vec![component(MethodBook::AlmeidaDiasSaxophone, phase(25))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::Officialized,
                     vec![
-                        alt(vec![comp(MethodBook::GiampieriSaxophone, page(50))]),
-                        alt(vec![comp(MethodBook::AmadeuRussoSaxophone, page(55))]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasSaxophone, complete())]),
+                        alternative(vec![component(MethodBook::GiampieriSaxophone, page(50))]),
+                        alternative(vec![component(MethodBook::AmadeuRussoSaxophone, page(55))]),
+                        alternative(vec![component(
+                            MethodBook::AlmeidaDiasSaxophone,
+                            complete(),
+                        )]),
                     ],
                 ),
             ],
@@ -349,22 +352,28 @@ impl InstrumentRequirements {
             tests: vec![
                 test(
                     ProgressionLevel::YouthService,
-                    vec![alt(vec![comp(MethodBook::RubankTrumpet, complete())])],
+                    vec![alternative(vec![component(
+                        MethodBook::RubankTrumpet,
+                        complete(),
+                    )])],
                 ),
                 test(
                     ProgressionLevel::OfficialService,
                     vec![
-                        alt(vec![comp(MethodBook::Getchel2, exercise_range(65, 94))]),
-                        alt(vec![comp(MethodBook::AmadeuRussoBrass, page(30))]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasTrumpet, phase(25))]),
+                        alternative(vec![component(
+                            MethodBook::Getchel2,
+                            exercise_range(65, 94),
+                        )]),
+                        alternative(vec![component(MethodBook::AmadeuRussoBrass, page(30))]),
+                        alternative(vec![component(MethodBook::AlmeidaDiasTrumpet, phase(25))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::Officialized,
                     vec![
-                        alt(vec![comp(MethodBook::Getchel2, complete())]),
-                        alt(vec![comp(MethodBook::AmadeuRussoBrass, page(41))]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasTrumpet, complete())]),
+                        alternative(vec![component(MethodBook::Getchel2, complete())]),
+                        alternative(vec![component(MethodBook::AmadeuRussoBrass, page(41))]),
+                        alternative(vec![component(MethodBook::AlmeidaDiasTrumpet, complete())]),
                     ],
                 ),
             ],
@@ -376,25 +385,25 @@ impl InstrumentRequirements {
             tests: vec![
                 test(
                     ProgressionLevel::YouthService,
-                    vec![alt(vec![
-                        comp(MethodBook::RubankElementaryHorn, complete()),
-                        comp(MethodBook::AlmeidaDiasHorn, lesson(73)),
+                    vec![alternative(vec![
+                        component(MethodBook::RubankElementaryHorn, complete()),
+                        component(MethodBook::AlmeidaDiasHorn, lesson(73)),
                     ])],
                 ),
                 test(
                     ProgressionLevel::OfficialService,
-                    vec![alt(vec![
-                        comp(MethodBook::RubankElementaryHorn, complete()),
-                        comp(MethodBook::RubankIntermediateHorn, complete()),
-                        comp(MethodBook::AlmeidaDiasHorn, lesson(105)),
+                    vec![alternative(vec![
+                        component(MethodBook::RubankElementaryHorn, complete()),
+                        component(MethodBook::RubankIntermediateHorn, complete()),
+                        component(MethodBook::AlmeidaDiasHorn, lesson(105)),
                     ])],
                 ),
                 test(
                     ProgressionLevel::Officialized,
-                    vec![alt(vec![
-                        comp(MethodBook::RubankElementaryHorn, complete()),
-                        comp(MethodBook::RubankIntermediateHorn, complete()),
-                        comp(MethodBook::AlmeidaDiasHorn, complete()),
+                    vec![alternative(vec![
+                        component(MethodBook::RubankElementaryHorn, complete()),
+                        component(MethodBook::RubankIntermediateHorn, complete()),
+                        component(MethodBook::AlmeidaDiasHorn, complete()),
                     ])],
                 ),
             ],
@@ -407,22 +416,22 @@ impl InstrumentRequirements {
                 test(
                     ProgressionLevel::YouthService,
                     vec![
-                        alt(vec![comp(MethodBook::RubankTrombone, page(24))]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasTrombone, phase(13))]),
+                        alternative(vec![component(MethodBook::RubankTrombone, page(24))]),
+                        alternative(vec![component(MethodBook::AlmeidaDiasTrombone, phase(13))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::OfficialService,
                     vec![
-                        alt(vec![comp(MethodBook::RubankTrombone, page(37))]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasTrombone, phase(25))]),
+                        alternative(vec![component(MethodBook::RubankTrombone, page(37))]),
+                        alternative(vec![component(MethodBook::AlmeidaDiasTrombone, phase(25))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::Officialized,
                     vec![
-                        alt(vec![comp(MethodBook::RubankTrombone, page(48))]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasTrombone, complete())]),
+                        alternative(vec![component(MethodBook::RubankTrombone, page(48))]),
+                        alternative(vec![component(MethodBook::AlmeidaDiasTrombone, complete())]),
                     ],
                 ),
             ],
@@ -435,22 +444,22 @@ impl InstrumentRequirements {
                 test(
                     ProgressionLevel::YouthService,
                     vec![
-                        alt(vec![comp(MethodBook::RubankTuba, page(24))]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasTuba, phase(13))]),
+                        alternative(vec![component(MethodBook::RubankTuba, page(24))]),
+                        alternative(vec![component(MethodBook::AlmeidaDiasTuba, phase(13))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::OfficialService,
                     vec![
-                        alt(vec![comp(MethodBook::RubankTuba, page(37))]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasTuba, phase(25))]),
+                        alternative(vec![component(MethodBook::RubankTuba, page(37))]),
+                        alternative(vec![component(MethodBook::AlmeidaDiasTuba, phase(25))]),
                     ],
                 ),
                 test(
                     ProgressionLevel::Officialized,
                     vec![
-                        alt(vec![comp(MethodBook::RubankTuba, page(48))]),
-                        alt(vec![comp(MethodBook::AlmeidaDiasTuba, complete())]),
+                        alternative(vec![component(MethodBook::RubankTuba, page(48))]),
+                        alternative(vec![component(MethodBook::AlmeidaDiasTuba, complete())]),
                     ],
                 ),
             ],
@@ -478,11 +487,11 @@ const fn theory_for(level: ProgressionLevel) -> TheoryRequirement {
     }
 }
 
-const fn alt(components: Vec<MethodComponent>) -> MethodAlternative {
+const fn alternative(components: Vec<MethodComponent>) -> MethodAlternative {
     MethodAlternative { components }
 }
 
-const fn comp(book: MethodBook, milestone: MethodMilestone) -> MethodComponent {
+const fn component(book: MethodBook, milestone: MethodMilestone) -> MethodComponent {
     MethodComponent { book, milestone }
 }
 
