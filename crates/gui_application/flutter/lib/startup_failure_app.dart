@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sam_bridge/app.dart';
+import 'package:sam_bridge/design_system/ui/error_panel.dart';
 import 'package:sam_bridge/errors/adapters/error_report.dart';
 import 'package:sam_bridge/l10n/app_localizations.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
-import 'package:sam_bridge/widgets/error_panel.dart';
 import 'package:sam_bridge/window/window_controls.dart';
 import 'package:sam_bridge/window/window_title_bar.dart';
 

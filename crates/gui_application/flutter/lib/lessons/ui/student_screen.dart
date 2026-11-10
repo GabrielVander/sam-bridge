@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:sam_bridge/design_system/ui/error_panel.dart';
+import 'package:sam_bridge/design_system/ui/loading_indicator.dart';
 import 'package:sam_bridge/errors/adapters/error_report.dart';
 import 'package:sam_bridge/errors/ui/error_message.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_choices.dart';
@@ -15,8 +17,6 @@ import 'package:sam_bridge/lessons/ui/back_bar.dart';
 import 'package:sam_bridge/lessons/ui/category_lessons_view.dart';
 import 'package:sam_bridge/lessons/ui/checkpoint_timeline.dart';
 import 'package:sam_bridge/lessons/ui/unknown_level_banner.dart';
-import 'package:sam_bridge/widgets/error_panel.dart';
-import 'package:sam_bridge/widgets/loading_indicator.dart';
 
 class StudentScreen extends StatefulWidget {
   final String studentId;
