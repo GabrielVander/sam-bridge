@@ -5,7 +5,7 @@ import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/evaluation_form/evaluation_form_presenter.dart';
 import 'package:sam_bridge/l10n/app_localizations.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
-import 'package:sam_bridge/lessons/lessons_presenter.dart';
+import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 import 'package:sam_bridge/router.dart';
 import 'package:sam_bridge/settings/settings_presenter.dart';

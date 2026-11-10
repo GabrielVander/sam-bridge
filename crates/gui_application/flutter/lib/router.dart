@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/authentication/ui/login_screen.dart';
-import 'package:sam_bridge/lessons/student_screen.dart';
+import 'package:sam_bridge/lessons/ui/student_screen.dart';
 import 'package:sam_bridge/main_screen.dart';
 import 'package:sam_bridge/roster/ui/students_screen.dart';
 import 'package:sam_bridge/settings/settings_screen.dart';

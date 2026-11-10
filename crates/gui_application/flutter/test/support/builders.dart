@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:sam_bridge/lessons/lessons_view_models.dart';
-import 'package:sam_bridge/shared/level.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
+import 'package:sam_bridge/shared/level.dart';
 
 import 'localization.dart';
 

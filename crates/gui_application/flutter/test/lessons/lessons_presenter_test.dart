@@ -1,10 +1,10 @@
-import 'package:sam_bridge/lessons/ports/assess_student_progress_use_case.dart';
-import 'package:sam_bridge/lessons/ports/retrieve_student_lessons_use_case.dart';
-import 'package:sam_bridge/lessons/lessons_presenter.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/errors/error_reason.dart';
 import 'package:sam_bridge/errors/error_report.dart';
+import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
+import 'package:sam_bridge/lessons/application/ports/assess_student_progress_use_case.dart';
+import 'package:sam_bridge/lessons/application/ports/retrieve_student_lessons_use_case.dart';
 import 'package:sam_bridge/shared/level.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 import '../support/errors.dart';
 import '../support/lessons.dart';

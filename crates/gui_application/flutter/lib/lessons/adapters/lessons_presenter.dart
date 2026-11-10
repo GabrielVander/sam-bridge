@@ -1,11 +1,11 @@
 import 'package:bloc_signals/bloc_signals.dart';
-import 'package:sam_bridge/errors/error_report_mapper.dart';
-import 'package:sam_bridge/lessons/ports/assess_student_progress_use_case.dart';
-import 'package:sam_bridge/lessons/ports/retrieve_student_lessons_use_case.dart';
-import 'package:sam_bridge/lessons/lessons_mapper.dart';
-import 'package:sam_bridge/lessons/progress_mapper.dart';
-import 'package:sam_bridge/lessons/lessons_view_models.dart';
 import 'package:sam_bridge/errors/error_report.dart';
+import 'package:sam_bridge/errors/error_report_mapper.dart';
+import 'package:sam_bridge/lessons/adapters/lessons_mapper.dart';
+import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
+import 'package:sam_bridge/lessons/adapters/progress_mapper.dart';
+import 'package:sam_bridge/lessons/application/ports/assess_student_progress_use_case.dart';
+import 'package:sam_bridge/lessons/application/ports/retrieve_student_lessons_use_case.dart';
 import 'package:sam_bridge/rust/api/lessons.dart';
 import 'package:sam_bridge/rust/api/progress.dart';
 

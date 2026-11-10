@@ -1,5 +1,5 @@
-import 'package:sam_bridge/lessons/widgets/category_lessons_view.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/lessons/ui/category_lessons_view.dart';
 
 import '../../support/builders.dart';
 

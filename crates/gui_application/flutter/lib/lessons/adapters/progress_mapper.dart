@@ -1,4 +1,4 @@
-import 'package:sam_bridge/lessons/lessons_view_models.dart';
+import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
 import 'package:sam_bridge/rust/api/progress.dart';
 import 'package:sam_bridge/shared/level.dart';
 
