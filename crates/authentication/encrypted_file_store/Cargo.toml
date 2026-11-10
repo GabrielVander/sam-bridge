@@ -1,5 +1,5 @@
 [package]
-name = "credential_store"
+name = "encrypted_file_store"
 version = "0.1.0"
 edition = "2024"
 

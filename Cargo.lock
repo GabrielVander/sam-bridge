@@ -681,21 +681,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "credential_store"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "authentication",
- "cocoon",
- "getrandom 0.4.3",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "zeroize",
-]
-
-[[package]]
 name = "crossbeam-utils"
 version = "0.8.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -939,6 +924,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "75030f3c4f45dafd7586dd6780965a8c7e8e285a5ecb86713e63a79c5b2766f3"
 dependencies = [
  "cfg-if",
+]
+
+[[package]]
+name = "encrypted_file_store"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "authentication",
+ "cocoon",
+ "getrandom 0.4.3",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "zeroize",
 ]
 
 [[package]]
@@ -1253,7 +1253,7 @@ dependencies = [
  "anyhow",
  "authentication",
  "chrono",
- "credential_store",
+ "encrypted_file_store",
  "evaluation_form",
  "flutter_rust_bridge",
  "pretty_assertions",

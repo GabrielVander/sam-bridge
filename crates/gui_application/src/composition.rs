@@ -6,7 +6,7 @@ use authentication::application::gateways::AuthorizeCredentialGateway;
 use authentication::application::use_cases::{
     LoginAndRememberCredentialsUseCase, LogoutUseCase, RestoreSessionUseCase,
 };
-use credential_store::FileCredentialStore;
+use encrypted_file_store::FileCredentialStore;
 use evaluation_form::EvaluationFormGatewayPdfImpl;
 use sam::{
     authentication::adapters::gateways::AuthorizationGatewaySamImpl,

@@ -3,7 +3,7 @@ use authentication::application::gateways::{
     SaveCredentialGateway, SaveCredentialGatewayError,
 };
 use authentication::domain::entities::{Credential, Email, Password};
-use credential_store::FileCredentialStore;
+use encrypted_file_store::FileCredentialStore;
 
 #[test]
 fn a_new_store_holds_no_credential() {
@@ -299,7 +299,7 @@ fn under_creates_the_data_directory_with_restricted_permissions() {
 
     let base: tempfile::TempDir = tempfile::tempdir().expect("tempdir");
 
-    let _store: FileCredentialStore = credential_store::FileCredentialStore::under(base.path());
+    let _store: FileCredentialStore = encrypted_file_store::FileCredentialStore::under(base.path());
 
     let created_dir: std::path::PathBuf = base.path().join("sam_bridge");
     assert!(created_dir.is_dir(), "the data directory should be created");
@@ -315,7 +315,7 @@ fn under_creates_the_data_directory_with_restricted_permissions() {
 #[test]
 fn a_store_under_a_base_directory_keeps_its_credentials_there() {
     let base: tempfile::TempDir = tempfile::tempdir().expect("tempdir");
-    let store: FileCredentialStore = credential_store::FileCredentialStore::under(base.path());
+    let store: FileCredentialStore = encrypted_file_store::FileCredentialStore::under(base.path());
 
     store.save(&credential()).expect("save");
 
