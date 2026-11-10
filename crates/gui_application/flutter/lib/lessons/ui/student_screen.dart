@@ -82,19 +82,9 @@ void _announceEvaluationForm(
   required String studentId,
 }) {
   switch (state) {
-    case EvaluationFormChoosing(
-      :final testDate,
-      :final option,
-      :final methodName,
-    ):
+    case final EvaluationFormChoosing choosing:
       unawaited(
-        _chooseEvaluationFormOptions(
-          context,
-          testDate,
-          option,
-          methodName,
-          studentId: studentId,
-        ),
+        _chooseEvaluationFormOptions(context, choosing, studentId: studentId),
       );
     case EvaluationFormSaved():
       ScaffoldMessenger.of(
@@ -111,9 +101,7 @@ void _announceEvaluationForm(
 
 Future<void> _chooseEvaluationFormOptions(
   BuildContext context,
-  DateTime testDate,
-  EvaluationOption? option,
-  String methodName, {
+  EvaluationFormChoosing choosing, {
   required String studentId,
 }) async {
   final EvaluationFormPresenter presenter = context
@@ -124,9 +112,9 @@ Future<void> _chooseEvaluationFormOptions(
     await showDialog<EvaluationFormChoices>(
       context: context,
       builder: (_) => EvaluationFormOptionsDialog(
-        testDate: testDate,
-        option: option,
-        methodName: methodName,
+        testDate: choosing.testDate,
+        option: choosing.option,
+        methodName: choosing.methodName,
       ),
     ),
   );
