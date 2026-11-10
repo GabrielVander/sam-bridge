@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sam_bridge/design_system/ui/progress_bar.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
+import 'package:sam_bridge/musician_level/adapters/level.dart';
 import 'package:sam_bridge/musician_level/ui/level_name.dart';
 
 final class CheckpointTimeline extends StatelessWidget {
@@ -11,8 +12,6 @@ final class CheckpointTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nextLevel = progress.nextLevel;
-
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -27,39 +26,61 @@ final class CheckpointTimeline extends StatelessWidget {
             const SizedBox(height: 16),
             _Timeline(checkpoints: progress.checkpoints),
             const SizedBox(height: 20),
-            if (nextLevel != null) ...[
-              Text(
-                context.l10n.progressTowards(context.l10n.levelName(nextLevel)),
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-              const SizedBox(height: 10),
-              ProgressBar(
-                label: context.l10n.msa,
-                percent: progress.msaRelativePercent,
-              ),
-              const SizedBox(height: 6),
-              ProgressBar(
-                label: context.l10n.method,
-                percent: progress.methodRelativePercent,
-              ),
-            ] else
-              Row(
-                children: [
-                  Icon(
-                    Icons.emoji_events,
-                    color: Colors.amber.shade700,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    context.l10n.progressAllLevelsReached,
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
-                ],
-              ),
+            if (progress.nextLevel case final nextLevel?)
+              _NextExamProgress(nextLevel: nextLevel, progress: progress)
+            else
+              _AllLevelsReached(message: context.l10n.progressAllLevelsReached),
           ],
         ),
       ),
+    );
+  }
+}
+
+final class _NextExamProgress extends StatelessWidget {
+  final Level nextLevel;
+  final ProgressView progress;
+
+  const _NextExamProgress({required this.nextLevel, required this.progress});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          context.l10n.progressTowards(context.l10n.levelName(nextLevel)),
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
+        const SizedBox(height: 10),
+        ProgressBar(
+          label: context.l10n.msa,
+          percent: progress.msaRelativePercent,
+        ),
+        const SizedBox(height: 6),
+        ProgressBar(
+          label: context.l10n.method,
+          percent: progress.methodRelativePercent,
+        ),
+      ],
+    );
+  }
+}
+
+final class _AllLevelsReached extends StatelessWidget {
+  final String message;
+
+  const _AllLevelsReached({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(Icons.emoji_events, color: Colors.amber.shade700, size: 20),
+        const SizedBox(width: 8),
+        Text(message, style: Theme.of(context).textTheme.labelLarge),
+      ],
     );
   }
 }
