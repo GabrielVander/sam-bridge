@@ -58,20 +58,7 @@ void main() {
     testWidgets(
       'signing in without being remembered opens the students and says why',
       (tester) async {
-        final copied = recordClipboard(tester);
-        await pumpLoginForm(
-          tester,
-          login: loginAnswering(
-            loggedInWithoutRemembering(
-              localStorageFailure('Permission denied'),
-            ),
-          ),
-        );
-
-        await tester.enterText(_emailField, 'user@example.com');
-        await tester.enterText(_passwordField, 'hunter2');
-        await tester.tap(find.text('Entrar'));
-        await tester.pumpAndSettle();
+        await signInWithoutBeingRemembered(tester);
 
         expect(find.text('lista de alunos aberta'), findsOneWidget);
         expect(
@@ -81,13 +68,20 @@ void main() {
           ),
           findsOneWidget,
         );
-
-        await tester.tap(find.text('Copiar detalhes'));
-        await tester.pump();
-
-        expect(copied(), 'Permission denied');
       },
     );
+
+    testWidgets('the reason a login was not remembered can be copied', (
+      tester,
+    ) async {
+      final copied = recordClipboard(tester);
+      await signInWithoutBeingRemembered(tester);
+
+      await tester.tap(find.text('Copiar detalhes'));
+      await tester.pump();
+
+      expect(copied(), 'Permission denied');
+    });
 
     testWidgets('asks for both fields when one is missing', (tester) async {
       final attempts = await pumpLoginForm(tester);
@@ -194,4 +188,18 @@ Future<List<(String, String)>> pumpLoginForm(
     ),
   );
   return attempts;
+}
+
+Future<void> signInWithoutBeingRemembered(WidgetTester tester) async {
+  await pumpLoginForm(
+    tester,
+    login: loginAnswering(
+      loggedInWithoutRemembering(localStorageFailure('Permission denied')),
+    ),
+  );
+
+  await tester.enterText(_emailField, 'user@example.com');
+  await tester.enterText(_passwordField, 'hunter2');
+  await tester.tap(find.text('Entrar'));
+  await tester.pumpAndSettle();
 }
