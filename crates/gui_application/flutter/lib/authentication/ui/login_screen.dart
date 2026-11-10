@@ -99,46 +99,9 @@ final class _LoginFormCardState extends State<_LoginFormCard> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircleAvatar(
-                    radius: 32,
-                    backgroundColor: Theme.of(context)
-                        .colorScheme
-                        .primaryContainer,
-                    child: Icon(
-                      Icons.lock_person,
-                      size: 32,
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    context.l10n.loginTitle,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  if (widget.errorMessage != null) ...[
-                    const SizedBox(height: 16),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.errorContainer,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        widget.errorMessage!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onErrorContainer,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    if (widget.errorDetails.isNotEmpty)
-                      TechnicalDetails(details: widget.errorDetails),
-                  ],
+                  _LoginHeader(title: context.l10n.loginTitle),
+                  if (widget.errorMessage case final message?)
+                    _LoginError(message: message, details: widget.errorDetails),
                   const SizedBox(height: 28),
                   TextField(
                     controller: _email,
@@ -149,42 +112,17 @@ final class _LoginFormCardState extends State<_LoginFormCard> {
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: 16),
-                  TextField(
+                  _PasswordField(
                     controller: _password,
-                    obscureText: _obscurePassword,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.loginPassword,
-                      prefixIcon: const Icon(Icons.key),
-                      suffixIcon: IconButton(
-                        tooltip: _obscurePassword
-                            ? context.l10n.loginShowPassword
-                            : context.l10n.loginHidePassword,
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                        ),
-                        onPressed: () => setState(
-                          () => _obscurePassword = !_obscurePassword,
-                        ),
-                      ),
-                    ),
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _submit(context),
+                    obscured: _obscurePassword,
+                    onToggleObscured: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
+                    onSubmitted: () => _submit(context),
                   ),
                   const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      onPressed: () => _submit(context),
-                      child: Text(context.l10n.loginSubmit),
-                    ),
+                  _SubmitButton(
+                    label: context.l10n.loginSubmit,
+                    onPressed: () => _submit(context),
                   ),
                 ],
               ),
@@ -198,5 +136,133 @@ final class _LoginFormCardState extends State<_LoginFormCard> {
   void _submit(BuildContext context) {
     FocusScope.of(context).unfocus();
     context.read<AuthPresenter>().submitLogin(_email.text, _password.text);
+  }
+}
+
+final class _LoginHeader extends StatelessWidget {
+  final String title;
+
+  const _LoginHeader({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CircleAvatar(
+          radius: 32,
+          backgroundColor: colors.primaryContainer,
+          child: Icon(
+            Icons.lock_person,
+            size: 32,
+            color: colors.onPrimaryContainer,
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+      ],
+    );
+  }
+}
+
+final class _LoginError extends StatelessWidget {
+  final String message;
+  final String details;
+
+  const _LoginError({required this.message, required this.details});
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: 16),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: colors.errorContainer,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            message,
+            style: TextStyle(color: colors.onErrorContainer),
+            textAlign: TextAlign.center,
+          ),
+        ),
+        if (details.isNotEmpty) TechnicalDetails(details: details),
+      ],
+    );
+  }
+}
+
+final class _PasswordField extends StatelessWidget {
+  final TextEditingController controller;
+  final bool obscured;
+  final VoidCallback onToggleObscured;
+  final VoidCallback onSubmitted;
+
+  const _PasswordField({
+    required this.controller,
+    required this.obscured,
+    required this.onToggleObscured,
+    required this.onSubmitted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      obscureText: obscured,
+      decoration: InputDecoration(
+        labelText: context.l10n.loginPassword,
+        prefixIcon: const Icon(Icons.key),
+        suffixIcon: IconButton(
+          tooltip: obscured
+              ? context.l10n.loginShowPassword
+              : context.l10n.loginHidePassword,
+          icon: Icon(
+            obscured
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+          ),
+          onPressed: onToggleObscured,
+        ),
+      ),
+      textInputAction: TextInputAction.done,
+      onSubmitted: (_) => onSubmitted(),
+    );
+  }
+}
+
+final class _SubmitButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onPressed;
+
+  const _SubmitButton({required this.label, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: FilledButton(
+        style: FilledButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        onPressed: onPressed,
+        child: Text(label),
+      ),
+    );
   }
 }
