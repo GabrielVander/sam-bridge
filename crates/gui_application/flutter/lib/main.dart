@@ -1,4 +1,7 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:sam_bridge/app/app.dart';
 import 'package:sam_bridge/app/startup_failure_app.dart';
 import 'package:sam_bridge/app/version.dart';
@@ -13,14 +16,12 @@ import 'package:sam_bridge/rust/frb_generated.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/window/desktop_window.dart'
     if (dart.library.js_interop) 'package:sam_bridge/window/desktop_window_web.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:sam_bridge/window/window_controls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _chosenLocationsKey = 'roster.chosenLocations';
 const String _languageKey = 'settings.language';
+const String _pdfMimeType = 'application/pdf';
 
 Future<void> main() async {
   await RustLib.init();
@@ -86,29 +87,6 @@ Future<void> _start({
     restoreSessionUseCase: application.restoreSession,
     logoutUseCase: application.logout,
   );
-  final StudentsPresenter studentsPresenter = StudentsPresenter(
-    retrieveStudents: application.retrieveAllAvailableStudents,
-    rememberedLocations: {...?preferences.getStringList(_chosenLocationsKey)},
-    rememberLocations: (locations) =>
-        preferences.setStringList(_chosenLocationsKey, locations.toList()),
-  );
-  final LessonsPresenter lessonsPresenter = LessonsPresenter(
-    retrieveStudentLessons: application.retrieveStudentLessons,
-    assessStudentProgress: application.assessStudentProgress,
-  );
-  final EvaluationFormPresenter evaluationFormPresenter =
-      EvaluationFormPresenter(
-        suggestEvaluationDefaults: application.suggestEvaluationDefaults,
-        generateEvaluationForm: application.generateEvaluationForm,
-        saveFile: ({required suggestedName, required bytes}) async =>
-            await FilePicker.saveFile(
-              fileName: suggestedName,
-              bytes: bytes,
-              mimeType: 'application/pdf',
-            ) !=
-            null,
-        today: DateTime.now,
-      );
 
   await authPresenter.restoreSession();
 
@@ -116,11 +94,42 @@ Future<void> _start({
     SamSiteApp(
       versionDisplay: versionDisplay,
       authPresenter: authPresenter,
-      studentsPresenter: studentsPresenter,
-      lessonsPresenter: lessonsPresenter,
-      evaluationFormPresenter: evaluationFormPresenter,
+      studentsPresenter: _studentsPresenter(application, preferences),
+      lessonsPresenter: _lessonsPresenter(application),
+      evaluationFormPresenter: _evaluationFormPresenter(application),
       settingsPresenter: settingsPresenter,
       windowControls: windowControls,
     ),
   );
 }
+
+StudentsPresenter _studentsPresenter(
+  ApplicationFacade application,
+  SharedPreferencesWithCache preferences,
+) => StudentsPresenter(
+  retrieveStudents: application.retrieveAllAvailableStudents,
+  rememberedLocations: {...?preferences.getStringList(_chosenLocationsKey)},
+  rememberLocations: (locations) =>
+      preferences.setStringList(_chosenLocationsKey, locations.toList()),
+);
+
+LessonsPresenter _lessonsPresenter(ApplicationFacade application) =>
+    LessonsPresenter(
+      retrieveStudentLessons: application.retrieveStudentLessons,
+      assessStudentProgress: application.assessStudentProgress,
+    );
+
+EvaluationFormPresenter _evaluationFormPresenter(
+  ApplicationFacade application,
+) => EvaluationFormPresenter(
+  suggestEvaluationDefaults: application.suggestEvaluationDefaults,
+  generateEvaluationForm: application.generateEvaluationForm,
+  saveFile: ({required suggestedName, required bytes}) async =>
+      await FilePicker.saveFile(
+        fileName: suggestedName,
+        bytes: bytes,
+        mimeType: _pdfMimeType,
+      ) !=
+      null,
+  today: DateTime.now,
+);
