@@ -1,12 +1,20 @@
 [workspace]
-members = ["crates/*"]
+members = [
+  "crates/authentication/core",
+  "crates/credential_store",
+  "crates/evaluation_form",
+  "crates/gui_application",
+  "crates/sam",
+  "crates/shared_kernel",
+  "crates/student/core",
+]
 resolver = "3"
 
 [workspace.dependencies]
-authentication = { path = "crates/authentication" }
+authentication = { path = "crates/authentication/core" }
 credential_store = { path = "crates/credential_store" }
 evaluation_form = { path = "crates/evaluation_form" }
-student = { path = "crates/student" }
+student = { path = "crates/student/core" }
 sam = { path = "crates/sam" }
 shared_kernel = { path = "crates/shared_kernel" }
 anyhow = "1.0.104"
