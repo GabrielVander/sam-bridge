@@ -3,8 +3,8 @@ import 'package:sam_bridge/errors/adapters/error_reason.dart';
 import 'package:sam_bridge/errors/adapters/error_report.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 
-import '../support/errors.dart';
-import '../support/roster.dart';
+import '../../support/errors.dart';
+import '../../support/roster.dart';
 
 void main() {
   group('StudentsPresenter', () {

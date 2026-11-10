@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.dart';
 
-import '../support/errors.dart';
-import '../support/evaluation_form.dart';
-import '../support/lessons.dart';
+import '../../support/errors.dart';
+import '../../support/evaluation_form.dart';
+import '../../support/lessons.dart';
 
 const String _generateTooltip = 'Gerar ficha de avaliação';
 

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/errors.dart';
-import '../support/roster.dart';
+import '../../support/errors.dart';
+import '../../support/roster.dart';
 
 void main() {
   group('StudentsScreen row', () {

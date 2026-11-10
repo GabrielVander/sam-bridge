@@ -7,10 +7,10 @@ import 'package:sam_bridge/authentication/application/ports/login_use_case.dart'
 import 'package:sam_bridge/authentication/ui/login_screen.dart';
 import 'package:sam_bridge/design_system/ui/error_panel.dart';
 
-import '../support/authentication.dart';
-import '../support/clipboard.dart';
-import '../support/errors.dart';
-import '../support/localization.dart';
+import '../../support/authentication.dart';
+import '../../support/clipboard.dart';
+import '../../support/errors.dart';
+import '../../support/localization.dart';
 
 const _details = "Request failed for operation 'authentication'";
 

@@ -5,8 +5,8 @@ import 'package:sam_bridge/errors/adapters/error_reason.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_choices.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.dart';
 
-import '../support/errors.dart';
-import '../support/evaluation_form.dart';
+import '../../support/errors.dart';
+import '../../support/evaluation_form.dart';
 
 final DateTime _chosenDate = DateTime(2026, 12, 5);
 

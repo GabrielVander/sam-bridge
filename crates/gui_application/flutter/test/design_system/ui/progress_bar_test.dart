@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/design_system/ui/progress_bar.dart';
 
-import '../support/builders.dart';
+import '../../support/builders.dart';
 
 void main() {
   group('ProgressBar', () {

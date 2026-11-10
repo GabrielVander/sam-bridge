@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/design_system/ui/loading_indicator.dart';
 
-import '../support/localization.dart';
+import '../../support/localization.dart';
 
 const _slowNotice = 'O SAM está demorando para responder';
 

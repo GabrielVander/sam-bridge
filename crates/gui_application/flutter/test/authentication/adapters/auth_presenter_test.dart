@@ -6,8 +6,8 @@ import 'package:sam_bridge/authentication/application/ports/restore_session_use_
 import 'package:sam_bridge/errors/adapters/error_reason.dart';
 import 'package:sam_bridge/errors/adapters/error_report.dart';
 
-import '../support/authentication.dart';
-import '../support/errors.dart';
+import '../../support/authentication.dart';
+import '../../support/errors.dart';
 
 void main() {
   group('AuthPresenter', () {

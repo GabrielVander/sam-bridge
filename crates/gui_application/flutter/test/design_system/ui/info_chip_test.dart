@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/design_system/ui/info_chip.dart';
 
-import '../support/builders.dart';
+import '../../support/builders.dart';
 
 void main() {
   testWidgets('InfoChip shows its label', (tester) async {

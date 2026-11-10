@@ -4,7 +4,7 @@ import 'package:sam_bridge/app/startup_failure_app.dart';
 import 'package:sam_bridge/errors/adapters/error_reason.dart';
 import 'package:sam_bridge/errors/adapters/error_report.dart';
 
-import 'support/localization.dart';
+import '../support/localization.dart';
 
 void main() {
   const ErrorReport report = ErrorReport(

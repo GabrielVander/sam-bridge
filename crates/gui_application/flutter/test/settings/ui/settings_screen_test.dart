@@ -1,8 +1,8 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/app.dart';
-import '../support/authentication.dart';
+import '../../support/app.dart';
+import '../../support/authentication.dart';
 
 final Matcher chosen = isSemantics(isChecked: true);
 final Matcher notChosen = isSemantics(isChecked: false);

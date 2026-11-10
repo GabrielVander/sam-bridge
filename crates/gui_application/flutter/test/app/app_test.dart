@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sam_bridge/app/main_screen.dart';
 
-import 'support/app.dart';
-import 'support/authentication.dart';
-import 'support/errors.dart';
+import '../support/app.dart';
+import '../support/authentication.dart';
+import '../support/errors.dart';
 
 void main() {
   group('starting the app', () {

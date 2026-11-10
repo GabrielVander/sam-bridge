@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/roster.dart';
+import '../../support/roster.dart';
 
 final _ana = studentSummary(id: '1', name: 'Ana Lima', location: 'Alfa');
 final _bruno = studentSummary(id: '2', name: 'Bruno Costa', location: 'Beta');
