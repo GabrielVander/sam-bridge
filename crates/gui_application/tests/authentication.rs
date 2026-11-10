@@ -9,13 +9,16 @@ use pretty_assertions::assert_eq;
 mod support;
 use support::FakeSam;
 
+const EMAIL: &str = "someone@example.com";
+const PASSWORD: &str = "hunter2";
+
 #[test]
 fn an_authorized_login_is_successful() {
     let facade = FakeSam::default()
         .authorizing(Ok(AuthorizationResult::Authorized))
         .build();
 
-    let result = facade.login("e".to_owned(), "p".to_owned());
+    let result = facade.login(EMAIL.to_owned(), PASSWORD.to_owned());
 
     assert_eq!(result, LoginOutcomeDto::Successful);
 }
@@ -27,7 +30,7 @@ fn a_login_that_cannot_be_remembered_is_successful_with_a_local_storage_report()
         .failing_to_save("Unable to save the credential file: Permission denied")
         .build();
 
-    let result = facade.login("e".to_owned(), "p".to_owned());
+    let result = facade.login(EMAIL.to_owned(), PASSWORD.to_owned());
 
     assert_eq!(
         result,
@@ -48,7 +51,7 @@ fn a_login_sam_rejects_is_an_invalid_email_or_password() {
         .authorizing(Ok(AuthorizationResult::Unauthorized))
         .build();
 
-    let result = facade.login("e".to_owned(), "p".to_owned());
+    let result = facade.login(EMAIL.to_owned(), PASSWORD.to_owned());
 
     assert_eq!(result, LoginOutcomeDto::InvalidEmailOrPassword);
 }
@@ -59,7 +62,7 @@ fn a_login_that_cannot_reach_sam_is_reported_with_its_kind_and_details() {
         .authorizing(Err(network_failure()))
         .build();
 
-    let result = facade.login("e".to_owned(), "p".to_owned());
+    let result = facade.login(EMAIL.to_owned(), PASSWORD.to_owned());
 
     assert_eq!(
         result,
