@@ -960,16 +960,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "evaluation_form_pdf"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "lopdf",
- "pretty_assertions",
- "student",
-]
-
-[[package]]
 name = "event-listener"
 version = "5.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1245,7 +1235,6 @@ dependencies = [
  "anyhow",
  "authentication",
  "chrono",
- "evaluation_form_pdf",
  "flutter_rust_bridge",
  "pretty_assertions",
  "reqwest",
@@ -2813,6 +2802,7 @@ name = "student"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "lopdf",
  "pretty_assertions",
  "shared_kernel",
  "thiserror",

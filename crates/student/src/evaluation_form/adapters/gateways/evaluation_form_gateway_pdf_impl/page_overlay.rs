@@ -3,7 +3,7 @@ use std::iter::once;
 use lopdf::content::{Content, Operation};
 use lopdf::{Dictionary, Document, Object, ObjectId, Stream, dictionary};
 
-use crate::text_drawing::{BOLD_FONT_RESOURCE_NAME, FONT_RESOURCE_NAME};
+use super::text_drawing::{BOLD_FONT_RESOURCE_NAME, FONT_RESOURCE_NAME};
 
 pub fn overlay_page(
     document: &mut Document,

@@ -21,21 +21,17 @@ title SAM Bridge Component Diagram
 component "gui_application::flutter" as ui <<Main + Infrastructure>>
 component gui_application <<Adapter>>
 component authentication <<Domain + Application + Adapter>>
-component student <<Domain + Application>>
+component student <<Domain + Application + Adapter>>
 component sam_portal <<Adapter + Infrastructure>>
-component evaluation_form_pdf <<Adapter + Infrastructure>>
 
 ui --> gui_application
 
 gui_application --> authentication
 gui_application --> student
 gui_application --> sam_portal
-gui_application --> evaluation_form_pdf
 
 sam_portal --> authentication
 sam_portal --> student
-
-evaluation_form_pdf --> student
 @enduml
 ```
 
@@ -43,10 +39,11 @@ evaluation_form_pdf --> student
 facade, and wires the widget tree), so it owns `<<Main>>`; `gui_application`
 exposes an `ApplicationFacade` that translates use cases into FRB-friendly
 DTOs, making it an `<<Adapter>>` for the delivery mechanism rather than the
-outermost layer. `sam_portal` and `evaluation_form_pdf` implement gateway ports declared by
-`authentication` and `student` (dependency inversion), which is why the arrows
-point from adapter to domain and never the reverse. `authentication` also holds
-the encrypted file store that implements its own credential store ports.
+outermost layer. `sam_portal` implements gateway ports declared by `authentication` and
+`student` (dependency inversion), which is why the arrows point from adapter to
+domain and never the reverse. Each context also holds the adapters only it uses:
+`authentication` holds the encrypted credential store, and `student` holds the
+evaluation form PDF.
 
 ### Authentication flows
 
@@ -261,35 +258,32 @@ own.
 ```
 crates/
   authentication/                       the authentication context
-  student/core/                         domain, use cases, ports
-  student/evaluation_form_pdf/          fills the evaluation form
+  student/                              the student context
   sam_portal/                           SAM gateways for both contexts
   shared_kernel/
   gui_application/                      FRB adapter and the Flutter app
 ```
 
-- `authentication`: credential domain and use cases, organised as vertical
+- `authentication`, `student`: one crate per context, organised as vertical
   slices (`<slice>/{domain,application/{gateways,use_cases},adapters/gateways}`).
-  Its `remembered_credentials` slice holds the encrypted file store (cocoon).
-- `student/core`: domain and use cases, organised as vertical slices
-  (`<slice>/{domain,application/{gateways,use_cases}}`).
+  The `remembered_credentials` slice of `authentication` holds the encrypted file
+  store (cocoon). The `evaluation_form` slice of `student` fills the bundled PDF
+  template (lopdf).
 - `shared_kernel`: `FailureKind`, shared by both contexts.
 - `sam_portal`: implements the gateways (reqwest and scraper).
-- `evaluation_form_pdf`: fills the bundled PDF template (lopdf).
 - `gui_application`: FRB adapter. `src/api/` is the only module FRB scans.
   `src/composition.rs` wires everything and is invisible to Dart.
 
 Context crates declare gateway ports and never know about HTTP or HTML. They
-must never depend on `sam_portal`, `evaluation_form_pdf` or `gui_application`.
-Inside a context crate, `domain/` and `application/` never import from
-`adapters/`.
+must never depend on `sam_portal` or `gui_application`. Inside a context crate,
+`domain/` and `application/` never import from `adapters/`.
 
 The bounded contexts are `authentication` and `student`, and `shared_kernel`
 holds only what both genuinely share. Code uses the domain's ubiquitous language
 in English. User-facing text (pt-BR and English) appears only in the ARB files.
 The exception is the evaluation form, a fixed-language pt-BR document whatever
-the app language: its instrument names and file name live in the
-`evaluation_form_pdf` crate.
+the app language: its instrument names and file name live in the evaluation form
+adapter of the `student` crate.
 
 ### Design conventions
 
@@ -361,5 +355,5 @@ the app language: its instrument names and file name live in the
 - Regenerate and commit the FRB bindings after changing anything under
   `crates/gui_application/src/api/`, and the localizations after changing an ARB
   file.
-- Commit scopes in use: `auth`, `student`, `sam`, `evaluation_form`, `gui`,
-  `docs`, `tooling` (toolchains and dependencies).
+- Commit scopes in use: `auth`, `student`, `sam`, `gui`, `docs`, `tooling`
+  (toolchains and dependencies).

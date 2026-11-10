@@ -3,6 +3,12 @@ mod lessons;
 mod musician;
 mod roster;
 
+pub mod adapters {
+    pub mod gateways {
+        pub use crate::evaluation_form::adapters::gateways::*;
+    }
+}
+
 pub mod application {
     pub mod gateways {
         pub use crate::evaluation_form::application::gateways::*;

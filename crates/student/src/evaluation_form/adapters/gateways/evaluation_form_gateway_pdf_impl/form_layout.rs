@@ -1,7 +1,7 @@
+use crate::domain::entities::{Evaluation, EvaluationFormDetails, Instrument, TestType};
 use lopdf::content::{Content, Operation};
-use student::domain::entities::{Evaluation, EvaluationFormDetails, Instrument, TestType};
 
-use crate::text_drawing::{
+use super::text_drawing::{
     BOLD_FONT_RESOURCE_NAME, FONT_RESOURCE_NAME, Field, TextPlacement, draw, draw_text, winansi,
 };
 

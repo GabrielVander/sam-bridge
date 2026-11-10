@@ -1,7 +1,7 @@
 use chrono::NaiveDate;
-use evaluation_form_pdf::EvaluationFormGatewayPdfImpl;
 use lopdf::{Document, Object, dictionary};
 use pretty_assertions::assert_eq;
+use student::adapters::gateways::EvaluationFormGatewayPdfImpl;
 use student::application::gateways::{EvaluationFormGateway, EvaluationFormGatewayError};
 use student::domain::entities::{Evaluation, EvaluationFormDetails, Instrument, TestType};
 

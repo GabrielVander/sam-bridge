@@ -7,7 +7,6 @@ use authentication::application::gateways::AuthorizeCredentialGateway;
 use authentication::application::use_cases::{
     LoginAndRememberCredentialsUseCase, LogoutUseCase, RestoreSessionUseCase,
 };
-use evaluation_form_pdf::EvaluationFormGatewayPdfImpl;
 use sam_portal::{
     authentication::adapters::gateways::AuthorizationGatewaySamImpl,
     lessons::adapters::gateways::{MusicianProfileGatewaySamImpl, StudentLessonsGatewaySamImpl},
@@ -17,6 +16,7 @@ use sam_portal::{
     },
     roster::adapters::gateways::StudentGatewaySamImpl,
 };
+use student::adapters::gateways::EvaluationFormGatewayPdfImpl;
 use student::application::gateways::{
     MusicianProfileGateway, StudentGateway, StudentLessonsGateway,
 };

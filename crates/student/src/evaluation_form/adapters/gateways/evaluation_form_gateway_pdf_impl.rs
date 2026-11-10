@@ -1,11 +1,18 @@
+mod form_layout;
+mod page_overlay;
+mod text_drawing;
+
+use crate::application::gateways::{EvaluationFormGateway, EvaluationFormGatewayError};
+use crate::domain::entities::{EvaluationFormDetails, EvaluationFormDocument};
 use lopdf::Document;
-use student::application::gateways::{EvaluationFormGateway, EvaluationFormGatewayError};
-use student::domain::entities::{EvaluationFormDetails, EvaluationFormDocument};
 
-use crate::form_layout::{form_page_overlay, practical_test_page_overlay};
-use crate::page_overlay::overlay_page;
+use form_layout::{form_page_overlay, practical_test_page_overlay};
+use page_overlay::overlay_page;
 
-const BUNDLED_TEMPLATE: &[u8] = include_bytes!("../assets/ficha_de_avaliacao.pdf");
+const BUNDLED_TEMPLATE: &[u8] = include_bytes!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/assets/ficha_de_avaliacao.pdf"
+));
 
 const FORM_TITLE: &str = "FICHA DE AVALIAÇÃO";
 const CHARACTERS_ILLEGAL_IN_FILE_NAMES: [char; 9] = ['/', '\\', ':', '*', '?', '"', '<', '>', '|'];
