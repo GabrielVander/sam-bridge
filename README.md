@@ -351,6 +351,7 @@ the app language: its instrument names and file name live in the
 - Each feature folder (`authentication/`, `roster/`, `lessons/`, ...) shows its
   layers: `application/ports/` (use-case typedefs), `adapters/` (presenters,
   mappers, view models) and `ui/` (screens and widgets).
+- `test/` mirrors the feature and layer folders of `lib/`.
 - Tests keep FRB types inside `test/support/`.
 - Tests find widgets by label, tooltip or text, never by position.
 - Timer-based code needs an explicit `pump(Duration)`, because `pumpAndSettle`
