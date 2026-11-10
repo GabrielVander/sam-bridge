@@ -1,6 +1,6 @@
-import 'package:flutter_application/lessons/lessons_view_models.dart';
-import 'package:flutter_application/rust/api/progress.dart';
-import 'package:flutter_application/shared/level.dart';
+import 'package:sam_bridge/lessons/lessons_view_models.dart';
+import 'package:sam_bridge/rust/api/progress.dart';
+import 'package:sam_bridge/shared/level.dart';
 
 class ProgressMapper {
   static ProgressView toViewModel(ProgressAssessmentDto dto) => ProgressView(

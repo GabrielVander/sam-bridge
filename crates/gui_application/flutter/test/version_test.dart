@@ -1,4 +1,4 @@
-import 'package:flutter_application/version.dart';
+import 'package:sam_bridge/version.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

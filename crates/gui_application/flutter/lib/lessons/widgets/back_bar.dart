@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application/l10n/l10n.dart';
-import 'package:flutter_application/router.dart';
+import 'package:sam_bridge/l10n/l10n.dart';
+import 'package:sam_bridge/router.dart';
 import 'package:go_router/go_router.dart';
 
 final class BackBar extends StatelessWidget {

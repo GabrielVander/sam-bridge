@@ -1,6 +1,6 @@
 import 'package:diacritic/diacritic.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter_application/roster/student_list_item.dart';
+import 'package:sam_bridge/roster/student_list_item.dart';
 import 'package:fuzzy/fuzzy.dart';
 
 class StudentFilter extends Equatable {

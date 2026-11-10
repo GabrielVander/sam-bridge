@@ -1,8 +1,8 @@
-import 'package:flutter_application/roster/instrument.dart';
-import 'package:flutter_application/roster/student_list_item.dart';
-import 'package:flutter_application/rust/api/roster.dart';
-import 'package:flutter_application/roster/student_position.dart';
-import 'package:flutter_application/shared/level.dart';
+import 'package:sam_bridge/roster/instrument.dart';
+import 'package:sam_bridge/roster/student_list_item.dart';
+import 'package:sam_bridge/rust/api/roster.dart';
+import 'package:sam_bridge/roster/student_position.dart';
+import 'package:sam_bridge/shared/level.dart';
 
 class RosterMapper {
   static List<StudentListItem> toViewModels(List<StudentSummaryDto> dtos) =>

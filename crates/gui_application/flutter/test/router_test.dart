@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter_application/router.dart';
+import 'package:sam_bridge/router.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

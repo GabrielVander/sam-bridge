@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application/l10n/l10n.dart';
+import 'package:sam_bridge/l10n/l10n.dart';
 
 class UnknownLevelBanner extends StatelessWidget {
   final String raw;

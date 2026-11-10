@@ -1,9 +1,9 @@
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application/authentication/auth_presenter.dart';
-import 'package:flutter_application/authentication/login_screen.dart';
-import 'package:flutter_application/authentication/ports/login_use_case.dart';
-import 'package:flutter_application/widgets/error_panel.dart';
+import 'package:sam_bridge/authentication/auth_presenter.dart';
+import 'package:sam_bridge/authentication/login_screen.dart';
+import 'package:sam_bridge/authentication/ports/login_use_case.dart';
+import 'package:sam_bridge/widgets/error_panel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 

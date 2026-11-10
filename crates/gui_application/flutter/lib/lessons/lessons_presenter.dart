@@ -1,13 +1,13 @@
 import 'package:bloc_signals/bloc_signals.dart';
-import 'package:flutter_application/errors/error_report_mapper.dart';
-import 'package:flutter_application/lessons/ports/assess_student_progress_use_case.dart';
-import 'package:flutter_application/lessons/ports/retrieve_student_lessons_use_case.dart';
-import 'package:flutter_application/lessons/lessons_mapper.dart';
-import 'package:flutter_application/lessons/progress_mapper.dart';
-import 'package:flutter_application/lessons/lessons_view_models.dart';
-import 'package:flutter_application/errors/error_report.dart';
-import 'package:flutter_application/rust/api/lessons.dart';
-import 'package:flutter_application/rust/api/progress.dart';
+import 'package:sam_bridge/errors/error_report_mapper.dart';
+import 'package:sam_bridge/lessons/ports/assess_student_progress_use_case.dart';
+import 'package:sam_bridge/lessons/ports/retrieve_student_lessons_use_case.dart';
+import 'package:sam_bridge/lessons/lessons_mapper.dart';
+import 'package:sam_bridge/lessons/progress_mapper.dart';
+import 'package:sam_bridge/lessons/lessons_view_models.dart';
+import 'package:sam_bridge/errors/error_report.dart';
+import 'package:sam_bridge/rust/api/lessons.dart';
+import 'package:sam_bridge/rust/api/progress.dart';
 
 class LessonsPresenter extends CubitSignal<LessonsState> {
   final RetrieveStudentLessonsUseCase _retrieveStudentLessons;

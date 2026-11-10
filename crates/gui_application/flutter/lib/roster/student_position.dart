@@ -1,4 +1,4 @@
-import 'package:flutter_application/shared/level.dart';
+import 'package:sam_bridge/shared/level.dart';
 
 sealed class StudentPosition {
   const StudentPosition();

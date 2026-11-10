@@ -1,5 +1,5 @@
 import 'package:bloc_signals/bloc_signals.dart';
-import 'package:flutter_application/evaluation_form/evaluation_form_choices.dart';
+import 'package:sam_bridge/evaluation_form/evaluation_form_choices.dart';
 
 class EvaluationFormOptionsPresenter
     extends CubitSignal<EvaluationFormOptionsView> {

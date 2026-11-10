@@ -1,7 +1,7 @@
-import 'package:flutter_application/roster/student_filter.dart';
-import 'package:flutter_application/roster/student_list_item.dart';
-import 'package:flutter_application/roster/student_position.dart';
-import 'package:flutter_application/shared/level.dart';
+import 'package:sam_bridge/roster/student_filter.dart';
+import 'package:sam_bridge/roster/student_list_item.dart';
+import 'package:sam_bridge/roster/student_position.dart';
+import 'package:sam_bridge/shared/level.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

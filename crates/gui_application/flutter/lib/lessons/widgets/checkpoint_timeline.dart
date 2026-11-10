@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application/l10n/l10n.dart';
-import 'package:flutter_application/lessons/lessons_view_models.dart';
-import 'package:flutter_application/shared/level_name.dart';
-import 'package:flutter_application/widgets/progress_bar.dart';
+import 'package:sam_bridge/l10n/l10n.dart';
+import 'package:sam_bridge/lessons/lessons_view_models.dart';
+import 'package:sam_bridge/shared/level_name.dart';
+import 'package:sam_bridge/widgets/progress_bar.dart';
 
 final class CheckpointTimeline extends StatelessWidget {
   final ProgressView progress;

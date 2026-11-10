@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_application/settings/settings_presenter.dart';
+import 'package:sam_bridge/settings/settings_presenter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

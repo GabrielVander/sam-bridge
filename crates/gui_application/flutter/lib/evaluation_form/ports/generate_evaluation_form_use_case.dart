@@ -1,5 +1,5 @@
-import 'package:flutter_application/rust/api/evaluation_form.dart';
-import 'package:flutter_application/rust/api/lessons.dart';
+import 'package:sam_bridge/rust/api/evaluation_form.dart';
+import 'package:sam_bridge/rust/api/lessons.dart';
 
 typedef GenerateEvaluationFormUseCase =
     Future<GenerateEvaluationFormOutcomeDto> Function({

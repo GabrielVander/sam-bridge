@@ -1,5 +1,5 @@
-import 'package:flutter_application/evaluation_form/evaluation_form_choices.dart';
-import 'package:flutter_application/l10n/app_localizations.dart';
+import 'package:sam_bridge/evaluation_form/evaluation_form_choices.dart';
+import 'package:sam_bridge/l10n/app_localizations.dart';
 
 extension EvaluationOptionName on AppLocalizations {
   String evaluationOptionName(EvaluationOption option) => switch (option) {

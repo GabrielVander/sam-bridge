@@ -1,4 +1,4 @@
-import 'package:flutter_application/lessons/widgets/unknown_level_banner.dart';
+import 'package:sam_bridge/lessons/widgets/unknown_level_banner.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/builders.dart';

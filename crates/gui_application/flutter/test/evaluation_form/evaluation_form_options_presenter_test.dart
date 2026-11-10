@@ -1,5 +1,5 @@
-import 'package:flutter_application/evaluation_form/evaluation_form_choices.dart';
-import 'package:flutter_application/evaluation_form/evaluation_form_options_presenter.dart';
+import 'package:sam_bridge/evaluation_form/evaluation_form_choices.dart';
+import 'package:sam_bridge/evaluation_form/evaluation_form_options_presenter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final DateTime _today = DateTime(2026, 11, 7);

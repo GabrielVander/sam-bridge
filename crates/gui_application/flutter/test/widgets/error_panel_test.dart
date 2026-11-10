@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application/errors/error_reason.dart';
-import 'package:flutter_application/errors/error_report.dart';
-import 'package:flutter_application/widgets/error_panel.dart';
+import 'package:sam_bridge/errors/error_reason.dart';
+import 'package:sam_bridge/errors/error_report.dart';
+import 'package:sam_bridge/widgets/error_panel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/clipboard.dart';

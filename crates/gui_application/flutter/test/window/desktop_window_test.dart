@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_application/window/desktop_window.dart' as desktop;
-import 'package:flutter_application/window/desktop_window_web.dart' as web;
-import 'package:flutter_application/window/window_controls.dart';
+import 'package:sam_bridge/window/desktop_window.dart' as desktop;
+import 'package:sam_bridge/window/desktop_window_web.dart' as web;
+import 'package:sam_bridge/window/window_controls.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

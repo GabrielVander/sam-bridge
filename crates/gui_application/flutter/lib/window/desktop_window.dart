@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_application/window/window_controls.dart';
+import 'package:sam_bridge/window/window_controls.dart';
 import 'package:window_manager/window_manager.dart';
 
 Future<WindowControls?> frameDesktopWindow() async {

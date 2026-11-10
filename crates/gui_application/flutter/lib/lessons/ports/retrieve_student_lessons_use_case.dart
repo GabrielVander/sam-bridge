@@ -1,4 +1,4 @@
-import 'package:flutter_application/rust/api/lessons.dart';
+import 'package:sam_bridge/rust/api/lessons.dart';
 
 typedef RetrieveStudentLessonsUseCase =
     Future<RetrieveStudentLessonsOutcomeDto> Function({

@@ -1,4 +1,4 @@
-# flutter_application
+# sam_bridge
 
 A new Flutter project.
 

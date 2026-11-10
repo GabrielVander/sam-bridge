@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application/l10n/app_localizations.dart';
+import 'package:sam_bridge/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const Locale portuguese = Locale('pt');

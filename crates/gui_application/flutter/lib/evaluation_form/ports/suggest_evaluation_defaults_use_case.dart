@@ -1,4 +1,4 @@
-import 'package:flutter_application/rust/api/evaluation_form.dart';
+import 'package:sam_bridge/rust/api/evaluation_form.dart';
 
 typedef SuggestEvaluationDefaultsUseCase =
     Future<SuggestEvaluationDefaultsOutcomeDto> Function({

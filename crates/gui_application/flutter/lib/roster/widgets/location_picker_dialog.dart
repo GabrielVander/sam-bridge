@@ -1,7 +1,7 @@
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application/l10n/l10n.dart';
-import 'package:flutter_application/roster/location_picker_presenter.dart';
+import 'package:sam_bridge/l10n/l10n.dart';
+import 'package:sam_bridge/roster/location_picker_presenter.dart';
 
 final class LocationPickerDialog extends StatefulWidget {
   final List<String> available;

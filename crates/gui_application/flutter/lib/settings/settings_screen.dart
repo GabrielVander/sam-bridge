@@ -1,9 +1,9 @@
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application/authentication/auth_presenter.dart';
-import 'package:flutter_application/l10n/app_localizations.dart';
-import 'package:flutter_application/l10n/l10n.dart';
-import 'package:flutter_application/settings/settings_presenter.dart';
+import 'package:sam_bridge/authentication/auth_presenter.dart';
+import 'package:sam_bridge/l10n/app_localizations.dart';
+import 'package:sam_bridge/l10n/l10n.dart';
+import 'package:sam_bridge/settings/settings_presenter.dart';
 import 'package:go_router/go_router.dart';
 
 class SettingsScreen extends StatelessWidget {

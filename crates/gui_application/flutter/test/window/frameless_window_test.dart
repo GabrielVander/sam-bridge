@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter_application/errors/error_reason.dart';
-import 'package:flutter_application/errors/error_report.dart';
-import 'package:flutter_application/startup_failure_app.dart';
+import 'package:sam_bridge/errors/error_reason.dart';
+import 'package:sam_bridge/errors/error_report.dart';
+import 'package:sam_bridge/startup_failure_app.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app.dart';

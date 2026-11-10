@@ -1,4 +1,4 @@
-import 'package:flutter_application/widgets/info_chip.dart';
+import 'package:sam_bridge/widgets/info_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/builders.dart';

@@ -1,5 +1,5 @@
-import 'package:flutter_application/l10n/app_localizations.dart';
-import 'package:flutter_application/roster/instrument.dart';
+import 'package:sam_bridge/l10n/app_localizations.dart';
+import 'package:sam_bridge/roster/instrument.dart';
 
 extension InstrumentName on AppLocalizations {
   String reportedInstrumentName(ReportedInstrument instrument) =>

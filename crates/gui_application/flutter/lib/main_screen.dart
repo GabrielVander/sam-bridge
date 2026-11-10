@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application/l10n/l10n.dart';
-import 'package:flutter_application/router.dart';
-import 'package:flutter_application/window/window_controls.dart';
-import 'package:flutter_application/window/window_title_bar.dart';
+import 'package:sam_bridge/l10n/l10n.dart';
+import 'package:sam_bridge/router.dart';
+import 'package:sam_bridge/window/window_controls.dart';
+import 'package:sam_bridge/window/window_title_bar.dart';
 import 'package:go_router/go_router.dart';
 
 class MainScreen extends StatelessWidget {

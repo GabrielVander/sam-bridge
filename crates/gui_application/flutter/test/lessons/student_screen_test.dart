@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_application/evaluation_form/evaluation_form_presenter.dart';
+import 'package:sam_bridge/evaluation_form/evaluation_form_presenter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/errors.dart';

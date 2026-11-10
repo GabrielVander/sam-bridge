@@ -1,6 +1,6 @@
-import 'package:flutter_application/evaluation_form/evaluation_form_choices.dart';
-import 'package:flutter_application/rust/api/evaluation_form.dart';
-import 'package:flutter_application/rust/api/lessons.dart';
+import 'package:sam_bridge/evaluation_form/evaluation_form_choices.dart';
+import 'package:sam_bridge/rust/api/evaluation_form.dart';
+import 'package:sam_bridge/rust/api/lessons.dart';
 
 abstract final class EvaluationFormMapper {
   static EvaluationOption optionOf(TestTypeDto testType) => switch (testType) {

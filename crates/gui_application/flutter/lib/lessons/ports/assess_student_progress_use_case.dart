@@ -1,4 +1,4 @@
-import 'package:flutter_application/rust/api/progress.dart';
+import 'package:sam_bridge/rust/api/progress.dart';
 
 typedef AssessStudentProgressUseCase =
     Future<AssessStudentProgressOutcomeDto> Function({

@@ -1,5 +1,5 @@
-import 'package:flutter_application/l10n/app_localizations.dart';
-import 'package:flutter_application/shared/level.dart';
+import 'package:sam_bridge/l10n/app_localizations.dart';
+import 'package:sam_bridge/shared/level.dart';
 
 extension LevelName on AppLocalizations {
   String levelName(Level level) => switch (level) {

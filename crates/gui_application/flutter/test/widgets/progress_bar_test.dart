@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application/widgets/progress_bar.dart';
+import 'package:sam_bridge/widgets/progress_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/builders.dart';

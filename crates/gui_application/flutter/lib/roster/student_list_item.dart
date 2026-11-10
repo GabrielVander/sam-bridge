@@ -1,5 +1,5 @@
-import 'package:flutter_application/roster/instrument.dart';
-import 'package:flutter_application/roster/student_position.dart';
+import 'package:sam_bridge/roster/instrument.dart';
+import 'package:sam_bridge/roster/student_position.dart';
 
 class StudentListItem {
   final String id;

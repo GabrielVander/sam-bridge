@@ -1,6 +1,6 @@
-import 'package:flutter_application/errors/error_reason.dart';
-import 'package:flutter_application/errors/error_report.dart';
-import 'package:flutter_application/roster/students_presenter.dart';
+import 'package:sam_bridge/errors/error_reason.dart';
+import 'package:sam_bridge/errors/error_report.dart';
+import 'package:sam_bridge/roster/students_presenter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/errors.dart';

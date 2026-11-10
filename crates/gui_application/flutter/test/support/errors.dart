@@ -1,4 +1,4 @@
-import 'package:flutter_application/rust/api/error_report.dart';
+import 'package:sam_bridge/rust/api/error_report.dart';
 
 ErrorReportDto networkFailure(String details) =>
     ErrorReportDto(kind: ErrorKindDto.network, details: details);

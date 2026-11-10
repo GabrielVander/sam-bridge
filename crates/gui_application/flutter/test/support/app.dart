@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application/app.dart';
-import 'package:flutter_application/authentication/auth_presenter.dart';
-import 'package:flutter_application/lessons/lessons_presenter.dart';
-import 'package:flutter_application/roster/students_presenter.dart';
-import 'package:flutter_application/rust/api/authentication.dart';
-import 'package:flutter_application/settings/settings_presenter.dart';
-import 'package:flutter_application/rust/api/lessons.dart';
-import 'package:flutter_application/rust/api/progress.dart';
-import 'package:flutter_application/rust/api/roster.dart';
-import 'package:flutter_application/window/window_controls.dart';
+import 'package:sam_bridge/app.dart';
+import 'package:sam_bridge/authentication/auth_presenter.dart';
+import 'package:sam_bridge/lessons/lessons_presenter.dart';
+import 'package:sam_bridge/roster/students_presenter.dart';
+import 'package:sam_bridge/rust/api/authentication.dart';
+import 'package:sam_bridge/settings/settings_presenter.dart';
+import 'package:sam_bridge/rust/api/lessons.dart';
+import 'package:sam_bridge/rust/api/progress.dart';
+import 'package:sam_bridge/rust/api/roster.dart';
+import 'package:sam_bridge/window/window_controls.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'evaluation_form.dart';

@@ -1,6 +1,6 @@
-import 'package:flutter_application/errors/error_reason.dart';
-import 'package:flutter_application/errors/error_report.dart';
-import 'package:flutter_application/rust/api/error_report.dart';
+import 'package:sam_bridge/errors/error_reason.dart';
+import 'package:sam_bridge/errors/error_report.dart';
+import 'package:sam_bridge/rust/api/error_report.dart';
 
 class ErrorReportMapper {
   static ErrorReport toViewModel(ErrorReportDto dto) =>

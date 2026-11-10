@@ -2,21 +2,21 @@ import 'dart:async';
 
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application/errors/error_message.dart';
-import 'package:flutter_application/errors/error_report.dart';
-import 'package:flutter_application/evaluation_form/evaluation_form_choices.dart';
-import 'package:flutter_application/evaluation_form/evaluation_form_presenter.dart';
-import 'package:flutter_application/evaluation_form/widgets/evaluation_form_button.dart';
-import 'package:flutter_application/evaluation_form/widgets/evaluation_form_options_dialog.dart';
-import 'package:flutter_application/l10n/l10n.dart';
-import 'package:flutter_application/lessons/lessons_presenter.dart';
-import 'package:flutter_application/lessons/widgets/back_bar.dart';
-import 'package:flutter_application/lessons/widgets/category_lessons_view.dart';
-import 'package:flutter_application/lessons/widgets/checkpoint_timeline.dart';
-import 'package:flutter_application/lessons/widgets/unknown_level_banner.dart';
-import 'package:flutter_application/lessons/lessons_view_models.dart';
-import 'package:flutter_application/widgets/error_panel.dart';
-import 'package:flutter_application/widgets/loading_indicator.dart';
+import 'package:sam_bridge/errors/error_message.dart';
+import 'package:sam_bridge/errors/error_report.dart';
+import 'package:sam_bridge/evaluation_form/evaluation_form_choices.dart';
+import 'package:sam_bridge/evaluation_form/evaluation_form_presenter.dart';
+import 'package:sam_bridge/evaluation_form/widgets/evaluation_form_button.dart';
+import 'package:sam_bridge/evaluation_form/widgets/evaluation_form_options_dialog.dart';
+import 'package:sam_bridge/l10n/l10n.dart';
+import 'package:sam_bridge/lessons/lessons_presenter.dart';
+import 'package:sam_bridge/lessons/widgets/back_bar.dart';
+import 'package:sam_bridge/lessons/widgets/category_lessons_view.dart';
+import 'package:sam_bridge/lessons/widgets/checkpoint_timeline.dart';
+import 'package:sam_bridge/lessons/widgets/unknown_level_banner.dart';
+import 'package:sam_bridge/lessons/lessons_view_models.dart';
+import 'package:sam_bridge/widgets/error_panel.dart';
+import 'package:sam_bridge/widgets/loading_indicator.dart';
 
 class StudentScreen extends StatefulWidget {
   final String studentId;

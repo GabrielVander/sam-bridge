@@ -1,5 +1,5 @@
-import 'package:flutter_application/lessons/lessons_view_models.dart';
-import 'package:flutter_application/rust/api/lessons.dart';
+import 'package:sam_bridge/lessons/lessons_view_models.dart';
+import 'package:sam_bridge/rust/api/lessons.dart';
 
 class LessonsMapper {
   static StudentLessonsView toViewModel(StudentLessonsDto dto) =>

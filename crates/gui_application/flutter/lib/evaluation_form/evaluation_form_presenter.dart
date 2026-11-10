@@ -1,12 +1,12 @@
 import 'package:bloc_signals/bloc_signals.dart';
-import 'package:flutter_application/errors/error_report.dart';
-import 'package:flutter_application/errors/error_report_mapper.dart';
-import 'package:flutter_application/evaluation_form/evaluation_form_choices.dart';
-import 'package:flutter_application/evaluation_form/evaluation_form_mapper.dart';
-import 'package:flutter_application/evaluation_form/ports/generate_evaluation_form_use_case.dart';
-import 'package:flutter_application/evaluation_form/ports/save_file.dart';
-import 'package:flutter_application/evaluation_form/ports/suggest_evaluation_defaults_use_case.dart';
-import 'package:flutter_application/rust/api/evaluation_form.dart';
+import 'package:sam_bridge/errors/error_report.dart';
+import 'package:sam_bridge/errors/error_report_mapper.dart';
+import 'package:sam_bridge/evaluation_form/evaluation_form_choices.dart';
+import 'package:sam_bridge/evaluation_form/evaluation_form_mapper.dart';
+import 'package:sam_bridge/evaluation_form/ports/generate_evaluation_form_use_case.dart';
+import 'package:sam_bridge/evaluation_form/ports/save_file.dart';
+import 'package:sam_bridge/evaluation_form/ports/suggest_evaluation_defaults_use_case.dart';
+import 'package:sam_bridge/rust/api/evaluation_form.dart';
 
 class EvaluationFormPresenter extends CubitSignal<EvaluationFormState> {
   final SuggestEvaluationDefaultsUseCase _suggestEvaluationDefaults;
