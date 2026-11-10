@@ -5,6 +5,8 @@ use crate::lessons::domain::entities::{
 };
 use crate::musician::domain::entities::{Instrument, MusicianLevel};
 
+const COMPLETE_PERCENT: f64 = 100.0;
+
 pub fn assess(
     assigned_level: &MusicianLevel,
     instrument: Instrument,
@@ -253,9 +255,9 @@ impl ExamProgress {
     const fn journey_complete() -> Self {
         Self {
             level: None,
-            msa_percent: 100.0,
-            method_percent: 100.0,
-            combined_percent: 100.0,
+            msa_percent: COMPLETE_PERCENT,
+            method_percent: COMPLETE_PERCENT,
+            combined_percent: COMPLETE_PERCENT,
         }
     }
 }
@@ -290,7 +292,7 @@ fn exam_progress(requirement: &TestRequirement, recorded: &RecordedProgress) -> 
 
 fn overall_checkpoint_percent(checkpoints: &[Checkpoint], next_exam_percent: f64) -> f64 {
     if checkpoints.iter().all(Checkpoint::is_achieved) {
-        return 100.0;
+        return COMPLETE_PERCENT;
     }
 
     let achieved: usize = checkpoints
@@ -298,11 +300,12 @@ fn overall_checkpoint_percent(checkpoints: &[Checkpoint], next_exam_percent: f64
         .filter(|checkpoint| checkpoint.is_achieved())
         .count();
 
-    (as_f64(achieved) + next_exam_percent / 100.0) / as_f64(checkpoints.len()) * 100.0
+    (as_f64(achieved) + next_exam_percent / COMPLETE_PERCENT) / as_f64(checkpoints.len())
+        * COMPLETE_PERCENT
 }
 
 fn percentage(current: f64, max: f64) -> f64 {
-    (current / max * 100.0).min(100.0)
+    (current / max * COMPLETE_PERCENT).min(COMPLETE_PERCENT)
 }
 
 fn as_f64(count: usize) -> f64 {
