@@ -77,14 +77,16 @@ impl SamOperations {
     ) -> Result<SamResponse, SamOperationError> {
         request
             .send()
-            .map_err(|e| SamOperationError::RequestError {
-                source: e,
+            .map_err(|source| SamOperationError::RequestError {
+                source,
                 operation: operation.to_string(),
             })
-            .and_then(|r| {
-                SamResponse::from_reqwest_response(r).map_err(|e| SamOperationError::DecodeError {
-                    source: e,
-                    operation: operation.to_string(),
+            .and_then(|response| {
+                SamResponse::from_reqwest_response(response).map_err(|source| {
+                    SamOperationError::DecodeError {
+                        source,
+                        operation: operation.to_string(),
+                    }
                 })
             })
     }

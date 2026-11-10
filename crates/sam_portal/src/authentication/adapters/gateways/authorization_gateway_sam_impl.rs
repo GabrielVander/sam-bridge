@@ -36,10 +36,10 @@ impl AuthorizeCredentialGateway for AuthorizationGatewaySamImpl {
 }
 
 impl From<&Credential> for SamCredentials {
-    fn from(val: &Credential) -> Self {
+    fn from(credential: &Credential) -> Self {
         Self {
-            login: val.email().as_str().to_owned(),
-            password: val.password().as_str().to_owned(),
+            login: credential.email().as_str().to_owned(),
+            password: credential.password().as_str().to_owned(),
         }
     }
 }

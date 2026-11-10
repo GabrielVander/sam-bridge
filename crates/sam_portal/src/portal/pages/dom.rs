@@ -3,7 +3,7 @@ pub fn find_descendant<'a>(
     tag: &str,
 ) -> Option<scraper::ElementRef<'a>> {
     root.descendent_elements()
-        .find(|el| el.value().name() == tag)
+        .find(|element| element.value().name() == tag)
 }
 
 pub fn find_descendant_with_id<'a>(
@@ -12,7 +12,7 @@ pub fn find_descendant_with_id<'a>(
     id: &str,
 ) -> Option<scraper::ElementRef<'a>> {
     root.descendent_elements()
-        .find(|el| el.value().name() == tag && el.value().id() == Some(id))
+        .find(|element| element.value().name() == tag && element.value().id() == Some(id))
 }
 
 pub fn descendants_with_tag<'a>(
@@ -20,7 +20,7 @@ pub fn descendants_with_tag<'a>(
     tag: &str,
 ) -> Vec<scraper::ElementRef<'a>> {
     root.descendent_elements()
-        .filter(|el| el.value().name() == tag)
+        .filter(|element| element.value().name() == tag)
         .collect()
 }
 

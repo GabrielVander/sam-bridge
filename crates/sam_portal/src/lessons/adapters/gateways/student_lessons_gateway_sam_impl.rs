@@ -6,6 +6,10 @@ use crate::lessons::adapters::gateways::method_books::recognize_method_books;
 use crate::portal::client::{MsaLesson, MtdLesson, SamClient, StudentLessonsPage};
 use crate::portal::diagnostics::{error_chain, failure_kind};
 
+const SAM_DATE_FORMAT: &str = "%d/%m/%Y";
+const RANGE_SEPARATOR: &str = " - ";
+const PHASE_WORD: &str = "fase";
+
 pub struct StudentLessonsGatewaySamImpl {
     client: Arc<dyn SamClient>,
 }
@@ -77,7 +81,7 @@ impl From<MtdLesson> for Lesson {
 }
 
 fn parse_date(raw: &str) -> Option<chrono::NaiveDate> {
-    chrono::NaiveDate::parse_from_str(raw, "%d/%m/%Y").ok()
+    chrono::NaiveDate::parse_from_str(raw, SAM_DATE_FORMAT).ok()
 }
 
 fn parse_range(raw: &str) -> Option<Range> {
@@ -86,7 +90,7 @@ fn parse_range(raw: &str) -> Option<Range> {
         return None;
     }
 
-    if let Some((from, to)) = trimmed.split_once(" - ") {
+    if let Some((from, to)) = trimmed.split_once(RANGE_SEPARATOR) {
         return Some(Range::new(from.trim().to_owned(), to.trim().to_owned()));
     }
 
@@ -109,9 +113,9 @@ fn parse_listed_range(listed: &str) -> Option<Range> {
 fn parse_phase_from_notes(notes: &str) -> Option<Range> {
     let notes: &str = notes.trim_start();
     let after_word: &str = notes
-        .get(..4)
-        .filter(|word| word.eq_ignore_ascii_case("fase"))
-        .and_then(|_| notes.get(4..))?;
+        .get(..PHASE_WORD.len())
+        .filter(|word| word.eq_ignore_ascii_case(PHASE_WORD))
+        .and_then(|_| notes.get(PHASE_WORD.len()..))?;
     let phase: String = after_word
         .trim_start()
         .chars()

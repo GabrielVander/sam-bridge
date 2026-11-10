@@ -75,11 +75,11 @@ fn clean_location(raw: &str) -> String {
     let mut without_tags: String = String::with_capacity(raw.len());
     let mut inside_tag: bool = false;
 
-    for ch in raw.chars() {
-        match ch {
+    for character in raw.chars() {
+        match character {
             '<' => inside_tag = true,
             '>' => inside_tag = false,
-            _ if !inside_tag => without_tags.push(ch),
+            _ if !inside_tag => without_tags.push(character),
             _ => {}
         }
     }

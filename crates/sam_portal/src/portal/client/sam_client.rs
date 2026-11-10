@@ -37,20 +37,20 @@ pub enum SamClientError {
 
 #[derive(Debug, Clone)]
 pub struct SamClientImpl {
-    sam_ops: SamOperations,
+    operations: SamOperations,
 }
 
 impl SamClientImpl {
     #[must_use]
-    pub const fn new(sam_ops: SamOperations) -> Self {
-        Self { sam_ops }
+    pub const fn new(operations: SamOperations) -> Self {
+        Self { operations }
     }
 }
 
 impl SamClient for SamClientImpl {
     fn login(&self, credentials: &SamCredentials) -> Result<(), SamClientError> {
         let response: SamResponse = self
-            .sam_ops
+            .operations
             .authenticate(&credentials.login, &credentials.password)?;
 
         match parse_authentication_response(&response) {
@@ -65,17 +65,17 @@ impl SamClient for SamClientImpl {
     fn students(&self) -> Result<Vec<SamStudent>, SamClientError> {
         self.ensure_session_active()?;
 
-        let response: SamResponse = self.sam_ops.students_listing()?;
+        let response: SamResponse = self.operations.students_listing()?;
 
-        pages::parse_students_listing(status_of(&response), &response.body).map_err(|e| {
+        pages::parse_students_listing(status_of(&response), &response.body).map_err(|error| {
             SamClientError::UnexpectedResponse {
-                context: format!("{e:#}"),
+                context: format!("{error:#}"),
             }
         })
     }
 
     fn student_lessons(&self, student_id: &str) -> Result<StudentLessonsPage, SamClientError> {
-        let response: SamResponse = self.sam_ops.student_lessons(student_id)?;
+        let response: SamResponse = self.operations.student_lessons(student_id)?;
 
         let status: reqwest::StatusCode = status_of(&response);
 
@@ -83,9 +83,9 @@ impl SamClient for SamClientImpl {
             return Err(SamClientError::SessionExpired);
         }
 
-        pages::parse_student_lessons_page(status, &response.body).map_err(|e| {
+        pages::parse_student_lessons_page(status, &response.body).map_err(|error| {
             SamClientError::UnexpectedResponse {
-                context: e.to_string(),
+                context: error.to_string(),
             }
         })
     }
@@ -93,7 +93,7 @@ impl SamClient for SamClientImpl {
 
 impl SamClientImpl {
     fn ensure_session_active(&self) -> Result<(), SamClientError> {
-        let response: SamResponse = self.sam_ops.dashboard()?;
+        let response: SamResponse = self.operations.dashboard()?;
 
         match parse_dashboard_response(&response) {
             DashboardResponse::Accessed => Ok(()),
