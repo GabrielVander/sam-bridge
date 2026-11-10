@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/musician_level/adapters/level.dart';
 import 'package:sam_bridge/roster/adapters/student_filter.dart';
 import 'package:sam_bridge/roster/adapters/student_list_item.dart';
 import 'package:sam_bridge/roster/adapters/student_position.dart';
-import 'package:sam_bridge/shared/level.dart';
 
 void main() {
   final joao = _student('João Silva', location: 'Vila Nova');

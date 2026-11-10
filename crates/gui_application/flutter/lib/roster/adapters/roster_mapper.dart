@@ -1,8 +1,8 @@
+import 'package:sam_bridge/musician_level/adapters/level.dart';
 import 'package:sam_bridge/roster/adapters/instrument.dart';
 import 'package:sam_bridge/roster/adapters/student_list_item.dart';
 import 'package:sam_bridge/roster/adapters/student_position.dart';
 import 'package:sam_bridge/rust/api/roster.dart';
-import 'package:sam_bridge/shared/level.dart';
 
 class RosterMapper {
   static List<StudentListItem> toViewModels(List<StudentSummaryDto> dtos) =>

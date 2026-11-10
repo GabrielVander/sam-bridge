@@ -4,7 +4,7 @@ import 'package:sam_bridge/errors/adapters/error_report.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/application/ports/assess_student_progress_use_case.dart';
 import 'package:sam_bridge/lessons/application/ports/retrieve_student_lessons_use_case.dart';
-import 'package:sam_bridge/shared/level.dart';
+import 'package:sam_bridge/musician_level/adapters/level.dart';
 
 import '../support/errors.dart';
 import '../support/lessons.dart';

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
 import 'package:sam_bridge/lessons/ui/checkpoint_timeline.dart';
-import 'package:sam_bridge/shared/level.dart';
+import 'package:sam_bridge/musician_level/adapters/level.dart';
 
 import '../../support/builders.dart';
 
