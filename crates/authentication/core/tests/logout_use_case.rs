@@ -1,68 +1,32 @@
-use authentication::application::gateways::{
-    ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
-    SaveCredentialGateway,
-};
+use authentication::application::gateways::LoadCredentialGateway;
 use authentication::application::use_cases::{LogoutError, LogoutUseCase};
-use authentication::domain::entities::Credential;
 use pretty_assertions::assert_eq;
 use std::sync::Arc;
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::{InMemoryCredentialStore, credential};
+use support::{CLEAR_FAILURE, FailingCredentialClearer, InMemoryCredentialStore, credential};
 
 #[test]
-fn clears_the_store() {
-    let in_memory_credential_store: Arc<InMemoryCredentialStore> =
-        Arc::new(InMemoryCredentialStore::new());
+fn logging_out_forgets_the_stored_credential() {
+    let store: Arc<InMemoryCredentialStore> =
+        Arc::new(InMemoryCredentialStore::holding(credential()));
 
-    let use_case: LogoutUseCase = LogoutUseCase::new(in_memory_credential_store.clone());
-
-    let credential: Credential = credential();
-    in_memory_credential_store.save(&credential).unwrap();
-    assert_eq!(in_memory_credential_store.load(), Some(credential));
-
-    let result: Result<(), LogoutError> = use_case.execute();
+    let result: Result<(), LogoutError> = LogoutUseCase::new(store.clone()).execute();
 
     assert_eq!(result, Ok(()));
-    assert_eq!(
-        in_memory_credential_store.load(),
-        None,
-        "logging out should forget the stored credential"
-    );
+    assert_eq!(store.load(), None);
 }
 
 #[test]
-fn surfaces_gateway_failures_with_their_details() {
-    let fake_clear_credential: Arc<FakeClearCredentialGateway> =
-        Arc::new(FakeClearCredentialGateway::unable_to_perform_operation());
-
-    let result: Result<(), LogoutError> = LogoutUseCase::new(fake_clear_credential).execute();
+fn a_store_that_cannot_forget_is_reported_with_its_details() {
+    let result: Result<(), LogoutError> =
+        LogoutUseCase::new(Arc::new(FailingCredentialClearer)).execute();
 
     assert_eq!(
         result,
         Err(LogoutError::UnableToClearCredentials {
-            details: "Unable to remove the credential file: Permission denied".to_owned()
+            details: CLEAR_FAILURE.to_owned()
         })
     );
-}
-
-struct FakeClearCredentialGateway {
-    clear: Result<(), ClearCredentialGatewayError>,
-}
-
-impl FakeClearCredentialGateway {
-    fn unable_to_perform_operation() -> Self {
-        Self {
-            clear: Err(ClearCredentialGatewayError::UnableToPerformOperation {
-                details: "Unable to remove the credential file: Permission denied".to_owned(),
-            }),
-        }
-    }
-}
-
-impl ClearCredentialGateway for FakeClearCredentialGateway {
-    fn clear(&self) -> Result<(), ClearCredentialGatewayError> {
-        self.clear.clone()
-    }
 }
