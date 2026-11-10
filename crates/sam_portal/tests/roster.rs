@@ -15,160 +15,89 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 mod support;
 use support::{FakeSamClient, UNREACHABLE_SITE, failure_of, gateway_for, sam_student};
 
+const EMPTY_LISTING: &str = r#"{"draw":"1","recordsTotal":0,"recordsFiltered":0,"data":[]}"#;
 const LOCATION: &str = "JARDIM PALMARES DO SUL <span class='m-r-10'></span> | <span class='m-r-10'></span> BR-SP-ARARAQUARA-SÃO CARLOS";
 
 #[test]
-fn given_accessible_dashboard_students_should_be_retrieved_and_mapped() {
+fn a_listed_student_is_read_with_their_position_and_location() {
+    let result = listing_served(
+        r#"{"draw":"1","recordsTotal":1,"recordsFiltered":1,"data":[["99998","PEDRO ÁLVARES CABRAL","JARDIM PALMARES DO NORTE <span class='m-r-10'></span> | <span class='m-r-10'></span> BR-SP-ARARAQUARA-SÃO CARLOS","MÚSICO","VIOLINO","CANDIDATO(A)","99998","0"]]}"#,
+    );
+
+    assert_eq!(
+        result,
+        Some(Ok(vec![Student {
+            id: StudentId::new("99998".to_owned()),
+            name: "PEDRO ÁLVARES CABRAL".to_owned(),
+            position: musician(MusicianLevel::Candidate, Some(Instrument::Violin)),
+            location: Location {
+                description: "JARDIM PALMARES DO NORTE | BR-SP-ARARAQUARA-SÃO CARLOS".to_owned(),
+                congregation: "JARDIM PALMARES DO NORTE".to_owned(),
+                municipality: "SÃO CARLOS".to_owned(),
+            },
+        }]))
+    );
+}
+
+#[test]
+fn the_dashboard_is_visited_before_the_students_listing() {
     smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
-
-        Mock::given(method("GET"))
-            .and(path("/painel"))
-            .respond_with(ResponseTemplate::new(200))
-            .mount(&mock_server)
-            .await;
-
-        Mock::given(method("GET"))
-            .and(path("/alunos/listagem"))
-            .respond_with(
-                ResponseTemplate::new(200)
-                    .set_body_string(
-                        r#"{"draw":"1","recordsTotal":1,"recordsFiltered":1,"data":[["99998","PEDRO ÁLVARES CABRAL","JARDIM PALMARES DO NORTE <span class='m-r-10'></span> | <span class='m-r-10'></span> BR-SP-ARARAQUARA-SÃO CARLOS","MÚSICO","VIOLINO","CANDIDATO(A)","99998","0"]]}"#,
-                    )
-                    .insert_header("Content-Type", "application/json"),
-            )
-            .mount(&mock_server)
-            .await;
-
+        let mock_server: MockServer =
+            sam_answering(ResponseTemplate::new(200), json_response(EMPTY_LISTING)).await;
         let gateway: StudentGatewaySamImpl =
             gateway_for(&mock_server.uri(), StudentGatewaySamImpl::new)
                 .expect("client should be built");
 
-        let result: Result<Vec<Student>, StudentGatewayError> = gateway.get_available_records();
+        let _ = gateway.get_available_records();
 
-        let students: Vec<Student> = result.expect("students retrieval should succeed");
-
-        assert_eq!(students.len(), 1);
-        assert_eq!(students[0].id.as_str(), "99998");
-        assert_eq!(students[0].name, "PEDRO ÁLVARES CABRAL");
-        assert_eq!(
-            students[0].location.description,
-            "JARDIM PALMARES DO NORTE | BR-SP-ARARAQUARA-SÃO CARLOS"
-        );
-        assert_eq!(
-            students[0].position,
-            StudentPosition::Musician {
-                level: MusicianLevel::Candidate,
-                instrument: Some(Instrument::Violin),
-            }
-        );
-
-        let received_requests: Vec<wiremock::Request> = mock_server
+        let paths: Vec<String> = mock_server
             .received_requests()
             .await
-            .expect("requests should have been recorded");
-        let dashboard_index: usize = received_requests
+            .expect("requests should have been recorded")
             .iter()
-            .position(|r| r.url.path() == "/painel")
-            .expect("dashboard should have been visited");
-        let listing_index: usize = received_requests
-            .iter()
-            .position(|r| r.url.path() == "/alunos/listagem")
-            .expect("listing should have been requested");
-
-        assert!(
-            dashboard_index < listing_index,
-            "dashboard should be visited before the students listing"
-        );
+            .map(|request| request.url.path().to_owned())
+            .collect();
+        assert_eq!(paths, ["/painel", "/alunos/listagem"]);
     });
 }
 
 #[test]
-fn given_inaccessible_dashboard_students_retrieval_should_fail() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
-
-        Mock::given(method("GET"))
-            .and(path("/painel"))
-            .respond_with(ResponseTemplate::new(307))
-            .mount(&mock_server)
-            .await;
-
-        let gateway: StudentGatewaySamImpl =
-            gateway_for(&mock_server.uri(), StudentGatewaySamImpl::new)
-                .expect("client should be built");
-
-        let (kind, details) = failure_of(gateway.get_available_records())
+fn an_inaccessible_dashboard_fails_as_an_expired_session() {
+    let (kind, details) =
+        records_answered_with(ResponseTemplate::new(307), json_response(EMPTY_LISTING))
+            .and_then(failure_of)
             .expect("students retrieval should have failed");
 
-        assert_eq!(kind, FailureKind::SessionExpired);
-        assert!(details.contains("Session expired"), "got: {details}");
-    });
+    assert_eq!(kind, FailureKind::SessionExpired);
+    assert!(details.contains("Session expired"), "got: {details}");
 }
 
 #[test]
-fn given_unexpected_listing_status_students_retrieval_should_fail() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
-
-        Mock::given(method("GET"))
-            .and(path("/painel"))
-            .respond_with(ResponseTemplate::new(200))
-            .mount(&mock_server)
-            .await;
-
-        Mock::given(method("GET"))
-            .and(path("/alunos/listagem"))
-            .respond_with(ResponseTemplate::new(500))
-            .mount(&mock_server)
-            .await;
-
-        let gateway: StudentGatewaySamImpl =
-            gateway_for(&mock_server.uri(), StudentGatewaySamImpl::new)
-                .expect("client should be built");
-
-        let (kind, details) = failure_of(gateway.get_available_records())
+fn an_unexpected_listing_status_fails_naming_the_status() {
+    let (kind, details) =
+        records_answered_with(ResponseTemplate::new(200), ResponseTemplate::new(500))
+            .and_then(failure_of)
             .expect("students retrieval should have failed");
 
-        assert_eq!(kind, FailureKind::Unexpected);
-        assert!(details.contains("500"), "got: {details}");
-    });
+    assert_eq!(kind, FailureKind::Unexpected);
+    assert!(details.contains("500"), "got: {details}");
 }
 
 #[test]
-fn given_a_listing_that_is_not_json_the_details_explain_what_could_not_be_decoded() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+fn a_listing_that_is_not_json_keeps_the_reason_it_could_not_be_decoded() {
+    let (kind, details) = records_answered_with(
+        ResponseTemplate::new(200),
+        ResponseTemplate::new(200).set_body_string("<html>maintenance</html>"),
+    )
+    .and_then(failure_of)
+    .expect("students retrieval should have failed");
 
-        Mock::given(method("GET"))
-            .and(path("/painel"))
-            .respond_with(ResponseTemplate::new(200))
-            .mount(&mock_server)
-            .await;
-
-        Mock::given(method("GET"))
-            .and(path("/alunos/listagem"))
-            .respond_with(ResponseTemplate::new(200).set_body_string("<html>maintenance</html>"))
-            .mount(&mock_server)
-            .await;
-
-        let gateway: StudentGatewaySamImpl =
-            gateway_for(&mock_server.uri(), StudentGatewaySamImpl::new)
-                .expect("client should be built");
-
-        let (kind, details) = failure_of(gateway.get_available_records())
-            .expect("students retrieval should have failed");
-
-        assert_eq!(kind, FailureKind::Unexpected);
-        assert!(
-            details.contains("Unable to decode student listing JSON response"),
-            "got: {details}"
-        );
-        assert!(
-            details.contains("expected value"),
-            "the underlying parse error should be kept, got: {details}"
-        );
-    });
+    assert_eq!(kind, FailureKind::Unexpected);
+    assert!(
+        details.contains("Unable to decode student listing JSON response"),
+        "got: {details}"
+    );
+    assert!(details.contains("expected value"), "got: {details}");
 }
 
 #[test]
@@ -193,10 +122,7 @@ fn a_listing_that_is_not_the_expected_json_fails_to_decode() {
 
 #[test]
 fn an_empty_listing_has_no_students() {
-    assert_eq!(
-        listing_served(r#"{"draw":"1","recordsTotal":0,"recordsFiltered":0,"data":[]}"#),
-        Some(Ok(Vec::new()))
-    );
+    assert_eq!(listing_served(EMPTY_LISTING), Some(Ok(Vec::new())));
 }
 
 #[test]
@@ -236,7 +162,7 @@ fn missing_trailing_columns_are_read_as_empty() {
 }
 
 #[test]
-fn given_an_unreachable_site_the_failure_is_a_network_error_naming_the_operation() {
+fn an_unreachable_site_is_a_network_error_naming_the_operation() {
     let gateway: StudentGatewaySamImpl =
         gateway_for(UNREACHABLE_SITE, StudentGatewaySamImpl::new).expect("client should be built");
 
@@ -407,26 +333,25 @@ fn an_unknown_role_keeps_what_sam_wrote() {
 
 #[test]
 fn positions_other_than_musician_ignore_the_instrument_column() {
-    assert_eq!(
-        student_listed_as("ORGANISTA", "RJM", "VIOLINO")
-            .unwrap()
-            .position,
-        StudentPosition::Organist {
-            level: OrganistLevel::YouthService,
-        }
-    );
-    assert_eq!(
-        student_listed_as("SECRETÁRIO DO GEM", "RJM", "VIOLINO")
-            .unwrap()
-            .position,
-        StudentPosition::GemSecretary
-    );
-    assert_eq!(
-        student_listed_as("BATERISTA", "RJM", "VIOLINO")
-            .unwrap()
-            .position,
-        StudentPosition::Unknown("BATERISTA".to_owned())
-    );
+    for (role, position) in [
+        (
+            "ORGANISTA",
+            StudentPosition::Organist {
+                level: OrganistLevel::YouthService,
+            },
+        ),
+        ("SECRETÁRIO DO GEM", StudentPosition::GemSecretary),
+        (
+            "BATERISTA",
+            StudentPosition::Unknown("BATERISTA".to_owned()),
+        ),
+    ] {
+        assert_eq!(
+            student_listed_as(role, "RJM", "VIOLINO").unwrap().position,
+            position,
+            "role {role:?}"
+        );
+    }
 }
 
 #[test]
@@ -475,28 +400,42 @@ fn a_region_too_short_to_name_a_municipality_leaves_it_blank() {
 }
 
 fn listing_served(body: &str) -> Option<Result<Vec<Student>, StudentGatewayError>> {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+    records_answered_with(ResponseTemplate::new(200), json_response(body))
+}
 
-        Mock::given(method("GET"))
-            .and(path("/painel"))
-            .respond_with(ResponseTemplate::new(200))
-            .mount(&mock_server)
-            .await;
-        Mock::given(method("GET"))
-            .and(path("/alunos/listagem"))
-            .respond_with(
-                ResponseTemplate::new(200)
-                    .set_body_string(body)
-                    .insert_header("Content-Type", "application/json"),
-            )
-            .mount(&mock_server)
-            .await;
+fn records_answered_with(
+    dashboard: ResponseTemplate,
+    listing: ResponseTemplate,
+) -> Option<Result<Vec<Student>, StudentGatewayError>> {
+    smol::block_on(async {
+        let mock_server: MockServer = sam_answering(dashboard, listing).await;
 
         gateway_for(&mock_server.uri(), StudentGatewaySamImpl::new)
             .ok()
             .map(|gateway| gateway.get_available_records())
     })
+}
+
+async fn sam_answering(dashboard: ResponseTemplate, listing: ResponseTemplate) -> MockServer {
+    let mock_server: MockServer = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/painel"))
+        .respond_with(dashboard)
+        .mount(&mock_server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/alunos/listagem"))
+        .respond_with(listing)
+        .mount(&mock_server)
+        .await;
+
+    mock_server
+}
+
+fn json_response(body: &str) -> ResponseTemplate {
+    ResponseTemplate::new(200)
+        .set_body_string(body)
+        .insert_header("Content-Type", "application/json")
 }
 
 struct FailingSamClient;
