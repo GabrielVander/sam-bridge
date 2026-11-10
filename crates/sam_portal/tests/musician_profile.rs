@@ -13,117 +13,65 @@ mod support;
 use support::{FakeSamClient, UNREACHABLE_SITE, failure_of, gateway_for, sam_student};
 
 #[test]
-fn returns_the_musicians_level_and_instrument() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+fn a_musicians_level_and_instrument_are_read_from_the_listing() {
+    let result = profile_served(
+        r#"["1","PEDRO ÁLVARES CABRAL","SOMEWHERE","MÚSICO","VIOLINO","RJM","1","0"]"#,
+        "1",
+    );
 
-        mount_listing(
-            &mock_server,
-            r#"["1","PEDRO ÁLVARES CABRAL","SOMEWHERE","MÚSICO","VIOLINO","RJM","1","0"]"#,
-        )
-        .await;
-
-        let gateway: MusicianProfileGatewaySamImpl =
-            gateway_for(&mock_server.uri(), MusicianProfileGatewaySamImpl::new)
-                .expect("client should be built");
-
-        let profile: MusicianProfile = gateway
-            .get_by_id(&StudentId::new("1".to_owned()))
-            .expect("should succeed");
-
-        assert_eq!(profile.level, MusicianLevel::YouthService);
-        assert_eq!(profile.instrument, Some(Instrument::Violin));
-    });
+    assert_eq!(
+        result,
+        Some(Ok(MusicianProfile {
+            level: MusicianLevel::YouthService,
+            instrument: Some(Instrument::Violin),
+        }))
+    );
 }
 
 #[test]
-fn student_without_an_assigned_instrument_has_none() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+fn an_instrument_yet_to_be_defined_is_none() {
+    let result = profile_served(
+        r#"["1","PEDRO ÁLVARES CABRAL","SOMEWHERE","MÚSICO","A DEFINIR","CANDIDATO(A)","1","0"]"#,
+        "1",
+    );
 
-        mount_listing(
-            &mock_server,
-            r#"["1","PEDRO ÁLVARES CABRAL","SOMEWHERE","MÚSICO","A DEFINIR","CANDIDATO(A)","1","0"]"#,
-        )
-        .await;
-
-        let gateway: MusicianProfileGatewaySamImpl =
-            gateway_for(&mock_server.uri(), MusicianProfileGatewaySamImpl::new)
-                .expect("client should be built");
-
-        let profile: MusicianProfile = gateway
-            .get_by_id(&StudentId::new("1".to_owned()))
-            .expect("should succeed");
-
-        assert_eq!(profile.instrument, None);
-    });
+    assert_eq!(
+        result.map(|profile| profile.map(|profile| profile.instrument)),
+        Some(Ok(None))
+    );
 }
 
 #[test]
-fn student_with_a_blank_instrument_column_has_none() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+fn a_blank_instrument_column_is_none() {
+    let result = profile_served(
+        r#"["1","PEDRO ÁLVARES CABRAL","SOMEWHERE","MÚSICO","  ","CANDIDATO(A)","1","0"]"#,
+        "1",
+    );
 
-        mount_listing(
-            &mock_server,
-            r#"["1","PEDRO ÁLVARES CABRAL","SOMEWHERE","MÚSICO","  ","CANDIDATO(A)","1","0"]"#,
-        )
-        .await;
-
-        let gateway: MusicianProfileGatewaySamImpl =
-            gateway_for(&mock_server.uri(), MusicianProfileGatewaySamImpl::new)
-                .expect("client should be built");
-
-        let profile: MusicianProfile = gateway
-            .get_by_id(&StudentId::new("1".to_owned()))
-            .expect("should succeed");
-
-        assert_eq!(profile.instrument, None);
-    });
+    assert_eq!(
+        result.map(|profile| profile.map(|profile| profile.instrument)),
+        Some(Ok(None))
+    );
 }
 
 #[test]
-fn unknown_id_is_not_found() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+fn an_unknown_id_is_not_found() {
+    let result = profile_served(
+        r#"["1","PEDRO ÁLVARES CABRAL","SOMEWHERE","MÚSICO","VIOLINO","RJM","1","0"]"#,
+        "does-not-exist",
+    );
 
-        mount_listing(
-            &mock_server,
-            r#"["1","PEDRO ÁLVARES CABRAL","SOMEWHERE","MÚSICO","VIOLINO","RJM","1","0"]"#,
-        )
-        .await;
-
-        let gateway: MusicianProfileGatewaySamImpl =
-            gateway_for(&mock_server.uri(), MusicianProfileGatewaySamImpl::new)
-                .expect("client should be built");
-
-        let result: Result<MusicianProfile, MusicianProfileGatewayError> =
-            gateway.get_by_id(&StudentId::new("does-not-exist".to_owned()));
-
-        assert_eq!(result, Err(MusicianProfileGatewayError::NotFound));
-    });
+    assert_eq!(result, Some(Err(MusicianProfileGatewayError::NotFound)));
 }
 
 #[test]
-fn non_musician_is_reported_as_not_a_musician() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+fn an_organist_is_not_a_musician() {
+    let result = profile_served(
+        r#"["1","PEDRO ÁLVARES CABRAL","SOMEWHERE","ORGANISTA","A DEFINIR","RJM","1","0"]"#,
+        "1",
+    );
 
-        mount_listing(
-            &mock_server,
-            r#"["1","PEDRO ÁLVARES CABRAL","SOMEWHERE","ORGANISTA","A DEFINIR","RJM","1","0"]"#,
-        )
-        .await;
-
-        let gateway: MusicianProfileGatewaySamImpl =
-            gateway_for(&mock_server.uri(), MusicianProfileGatewaySamImpl::new)
-                .expect("client should be built");
-
-        let result: Result<MusicianProfile, MusicianProfileGatewayError> =
-            gateway.get_by_id(&StudentId::new("1".to_owned()));
-
-        assert_eq!(result, Err(MusicianProfileGatewayError::NotAMusician));
-    });
+    assert_eq!(result, Some(Err(MusicianProfileGatewayError::NotAMusician)));
 }
 
 #[test]
@@ -215,6 +163,21 @@ fn instrument_voices_and_relatives_are_read_as_the_instrument_sam_lists() {
             "instrument {raw:?}"
         );
     }
+}
+
+fn profile_served(
+    row_json: &str,
+    id: &str,
+) -> Option<Result<MusicianProfile, MusicianProfileGatewayError>> {
+    smol::block_on(async {
+        let mock_server: MockServer = MockServer::start().await;
+        mount_listing(&mock_server, row_json).await;
+
+        let gateway: MusicianProfileGatewaySamImpl =
+            gateway_for(&mock_server.uri(), MusicianProfileGatewaySamImpl::new).ok()?;
+
+        Some(gateway.get_by_id(&StudentId::new(id.to_owned())))
+    })
 }
 
 async fn mount_listing(mock_server: &MockServer, row_json: &str) {

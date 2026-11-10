@@ -1,12 +1,8 @@
-use std::sync::Arc;
-
 use authentication::application::gateways::{
-    AuthorizationResult, AuthorizeCredentialGateway, FailureKind,
+    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, FailureKind,
 };
 use authentication::domain::entities::{Credential, Email, Password};
 use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
-use sam_portal::portal::client::SamClientImpl;
-use sam_portal::portal::http::{SamEndpoints, SamOperations};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -14,131 +10,85 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 mod support;
 use support::{UNREACHABLE_SITE, failure_of, gateway_for};
 
+const EMAIL: &str = "someone@example.com";
+const PASSWORD: &str = "hunter2";
+
 #[test]
-fn given_a_303_response_authorization_succeeds() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+fn a_redirect_after_login_authorizes_the_credential() {
+    let result = authorization_answered_with(ResponseTemplate::new(303));
 
-        Mock::given(method("POST"))
-            .and(path("/autenticar"))
-            .respond_with(ResponseTemplate::new(303))
-            .mount(&mock_server)
-            .await;
-
-        let gateway: AuthorizationGatewaySamImpl =
-            gateway_for(&mock_server.uri(), AuthorizationGatewaySamImpl::new)
-                .expect("client should be built");
-
-        let result: AuthorizationResult = gateway.authorize(&credential()).expect("should succeed");
-
-        assert_eq!(result, AuthorizationResult::Authorized);
-    });
+    assert_eq!(result, Some(Ok(AuthorizationResult::Authorized)));
 }
 
 #[test]
-fn given_the_invalid_credentials_marker_authorization_is_unauthorized() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+fn the_invalid_credentials_marker_rejects_the_credential() {
+    let result = authorization_answered_with(
+        ResponseTemplate::new(200)
+            .set_body_string("<p>* Oops... O usuário ou senha incorretos!</p>"),
+    );
 
-        Mock::given(method("POST"))
-            .and(path("/autenticar"))
-            .respond_with(
-                ResponseTemplate::new(200)
-                    .set_body_string("<p>* Oops... O usuário ou senha incorretos!</p>"),
-            )
-            .mount(&mock_server)
-            .await;
-
-        let gateway: AuthorizationGatewaySamImpl =
-            gateway_for(&mock_server.uri(), AuthorizationGatewaySamImpl::new)
-                .expect("client should be built");
-
-        let result: AuthorizationResult = gateway.authorize(&credential()).expect("should succeed");
-
-        assert_eq!(result, AuthorizationResult::Unauthorized);
-    });
+    assert_eq!(result, Some(Ok(AuthorizationResult::Unauthorized)));
 }
 
 #[test]
-fn given_an_unexpected_response_authorization_fails() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+fn an_unexpected_page_fails_the_authorization() {
+    let (kind, details) =
+        authorization_answered_with(ResponseTemplate::new(200).set_body_string("<html></html>"))
+            .and_then(failure_of)
+            .expect("authorization should have failed");
 
-        Mock::given(method("POST"))
-            .and(path("/autenticar"))
-            .respond_with(ResponseTemplate::new(200).set_body_string("<html></html>"))
-            .mount(&mock_server)
-            .await;
-
-        let gateway: AuthorizationGatewaySamImpl =
-            gateway_for(&mock_server.uri(), AuthorizationGatewaySamImpl::new)
-                .expect("client should be built");
-
-        let (kind, details) =
-            failure_of(gateway.authorize(&credential())).expect("authorization should have failed");
-
-        assert_eq!(kind, FailureKind::Unexpected);
-        assert!(
-            details.contains("Unexpected authentication response"),
-            "got: {details}"
-        );
-    });
+    assert_eq!(kind, FailureKind::Unexpected);
+    assert!(
+        details.contains("Unexpected authentication response"),
+        "got: {details}"
+    );
 }
 
 #[test]
-fn given_a_server_error_authorization_fails_instead_of_rejecting_the_credential() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+fn a_server_error_fails_instead_of_rejecting_the_credential() {
+    let (kind, _) = authorization_answered_with(ResponseTemplate::new(500))
+        .and_then(failure_of)
+        .expect("authorization should have failed");
 
-        Mock::given(method("POST"))
-            .and(path("/autenticar"))
-            .respond_with(ResponseTemplate::new(500))
-            .mount(&mock_server)
-            .await;
-
-        let gateway: AuthorizationGatewaySamImpl =
-            gateway_for(&mock_server.uri(), AuthorizationGatewaySamImpl::new)
-                .expect("client should be built");
-
-        let (kind, _) =
-            failure_of(gateway.authorize(&credential())).expect("authorization should have failed");
-
-        assert_eq!(kind, FailureKind::Unexpected);
-    });
+    assert_eq!(kind, FailureKind::Unexpected);
 }
 
 #[test]
-fn given_a_connection_failure_authorization_fails() {
-    smol::block_on(async {
-        let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-            .redirect(reqwest::redirect::Policy::none())
-            .build()
+fn an_unreachable_site_fails_naming_the_operation_but_never_the_credential() {
+    let gateway: AuthorizationGatewaySamImpl =
+        gateway_for(UNREACHABLE_SITE, AuthorizationGatewaySamImpl::new)
             .expect("client should be built");
 
-        let sam_operations: SamOperations =
-            SamOperations::new(client, UNREACHABLE_SITE, &SamEndpoints::portal());
-        let sam_client: Arc<SamClientImpl> = Arc::new(SamClientImpl::new(sam_operations));
-        let gateway: AuthorizationGatewaySamImpl = AuthorizationGatewaySamImpl::new(sam_client);
+    let (kind, details) =
+        failure_of(gateway.authorize(&credential())).expect("authorization should have failed");
 
-        let (kind, details) =
-            failure_of(gateway.authorize(&credential())).expect("authorization should have failed");
+    assert_eq!(kind, FailureKind::Transient);
+    assert!(details.contains("authentication"), "got: {details}");
+    assert!(!details.contains(PASSWORD), "got: {details}");
+    assert!(!details.contains(EMAIL), "got: {details}");
+}
 
-        assert_eq!(kind, FailureKind::Transient);
-        assert!(details.contains("authentication"), "got: {details}");
-        assert!(
-            !details.contains("hunter2"),
-            "the password must never appear in diagnostics, got: {details}"
-        );
-        assert!(
-            !details.contains("someone@example.com"),
-            "the email must never appear in diagnostics, got: {details}"
-        );
-    });
+fn authorization_answered_with(
+    response: ResponseTemplate,
+) -> Option<Result<AuthorizationResult, AuthorizationError>> {
+    smol::block_on(async {
+        let mock_server: MockServer = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/autenticar"))
+            .respond_with(response)
+            .mount(&mock_server)
+            .await;
+
+        let gateway: AuthorizationGatewaySamImpl =
+            gateway_for(&mock_server.uri(), AuthorizationGatewaySamImpl::new).ok()?;
+
+        Some(gateway.authorize(&credential()))
+    })
 }
 
 fn credential() -> Credential {
     Credential::new(
-        Email::new("someone@example.com".to_owned()),
-        Password::new("hunter2".to_owned()),
+        Email::new(EMAIL.to_owned()),
+        Password::new(PASSWORD.to_owned()),
     )
 }
