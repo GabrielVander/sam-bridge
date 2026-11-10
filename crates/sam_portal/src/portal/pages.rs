@@ -28,5 +28,5 @@ pub fn parse_student_lessons_page(
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 pub struct StudentLessonsPage {
     pub msa: Vec<MsaLesson>,
-    pub method: Vec<MtdLesson>,
+    pub method: Vec<MethodLesson>,
 }

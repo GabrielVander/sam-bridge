@@ -4,7 +4,7 @@ use crate::portal::pages::dom::{
     descendants_with_tag, find_descendant_with_id, optional_cell, row_id, table_rows,
 };
 
-pub fn parse_method_lessons_body(body: &str) -> Vec<MtdLesson> {
+pub fn parse_method_lessons_body(body: &str) -> Vec<MethodLesson> {
     let document: scraper::Html = scraper::Html::parse_document(body);
 
     find_descendant_with_id(document.root_element(), "table", "datatable3")
@@ -12,7 +12,7 @@ pub fn parse_method_lessons_body(body: &str) -> Vec<MtdLesson> {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
-pub struct MtdLesson {
+pub struct MethodLesson {
     pub id: Option<String>,
     pub pages: Option<String>,
     pub lesson: Option<String>,
@@ -23,10 +23,10 @@ pub struct MtdLesson {
     pub observations: Option<String>,
 }
 
-fn parse_row(row: scraper::ElementRef) -> MtdLesson {
+fn parse_row(row: scraper::ElementRef) -> MethodLesson {
     let mut cells: IntoIter<scraper::ElementRef<'_>> = descendants_with_tag(row, "td").into_iter();
 
-    MtdLesson {
+    MethodLesson {
         id: row_id(row, "mtd_"),
         pages: optional_cell(&mut cells),
         lesson: optional_cell(&mut cells),

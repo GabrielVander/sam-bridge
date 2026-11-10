@@ -3,7 +3,7 @@ use student::application::gateways::{StudentLessonsGateway, StudentLessonsGatewa
 use student::domain::entities::{Clef, Lesson, Range, StudentId, StudentLessons};
 
 use crate::lessons::adapters::gateways::method_books::recognize_method_books;
-use crate::portal::client::{MsaLesson, MtdLesson, SamClient, StudentLessonsPage};
+use crate::portal::client::{MethodLesson, MsaLesson, SamClient, StudentLessonsPage};
 use crate::portal::diagnostics::{error_chain, failure_kind};
 
 const SAM_DATE_FORMAT: &str = "%d/%m/%Y";
@@ -57,8 +57,8 @@ impl From<MsaLesson> for Lesson {
     }
 }
 
-impl From<MtdLesson> for Lesson {
-    fn from(lesson: MtdLesson) -> Self {
+impl From<MethodLesson> for Lesson {
+    fn from(lesson: MethodLesson) -> Self {
         Self {
             id: lesson.id,
             date: lesson.date.as_deref().and_then(parse_date),

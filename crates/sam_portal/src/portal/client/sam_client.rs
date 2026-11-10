@@ -5,7 +5,7 @@ use crate::portal::pages::{
     self, AuthResponse, DashboardResponse, parse_authentication_response, parse_dashboard_response,
 };
 
-pub use crate::portal::pages::{MsaLesson, MtdLesson, SamStudent, StudentLessonsPage};
+pub use crate::portal::pages::{MethodLesson, MsaLesson, SamStudent, StudentLessonsPage};
 
 pub trait SamClient: Send + Sync {
     fn login(&self, credentials: &SamCredentials) -> Result<(), SamClientError>;
