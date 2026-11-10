@@ -8,6 +8,17 @@ use authentication::{
 use std::path::{Path, PathBuf};
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
+const APP_DIRECTORY: &str = "sam_bridge";
+const CREDENTIAL_FILE: &str = "session.enc";
+const CREDENTIAL_TEMPORARY_FILE: &str = ".session.enc.tmp";
+const KEY_FILE: &str = "key.bin";
+const KEY_TEMPORARY_FILE: &str = ".key.bin.tmp";
+const OWNER_ONLY_DIRECTORY_MODE: u32 = 0o700;
+const OWNER_ONLY_FILE_MODE: u32 = 0o600;
+const KEY_LENGTH_IN_BYTES: usize = 32;
+
+type EncryptionKey = [u8; KEY_LENGTH_IN_BYTES];
+
 pub struct FileCredentialStore {
     dir: PathBuf,
     credential_path: PathBuf,
@@ -17,11 +28,11 @@ pub struct FileCredentialStore {
 impl FileCredentialStore {
     #[must_use]
     pub fn under(base: &Path) -> Self {
-        let data_dir: PathBuf = base.join("sam_bridge");
+        let data_dir: PathBuf = base.join(APP_DIRECTORY);
 
         // Best effort: a save reports it if the directory is still missing by then.
         let _ = std::fs::create_dir_all(&data_dir)
-            .and_then(|()| restrict_permissions(&data_dir, 0o700));
+            .and_then(|()| restrict_permissions(&data_dir, OWNER_ONLY_DIRECTORY_MODE));
 
         Self::with_dir(&data_dir)
     }
@@ -31,8 +42,8 @@ impl FileCredentialStore {
         let dir: PathBuf = dir.to_path_buf();
 
         Self {
-            credential_path: dir.join("session.enc"),
-            key_path: dir.join("key.bin"),
+            credential_path: dir.join(CREDENTIAL_FILE),
+            key_path: dir.join(KEY_FILE),
             dir,
         }
     }
@@ -85,30 +96,34 @@ impl FileCredentialStore {
         let json: Zeroizing<Vec<u8>> = Zeroizing::new(serde_json::to_vec(credential)?);
         let ciphertext: Vec<u8> = self.encrypt(&json)?;
 
-        self.write_private_file(&self.credential_path, ".session.enc.tmp", &ciphertext)
+        self.write_private_file(
+            &self.credential_path,
+            CREDENTIAL_TEMPORARY_FILE,
+            &ciphertext,
+        )
     }
 
     fn encrypt(&self, plaintext: &[u8]) -> anyhow::Result<Vec<u8>> {
-        let key: [u8; 32] = self.load_or_create_key()?;
+        let key: EncryptionKey = self.load_or_create_key()?;
 
         let mut cocoon = cocoon::Cocoon::new(&key);
         cocoon.wrap(plaintext).map_err(encryption_failed)
     }
 
-    fn load_or_create_key(&self) -> anyhow::Result<[u8; 32]> {
+    fn load_or_create_key(&self) -> anyhow::Result<EncryptionKey> {
         if let Some(key) = self.read_key() {
             return Ok(key);
         }
 
-        let mut key: [u8; 32] = [0u8; 32];
+        let mut key: EncryptionKey = [0u8; KEY_LENGTH_IN_BYTES];
         getrandom::fill(&mut key).map_err(key_generation_failed)?;
 
-        self.write_private_file(&self.key_path, ".key.bin.tmp", &key)?;
+        self.write_private_file(&self.key_path, KEY_TEMPORARY_FILE, &key)?;
 
         Ok(key)
     }
 
-    fn read_key(&self) -> Option<[u8; 32]> {
+    fn read_key(&self) -> Option<EncryptionKey> {
         std::fs::read(&self.key_path).ok()?.try_into().ok()
     }
 
@@ -118,10 +133,10 @@ impl FileCredentialStore {
         let tmp: PathBuf = self.dir.join(tmp_name);
 
         std::fs::write(&tmp, data)?;
-        restrict_permissions(&tmp, 0o600)?;
+        restrict_permissions(&tmp, OWNER_ONLY_FILE_MODE)?;
 
         std::fs::rename(&tmp, path)?;
-        restrict_permissions(path, 0o600)?;
+        restrict_permissions(path, OWNER_ONLY_FILE_MODE)?;
 
         Ok(())
     }
@@ -134,7 +149,7 @@ impl FileCredentialStore {
     }
 
     fn decrypt(&self, ciphertext: &[u8]) -> Option<Vec<u8>> {
-        let key: [u8; 32] = self.read_key()?;
+        let key: EncryptionKey = self.read_key()?;
 
         let cocoon = cocoon::Cocoon::new(&key);
         cocoon.unwrap(ciphertext).ok()
