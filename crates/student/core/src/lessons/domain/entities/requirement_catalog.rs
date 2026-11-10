@@ -4,6 +4,9 @@ use crate::lessons::domain::entities::{
 };
 use crate::musician::domain::entities::Instrument;
 
+const THEORY_PHASE_FOR_OFFICIAL_LEVELS: u32 = 16;
+const THEORY_PHASE_FOR_EARLIER_LEVELS: u32 = 12;
+
 impl InstrumentRequirements {
     #[must_use]
     pub fn for_instrument(instrument: &Instrument) -> Option<Self> {
@@ -480,10 +483,12 @@ const fn test(
 
 const fn theory_for(level: ProgressionLevel) -> TheoryRequirement {
     match level {
-        ProgressionLevel::Officialized | ProgressionLevel::OfficialService => {
-            TheoryRequirement { msa_phase: 16 }
-        }
-        _ => TheoryRequirement { msa_phase: 12 },
+        ProgressionLevel::Officialized | ProgressionLevel::OfficialService => TheoryRequirement {
+            msa_phase: THEORY_PHASE_FOR_OFFICIAL_LEVELS,
+        },
+        _ => TheoryRequirement {
+            msa_phase: THEORY_PHASE_FOR_EARLIER_LEVELS,
+        },
     }
 }
 
