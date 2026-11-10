@@ -3,182 +3,100 @@ use std::sync::Arc;
 use chrono::NaiveDate;
 use sam_portal::lessons::adapters::gateways::StudentLessonsGatewaySamImpl;
 use sam_portal::portal::client::{MsaLesson, StudentLessonsPage};
-use student::application::gateways::{FailureKind, StudentLessonsGateway};
+use student::application::gateways::{
+    FailureKind, StudentLessonsGateway, StudentLessonsGatewayError,
+};
 use student::domain::entities::{Clef, Lesson, MethodBook, Range, StudentId, StudentLessons};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
+
+const STUDENT_ID: &str = "500132";
 
 #[path = "support/helpers.rs"]
 mod support;
 use support::{FakeSamClient, UNREACHABLE_SITE, failure_of, gateway_for};
 
 #[test]
-fn given_lessons_page_should_map_both_categories_to_domain_lessons() {
+fn a_lessons_page_is_read_into_both_kinds_of_lesson() {
+    assert_eq!(
+        lessons_served(&student_lessons_page()),
+        Some(StudentLessons {
+            msa: vec![Lesson {
+                id: Some("559783".to_owned()),
+                date: NaiveDate::from_ymd_opt(2025, 9, 9),
+                phase: Some(Range::single("4.5".to_owned())),
+                page: Some(Range::single("38".to_owned())),
+                lesson: Some(Range::new("7".to_owned(), "8".to_owned())),
+                clef: Some(Clef::G),
+                description: Some("Passou lições 7 e 8, estudar próximas lições.".to_owned()),
+                instructor: Some("BELTRANO DA SILVA".to_owned()),
+                method: None,
+                method_books: Vec::new(),
+            }],
+            method: vec![Lesson {
+                id: Some("214020".to_owned()),
+                date: NaiveDate::from_ymd_opt(2023, 12, 4),
+                phase: None,
+                page: Some(Range::single("00".to_owned())),
+                lesson: Some(Range::single("00".to_owned())),
+                clef: None,
+                description: Some("Postura do violino".to_owned()),
+                instructor: Some("FULANO DE TAL".to_owned()),
+                method: Some("MÉTODO CCB - SCHIMOLL - VIOLINO".to_owned()),
+                method_books: vec![MethodBook::Ccb],
+            }],
+        })
+    );
+}
+
+#[test]
+fn both_kinds_of_lesson_come_from_one_fetch_without_a_dashboard_visit() {
     smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
-
-        Mock::given(method("GET"))
-            .and(path("/licoes/index/500132"))
-            .respond_with(
-                ResponseTemplate::new(200)
-                    .set_body_string(student_lessons_page())
-                    .insert_header("Content-Type", "text/html"),
-            )
-            .mount(&mock_server)
-            .await;
-
+        let mock_server: MockServer = sam_answering(html_response(&student_lessons_page())).await;
         let gateway: StudentLessonsGatewaySamImpl =
             gateway_for(&mock_server.uri(), StudentLessonsGatewaySamImpl::new)
                 .expect("gateway should be built");
 
-        let result: StudentLessons = gateway
-            .get_all_for_student_with_id(&StudentId::new("500132".to_owned()))
-            .expect("Lessons retrieval should succeed");
+        let _ = gateway.get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned()));
 
-        assert_eq!(
-            result,
-            StudentLessons {
-                msa: vec![Lesson {
-                    id: Some("559783".to_owned()),
-                    date: Some(NaiveDate::from_ymd_opt(2025, 9, 9).expect("valid date")),
-                    phase: Some(Range {
-                        from: "4.5".to_owned(),
-                        to: "4.5".to_owned()
-                    }),
-                    page: Some(Range {
-                        from: "38".to_owned(),
-                        to: "38".to_owned()
-                    }),
-                    lesson: Some(Range {
-                        from: "7".to_owned(),
-                        to: "8".to_owned()
-                    }),
-                    clef: Some(Clef::G),
-                    description: Some("Passou lições 7 e 8, estudar próximas lições.".to_owned()),
-                    instructor: Some("BELTRANO DA SILVA".to_owned()),
-                    method: None,
-                    method_books: Vec::new(),
-                }],
-                method: vec![Lesson {
-                    id: Some("214020".to_owned()),
-                    date: Some(NaiveDate::from_ymd_opt(2023, 12, 4).expect("valid date")),
-                    phase: None,
-                    page: Some(Range {
-                        from: "00".to_owned(),
-                        to: "00".to_owned()
-                    }),
-                    lesson: Some(Range {
-                        from: "00".to_owned(),
-                        to: "00".to_owned()
-                    }),
-                    clef: None,
-                    description: Some("Postura do violino".to_owned()),
-                    instructor: Some("FULANO DE TAL".to_owned()),
-                    method: Some("MÉTODO CCB - SCHIMOLL - VIOLINO".to_owned()),
-                    method_books: vec![MethodBook::Ccb],
-                }],
-            }
-        );
-
-        let requested_paths: Vec<String> = mock_server
+        let paths: Vec<String> = mock_server
             .received_requests()
             .await
             .expect("requests should have been recorded")
             .iter()
             .map(|request| request.url.path().to_owned())
             .collect();
-        assert_eq!(
-            requested_paths,
-            ["/licoes/index/500132"],
-            "both lesson kinds come from one fetch, without a dashboard warm-up"
-        );
+        assert_eq!(paths, ["/licoes/index/500132"]);
     });
 }
 
 #[test]
-fn given_page_with_no_lessons_should_return_empty_bundle() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+fn an_unexpected_status_fails_naming_the_status() {
+    let (kind, details) = lessons_answered_with(ResponseTemplate::new(500))
+        .and_then(failure_of)
+        .expect("lessons retrieval should have failed");
 
-        Mock::given(method("GET"))
-            .and(path("/licoes/index/999999"))
-            .respond_with(
-                ResponseTemplate::new(200)
-                    .set_body_string("<html><body></body></html>")
-                    .insert_header("Content-Type", "text/html"),
-            )
-            .mount(&mock_server)
-            .await;
-
-        let gateway: StudentLessonsGatewaySamImpl =
-            gateway_for(&mock_server.uri(), StudentLessonsGatewaySamImpl::new)
-                .expect("gateway should be built");
-
-        let result: StudentLessons = gateway
-            .get_all_for_student_with_id(&StudentId::new("999999".to_owned()))
-            .expect("Lessons retrieval should succeed");
-
-        assert_eq!(result, StudentLessons::default());
-    });
+    assert_eq!(kind, FailureKind::Unexpected);
+    assert!(details.contains("500"), "got: {details}");
 }
 
 #[test]
-fn given_an_unexpected_status_the_failure_names_it() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+fn a_redirect_away_from_the_lessons_page_is_an_expired_session() {
+    let (kind, _) = lessons_answered_with(ResponseTemplate::new(307))
+        .and_then(failure_of)
+        .expect("lessons retrieval should have failed");
 
-        Mock::given(method("GET"))
-            .and(path("/licoes/index/500132"))
-            .respond_with(ResponseTemplate::new(500))
-            .mount(&mock_server)
-            .await;
-
-        let gateway: StudentLessonsGatewaySamImpl =
-            gateway_for(&mock_server.uri(), StudentLessonsGatewaySamImpl::new)
-                .expect("gateway should be built");
-
-        let (kind, details) =
-            failure_of(gateway.get_all_for_student_with_id(&StudentId::new("500132".to_owned())))
-                .expect("lessons retrieval should have failed");
-
-        assert_eq!(kind, FailureKind::Unexpected);
-        assert!(details.contains("500"), "got: {details}");
-    });
+    assert_eq!(kind, FailureKind::SessionExpired);
 }
 
 #[test]
-fn given_sam_redirects_away_from_the_lessons_page_the_session_has_expired() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
-
-        Mock::given(method("GET"))
-            .and(path("/licoes/index/500132"))
-            .respond_with(
-                ResponseTemplate::new(307).insert_header("location", mock_server.uri().as_str()),
-            )
-            .mount(&mock_server)
-            .await;
-
-        let gateway: StudentLessonsGatewaySamImpl =
-            gateway_for(&mock_server.uri(), StudentLessonsGatewaySamImpl::new)
-                .expect("gateway should be built");
-
-        let (kind, _) =
-            failure_of(gateway.get_all_for_student_with_id(&StudentId::new("500132".to_owned())))
-                .expect("lessons retrieval should have failed");
-
-        assert_eq!(kind, FailureKind::SessionExpired);
-    });
-}
-
-#[test]
-fn given_an_unreachable_site_the_failure_is_a_network_error_naming_the_operation() {
+fn an_unreachable_site_is_a_network_error_naming_the_operation() {
     let gateway: StudentLessonsGatewaySamImpl =
         gateway_for(UNREACHABLE_SITE, StudentLessonsGatewaySamImpl::new)
             .expect("gateway should be built");
 
     let (kind, details) =
-        failure_of(gateway.get_all_for_student_with_id(&StudentId::new("500132".to_owned())))
+        failure_of(gateway.get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned())))
             .expect("lessons retrieval should have failed");
 
     assert_eq!(kind, FailureKind::Transient);
@@ -186,7 +104,7 @@ fn given_an_unreachable_site_the_failure_is_a_network_error_naming_the_operation
 }
 
 #[test]
-fn given_a_truncated_response_the_failure_is_a_network_error_about_decoding() {
+fn a_truncated_response_is_a_network_error_about_decoding() {
     use std::io::{Read, Write};
     use std::net::TcpListener;
 
@@ -206,7 +124,7 @@ fn given_a_truncated_response_the_failure_is_a_network_error_about_decoding() {
             .expect("gateway should be built");
 
     let (kind, details) =
-        failure_of(gateway.get_all_for_student_with_id(&StudentId::new("500132".to_owned())))
+        failure_of(gateway.get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned())))
             .expect("lessons retrieval should have failed");
 
     assert_eq!(kind, FailureKind::Transient);
@@ -220,6 +138,7 @@ fn a_page_without_lesson_tables_has_no_lessons() {
     for body in [
         "",
         "   ",
+        "<html><body></body></html>",
         "<html><body><h1>Informação não encontrada</h1></body></html>",
         r#"<html><body><div id="msa">Nenhum registro encontrado</div></body></html>"#,
         r#"<html><body><div id="msa"><table id="datatable1"><thead><tr><th>Data da Lição</th></tr></thead></table></div><table id="datatable3"><thead><tr><th>Páginas</th></tr></thead></table></body></html>"#,
@@ -688,24 +607,38 @@ fn student_lessons_page() -> String {
 }
 
 fn lessons_served(body: &str) -> Option<StudentLessons> {
+    lessons_answered_with(html_response(body))?.ok()
+}
+
+fn lessons_answered_with(
+    response: ResponseTemplate,
+) -> Option<Result<StudentLessons, StudentLessonsGatewayError>> {
     smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+        let mock_server: MockServer = sam_answering(response).await;
 
-        Mock::given(method("GET"))
-            .and(path("/licoes/index/500132"))
-            .respond_with(
-                ResponseTemplate::new(200)
-                    .set_body_string(body)
-                    .insert_header("Content-Type", "text/html"),
-            )
-            .mount(&mock_server)
-            .await;
-
-        gateway_for(&mock_server.uri(), StudentLessonsGatewaySamImpl::new)
-            .ok()?
-            .get_all_for_student_with_id(&StudentId::new("500132".to_owned()))
-            .ok()
+        Some(
+            gateway_for(&mock_server.uri(), StudentLessonsGatewaySamImpl::new)
+                .ok()?
+                .get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned())),
+        )
     })
+}
+
+async fn sam_answering(lessons_page: ResponseTemplate) -> MockServer {
+    let mock_server: MockServer = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/licoes/index/500132"))
+        .respond_with(lessons_page)
+        .mount(&mock_server)
+        .await;
+
+    mock_server
+}
+
+fn html_response(body: &str) -> ResponseTemplate {
+    ResponseTemplate::new(200)
+        .set_body_string(body)
+        .insert_header("Content-Type", "text/html")
 }
 
 fn lessons_page(msa_table_html: &str, method_table_html: &str) -> String {
@@ -774,21 +707,6 @@ fn msa_lesson_with_date(date: &str) -> Option<Lesson> {
     })
 }
 
-fn msa_lesson_read_from(row: MsaLesson) -> Option<Lesson> {
-    let gateway: StudentLessonsGatewaySamImpl = StudentLessonsGatewaySamImpl::new(Arc::new(
-        FakeSamClient::showing_lessons(StudentLessonsPage {
-            msa: vec![row],
-            method: Vec::new(),
-        }),
-    ));
-
-    gateway
-        .get_all_for_student_with_id(&StudentId::new("500132".to_owned()))
-        .ok()?
-        .msa
-        .pop()
-}
-
 fn msa_lesson_with_phases(phases: &str) -> Option<Lesson> {
     msa_lesson_read_from(MsaLesson {
         phases: Some(phases.to_owned()),
@@ -801,4 +719,19 @@ fn msa_lesson_with_clef(clefs: &str) -> Option<Lesson> {
         clefs: Some(clefs.to_owned()),
         ..MsaLesson::default()
     })
+}
+
+fn msa_lesson_read_from(row: MsaLesson) -> Option<Lesson> {
+    let gateway: StudentLessonsGatewaySamImpl = StudentLessonsGatewaySamImpl::new(Arc::new(
+        FakeSamClient::showing_lessons(StudentLessonsPage {
+            msa: vec![row],
+            method: Vec::new(),
+        }),
+    ));
+
+    gateway
+        .get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned()))
+        .ok()?
+        .msa
+        .pop()
 }
