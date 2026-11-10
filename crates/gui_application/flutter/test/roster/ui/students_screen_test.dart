@@ -254,7 +254,7 @@ List<String> spokenLabels(WidgetTester tester) {
     });
   }
 
-  var root = tester.getSemantics(find.byType(Scaffold).first);
+  var root = tester.getSemantics(find.byType(MaterialApp));
   while (root.parent != null) {
     root = root.parent!;
   }

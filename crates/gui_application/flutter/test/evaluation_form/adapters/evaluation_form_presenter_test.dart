@@ -163,10 +163,10 @@ void main() {
       await generation;
     });
 
-    test('generates with the choices and offers the form to save', () async {
+    test('sends the student, date and choices to the generator', () async {
       String? requestedStudent;
-      String? savedName;
-      Uint8List? savedBytes;
+      (int, int, int)? requestedDate;
+      Object? requestedEvaluation;
       final presenter = fakeEvaluationFormPresenter(
         generate:
             ({
@@ -175,25 +175,10 @@ void main() {
               required evaluation,
             }) async {
               requestedStudent = studentId;
-              expect(
-                (testDate.year, testDate.month, testDate.day),
-                (2026, 12, 5),
-              );
-              expect(
-                evaluation,
-                testEvaluation(
-                  TestTypes.exchange,
-                  practicalOnly: true,
-                  methodName: 'GALLI',
-                ),
-              );
-              return formGenerated(fileName: 'ANA - FICHA.pdf');
+              requestedDate = (testDate.year, testDate.month, testDate.day);
+              requestedEvaluation = evaluation;
+              return formGenerated();
             },
-        save: ({required suggestedName, required bytes}) async {
-          savedName = suggestedName;
-          savedBytes = bytes;
-          return true;
-        },
       );
 
       await presenter.generate(
@@ -206,6 +191,35 @@ void main() {
       );
 
       expect(requestedStudent, '500132');
+      expect(requestedDate, (2026, 12, 5));
+      expect(
+        requestedEvaluation,
+        testEvaluation(
+          TestTypes.exchange,
+          practicalOnly: true,
+          methodName: 'GALLI',
+        ),
+      );
+    });
+
+    test('offers the generated form to save and reports it saved', () async {
+      String? savedName;
+      Uint8List? savedBytes;
+      final presenter = fakeEvaluationFormPresenter(
+        generate: ({
+          required studentId,
+          required testDate,
+          required evaluation,
+        }) async => formGenerated(fileName: 'ANA - FICHA.pdf'),
+        save: ({required suggestedName, required bytes}) async {
+          savedName = suggestedName;
+          savedBytes = bytes;
+          return true;
+        },
+      );
+
+      await presenter.generate('500132', _choices());
+
       expect(savedName, 'ANA - FICHA.pdf');
       expect(savedBytes, formBytes);
       expect(presenter.stateValue, isA<EvaluationFormSaved>());
