@@ -2,7 +2,7 @@
 members = [
   "crates/authentication/core",
   "crates/authentication/encrypted_file_store",
-  "crates/evaluation_form",
+  "crates/student/evaluation_form_pdf",
   "crates/gui_application",
   "crates/sam",
   "crates/shared_kernel",
@@ -13,7 +13,7 @@ resolver = "3"
 [workspace.dependencies]
 authentication = { path = "crates/authentication/core" }
 encrypted_file_store = { path = "crates/authentication/encrypted_file_store" }
-evaluation_form = { path = "crates/evaluation_form" }
+evaluation_form_pdf = { path = "crates/student/evaluation_form_pdf" }
 student = { path = "crates/student/core" }
 sam = { path = "crates/sam" }
 shared_kernel = { path = "crates/shared_kernel" }

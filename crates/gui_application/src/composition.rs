@@ -7,7 +7,7 @@ use authentication::application::use_cases::{
     LoginAndRememberCredentialsUseCase, LogoutUseCase, RestoreSessionUseCase,
 };
 use encrypted_file_store::FileCredentialStore;
-use evaluation_form::EvaluationFormGatewayPdfImpl;
+use evaluation_form_pdf::EvaluationFormGatewayPdfImpl;
 use sam::{
     authentication::adapters::gateways::AuthorizationGatewaySamImpl,
     client::{CacheTtl, SamClient, SamClientCacheDecorator, SamClientImpl, SystemClock},

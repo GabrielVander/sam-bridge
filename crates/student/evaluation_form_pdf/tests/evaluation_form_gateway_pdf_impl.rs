@@ -1,5 +1,5 @@
 use chrono::NaiveDate;
-use evaluation_form::EvaluationFormGatewayPdfImpl;
+use evaluation_form_pdf::EvaluationFormGatewayPdfImpl;
 use lopdf::{Document, Object, dictionary};
 use pretty_assertions::assert_eq;
 use student::application::gateways::{EvaluationFormGateway, EvaluationFormGatewayError};

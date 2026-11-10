@@ -968,7 +968,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "evaluation_form"
+name = "evaluation_form_pdf"
 version = "0.1.0"
 dependencies = [
  "chrono",
@@ -1254,7 +1254,7 @@ dependencies = [
  "authentication",
  "chrono",
  "encrypted_file_store",
- "evaluation_form",
+ "evaluation_form_pdf",
  "flutter_rust_bridge",
  "pretty_assertions",
  "reqwest",
