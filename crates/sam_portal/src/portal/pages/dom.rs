@@ -24,6 +24,10 @@ pub fn descendants_with_tag<'a>(
         .collect()
 }
 
+pub fn table_rows(table: scraper::ElementRef<'_>) -> Vec<scraper::ElementRef<'_>> {
+    find_descendant(table, "tbody").map_or_default(|body| descendants_with_tag(body, "tr"))
+}
+
 pub fn row_id(row: scraper::ElementRef<'_>, prefix: &str) -> Option<String> {
     row.value()
         .attr("id")
