@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use authentication::application::gateways::{
-    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, FailureKind,
+    AuthorizationResult, AuthorizeCredentialGateway, FailureKind,
 };
 use authentication::domain::entities::{Credential, Email, Password};
 use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
@@ -12,7 +12,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::{UNREACHABLE_SITE, sam_operations_for};
+use support::{UNREACHABLE_SITE, failure_of, gateway_for};
 
 #[test]
 fn given_a_303_response_authorization_succeeds() {
@@ -26,7 +26,8 @@ fn given_a_303_response_authorization_succeeds() {
             .await;
 
         let gateway: AuthorizationGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), AuthorizationGatewaySamImpl::new)
+                .expect("client should be built");
 
         let result: AuthorizationResult = gateway.authorize(&credential()).expect("should succeed");
 
@@ -49,7 +50,8 @@ fn given_the_invalid_credentials_marker_authorization_is_unauthorized() {
             .await;
 
         let gateway: AuthorizationGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), AuthorizationGatewaySamImpl::new)
+                .expect("client should be built");
 
         let result: AuthorizationResult = gateway.authorize(&credential()).expect("should succeed");
 
@@ -69,7 +71,8 @@ fn given_an_unexpected_response_authorization_fails() {
             .await;
 
         let gateway: AuthorizationGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), AuthorizationGatewaySamImpl::new)
+                .expect("client should be built");
 
         let (kind, details) =
             failure_of(gateway.authorize(&credential())).expect("authorization should have failed");
@@ -94,7 +97,8 @@ fn given_a_server_error_authorization_fails_instead_of_rejecting_the_credential(
             .await;
 
         let gateway: AuthorizationGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), AuthorizationGatewaySamImpl::new)
+                .expect("client should be built");
 
         let (kind, _) =
             failure_of(gateway.authorize(&credential())).expect("authorization should have failed");
@@ -132,28 +136,9 @@ fn given_a_connection_failure_authorization_fails() {
     });
 }
 
-fn build_gateway(mock_server: &MockServer) -> Result<AuthorizationGatewaySamImpl, reqwest::Error> {
-    let sam_operations: SamOperations = sam_operations_for(&mock_server.uri())?;
-
-    let sam_client: Arc<SamClientImpl> = Arc::new(SamClientImpl::new(sam_operations));
-
-    Ok(AuthorizationGatewaySamImpl::new(sam_client))
-}
-
 fn credential() -> Credential {
     Credential::new(
         Email::new("someone@example.com".to_owned()),
         Password::new("hunter2".to_owned()),
     )
-}
-
-fn failure_of(
-    result: Result<AuthorizationResult, AuthorizationError>,
-) -> Option<(FailureKind, String)> {
-    match result {
-        Err(AuthorizationError::UnableToPerformOperation { kind, details }) => {
-            Some((kind, details))
-        }
-        Ok(_) => None,
-    }
 }

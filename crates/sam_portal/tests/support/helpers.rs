@@ -3,9 +3,64 @@
 use sam_portal::portal::client::{
     SamClient, SamClientError, SamClientImpl, SamCredentials, SamStudent, StudentLessonsPage,
 };
+use std::sync::Arc;
+
+use authentication::application::gateways::AuthorizationError;
 use sam_portal::portal::http::{SamEndpoints, SamOperations};
+use shared_kernel::failure_kind::FailureKind;
+use student::application::gateways::{
+    MusicianProfileGatewayError, StudentGatewayError, StudentLessonsGatewayError,
+};
 
 pub const UNREACHABLE_SITE: &str = "http://127.0.0.1:1";
+
+pub fn gateway_for<Gateway>(
+    base_url: &str,
+    gateway: impl FnOnce(Arc<dyn SamClient>) -> Gateway,
+) -> Result<Gateway, reqwest::Error> {
+    Ok(gateway(Arc::new(sam_client_for(base_url)?)))
+}
+
+#[must_use]
+pub fn failure_of<T, Error: OperationFailure>(
+    result: Result<T, Error>,
+) -> Option<(FailureKind, String)> {
+    result.err()?.kind_and_details()
+}
+
+pub trait OperationFailure {
+    fn kind_and_details(self) -> Option<(FailureKind, String)>;
+}
+
+impl OperationFailure for AuthorizationError {
+    fn kind_and_details(self) -> Option<(FailureKind, String)> {
+        let Self::UnableToPerformOperation { kind, details } = self;
+        Some((kind, details))
+    }
+}
+
+impl OperationFailure for StudentGatewayError {
+    fn kind_and_details(self) -> Option<(FailureKind, String)> {
+        let Self::UnableToPerformOperation { kind, details } = self;
+        Some((kind, details))
+    }
+}
+
+impl OperationFailure for StudentLessonsGatewayError {
+    fn kind_and_details(self) -> Option<(FailureKind, String)> {
+        let Self::UnableToPerformOperation { kind, details } = self;
+        Some((kind, details))
+    }
+}
+
+impl OperationFailure for MusicianProfileGatewayError {
+    fn kind_and_details(self) -> Option<(FailureKind, String)> {
+        match self {
+            Self::UnableToPerformOperation { kind, details } => Some((kind, details)),
+            Self::NotFound | Self::NotAMusician => None,
+        }
+    }
+}
 
 pub fn sam_client_for(base_url: &str) -> Result<SamClientImpl, reqwest::Error> {
     sam_operations_for(base_url).map(SamClientImpl::new)

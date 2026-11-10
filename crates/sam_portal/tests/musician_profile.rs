@@ -1,8 +1,6 @@
 use std::sync::Arc;
 
 use sam_portal::lessons::adapters::gateways::MusicianProfileGatewaySamImpl;
-use sam_portal::portal::client::SamClientImpl;
-use sam_portal::portal::http::SamOperations;
 use student::application::gateways::{
     FailureKind, MusicianProfileGateway, MusicianProfileGatewayError,
 };
@@ -12,7 +10,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::{FakeSamClient, UNREACHABLE_SITE, sam_operations_for, sam_student};
+use support::{FakeSamClient, UNREACHABLE_SITE, failure_of, gateway_for, sam_student};
 
 #[test]
 fn returns_the_musicians_level_and_instrument() {
@@ -26,7 +24,8 @@ fn returns_the_musicians_level_and_instrument() {
         .await;
 
         let gateway: MusicianProfileGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), MusicianProfileGatewaySamImpl::new)
+                .expect("client should be built");
 
         let profile: MusicianProfile = gateway
             .get_by_id(&StudentId::new("1".to_owned()))
@@ -49,7 +48,8 @@ fn student_without_an_assigned_instrument_has_none() {
         .await;
 
         let gateway: MusicianProfileGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), MusicianProfileGatewaySamImpl::new)
+                .expect("client should be built");
 
         let profile: MusicianProfile = gateway
             .get_by_id(&StudentId::new("1".to_owned()))
@@ -71,7 +71,8 @@ fn student_with_a_blank_instrument_column_has_none() {
         .await;
 
         let gateway: MusicianProfileGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), MusicianProfileGatewaySamImpl::new)
+                .expect("client should be built");
 
         let profile: MusicianProfile = gateway
             .get_by_id(&StudentId::new("1".to_owned()))
@@ -93,7 +94,8 @@ fn unknown_id_is_not_found() {
         .await;
 
         let gateway: MusicianProfileGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), MusicianProfileGatewaySamImpl::new)
+                .expect("client should be built");
 
         let result: Result<MusicianProfile, MusicianProfileGatewayError> =
             gateway.get_by_id(&StudentId::new("does-not-exist".to_owned()));
@@ -114,7 +116,8 @@ fn non_musician_is_reported_as_not_a_musician() {
         .await;
 
         let gateway: MusicianProfileGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), MusicianProfileGatewaySamImpl::new)
+                .expect("client should be built");
 
         let result: Result<MusicianProfile, MusicianProfileGatewayError> =
             gateway.get_by_id(&StudentId::new("1".to_owned()));
@@ -135,7 +138,8 @@ fn an_expired_session_is_reported_with_its_kind_and_details() {
             .await;
 
         let gateway: MusicianProfileGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), MusicianProfileGatewaySamImpl::new)
+                .expect("client should be built");
 
         let (kind, details) = failure_of(gateway.get_by_id(&StudentId::new("1".to_owned())))
             .expect("profile retrieval should have failed");
@@ -148,7 +152,8 @@ fn an_expired_session_is_reported_with_its_kind_and_details() {
 #[test]
 fn an_unreachable_site_is_a_network_error_naming_the_operation() {
     let gateway: MusicianProfileGatewaySamImpl =
-        build_gateway_for(UNREACHABLE_SITE).expect("client should be built");
+        gateway_for(UNREACHABLE_SITE, MusicianProfileGatewaySamImpl::new)
+            .expect("client should be built");
 
     let (kind, details) = failure_of(gateway.get_by_id(&StudentId::new("1".to_owned())))
         .expect("profile retrieval should have failed");
@@ -230,30 +235,6 @@ async fn mount_listing(mock_server: &MockServer, row_json: &str) {
         )
         .mount(mock_server)
         .await;
-}
-
-fn build_gateway(
-    mock_server: &MockServer,
-) -> Result<MusicianProfileGatewaySamImpl, reqwest::Error> {
-    build_gateway_for(&mock_server.uri())
-}
-
-fn build_gateway_for(base_url: &str) -> Result<MusicianProfileGatewaySamImpl, reqwest::Error> {
-    let sam_operations: SamOperations = sam_operations_for(base_url)?;
-    let sam_client: Arc<SamClientImpl> = Arc::new(SamClientImpl::new(sam_operations));
-
-    Ok(MusicianProfileGatewaySamImpl::new(sam_client))
-}
-
-fn failure_of(
-    result: Result<MusicianProfile, MusicianProfileGatewayError>,
-) -> Option<(FailureKind, String)> {
-    match result {
-        Err(MusicianProfileGatewayError::UnableToPerformOperation { kind, details }) => {
-            Some((kind, details))
-        }
-        Ok(_) | Err(_) => None,
-    }
 }
 
 fn profile_of(

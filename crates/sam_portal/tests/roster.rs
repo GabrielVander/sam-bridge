@@ -1,9 +1,8 @@
 use std::sync::Arc;
 
 use sam_portal::portal::client::{
-    SamClient, SamClientError, SamClientImpl, SamCredentials, SamStudent, StudentLessonsPage,
+    SamClient, SamClientError, SamCredentials, SamStudent, StudentLessonsPage,
 };
-use sam_portal::portal::http::SamOperations;
 use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
 use student::application::gateways::{FailureKind, StudentGateway, StudentGatewayError};
 use student::domain::entities::{
@@ -14,7 +13,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::{FakeSamClient, UNREACHABLE_SITE, sam_operations_for, sam_student};
+use support::{FakeSamClient, UNREACHABLE_SITE, failure_of, gateway_for, sam_student};
 
 const LOCATION: &str = "JARDIM PALMARES DO SUL <span class='m-r-10'></span> | <span class='m-r-10'></span> BR-SP-ARARAQUARA-SÃO CARLOS";
 
@@ -42,7 +41,8 @@ fn given_accessible_dashboard_students_should_be_retrieved_and_mapped() {
             .await;
 
         let gateway: StudentGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), StudentGatewaySamImpl::new)
+                .expect("client should be built");
 
         let result: Result<Vec<Student>, StudentGatewayError> = gateway.get_available_records();
 
@@ -95,7 +95,8 @@ fn given_inaccessible_dashboard_students_retrieval_should_fail() {
             .await;
 
         let gateway: StudentGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), StudentGatewaySamImpl::new)
+                .expect("client should be built");
 
         let (kind, details) = failure_of(gateway.get_available_records())
             .expect("students retrieval should have failed");
@@ -123,7 +124,8 @@ fn given_unexpected_listing_status_students_retrieval_should_fail() {
             .await;
 
         let gateway: StudentGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), StudentGatewaySamImpl::new)
+                .expect("client should be built");
 
         let (kind, details) = failure_of(gateway.get_available_records())
             .expect("students retrieval should have failed");
@@ -151,7 +153,8 @@ fn given_a_listing_that_is_not_json_the_details_explain_what_could_not_be_decode
             .await;
 
         let gateway: StudentGatewaySamImpl =
-            build_gateway(&mock_server).expect("client should be built");
+            gateway_for(&mock_server.uri(), StudentGatewaySamImpl::new)
+                .expect("client should be built");
 
         let (kind, details) = failure_of(gateway.get_available_records())
             .expect("students retrieval should have failed");
@@ -235,7 +238,7 @@ fn missing_trailing_columns_are_read_as_empty() {
 #[test]
 fn given_an_unreachable_site_the_failure_is_a_network_error_naming_the_operation() {
     let gateway: StudentGatewaySamImpl =
-        build_gateway_for(UNREACHABLE_SITE).expect("client should be built");
+        gateway_for(UNREACHABLE_SITE, StudentGatewaySamImpl::new).expect("client should be built");
 
     let (kind, details) =
         failure_of(gateway.get_available_records()).expect("students retrieval should have failed");
@@ -471,27 +474,6 @@ fn a_region_too_short_to_name_a_municipality_leaves_it_blank() {
     assert_eq!(location.municipality, "");
 }
 
-fn build_gateway(mock_server: &MockServer) -> Result<StudentGatewaySamImpl, reqwest::Error> {
-    build_gateway_for(&mock_server.uri())
-}
-
-fn build_gateway_for(base_url: &str) -> Result<StudentGatewaySamImpl, reqwest::Error> {
-    let sam_operations: SamOperations = sam_operations_for(base_url)?;
-
-    let sam_client: Arc<SamClientImpl> = Arc::new(SamClientImpl::new(sam_operations));
-
-    Ok(StudentGatewaySamImpl::new(sam_client))
-}
-
-fn failure_of(result: Result<Vec<Student>, StudentGatewayError>) -> Option<(FailureKind, String)> {
-    match result {
-        Err(StudentGatewayError::UnableToPerformOperation { kind, details }) => {
-            Some((kind, details))
-        }
-        Ok(_) => None,
-    }
-}
-
 fn listing_served(body: &str) -> Option<Result<Vec<Student>, StudentGatewayError>> {
     smol::block_on(async {
         let mock_server: MockServer = MockServer::start().await;
@@ -511,7 +493,7 @@ fn listing_served(body: &str) -> Option<Result<Vec<Student>, StudentGatewayError
             .mount(&mock_server)
             .await;
 
-        build_gateway(&mock_server)
+        gateway_for(&mock_server.uri(), StudentGatewaySamImpl::new)
             .ok()
             .map(|gateway| gateway.get_available_records())
     })

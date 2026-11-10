@@ -2,18 +2,15 @@ use std::sync::Arc;
 
 use chrono::NaiveDate;
 use sam_portal::lessons::adapters::gateways::StudentLessonsGatewaySamImpl;
-use sam_portal::portal::client::{MsaLesson, SamClient, SamClientImpl, StudentLessonsPage};
-use sam_portal::portal::http::SamOperations;
-use student::application::gateways::{
-    FailureKind, StudentLessonsGateway, StudentLessonsGatewayError,
-};
+use sam_portal::portal::client::{MsaLesson, StudentLessonsPage};
+use student::application::gateways::{FailureKind, StudentLessonsGateway};
 use student::domain::entities::{Clef, Lesson, MethodBook, Range, StudentId, StudentLessons};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::{FakeSamClient, UNREACHABLE_SITE, sam_operations_for};
+use support::{FakeSamClient, UNREACHABLE_SITE, failure_of, gateway_for};
 
 #[test]
 fn given_lessons_page_should_map_both_categories_to_domain_lessons() {
@@ -31,7 +28,8 @@ fn given_lessons_page_should_map_both_categories_to_domain_lessons() {
             .await;
 
         let gateway: StudentLessonsGatewaySamImpl =
-            build_gateway(&mock_server).expect("gateway should be built");
+            gateway_for(&mock_server.uri(), StudentLessonsGatewaySamImpl::new)
+                .expect("gateway should be built");
 
         let result: StudentLessons = gateway
             .get_all_for_student_with_id(&StudentId::new("500132".to_owned()))
@@ -113,7 +111,8 @@ fn given_page_with_no_lessons_should_return_empty_bundle() {
             .await;
 
         let gateway: StudentLessonsGatewaySamImpl =
-            build_gateway(&mock_server).expect("gateway should be built");
+            gateway_for(&mock_server.uri(), StudentLessonsGatewaySamImpl::new)
+                .expect("gateway should be built");
 
         let result: StudentLessons = gateway
             .get_all_for_student_with_id(&StudentId::new("999999".to_owned()))
@@ -135,7 +134,8 @@ fn given_an_unexpected_status_the_failure_names_it() {
             .await;
 
         let gateway: StudentLessonsGatewaySamImpl =
-            build_gateway(&mock_server).expect("gateway should be built");
+            gateway_for(&mock_server.uri(), StudentLessonsGatewaySamImpl::new)
+                .expect("gateway should be built");
 
         let (kind, details) =
             failure_of(gateway.get_all_for_student_with_id(&StudentId::new("500132".to_owned())))
@@ -160,7 +160,8 @@ fn given_sam_redirects_away_from_the_lessons_page_the_session_has_expired() {
             .await;
 
         let gateway: StudentLessonsGatewaySamImpl =
-            build_gateway(&mock_server).expect("gateway should be built");
+            gateway_for(&mock_server.uri(), StudentLessonsGatewaySamImpl::new)
+                .expect("gateway should be built");
 
         let (kind, _) =
             failure_of(gateway.get_all_for_student_with_id(&StudentId::new("500132".to_owned())))
@@ -173,7 +174,8 @@ fn given_sam_redirects_away_from_the_lessons_page_the_session_has_expired() {
 #[test]
 fn given_an_unreachable_site_the_failure_is_a_network_error_naming_the_operation() {
     let gateway: StudentLessonsGatewaySamImpl =
-        build_gateway_for(UNREACHABLE_SITE).expect("gateway should be built");
+        gateway_for(UNREACHABLE_SITE, StudentLessonsGatewaySamImpl::new)
+            .expect("gateway should be built");
 
     let (kind, details) =
         failure_of(gateway.get_all_for_student_with_id(&StudentId::new("500132".to_owned())))
@@ -200,7 +202,8 @@ fn given_a_truncated_response_the_failure_is_a_network_error_about_decoding() {
     });
 
     let gateway: StudentLessonsGatewaySamImpl =
-        build_gateway_for(&format!("http://{addr}")).expect("gateway should be built");
+        gateway_for(&format!("http://{addr}"), StudentLessonsGatewaySamImpl::new)
+            .expect("gateway should be built");
 
     let (kind, details) =
         failure_of(gateway.get_all_for_student_with_id(&StudentId::new("500132".to_owned())))
@@ -684,29 +687,6 @@ fn student_lessons_page() -> String {
         .to_string()
 }
 
-fn build_gateway(mock_server: &MockServer) -> Result<StudentLessonsGatewaySamImpl, reqwest::Error> {
-    build_gateway_for(&mock_server.uri())
-}
-
-fn build_gateway_for(base_url: &str) -> Result<StudentLessonsGatewaySamImpl, reqwest::Error> {
-    let sam_operations: SamOperations = sam_operations_for(base_url)?;
-
-    let client: Arc<dyn SamClient> = Arc::new(SamClientImpl::new(sam_operations));
-
-    Ok(StudentLessonsGatewaySamImpl::new(client))
-}
-
-fn failure_of(
-    result: Result<StudentLessons, StudentLessonsGatewayError>,
-) -> Option<(FailureKind, String)> {
-    match result {
-        Err(StudentLessonsGatewayError::UnableToPerformOperation { kind, details }) => {
-            Some((kind, details))
-        }
-        Ok(_) => None,
-    }
-}
-
 fn lessons_served(body: &str) -> Option<StudentLessons> {
     smol::block_on(async {
         let mock_server: MockServer = MockServer::start().await;
@@ -721,7 +701,7 @@ fn lessons_served(body: &str) -> Option<StudentLessons> {
             .mount(&mock_server)
             .await;
 
-        build_gateway(&mock_server)
+        gateway_for(&mock_server.uri(), StudentLessonsGatewaySamImpl::new)
             .ok()?
             .get_all_for_student_with_id(&StudentId::new("500132".to_owned()))
             .ok()
