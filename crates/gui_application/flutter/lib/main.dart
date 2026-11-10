@@ -8,7 +8,7 @@ import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 import 'package:sam_bridge/rust/api.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
-import 'package:sam_bridge/settings/settings_presenter.dart';
+import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/startup_failure_app.dart';
 import 'package:sam_bridge/version.dart';
 import 'package:sam_bridge/window/desktop_window.dart'

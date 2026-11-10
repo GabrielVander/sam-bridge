@@ -8,7 +8,7 @@ import 'package:sam_bridge/rust/api/authentication.dart';
 import 'package:sam_bridge/rust/api/lessons.dart';
 import 'package:sam_bridge/rust/api/progress.dart';
 import 'package:sam_bridge/rust/api/roster.dart';
-import 'package:sam_bridge/settings/settings_presenter.dart';
+import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/window/window_controls.dart';
 
 import 'evaluation_form.dart';

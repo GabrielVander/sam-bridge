@@ -4,7 +4,7 @@ import 'package:bloc_signals/bloc_signals.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sam_bridge/l10n/app_localizations.dart';
-import 'package:sam_bridge/settings/ports/remember_language.dart';
+import 'package:sam_bridge/settings/application/ports/remember_language.dart';
 
 final List<Language> _languages = [
   const SystemLanguage(),

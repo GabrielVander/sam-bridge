@@ -8,7 +8,7 @@ import 'package:sam_bridge/authentication/ui/login_screen.dart';
 import 'package:sam_bridge/lessons/ui/student_screen.dart';
 import 'package:sam_bridge/main_screen.dart';
 import 'package:sam_bridge/roster/ui/students_screen.dart';
-import 'package:sam_bridge/settings/settings_screen.dart';
+import 'package:sam_bridge/settings/ui/settings_screen.dart';
 import 'package:sam_bridge/window/window_controls.dart';
 
 GoRouter buildRouter({

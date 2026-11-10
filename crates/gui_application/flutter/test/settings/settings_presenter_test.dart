@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:sam_bridge/settings/settings_presenter.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 
 void main() {
   group('SettingsPresenter', () {

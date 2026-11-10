@@ -8,7 +8,7 @@ import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 import 'package:sam_bridge/router.dart';
-import 'package:sam_bridge/settings/settings_presenter.dart';
+import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/window/window_controls.dart';
 
 class SamSiteApp extends StatefulWidget {
