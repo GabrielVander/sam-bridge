@@ -7,6 +7,13 @@ use student::domain::entities::{Evaluation, EvaluationFormDetails, Instrument, T
 
 const REGULAR_FONT_SIZE: f32 = 10.0;
 const PAGE_HEIGHT: f32 = 842.23;
+const YOUTH_SERVICE_ROW: f32 = 74.4;
+const OFFICIAL_SERVICE_ROW: f32 = 99.4;
+const OFFICIALIZATION_ROW: f32 = 122.9;
+const EXCHANGE_ROW: f32 = 148.2;
+const RETURN_ROW: f32 = 171.4;
+const METHOD_ROW_ON_SECOND_PAGE: f32 = 125.0;
+const BASELINE_TOLERANCE: f32 = 0.1;
 
 #[test]
 fn a_corrupt_template_is_reported_as_a_render_failure() {
@@ -153,33 +160,6 @@ fn a_template_without_font_resources_is_reported_as_a_render_failure() {
     ));
 }
 
-fn template_without_font_resources() -> Option<Vec<u8>> {
-    let mut template = Document::with_version("1.5");
-    let pages = template.new_object_id();
-    let page = template.add_object(dictionary! {
-        "Type" => "Page",
-        "Parent" => pages,
-        "Resources" => dictionary! {},
-    });
-    template.objects.insert(
-        pages,
-        Object::Dictionary(dictionary! {
-            "Type" => "Pages",
-            "Kids" => vec![Object::Reference(page)],
-            "Count" => 1,
-        }),
-    );
-    let catalog = template.add_object(dictionary! {
-        "Type" => "Catalog",
-        "Pages" => pages,
-    });
-    template.trailer.set("Root", catalog);
-
-    let mut bytes = Vec::new();
-    template.save_to(&mut bytes).ok()?;
-    Some(bytes)
-}
-
 #[test]
 fn the_test_date_is_written_with_a_padded_day_and_month() {
     assert!(first_page_text(&details()).is_some_and(|text| text.contains("07/03/2026")));
@@ -188,26 +168,21 @@ fn the_test_date_is_written_with_a_padded_day_and_month() {
 #[test]
 fn an_x_marks_the_row_of_the_chosen_test_type() {
     let rows = [
-        (TestType::YouthService, 74.4),
-        (TestType::OfficialService, 99.4),
-        (TestType::Officialization, 122.9),
-        (TestType::Exchange, 148.2),
-        (TestType::Return, 171.4),
+        (TestType::YouthService, YOUTH_SERVICE_ROW),
+        (TestType::OfficialService, OFFICIAL_SERVICE_ROW),
+        (TestType::Officialization, OFFICIALIZATION_ROW),
+        (TestType::Exchange, EXCHANGE_ROW),
+        (TestType::Return, RETURN_ROW),
     ];
 
     for (test_type, baseline_from_top) in rows {
-        let drawn = drawn_on_form(&with_evaluation(Evaluation::Test {
-            test_type,
-            practical_only: false,
-            method_name: "GALLI".to_owned(),
-        }))
-        .unwrap();
+        let drawn = drawn_on_form(&with_evaluation(a_test(test_type, false))).unwrap();
 
         let marks: Vec<&Drawn> = drawn.iter().filter(|text| text.text == b"X").collect();
 
         assert_eq!(marks.len(), 1, "{test_type:?} should be marked once");
         assert!(
-            (marks[0].baseline_from_top - baseline_from_top).abs() < 0.1,
+            marks[0].is_on_row(baseline_from_top),
             "{test_type:?} marked at {}",
             marks[0].baseline_from_top
         );
@@ -217,12 +192,7 @@ fn an_x_marks_the_row_of_the_chosen_test_type() {
 
 #[test]
 fn a_practical_only_test_is_noted_in_regular_type_after_the_label() {
-    let drawn = drawn_on_form(&with_evaluation(Evaluation::Test {
-        test_type: TestType::OfficialService,
-        practical_only: true,
-        method_name: "GALLI".to_owned(),
-    }))
-    .unwrap();
+    let drawn = drawn_on_form(&with_evaluation(a_test(TestType::OfficialService, true))).unwrap();
 
     let note = drawn
         .iter()
@@ -230,7 +200,7 @@ fn a_practical_only_test_is_noted_in_regular_type_after_the_label() {
         .unwrap();
 
     assert_eq!(note.base_font, b"Helvetica");
-    assert!((note.baseline_from_top - 99.4).abs() < 0.1);
+    assert!(note.is_on_row(OFFICIAL_SERVICE_ROW));
 }
 
 #[test]
@@ -250,7 +220,7 @@ fn an_msa_conclusion_is_written_in_bold_on_the_officialization_row_without_any_x
         .unwrap();
 
     assert_eq!(conclusion.base_font, b"Helvetica-Bold");
-    assert!((conclusion.baseline_from_top - 122.9).abs() < 1.0);
+    assert!(conclusion.is_on_row(OFFICIALIZATION_ROW));
     assert!(!drawn.iter().any(|text| text.text == b"X"));
 }
 
@@ -272,7 +242,7 @@ fn the_method_is_written_in_capitals_on_its_row_of_the_second_page() {
         .unwrap();
 
     assert_eq!(method.base_font, b"Helvetica");
-    assert!((method.baseline_from_top - 125.0).abs() < 0.1);
+    assert!(method.is_on_row(METHOD_ROW_ON_SECOND_PAGE));
 }
 
 #[test]
@@ -298,11 +268,15 @@ fn details() -> EvaluationFormDetails {
         congregation: "Jardim Palmares".to_owned(),
         municipality: "São Carlos".to_owned(),
         test_date: NaiveDate::from_ymd_opt(2026, 3, 7).unwrap_or_default(),
-        evaluation: Evaluation::Test {
-            test_type: TestType::OfficialService,
-            practical_only: false,
-            method_name: "GALLI".to_owned(),
-        },
+        evaluation: a_test(TestType::OfficialService, false),
+    }
+}
+
+fn a_test(test_type: TestType, practical_only: bool) -> Evaluation {
+    Evaluation::Test {
+        test_type,
+        practical_only,
+        method_name: "GALLI".to_owned(),
     }
 }
 
@@ -333,29 +307,10 @@ fn with_instrument(instrument: Instrument) -> EvaluationFormDetails {
 }
 
 fn font_size_of(text: &str, details: &EvaluationFormDetails) -> Option<f32> {
-    let form = rendered(details)?;
-    let content = form
-        .get_and_decode_page_content(*form.get_pages().get(&1)?)
-        .ok()?;
-    let expected: Vec<u8> = text.chars().filter_map(|c| u8::try_from(c).ok()).collect();
-    let mut size: Option<f32> = None;
-
-    for operation in content.operations {
-        match operation.operator.as_str() {
-            "Tf" => {
-                size = operation
-                    .operands
-                    .get(1)
-                    .and_then(|operand| operand.as_float().ok());
-            }
-            "Tj" if matches!(operation.operands.first(), Some(Object::String(bytes, _)) if *bytes == expected) =>
-            {
-                return size;
-            }
-            _ => {}
-        }
-    }
-    None
+    drawn_on_form(details)?
+        .into_iter()
+        .find(|drawn| drawn.text == winansi(text))
+        .map(|drawn| drawn.size)
 }
 
 fn file_name_for(candidate_name: &str) -> Option<String> {
@@ -382,12 +337,14 @@ fn drawn_on(details: &EvaluationFormDetails, page: u32) -> Option<Vec<Drawn>> {
     let fonts = form.get_page_fonts(page).ok()?;
     let content = form.get_and_decode_page_content(page).ok()?;
     let mut base_font: Vec<u8> = Vec::new();
+    let mut size: f32 = 0.0;
     let mut baseline_from_top: f32 = 0.0;
     let mut drawn: Vec<Drawn> = Vec::new();
 
     for operation in content.operations {
         match (operation.operator.as_str(), operation.operands.as_slice()) {
-            ("Tf", [Object::Name(name), ..]) => {
+            ("Tf", [Object::Name(name), font_size]) => {
+                size = font_size.as_float().ok()?;
                 base_font = fonts
                     .get(name)?
                     .get(b"BaseFont")
@@ -401,6 +358,7 @@ fn drawn_on(details: &EvaluationFormDetails, page: u32) -> Option<Vec<Drawn>> {
                 drawn.push(Drawn {
                     text: text.clone(),
                     base_font: base_font.clone(),
+                    size,
                     baseline_from_top,
                 });
             }
@@ -413,9 +371,45 @@ fn drawn_on(details: &EvaluationFormDetails, page: u32) -> Option<Vec<Drawn>> {
 struct Drawn {
     text: Vec<u8>,
     base_font: Vec<u8>,
+    size: f32,
     baseline_from_top: f32,
 }
 
+impl Drawn {
+    fn is_on_row(&self, baseline_from_top: f32) -> bool {
+        (self.baseline_from_top - baseline_from_top).abs() < BASELINE_TOLERANCE
+    }
+}
+
 fn winansi(text: &str) -> Vec<u8> {
-    text.chars().filter_map(|c| u8::try_from(c).ok()).collect()
+    text.chars()
+        .filter_map(|character| u8::try_from(character).ok())
+        .collect()
+}
+
+fn template_without_font_resources() -> Option<Vec<u8>> {
+    let mut template = Document::with_version("1.5");
+    let pages = template.new_object_id();
+    let page = template.add_object(dictionary! {
+        "Type" => "Page",
+        "Parent" => pages,
+        "Resources" => dictionary! {},
+    });
+    template.objects.insert(
+        pages,
+        Object::Dictionary(dictionary! {
+            "Type" => "Pages",
+            "Kids" => vec![Object::Reference(page)],
+            "Count" => 1,
+        }),
+    );
+    let catalog = template.add_object(dictionary! {
+        "Type" => "Catalog",
+        "Pages" => pages,
+    });
+    template.trailer.set("Root", catalog);
+
+    let mut bytes = Vec::new();
+    template.save_to(&mut bytes).ok()?;
+    Some(bytes)
 }
