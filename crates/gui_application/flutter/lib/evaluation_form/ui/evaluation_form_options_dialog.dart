@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_choices.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_options_presenter.dart';
 import 'package:sam_bridge/evaluation_form/ui/evaluation_option_name.dart';
@@ -56,33 +55,17 @@ final class _State extends State<EvaluationFormOptionsDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ListTile(
-                dense: true,
-                leading: const Icon(Icons.event_outlined),
-                title: Text(context.l10n.evaluationFormTestDate),
-                subtitle: Text(
-                  DateFormat.yMd(Localizations.localeOf(context).toString())
-                      .format(view.testDate),
-                ),
+              _TestDateTile(
+                testDate: view.testDate,
                 onTap: () => unawaited(_pickDate(view.testDate)),
               ),
               ListTile(
                 dense: true,
                 title: Text(context.l10n.evaluationFormTestType),
               ),
-              RadioGroup<EvaluationOption>(
-                groupValue: view.option,
+              _EvaluationOptionRadios(
+                selected: view.option,
                 onChanged: _presenter.chooseOption,
-                child: Column(
-                  children: [
-                    for (final option in EvaluationOption.values)
-                      RadioListTile<EvaluationOption>(
-                        dense: true,
-                        value: option,
-                        title: Text(context.l10n.evaluationOptionName(option)),
-                      ),
-                  ],
-                ),
               ),
               CheckboxListTile(
                 dense: true,
@@ -133,6 +116,52 @@ final class _State extends State<EvaluationFormOptionsDialog> {
         initialDate: current,
         firstDate: _firstSelectableDate,
         lastDate: _lastSelectableDate,
+      ),
+    );
+  }
+}
+
+final class _TestDateTile extends StatelessWidget {
+  final DateTime testDate;
+  final VoidCallback onTap;
+
+  const _TestDateTile({required this.testDate, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      dense: true,
+      leading: const Icon(Icons.event_outlined),
+      title: Text(context.l10n.evaluationFormTestDate),
+      subtitle: Text(context.shortDate(testDate)),
+      onTap: onTap,
+    );
+  }
+}
+
+final class _EvaluationOptionRadios extends StatelessWidget {
+  final EvaluationOption? selected;
+  final ValueChanged<EvaluationOption?> onChanged;
+
+  const _EvaluationOptionRadios({
+    required this.selected,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return RadioGroup<EvaluationOption>(
+      groupValue: selected,
+      onChanged: onChanged,
+      child: Column(
+        children: [
+          for (final option in EvaluationOption.values)
+            RadioListTile<EvaluationOption>(
+              dense: true,
+              value: option,
+              title: Text(context.l10n.evaluationOptionName(option)),
+            ),
+        ],
       ),
     );
   }
