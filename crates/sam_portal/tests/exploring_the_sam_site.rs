@@ -1,28 +1,27 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+const INVALID_BASE_URL: &str = "https://musical.musical.invalid_url.org.br/";
+const INVALID_STUDENT_ID: &str = "someStudent";
+const VALID_STUDENT_ID: &str = "500132";
+const STUDENT_WITH_METHOD_LESSONS: &str = "545039";
+const SESSION_COOKIE: &str = "PHPSESSID";
 const SAM_SITE_REQUIRED: &str =
     "set SAM_USERNAME and SAM_PASSWORD (optionally SAM_BASE_URL) to explore the real SAM site";
 
 #[test]
 #[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
 fn invalid_url() {
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
     let response_result: reqwest::Result<reqwest::blocking::Response> =
-        client.get(build_invalid_sam_base_url()).send();
+        client.get(INVALID_BASE_URL).send();
 
     println!("{response_result:#?}");
 
     assert!(response_result.is_err());
     assert_eq!(
         response_result.unwrap_err().to_string(),
-        format!(
-            "error sending request for url ({})",
-            build_invalid_sam_base_url()
-        )
+        format!("error sending request for url ({INVALID_BASE_URL})")
     );
 }
 
@@ -31,20 +30,17 @@ fn invalid_url() {
 fn login_page_returns_ui_html() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
     let response: reqwest::blocking::Response = client
-        .get(build_sam_authentication_url(&site))
+        .get(authentication_url(&site))
         .send()
-        .unwrap();
+        .expect("SAM should answer");
     println!("{response:#?}");
 
     assert_eq!(response.status(), reqwest::StatusCode::OK);
 
-    let response_content: String = response.text().unwrap();
+    let response_content: String = response.text().expect("the response body should be text");
     println!("{response_content:#?}");
 
     assert_eq!(response_content.lines().next(), Some("<!DOCTYPE html>"));
@@ -55,23 +51,20 @@ fn login_page_returns_ui_html() {
 fn login_with_invalid_credentials_returns_error_in_html() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
     let form = [("login", "someuser"), ("password", "somepassword")];
 
     let response: reqwest::blocking::Response = client
-        .post(build_sam_authentication_url(&site))
+        .post(authentication_url(&site))
         .form(&form)
         .send()
-        .unwrap();
+        .expect("SAM should answer");
     println!("{response:#?}");
 
     assert_eq!(response.status(), reqwest::StatusCode::OK);
 
-    let response_content: String = response.text().unwrap();
+    let response_content: String = response.text().expect("the response body should be text");
     println!("{response_content:#?}");
 
     assert!(response_content.contains("<p>* Oops... O usuário ou senha incorretos!</p>"));
@@ -82,19 +75,16 @@ fn login_with_invalid_credentials_returns_error_in_html() {
 fn login_with_valid_credentials_returns_session_id_cookie() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
     let response: reqwest::blocking::Response = client
-        .post(build_sam_authentication_url(&site))
+        .post(authentication_url(&site))
         .form(&[
             ("login", site.username.as_str()),
             ("password", site.password.as_str()),
         ])
         .send()
-        .unwrap();
+        .expect("SAM should answer");
     println!("{response:#?}");
 
     assert_eq!(response.status(), reqwest::StatusCode::SEE_OTHER);
@@ -102,14 +92,15 @@ fn login_with_valid_credentials_returns_session_id_cookie() {
         response
             .headers()
             .get(reqwest::header::SET_COOKIE)
-            .unwrap()
+            .expect("SAM should set a cookie")
             .to_str()
-            .unwrap()
-            .starts_with("PHPSESSID=")
+            .expect("the cookie should be text")
+            .starts_with(&format!("{SESSION_COOKIE}="))
     );
 
-    let session_id_cookie: Option<reqwest::cookie::Cookie> =
-        response.cookies().find(|i| i.name() == "PHPSESSID");
+    let session_id_cookie: Option<reqwest::cookie::Cookie> = response
+        .cookies()
+        .find(|cookie| cookie.name() == SESSION_COOKIE);
     println!("{session_id_cookie:#?}");
 
     assert!(session_id_cookie.is_some());
@@ -117,68 +108,42 @@ fn login_with_valid_credentials_returns_session_id_cookie() {
 
 #[test]
 #[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn dashboard_is_unacessable_if_not_logged_in() {
+fn the_dashboard_is_inaccessible_without_logging_in() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
-    let response: reqwest::blocking::Response =
-        client.get(build_sam_dashboard_url(&site)).send().unwrap();
+    let response: reqwest::blocking::Response = client
+        .get(dashboard_url(&site))
+        .send()
+        .expect("SAM should answer");
     println!("{response:#?}");
 
     assert_eq!(response.status(), reqwest::StatusCode::TEMPORARY_REDIRECT);
-    assert!(
-        response
-            .headers()
-            .get("location")
-            .unwrap()
-            .to_str()
-            .unwrap()
-            .starts_with(build_sam_base_url(&site))
-    );
+    assert!(redirects_to_the_login_page(&response, &site));
 }
 
 #[test]
 #[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn dashboard_is_acessable_if_previously_logged_in() {
+fn the_dashboard_is_accessible_after_logging_in() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
-    let authorized_session_id: String = {
-        client
-            .post(build_sam_authentication_url(&site))
-            .form(&[
-                ("login", site.username.as_str()),
-                ("password", site.password.as_str()),
-            ])
-            .send()
-            .unwrap()
-            .cookies()
-            .find(|i| i.name() == "PHPSESSID")
-            .unwrap()
-            .value()
-            .to_string()
-    };
-    let session_cookie: String = format!("PHPSESSID={authorized_session_id}");
+    let session_cookie: String =
+        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
     println!("{session_cookie:#?}");
 
     let response: reqwest::blocking::Response = client
-        .get(build_sam_dashboard_url(&site))
+        .get(dashboard_url(&site))
         .header(reqwest::header::COOKIE, session_cookie)
         .send()
-        .unwrap();
+        .expect("SAM should answer");
     println!("{response:#?}");
 
     assert_eq!(response.status(), reqwest::StatusCode::OK);
 
-    let response_content: String = response.text().unwrap();
+    let response_content: String = response.text().expect("the response body should be text");
     println!("{response_content:#?}");
 
     assert!(response_content.contains("<span>Painel de Controle</span>"));
@@ -186,30 +151,19 @@ fn dashboard_is_acessable_if_previously_logged_in() {
 
 #[test]
 #[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn students_listing_is_unacessable_if_not_logged_in() {
+fn the_students_listing_is_inaccessible_without_logging_in() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
     let response: reqwest::blocking::Response = client
-        .get(build_sam_students_listing_url(&site))
+        .get(students_listing_url(&site))
         .send()
-        .unwrap();
+        .expect("SAM should answer");
     println!("{response:#?}");
 
     assert_eq!(response.status(), reqwest::StatusCode::TEMPORARY_REDIRECT);
-    assert!(
-        response
-            .headers()
-            .get("location")
-            .unwrap()
-            .to_str()
-            .unwrap()
-            .starts_with(build_sam_base_url(&site))
-    );
+    assert!(redirects_to_the_login_page(&response, &site));
 }
 
 #[test]
@@ -217,34 +171,17 @@ fn students_listing_is_unacessable_if_not_logged_in() {
 fn students_listing_fails_even_if_previously_logged_in() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
-    let authorized_session_id: String = {
-        client
-            .post(build_sam_authentication_url(&site))
-            .form(&[
-                ("login", site.username.as_str()),
-                ("password", site.password.as_str()),
-            ])
-            .send()
-            .unwrap()
-            .cookies()
-            .find(|i| i.name() == "PHPSESSID")
-            .unwrap()
-            .value()
-            .to_string()
-    };
-    let session_cookie: String = format!("PHPSESSID={authorized_session_id}");
+    let session_cookie: String =
+        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
     println!("{session_cookie:#?}");
 
     let response: reqwest::blocking::Response = client
-        .get(build_sam_students_listing_url(&site))
+        .get(students_listing_url(&site))
         .header(reqwest::header::COOKIE, session_cookie)
         .send()
-        .unwrap();
+        .expect("SAM should answer");
     println!("{response:#?}");
 
     assert_eq!(
@@ -258,47 +195,30 @@ fn students_listing_fails_even_if_previously_logged_in() {
 fn students_listing_succeeds_if_previously_logged_in_and_has_visited_dashboard() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
-    let authorized_session_id: String = {
-        client
-            .post(build_sam_authentication_url(&site))
-            .form(&[
-                ("login", site.username.as_str()),
-                ("password", site.password.as_str()),
-            ])
-            .send()
-            .unwrap()
-            .cookies()
-            .find(|i| i.name() == "PHPSESSID")
-            .unwrap()
-            .value()
-            .to_string()
-    };
-    let session_cookie: String = format!("PHPSESSID={authorized_session_id}");
+    let session_cookie: String =
+        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
     println!("{session_cookie:#?}");
 
     {
         client
-            .get(build_sam_dashboard_url(&site))
+            .get(dashboard_url(&site))
             .header(reqwest::header::COOKIE, &session_cookie)
             .send()
-            .unwrap();
+            .expect("SAM should answer");
     };
 
     let response: reqwest::blocking::Response = client
-        .get(build_sam_students_listing_url(&site))
+        .get(students_listing_url(&site))
         .header(reqwest::header::COOKIE, session_cookie)
         .send()
-        .unwrap();
+        .expect("SAM should answer");
     println!("{response:#?}");
 
     assert_eq!(response.status(), reqwest::StatusCode::OK);
 
-    let response_content: String = response.text().unwrap();
+    let response_content: String = response.text().expect("the response body should be text");
     println!("{response_content:#?}");
 
     assert!(response_content.contains("recordsTotal"));
@@ -310,29 +230,18 @@ fn students_listing_succeeds_if_previously_logged_in_and_has_visited_dashboard()
 fn student_lessons_fail_if_not_logged_in() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
-    let invalid_student_id: String = build_invalid_student_id();
+    let invalid_student_id: &str = INVALID_STUDENT_ID;
 
     let response: reqwest::blocking::Response = client
-        .get(build_sam_student_lessons_url(&site, &invalid_student_id))
+        .get(student_lessons_url(&site, invalid_student_id))
         .send()
-        .unwrap();
+        .expect("SAM should answer");
     println!("{response:#?}");
 
     assert_eq!(response.status(), reqwest::StatusCode::TEMPORARY_REDIRECT);
-    assert!(
-        response
-            .headers()
-            .get("location")
-            .unwrap()
-            .to_str()
-            .unwrap()
-            .starts_with(build_sam_base_url(&site))
-    );
+    assert!(redirects_to_the_login_page(&response, &site));
 }
 
 #[test]
@@ -340,41 +249,24 @@ fn student_lessons_fail_if_not_logged_in() {
 fn student_lessons_returns_nothing_if_logged_in_but_invalid_student_id() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
-    let invalid_student_id: String = build_invalid_student_id();
+    let invalid_student_id: &str = INVALID_STUDENT_ID;
 
-    let authorized_session_id: String = {
-        client
-            .post(build_sam_authentication_url(&site))
-            .form(&[
-                ("login", site.username.as_str()),
-                ("password", site.password.as_str()),
-            ])
-            .send()
-            .unwrap()
-            .cookies()
-            .find(|i| i.name() == "PHPSESSID")
-            .unwrap()
-            .value()
-            .to_string()
-    };
-    let session_cookie: String = format!("PHPSESSID={authorized_session_id}");
+    let session_cookie: String =
+        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
     println!("{session_cookie:#?}");
 
     let response: reqwest::blocking::Response = client
-        .get(build_sam_student_lessons_url(&site, &invalid_student_id))
+        .get(student_lessons_url(&site, invalid_student_id))
         .header(reqwest::header::COOKIE, session_cookie)
         .send()
-        .unwrap();
+        .expect("SAM should answer");
     println!("{response:#?}");
 
     assert_eq!(response.status(), reqwest::StatusCode::OK);
 
-    let response_content: String = response.text().unwrap();
+    let response_content: String = response.text().expect("the response body should be text");
     println!("{response_content:#?}");
 
     assert_eq!(response_content, "");
@@ -385,41 +277,24 @@ fn student_lessons_returns_nothing_if_logged_in_but_invalid_student_id() {
 fn student_lessons_succeeds_if_logged_in_and_valid_student_id() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
-    let valid_student_id: String = build_valid_student_id();
+    let valid_student_id: &str = VALID_STUDENT_ID;
 
-    let authorized_session_id: String = {
-        client
-            .post(build_sam_authentication_url(&site))
-            .form(&[
-                ("login", site.username.as_str()),
-                ("password", site.password.as_str()),
-            ])
-            .send()
-            .unwrap()
-            .cookies()
-            .find(|i| i.name() == "PHPSESSID")
-            .unwrap()
-            .value()
-            .to_string()
-    };
-    let session_cookie: String = format!("PHPSESSID={authorized_session_id}");
+    let session_cookie: String =
+        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
     println!("{session_cookie:#?}");
 
     let response: reqwest::blocking::Response = client
-        .get(build_sam_student_lessons_url(&site, &valid_student_id))
+        .get(student_lessons_url(&site, valid_student_id))
         .header(reqwest::header::COOKIE, session_cookie)
         .send()
-        .unwrap();
+        .expect("SAM should answer");
     println!("{response:#?}");
 
     assert_eq!(response.status(), reqwest::StatusCode::OK);
 
-    let response_content: String = response.text().unwrap();
+    let response_content: String = response.text().expect("the response body should be text");
     println!("{response_content:#?}");
 
     assert!(response_content.contains("Lições Aprovadas"));
@@ -430,37 +305,20 @@ fn student_lessons_succeeds_if_logged_in_and_valid_student_id() {
 fn student_lessons_contains_msa_lessons() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
-    let valid_student_id: String = build_valid_student_id();
+    let valid_student_id: &str = VALID_STUDENT_ID;
 
-    let authorized_session_id: String = {
-        client
-            .post(build_sam_authentication_url(&site))
-            .form(&[
-                ("login", site.username.as_str()),
-                ("password", site.password.as_str()),
-            ])
-            .send()
-            .unwrap()
-            .cookies()
-            .find(|i| i.name() == "PHPSESSID")
-            .unwrap()
-            .value()
-            .to_string()
-    };
-    let session_cookie: String = format!("PHPSESSID={authorized_session_id}");
+    let session_cookie: String =
+        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
 
     let response: reqwest::blocking::Response = client
-        .get(build_sam_student_lessons_url(&site, &valid_student_id))
+        .get(student_lessons_url(&site, valid_student_id))
         .header(reqwest::header::COOKIE, session_cookie)
         .send()
-        .unwrap();
+        .expect("SAM should answer");
 
-    let response_content: String = response.text().unwrap();
+    let response_content: String = response.text().expect("the response body should be text");
     println!("{response_content:#?}");
 
     assert!(response_content.contains("<tr id=\"msa_42763\">\n            <td>19/09/2023</td>\n            <td>4.4 - 4.5</td>\n            <td>38 - 39</td>\n            <td>13 - 14</td>\n            <td>Sol</td>\n            <td>Estudar o praticar solfejo </td>\n            <td>THIAGO SOUZA SANTOS</td>\n            <td>\n                                    <button type=\"button\" class=\"btn btn-danger btn-sm\" data-toggle=\"tooltip\" title=\"Excluir\"\n                            onclick=\"delete_lancamento_msa(42763)\">\n                        <i class=\"fa fa-trash\"></i> Apagar\n                    </button>\n                            </td>\n        </tr>"));
@@ -471,37 +329,20 @@ fn student_lessons_contains_msa_lessons() {
 fn student_lessons_contains_instrument_lessons() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
-    let valid_student_id: String = "545039".to_string();
+    let valid_student_id: &str = STUDENT_WITH_METHOD_LESSONS;
 
-    let authorized_session_id: String = {
-        client
-            .post(build_sam_authentication_url(&site))
-            .form(&[
-                ("login", site.username.as_str()),
-                ("password", site.password.as_str()),
-            ])
-            .send()
-            .unwrap()
-            .cookies()
-            .find(|i| i.name() == "PHPSESSID")
-            .unwrap()
-            .value()
-            .to_string()
-    };
-    let session_cookie: String = format!("PHPSESSID={authorized_session_id}");
+    let session_cookie: String =
+        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
 
     let response: reqwest::blocking::Response = client
-        .get(build_sam_student_lessons_url(&site, &valid_student_id))
+        .get(student_lessons_url(&site, valid_student_id))
         .header(reqwest::header::COOKIE, session_cookie)
         .send()
-        .unwrap();
+        .expect("SAM should answer");
 
-    let response_content: String = response.text().unwrap();
+    let response_content: String = response.text().expect("the response body should be text");
     println!("{response_content:#?}");
 
     assert!(response_content.contains("<tr id=\"mtd_214020\">\n            <td>00</td>\n            <td>00</td>\n            <td>MÉTODO CCB - SCHIMOLL - VIOLINO</td>\n            <td>04/12/2023</td>\n            <td>MURILO FAGNER CARDOSO</td>\n            <td>04/12/2023 21:17:17</td>\n            <td>Postura do violino </td>\n            <td>\n                                <button type=\"button\" class=\"btn btn-danger btn-sm\" data-toggle=\"tooltip\" title=\"Excluir\"\n                    onclick=\"delete_lancamento_mtd(214020)\">\n                    <i class=\"fa fa-trash\"></i> Apagar\n                </button>\n                            </td>\n        </tr>"));
@@ -512,43 +353,26 @@ fn student_lessons_contains_instrument_lessons() {
 fn discovers_role_level_and_instrument_vocabulary_from_the_real_students_listing() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
-    let authorized_session_id: String = {
-        client
-            .post(build_sam_authentication_url(&site))
-            .form(&[
-                ("login", site.username.as_str()),
-                ("password", site.password.as_str()),
-            ])
-            .send()
-            .unwrap()
-            .cookies()
-            .find(|i| i.name() == "PHPSESSID")
-            .unwrap()
-            .value()
-            .to_string()
-    };
-    let session_cookie: String = format!("PHPSESSID={authorized_session_id}");
+    let session_cookie: String =
+        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
 
     client
-        .get(build_sam_dashboard_url(&site))
+        .get(dashboard_url(&site))
         .header(reqwest::header::COOKIE, &session_cookie)
         .send()
-        .unwrap();
+        .expect("SAM should answer");
 
     let response: reqwest::blocking::Response = client
-        .get(build_sam_students_listing_url(&site))
+        .get(students_listing_url(&site))
         .header(reqwest::header::COOKIE, session_cookie)
         .send()
-        .unwrap();
+        .expect("SAM should answer");
 
     assert_eq!(response.status(), reqwest::StatusCode::OK);
 
-    let response_content: String = response.text().unwrap();
+    let response_content: String = response.text().expect("the response body should be text");
     let parsed: serde_json::Value =
         serde_json::from_str(&response_content).expect("listing response should be valid JSON");
     let rows: &Vec<serde_json::Value> = parsed["data"]
@@ -601,40 +425,25 @@ fn discovers_role_level_and_instrument_vocabulary_from_the_real_students_listing
 fn discovers_method_names_actually_used_per_instrument() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
-    let authorized_session_id: String = {
-        client
-            .post(build_sam_authentication_url(&site))
-            .form(&[
-                ("login", site.username.as_str()),
-                ("password", site.password.as_str()),
-            ])
-            .send()
-            .unwrap()
-            .cookies()
-            .find(|i| i.name() == "PHPSESSID")
-            .unwrap()
-            .value()
-            .to_string()
-    };
-    let session_cookie: String = format!("PHPSESSID={authorized_session_id}");
+    let session_cookie: String =
+        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
 
     client
-        .get(build_sam_dashboard_url(&site))
+        .get(dashboard_url(&site))
         .header(reqwest::header::COOKIE, &session_cookie)
         .send()
-        .unwrap();
+        .expect("SAM should answer");
 
     let listing_response: reqwest::blocking::Response = client
-        .get(build_sam_students_listing_url(&site))
+        .get(students_listing_url(&site))
         .header(reqwest::header::COOKIE, session_cookie.clone())
         .send()
-        .unwrap();
-    let listing_body: String = listing_response.text().unwrap();
+        .expect("SAM should answer");
+    let listing_body: String = listing_response
+        .text()
+        .expect("the response body should be text");
     let listing: serde_json::Value =
         serde_json::from_str(&listing_body).expect("listing response should be valid JSON");
     let rows: &Vec<serde_json::Value> = listing["data"]
@@ -656,9 +465,10 @@ fn discovers_method_names_actually_used_per_instrument() {
             .push(column(row, 0));
     }
 
-    let mtd_row_selector: scraper::Selector =
-        scraper::Selector::parse("table#datatable3 tbody tr").unwrap();
-    let cell_selector: scraper::Selector = scraper::Selector::parse("td").unwrap();
+    let mtd_row_selector: scraper::Selector = scraper::Selector::parse("table#datatable3 tbody tr")
+        .expect("the selector should be valid");
+    let cell_selector: scraper::Selector =
+        scraper::Selector::parse("td").expect("the selector should be valid");
 
     let mut methods_by_instrument: BTreeMap<String, BTreeMap<String, usize>> = BTreeMap::new();
 
@@ -667,11 +477,11 @@ fn discovers_method_names_actually_used_per_instrument() {
 
         for student_id in student_ids {
             let response: reqwest::blocking::Response = client
-                .get(build_sam_student_lessons_url(&site, student_id))
+                .get(student_lessons_url(&site, student_id))
                 .header(reqwest::header::COOKIE, session_cookie.clone())
                 .send()
-                .unwrap();
-            let body: String = response.text().unwrap();
+                .expect("SAM should answer");
+            let body: String = response.text().expect("the response body should be text");
 
             let document: scraper::Html = scraper::Html::parse_document(&body);
             for row in document.select(&mtd_row_selector) {
@@ -705,40 +515,25 @@ fn discovers_method_names_actually_used_per_instrument() {
 fn discovers_whether_the_lesson_page_reveals_the_students_level() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
-    let authorized_session_id: String = {
-        client
-            .post(build_sam_authentication_url(&site))
-            .form(&[
-                ("login", site.username.as_str()),
-                ("password", site.password.as_str()),
-            ])
-            .send()
-            .unwrap()
-            .cookies()
-            .find(|i| i.name() == "PHPSESSID")
-            .unwrap()
-            .value()
-            .to_string()
-    };
-    let session_cookie: String = format!("PHPSESSID={authorized_session_id}");
+    let session_cookie: String =
+        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
 
     client
-        .get(build_sam_dashboard_url(&site))
+        .get(dashboard_url(&site))
         .header(reqwest::header::COOKIE, &session_cookie)
         .send()
-        .unwrap();
+        .expect("SAM should answer");
 
     let listing_response: reqwest::blocking::Response = client
-        .get(build_sam_students_listing_url(&site))
+        .get(students_listing_url(&site))
         .header(reqwest::header::COOKIE, session_cookie.clone())
         .send()
-        .unwrap();
-    let listing_body: String = listing_response.text().unwrap();
+        .expect("SAM should answer");
+    let listing_body: String = listing_response
+        .text()
+        .expect("the response body should be text");
     let listing: serde_json::Value =
         serde_json::from_str(&listing_body).expect("listing response should be valid JSON");
     let rows: &Vec<serde_json::Value> = listing["data"]
@@ -754,11 +549,11 @@ fn discovers_whether_the_lesson_page_reveals_the_students_level() {
     let mut level_appears_on_lesson_page: BTreeMap<String, bool> = BTreeMap::new();
     for (level, student_id) in &sample {
         let response: reqwest::blocking::Response = client
-            .get(build_sam_student_lessons_url(&site, student_id))
+            .get(student_lessons_url(&site, student_id))
             .header(reqwest::header::COOKIE, session_cookie.clone())
             .send()
-            .unwrap();
-        let body: String = response.text().unwrap();
+            .expect("SAM should answer");
+        let body: String = response.text().expect("the response body should be text");
         let page_text: String = scraper::Html::parse_document(&body)
             .root_element()
             .text()
@@ -781,39 +576,24 @@ fn discovers_whether_the_lesson_page_reveals_the_students_level() {
 fn discovers_where_almeida_dias_lessons_record_the_phase() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
 
-    let client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .unwrap();
+    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
 
-    let authorized_session_id: String = client
-        .post(build_sam_authentication_url(&site))
-        .form(&[
-            ("login", site.username.as_str()),
-            ("password", site.password.as_str()),
-        ])
-        .send()
-        .unwrap()
-        .cookies()
-        .find(|i| i.name() == "PHPSESSID")
-        .unwrap()
-        .value()
-        .to_string();
-    let session_cookie: String = format!("PHPSESSID={authorized_session_id}");
+    let session_cookie: String =
+        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
 
     client
-        .get(build_sam_dashboard_url(&site))
+        .get(dashboard_url(&site))
         .header(reqwest::header::COOKIE, &session_cookie)
         .send()
-        .unwrap();
+        .expect("SAM should answer");
 
     let listing_body: String = client
-        .get(build_sam_students_listing_url(&site))
+        .get(students_listing_url(&site))
         .header(reqwest::header::COOKIE, session_cookie.clone())
         .send()
-        .unwrap()
+        .expect("SAM should answer")
         .text()
-        .unwrap();
+        .expect("the response body should be text");
     let listing: serde_json::Value =
         serde_json::from_str(&listing_body).expect("listing response should be valid JSON");
     let rows: &Vec<serde_json::Value> = listing["data"]
@@ -822,9 +602,10 @@ fn discovers_where_almeida_dias_lessons_record_the_phase() {
 
     let almeida_dias_players: Vec<String> = almeida_dias_players(rows);
 
-    let mtd_row_selector: scraper::Selector =
-        scraper::Selector::parse("table#datatable3 tbody tr").unwrap();
-    let cell_selector: scraper::Selector = scraper::Selector::parse("td").unwrap();
+    let mtd_row_selector: scraper::Selector = scraper::Selector::parse("table#datatable3 tbody tr")
+        .expect("the selector should be valid");
+    let cell_selector: scraper::Selector =
+        scraper::Selector::parse("td").expect("the selector should be valid");
 
     let mut pages: BTreeMap<String, usize> = BTreeMap::new();
     let mut lessons: BTreeMap<String, usize> = BTreeMap::new();
@@ -835,12 +616,12 @@ fn discovers_where_almeida_dias_lessons_record_the_phase() {
 
     for student_id in &almeida_dias_players {
         let body: String = client
-            .get(build_sam_student_lessons_url(&site, student_id))
+            .get(student_lessons_url(&site, student_id))
             .header(reqwest::header::COOKIE, session_cookie.clone())
             .send()
-            .unwrap()
+            .expect("SAM should answer")
             .text()
-            .unwrap();
+            .expect("the response body should be text");
 
         let document: scraper::Html = scraper::Html::parse_document(&body);
         for row in document.select(&mtd_row_selector) {
@@ -878,8 +659,42 @@ fn discovers_where_almeida_dias_lessons_record_the_phase() {
     println!("notes naming a phase (sample): {notes_naming_a_phase:#?}");
 }
 
-const fn build_invalid_sam_base_url() -> &'static str {
-    "https://musical.musical.invalid_url.org.br/"
+fn http_client() -> reqwest::Result<reqwest::blocking::Client> {
+    reqwest::blocking::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+}
+
+fn logged_in_session_cookie(
+    client: &reqwest::blocking::Client,
+    site: &SamSiteConfig,
+) -> Option<String> {
+    let response: reqwest::blocking::Response = client
+        .post(authentication_url(site))
+        .form(&[
+            ("login", site.username.as_str()),
+            ("password", site.password.as_str()),
+        ])
+        .send()
+        .ok()?;
+    let session_id: String = response
+        .cookies()
+        .find(|cookie| cookie.name() == SESSION_COOKIE)?
+        .value()
+        .to_owned();
+
+    Some(format!("{SESSION_COOKIE}={session_id}"))
+}
+
+fn redirects_to_the_login_page(
+    response: &reqwest::blocking::Response,
+    site: &SamSiteConfig,
+) -> bool {
+    response
+        .headers()
+        .get("location")
+        .and_then(|location| location.to_str().ok())
+        .is_some_and(|location| location.starts_with(base_url(site)))
 }
 
 struct SamSiteConfig {
@@ -901,36 +716,28 @@ fn configured_sam_site() -> Option<SamSiteConfig> {
     })
 }
 
-fn build_sam_authentication_url(site: &SamSiteConfig) -> String {
-    format!("{}/autenticar", build_sam_base_url(site))
+fn authentication_url(site: &SamSiteConfig) -> String {
+    format!("{}/autenticar", base_url(site))
 }
 
-const fn build_sam_base_url(site: &SamSiteConfig) -> &str {
+const fn base_url(site: &SamSiteConfig) -> &str {
     site.base_url.as_str()
 }
 
-fn build_sam_dashboard_url(site: &SamSiteConfig) -> String {
-    format!("{}/painel", build_sam_base_url(site))
+fn dashboard_url(site: &SamSiteConfig) -> String {
+    format!("{}/painel", base_url(site))
 }
 
-fn build_sam_students_listing_url(site: &SamSiteConfig) -> String {
-    format!("{}/alunos/listagem", build_sam_base_url(site))
+fn students_listing_url(site: &SamSiteConfig) -> String {
+    format!("{}/alunos/listagem", base_url(site))
 }
 
-fn build_invalid_student_id() -> String {
-    "someStudent".to_string()
-}
-
-fn build_sam_student_lessons_url(site: &SamSiteConfig, student_id: &String) -> String {
+fn student_lessons_url(site: &SamSiteConfig, student_id: &str) -> String {
     format!(
         "{}/licoes/index/{}",
-        build_sam_base_url(site).trim_end_matches('/'),
+        base_url(site).trim_end_matches('/'),
         student_id
     )
-}
-
-fn build_valid_student_id() -> String {
-    "500132".to_string()
 }
 
 fn column(row: &serde_json::Value, index: usize) -> String {
