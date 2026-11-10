@@ -50,19 +50,13 @@ impl From<AuthorizationError> for ErrorReportDto {
 
 impl From<SaveCredentialGatewayError> for ErrorReportDto {
     fn from(error: SaveCredentialGatewayError) -> Self {
-        Self {
-            kind: ErrorKindDto::LocalStorage,
-            details: error.to_string(),
-        }
+        Self::describing(ErrorKindDto::LocalStorage, &error)
     }
 }
 
 impl From<LogoutError> for ErrorReportDto {
     fn from(error: LogoutError) -> Self {
-        Self {
-            kind: ErrorKindDto::LocalStorage,
-            details: error.to_string(),
-        }
+        Self::describing(ErrorKindDto::LocalStorage, &error)
     }
 }
 
@@ -95,18 +89,14 @@ impl From<AssessStudentProgressError> for ErrorReportDto {
             | AssessStudentProgressError::Lessons(
                 StudentLessonsGatewayError::UnableToPerformOperation { kind, details },
             ) => Self::from_failure(kind, details),
-            AssessStudentProgressError::Profile(MusicianProfileGatewayError::NotFound) => Self {
-                kind: ErrorKindDto::UnexpectedResponse,
-                details: error.to_string(),
-            },
+            AssessStudentProgressError::Profile(MusicianProfileGatewayError::NotFound) => {
+                Self::describing(ErrorKindDto::UnexpectedResponse, &error)
+            }
             AssessStudentProgressError::Profile(MusicianProfileGatewayError::NotAMusician)
             | AssessStudentProgressError::NoInstrumentAssigned
             | AssessStudentProgressError::Assessment(
                 AssessError::UnknownLevel(_) | AssessError::UnpublishedRequirements(_),
-            ) => Self {
-                kind: ErrorKindDto::Unknown,
-                details: error.to_string(),
-            },
+            ) => Self::describing(ErrorKindDto::Unknown, &error),
         }
     }
 }
@@ -115,19 +105,24 @@ impl From<EvaluationFormError> for ErrorReportDto {
     fn from(error: EvaluationFormError) -> Self {
         match error {
             EvaluationFormError::Students(error) => error.into(),
-            EvaluationFormError::StudentNotFound => Self {
-                kind: ErrorKindDto::UnexpectedResponse,
-                details: error.to_string(),
-            },
-            EvaluationFormError::InvalidTestDate | EvaluationFormError::Rendering(_) => Self {
-                kind: ErrorKindDto::Unknown,
-                details: error.to_string(),
-            },
+            EvaluationFormError::StudentNotFound => {
+                Self::describing(ErrorKindDto::UnexpectedResponse, &error)
+            }
+            EvaluationFormError::InvalidTestDate | EvaluationFormError::Rendering(_) => {
+                Self::describing(ErrorKindDto::Unknown, &error)
+            }
         }
     }
 }
 
 impl ErrorReportDto {
+    fn describing(kind: ErrorKindDto, error: &impl std::error::Error) -> Self {
+        Self {
+            kind,
+            details: error.to_string(),
+        }
+    }
+
     fn from_failure(kind: FailureKind, details: String) -> Self {
         Self {
             kind: kind.into(),
