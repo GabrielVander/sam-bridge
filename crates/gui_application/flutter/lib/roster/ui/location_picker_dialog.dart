@@ -39,16 +39,9 @@ final class _State extends State<LocationPickerDialog> {
           bloc: _presenter,
           builder: (context, state) => switch (state) {
             NoLocationsToChoose() => Text(context.l10n.rosterNoLocations),
-            LocationChoices(:final choices) => ListView(
-              shrinkWrap: true,
-              children: [
-                for (final choice in choices)
-                  CheckboxListTile(
-                    title: Text(choice.location),
-                    value: choice.chosen,
-                    onChanged: (_) => _presenter.toggle(choice.location),
-                  ),
-              ],
+            LocationChoices(:final choices) => _LocationChoiceList(
+              choices: choices,
+              onToggled: _presenter.toggle,
             ),
           },
         ),
@@ -66,6 +59,28 @@ final class _State extends State<LocationPickerDialog> {
           onPressed: () => Navigator.pop(context, _presenter.chosen),
           child: Text(context.l10n.apply),
         ),
+      ],
+    );
+  }
+}
+
+final class _LocationChoiceList extends StatelessWidget {
+  final List<LocationChoice> choices;
+  final ValueChanged<String> onToggled;
+
+  const _LocationChoiceList({required this.choices, required this.onToggled});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      shrinkWrap: true,
+      children: [
+        for (final choice in choices)
+          CheckboxListTile(
+            title: Text(choice.location),
+            value: choice.chosen,
+            onChanged: (_) => onToggled(choice.location),
+          ),
       ],
     );
   }
