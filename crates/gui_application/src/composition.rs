@@ -2,11 +2,11 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
+use authentication::adapters::gateways::FileCredentialStore;
 use authentication::application::gateways::AuthorizeCredentialGateway;
 use authentication::application::use_cases::{
     LoginAndRememberCredentialsUseCase, LogoutUseCase, RestoreSessionUseCase,
 };
-use encrypted_file_store::FileCredentialStore;
 use evaluation_form_pdf::EvaluationFormGatewayPdfImpl;
 use sam_portal::{
     authentication::adapters::gateways::AuthorizationGatewaySamImpl,

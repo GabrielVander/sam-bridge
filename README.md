@@ -20,10 +20,9 @@ title SAM Bridge Component Diagram
 
 component "gui_application::flutter" as ui <<Main + Infrastructure>>
 component gui_application <<Adapter>>
-component authentication <<Domain + Application>>
+component authentication <<Domain + Application + Adapter>>
 component student <<Domain + Application>>
 component sam_portal <<Adapter + Infrastructure>>
-component encrypted_file_store <<Adapter + Infrastructure>>
 component evaluation_form_pdf <<Adapter + Infrastructure>>
 
 ui --> gui_application
@@ -31,13 +30,10 @@ ui --> gui_application
 gui_application --> authentication
 gui_application --> student
 gui_application --> sam_portal
-gui_application --> encrypted_file_store
 gui_application --> evaluation_form_pdf
 
 sam_portal --> authentication
 sam_portal --> student
-
-encrypted_file_store --> authentication
 
 evaluation_form_pdf --> student
 @enduml
@@ -47,9 +43,10 @@ evaluation_form_pdf --> student
 facade, and wires the widget tree), so it owns `<<Main>>`; `gui_application`
 exposes an `ApplicationFacade` that translates use cases into FRB-friendly
 DTOs, making it an `<<Adapter>>` for the delivery mechanism rather than the
-outermost layer. `sam_portal`, `encrypted_file_store` and `evaluation_form_pdf` implement gateway/store ports
-declared by `authentication` and `student` (dependency inversion), which is
-why the arrows point from adapter to domain and never the reverse.
+outermost layer. `sam_portal` and `evaluation_form_pdf` implement gateway ports declared by
+`authentication` and `student` (dependency inversion), which is why the arrows
+point from adapter to domain and never the reverse. `authentication` also holds
+the encrypted file store that implements its own credential store ports.
 
 ### Authentication flows
 
@@ -74,13 +71,11 @@ box "gui_application"
 end box
 box "authentication"
   participant LoginAndRememberCredentialsUseCase as login <<Use Case>>
+  participant SaveCredentialGateway as storage <<Port>>
 end box
 box "sam_portal"
   participant AuthorizeCredentialGateway as authorizer <<Port>>
   participant SamClient
-end box
-box "encrypted_file_store"
-  participant SaveCredentialGateway as storage <<Port>>
 end box
 participant "SAM portal" as portal
 
@@ -156,8 +151,6 @@ box "gui_application"
 end box
 box "authentication"
   participant RestoreSessionUseCase as restore <<Use Case>>
-end box
-box "encrypted_file_store"
   participant LoadCredentialGateway as loader <<Port>>
   participant ClearCredentialGateway as clearer <<Port>>
 end box
@@ -261,13 +254,13 @@ project.
 
 ### Crates
 
-Each bounded context folder holds its core crate and the adapters only it uses.
-`sam_portal` serves both contexts, so it stays at the top level.
+Each bounded context is one crate, holding its domain, use cases, and the
+adapters only it uses. `sam_portal` serves both contexts, so it is a crate of its
+own.
 
 ```
 crates/
-  authentication/core/                  domain, use cases, ports
-  authentication/encrypted_file_store/  remembers credentials
+  authentication/                       the authentication context
   student/core/                         domain, use cases, ports
   student/evaluation_form_pdf/          fills the evaluation form
   sam_portal/                           SAM gateways for both contexts
@@ -275,18 +268,21 @@ crates/
   gui_application/                      FRB adapter and the Flutter app
 ```
 
-- `authentication/core`, `student/core`: domain and use cases, organised as vertical
-  slices (`<slice>/{domain,application/{gateways,use_cases}}`). They declare
-  gateway ports and never know about HTTP or HTML.
-- `shared_kernel`: `FailureKind`, shared by both core crates.
+- `authentication`: credential domain and use cases, organised as vertical
+  slices (`<slice>/{domain,application/{gateways,use_cases},adapters/gateways}`).
+  Its `remembered_credentials` slice holds the encrypted file store (cocoon).
+- `student/core`: domain and use cases, organised as vertical slices
+  (`<slice>/{domain,application/{gateways,use_cases}}`).
+- `shared_kernel`: `FailureKind`, shared by both contexts.
 - `sam_portal`: implements the gateways (reqwest and scraper).
-- `encrypted_file_store`: encrypted file store (cocoon).
 - `evaluation_form_pdf`: fills the bundled PDF template (lopdf).
 - `gui_application`: FRB adapter. `src/api/` is the only module FRB scans.
   `src/composition.rs` wires everything and is invisible to Dart.
 
-Core crates must never depend on `sam_portal`, `encrypted_file_store`, `evaluation_form_pdf`
-or `gui_application`.
+Context crates declare gateway ports and never know about HTTP or HTML. They
+must never depend on `sam_portal`, `evaluation_form_pdf` or `gui_application`.
+Inside a context crate, `domain/` and `application/` never import from
+`adapters/`.
 
 The bounded contexts are `authentication` and `student`, and `shared_kernel`
 holds only what both genuinely share. Code uses the domain's ubiquitous language

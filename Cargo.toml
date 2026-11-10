@@ -1,7 +1,6 @@
 [workspace]
 members = [
-  "crates/authentication/core",
-  "crates/authentication/encrypted_file_store",
+  "crates/authentication",
   "crates/student/evaluation_form_pdf",
   "crates/gui_application",
   "crates/sam_portal",
@@ -11,8 +10,7 @@ members = [
 resolver = "3"
 
 [workspace.dependencies]
-authentication = { path = "crates/authentication/core" }
-encrypted_file_store = { path = "crates/authentication/encrypted_file_store" }
+authentication = { path = "crates/authentication" }
 evaluation_form_pdf = { path = "crates/student/evaluation_form_pdf" }
 student = { path = "crates/student/core" }
 sam_portal = { path = "crates/sam_portal" }

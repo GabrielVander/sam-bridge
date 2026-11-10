@@ -275,9 +275,16 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 name = "authentication"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
+ "cocoon",
+ "getrandom 0.4.3",
  "pretty_assertions",
+ "serde",
+ "serde_json",
  "shared_kernel",
+ "tempfile",
  "thiserror",
+ "zeroize",
 ]
 
 [[package]]
@@ -927,21 +934,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "encrypted_file_store"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "authentication",
- "cocoon",
- "getrandom 0.4.3",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "zeroize",
-]
-
-[[package]]
 name = "env_filter"
 version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1253,7 +1245,6 @@ dependencies = [
  "anyhow",
  "authentication",
  "chrono",
- "encrypted_file_store",
  "evaluation_form_pdf",
  "flutter_rust_bridge",
  "pretty_assertions",

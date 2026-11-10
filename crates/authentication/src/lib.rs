@@ -1,7 +1,15 @@
+#![feature(coverage_attribute)]
+
 mod credential;
 mod login;
 mod logout;
 mod remembered_credentials;
+
+pub mod adapters {
+    pub mod gateways {
+        pub use crate::remembered_credentials::adapters::gateways::*;
+    }
+}
 
 pub mod application {
     pub mod use_cases {

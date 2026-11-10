@@ -1,4 +1,4 @@
-use authentication::{
+use crate::{
     application::gateways::{
         ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
         SaveCredentialGateway, SaveCredentialGatewayError,

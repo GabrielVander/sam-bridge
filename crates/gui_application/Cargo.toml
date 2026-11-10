@@ -8,7 +8,6 @@ crate-type = ["cdylib", "staticlib", "lib"]
 
 [dependencies]
 authentication = { workspace = true }
-encrypted_file_store = { workspace = true }
 evaluation_form_pdf = { workspace = true }
 sam_portal = { workspace = true }
 shared_kernel = { workspace = true }
