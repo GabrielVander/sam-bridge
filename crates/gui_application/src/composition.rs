@@ -13,7 +13,7 @@ use sam_portal::{
     lessons::adapters::gateways::{MusicianProfileGatewaySamImpl, StudentLessonsGatewaySamImpl},
     portal::{
         client::{CacheTtl, SamClient, SamClientCacheDecorator, SamClientImpl, SystemClock},
-        http::SamOperations,
+        http::{SamEndpoints, SamOperations},
     },
     roster::adapters::gateways::StudentGatewaySamImpl,
 };
@@ -52,10 +52,7 @@ pub struct UseCases {
 
 pub struct Config {
     pub base_url: String,
-    pub auth_endpoint: String,
-    pub dashboard_endpoint: String,
-    pub students_listing_endpoint: String,
-    pub student_lessons_endpoint: String,
+    pub endpoints: SamEndpoints,
 }
 
 impl Config {
@@ -63,10 +60,7 @@ impl Config {
     pub fn production() -> Self {
         Self {
             base_url: "https://musical.congregacao.org.br".to_owned(),
-            auth_endpoint: "autenticar".to_owned(),
-            dashboard_endpoint: "painel".to_owned(),
-            students_listing_endpoint: "alunos/listagem".to_owned(),
-            student_lessons_endpoint: "licoes/index".to_owned(),
+            endpoints: SamEndpoints::portal(),
         }
     }
 }
@@ -110,14 +104,8 @@ fn build_sam_client(
         .build()
         .map_err(StartupError::HttpClient)?;
 
-    let sam_operations: SamOperations = SamOperations::new(
-        reqwest_client,
-        &config.base_url,
-        &config.auth_endpoint,
-        &config.dashboard_endpoint,
-        &config.students_listing_endpoint,
-        &config.student_lessons_endpoint,
-    );
+    let sam_operations: SamOperations =
+        SamOperations::new(reqwest_client, &config.base_url, &config.endpoints);
 
     Ok(Arc::new(SamClientCacheDecorator::new(
         Arc::new(SamClientImpl::new(sam_operations)),

@@ -6,7 +6,7 @@ use authentication::application::gateways::{
 use authentication::domain::entities::{Credential, Email, Password};
 use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
 use sam_portal::portal::client::SamClientImpl;
-use sam_portal::portal::http::SamOperations;
+use sam_portal::portal::http::{SamEndpoints, SamOperations};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -111,14 +111,8 @@ fn given_a_connection_failure_authorization_fails() {
             .build()
             .expect("client should be built");
 
-        let sam_operations: SamOperations = SamOperations::new(
-            client,
-            UNREACHABLE_SITE,
-            "autenticar",
-            "painel",
-            "alunos/listagem",
-            "licoes/index",
-        );
+        let sam_operations: SamOperations =
+            SamOperations::new(client, UNREACHABLE_SITE, &SamEndpoints::portal());
         let sam_client: Arc<SamClientImpl> = Arc::new(SamClientImpl::new(sam_operations));
         let gateway: AuthorizationGatewaySamImpl = AuthorizationGatewaySamImpl::new(sam_client);
 

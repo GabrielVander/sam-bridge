@@ -14,17 +14,14 @@ impl SamOperations {
     pub fn new(
         client: reqwest::blocking::Client,
         base_url: &str,
-        authentication_endpoint: &str,
-        dashboard_endpoint: &str,
-        students_listing_endpoint: &str,
-        student_lessons_endpoint: &str,
+        endpoints: &SamEndpoints,
     ) -> Self {
         Self {
             client,
-            authentication_url: Self::join(base_url, authentication_endpoint),
-            dashboard_url: Self::join(base_url, dashboard_endpoint),
-            students_listing_url: Self::join(base_url, students_listing_endpoint),
-            student_lessons_base_url: Self::join(base_url, student_lessons_endpoint),
+            authentication_url: Self::join(base_url, &endpoints.authentication),
+            dashboard_url: Self::join(base_url, &endpoints.dashboard),
+            students_listing_url: Self::join(base_url, &endpoints.students_listing),
+            student_lessons_base_url: Self::join(base_url, &endpoints.student_lessons),
         }
     }
 
@@ -89,6 +86,26 @@ impl SamOperations {
                     }
                 })
             })
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SamEndpoints {
+    pub authentication: String,
+    pub dashboard: String,
+    pub students_listing: String,
+    pub student_lessons: String,
+}
+
+impl SamEndpoints {
+    #[must_use]
+    pub fn portal() -> Self {
+        Self {
+            authentication: "autenticar".to_owned(),
+            dashboard: "painel".to_owned(),
+            students_listing: "alunos/listagem".to_owned(),
+            student_lessons: "licoes/index".to_owned(),
+        }
     }
 }
 

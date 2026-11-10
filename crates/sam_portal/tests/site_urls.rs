@@ -5,7 +5,7 @@ use authentication::domain::entities::{Credential, Email, Password};
 use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
 use sam_portal::lessons::adapters::gateways::StudentLessonsGatewaySamImpl;
 use sam_portal::portal::client::{SamClient, SamClientImpl};
-use sam_portal::portal::http::SamOperations;
+use sam_portal::portal::http::{SamEndpoints, SamOperations};
 use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
 use student::application::gateways::{StudentGateway, StudentLessonsGateway};
 use student::domain::entities::StudentId;
@@ -99,10 +99,12 @@ fn build_client(
     Ok(Arc::new(SamClientImpl::new(SamOperations::new(
         http_client,
         base_url,
-        authentication,
-        dashboard,
-        students_listing,
-        student_lessons,
+        &SamEndpoints {
+            authentication: authentication.to_owned(),
+            dashboard: dashboard.to_owned(),
+            students_listing: students_listing.to_owned(),
+            student_lessons: student_lessons.to_owned(),
+        },
     ))))
 }
 
