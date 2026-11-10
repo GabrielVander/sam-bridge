@@ -1,13 +1,17 @@
+use reqwest::StatusCode;
+
 use crate::portal::http::SamResponse;
 
 const INVALID_CREDENTIALS_MARKER: &str = "<p>* Oops... O usuário ou senha incorretos!</p>";
 
 pub fn parse_authentication_response(response: &SamResponse) -> AuthResponse {
-    if response.status == 200 && response.body.contains(INVALID_CREDENTIALS_MARKER) {
+    if response.status == StatusCode::OK.as_u16()
+        && response.body.contains(INVALID_CREDENTIALS_MARKER)
+    {
         return AuthResponse::InvalidCredentials;
     }
 
-    if response.status == 303 {
+    if response.status == StatusCode::SEE_OTHER.as_u16() {
         return AuthResponse::Authenticated;
     }
 

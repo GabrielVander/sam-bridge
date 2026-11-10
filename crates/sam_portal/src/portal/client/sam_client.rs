@@ -51,8 +51,7 @@ impl SamClient for SamClientImpl {
     fn login(&self, credentials: &SamCredentials) -> Result<(), SamClientError> {
         let response: SamResponse = self
             .sam_ops
-            .authenticate(&credentials.login, &credentials.password)
-            .map_err(SamClientError::from)?;
+            .authenticate(&credentials.login, &credentials.password)?;
 
         match parse_authentication_response(&response) {
             AuthResponse::Authenticated => Ok(()),
@@ -66,10 +65,7 @@ impl SamClient for SamClientImpl {
     fn students(&self) -> Result<Vec<SamStudent>, SamClientError> {
         self.ensure_session_active()?;
 
-        let response: SamResponse = self
-            .sam_ops
-            .students_listing()
-            .map_err(SamClientError::from)?;
+        let response: SamResponse = self.sam_ops.students_listing()?;
 
         pages::parse_students_listing(status_of(&response), &response.body).map_err(|e| {
             SamClientError::UnexpectedResponse {
@@ -79,10 +75,7 @@ impl SamClient for SamClientImpl {
     }
 
     fn student_lessons(&self, student_id: &str) -> Result<StudentLessonsPage, SamClientError> {
-        let response: SamResponse = self
-            .sam_ops
-            .student_lessons(student_id)
-            .map_err(SamClientError::from)?;
+        let response: SamResponse = self.sam_ops.student_lessons(student_id)?;
 
         let status: reqwest::StatusCode = status_of(&response);
 
@@ -100,7 +93,7 @@ impl SamClient for SamClientImpl {
 
 impl SamClientImpl {
     fn ensure_session_active(&self) -> Result<(), SamClientError> {
-        let response: SamResponse = self.sam_ops.dashboard().map_err(SamClientError::from)?;
+        let response: SamResponse = self.sam_ops.dashboard()?;
 
         match parse_dashboard_response(&response) {
             DashboardResponse::Accessed => Ok(()),
