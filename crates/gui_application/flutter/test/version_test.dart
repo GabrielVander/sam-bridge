@@ -1,5 +1,5 @@
-import 'package:sam_bridge/version.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/app/version.dart';
 
 void main() {
   test('formatVersion joins the version and build number', () {

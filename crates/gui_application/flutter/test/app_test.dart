@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:sam_bridge/main_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sam_bridge/app/main_screen.dart';
 
 import 'support/app.dart';
 import 'support/authentication.dart';
