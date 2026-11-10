@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
 use chrono::NaiveDate;
-use sam::client::{MsaLesson, SamClient, SamClientImpl, StudentLessonsPage};
-use sam::http::SamOperations;
-use sam::lessons::adapters::gateways::StudentLessonsGatewaySamImpl;
+use sam_portal::client::{MsaLesson, SamClient, SamClientImpl, StudentLessonsPage};
+use sam_portal::http::SamOperations;
+use sam_portal::lessons::adapters::gateways::StudentLessonsGatewaySamImpl;
 use student::application::gateways::{
     FailureKind, StudentLessonsGateway, StudentLessonsGatewayError,
 };

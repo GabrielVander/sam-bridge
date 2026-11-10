@@ -8,7 +8,7 @@ use authentication::application::use_cases::{
 };
 use encrypted_file_store::FileCredentialStore;
 use evaluation_form_pdf::EvaluationFormGatewayPdfImpl;
-use sam::{
+use sam_portal::{
     authentication::adapters::gateways::AuthorizationGatewaySamImpl,
     client::{CacheTtl, SamClient, SamClientCacheDecorator, SamClientImpl, SystemClock},
     http::SamOperations,

@@ -4,7 +4,7 @@ members = [
   "crates/authentication/encrypted_file_store",
   "crates/student/evaluation_form_pdf",
   "crates/gui_application",
-  "crates/sam",
+  "crates/sam_portal",
   "crates/shared_kernel",
   "crates/student/core",
 ]
@@ -15,7 +15,7 @@ authentication = { path = "crates/authentication/core" }
 encrypted_file_store = { path = "crates/authentication/encrypted_file_store" }
 evaluation_form_pdf = { path = "crates/student/evaluation_form_pdf" }
 student = { path = "crates/student/core" }
-sam = { path = "crates/sam" }
+sam_portal = { path = "crates/sam_portal" }
 shared_kernel = { path = "crates/shared_kernel" }
 anyhow = "1.0.104"
 thiserror = "2.0.21"

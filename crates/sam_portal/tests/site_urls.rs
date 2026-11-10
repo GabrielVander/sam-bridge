@@ -2,11 +2,11 @@ use std::sync::Arc;
 
 use authentication::application::gateways::AuthorizeCredentialGateway;
 use authentication::domain::entities::{Credential, Email, Password};
-use sam::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
-use sam::client::{SamClient, SamClientImpl};
-use sam::http::SamOperations;
-use sam::lessons::adapters::gateways::StudentLessonsGatewaySamImpl;
-use sam::roster::adapters::gateways::StudentGatewaySamImpl;
+use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
+use sam_portal::client::{SamClient, SamClientImpl};
+use sam_portal::http::SamOperations;
+use sam_portal::lessons::adapters::gateways::StudentLessonsGatewaySamImpl;
+use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
 use student::application::gateways::{StudentGateway, StudentLessonsGateway};
 use student::domain::entities::StudentId;
 use wiremock::{Mock, MockServer, ResponseTemplate};

@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use sam::client::{
+use sam_portal::client::{
     SamClient, SamClientError, SamClientImpl, SamCredentials, SamStudent, StudentLessonsPage,
 };
-use sam::http::SamOperations;
-use sam::roster::adapters::gateways::StudentGatewaySamImpl;
+use sam_portal::http::SamOperations;
+use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
 use student::application::gateways::{FailureKind, StudentGateway, StudentGatewayError};
 use student::domain::entities::{
     Instrument, Location, MusicianLevel, OrganistLevel, Student, StudentId, StudentPosition,

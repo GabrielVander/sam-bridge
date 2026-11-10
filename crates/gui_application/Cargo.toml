@@ -10,7 +10,7 @@ crate-type = ["cdylib", "staticlib", "lib"]
 authentication = { workspace = true }
 encrypted_file_store = { workspace = true }
 evaluation_form_pdf = { workspace = true }
-sam = { workspace = true }
+sam_portal = { workspace = true }
 shared_kernel = { workspace = true }
 student = { workspace = true }
 flutter_rust_bridge = { workspace = true }

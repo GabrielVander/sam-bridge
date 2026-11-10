@@ -6,12 +6,12 @@ use authentication::application::gateways::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
 };
 use authentication::domain::entities::{Credential, Email, Password};
-use sam::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
-use sam::client::{CacheTtl, Clock, SamClient, SamClientCacheDecorator, SamClientImpl};
-use sam::lessons::adapters::gateways::{
+use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
+use sam_portal::client::{CacheTtl, Clock, SamClient, SamClientCacheDecorator, SamClientImpl};
+use sam_portal::lessons::adapters::gateways::{
     MusicianProfileGatewaySamImpl, StudentLessonsGatewaySamImpl,
 };
-use sam::roster::adapters::gateways::StudentGatewaySamImpl;
+use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
 use student::application::gateways::{
     MusicianProfileGateway, StudentGateway, StudentGatewayError, StudentLessonsGateway,
     StudentLessonsGatewayError,
