@@ -352,41 +352,21 @@ fn student_lessons_contains_instrument_lessons() {
 #[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
 fn discovers_role_level_and_instrument_vocabulary_from_the_real_students_listing() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
     let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
     let session_cookie: String =
         logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-
-    client
-        .get(dashboard_url(&site))
-        .header(reqwest::header::COOKIE, &session_cookie)
-        .send()
-        .expect("SAM should answer");
-
-    let response: reqwest::blocking::Response = client
-        .get(students_listing_url(&site))
-        .header(reqwest::header::COOKIE, session_cookie)
-        .send()
-        .expect("SAM should answer");
-
-    assert_eq!(response.status(), reqwest::StatusCode::OK);
-
-    let response_content: String = response.text().expect("the response body should be text");
-    let parsed: serde_json::Value =
-        serde_json::from_str(&response_content).expect("listing response should be valid JSON");
-    let rows: &Vec<serde_json::Value> = parsed["data"]
-        .as_array()
-        .expect("listing response should have a data array");
+    let rows: Vec<serde_json::Value> =
+        roster_rows(&client, &site, &session_cookie).expect("the roster should be listed");
+    let rows: &[serde_json::Value] = &rows;
 
     assert!(
         !rows.is_empty(),
         "expected at least one student record in the real roster"
     );
 
-    let distinct_roles: BTreeSet<String> = rows.iter().map(|r| column(r, 3)).collect();
-    let distinct_levels: BTreeSet<String> = rows.iter().map(|r| column(r, 5)).collect();
-    let distinct_instruments: BTreeSet<String> = rows.iter().map(|r| column(r, 4)).collect();
+    let distinct_roles: BTreeSet<String> = rows.iter().map(|row| column(row, 3)).collect();
+    let distinct_levels: BTreeSet<String> = rows.iter().map(|row| column(row, 5)).collect();
+    let distinct_instruments: BTreeSet<String> = rows.iter().map(|row| column(row, 4)).collect();
 
     println!("total students: {}", rows.len());
     println!(
@@ -405,8 +385,8 @@ fn discovers_role_level_and_instrument_vocabulary_from_the_real_students_listing
     for role in &distinct_roles {
         let levels_for_role: BTreeSet<String> = rows
             .iter()
-            .filter(|r| &column(r, 3) == role)
-            .map(|r| column(r, 5))
+            .filter(|row| &column(row, 3) == role)
+            .map(|row| column(row, 5))
             .collect();
         println!("levels for role {role:?}: {levels_for_role:#?}");
     }
@@ -424,31 +404,12 @@ fn discovers_role_level_and_instrument_vocabulary_from_the_real_students_listing
 #[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
 fn discovers_method_names_actually_used_per_instrument() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
     let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
     let session_cookie: String =
         logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-
-    client
-        .get(dashboard_url(&site))
-        .header(reqwest::header::COOKIE, &session_cookie)
-        .send()
-        .expect("SAM should answer");
-
-    let listing_response: reqwest::blocking::Response = client
-        .get(students_listing_url(&site))
-        .header(reqwest::header::COOKIE, session_cookie.clone())
-        .send()
-        .expect("SAM should answer");
-    let listing_body: String = listing_response
-        .text()
-        .expect("the response body should be text");
-    let listing: serde_json::Value =
-        serde_json::from_str(&listing_body).expect("listing response should be valid JSON");
-    let rows: &Vec<serde_json::Value> = listing["data"]
-        .as_array()
-        .expect("listing response should have a data array");
+    let rows: Vec<serde_json::Value> =
+        roster_rows(&client, &site, &session_cookie).expect("the roster should be listed");
+    let rows: &[serde_json::Value] = &rows;
 
     let mut student_ids_by_instrument: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for row in rows {
@@ -465,36 +426,18 @@ fn discovers_method_names_actually_used_per_instrument() {
             .push(column(row, 0));
     }
 
-    let mtd_row_selector: scraper::Selector = scraper::Selector::parse("table#datatable3 tbody tr")
-        .expect("the selector should be valid");
-    let cell_selector: scraper::Selector =
-        scraper::Selector::parse("td").expect("the selector should be valid");
-
     let mut methods_by_instrument: BTreeMap<String, BTreeMap<String, usize>> = BTreeMap::new();
 
     for (instrument, student_ids) in &student_ids_by_instrument {
         let mut lessons_per_method: BTreeMap<String, usize> = BTreeMap::new();
 
         for student_id in student_ids {
-            let response: reqwest::blocking::Response = client
-                .get(student_lessons_url(&site, student_id))
-                .header(reqwest::header::COOKIE, session_cookie.clone())
-                .send()
-                .expect("SAM should answer");
-            let body: String = response.text().expect("the response body should be text");
+            let body: String = lesson_page(&client, &site, &session_cookie, student_id)
+                .expect("the lesson page should be served");
 
-            let document: scraper::Html = scraper::Html::parse_document(&body);
-            for row in document.select(&mtd_row_selector) {
-                if let Some(method_cell) = row.select(&cell_selector).nth(2) {
-                    let method_name: String = method_cell
-                        .text()
-                        .collect::<Vec<_>>()
-                        .join(" ")
-                        .trim()
-                        .to_owned();
-                    if !method_name.is_empty() {
-                        *lessons_per_method.entry(method_name).or_insert(0) += 1;
-                    }
+            for cells in method_table_cells(&body) {
+                if let Some(method_name) = cells.get(2).filter(|name| !name.is_empty()) {
+                    *lessons_per_method.entry(method_name.clone()).or_insert(0) += 1;
                 }
             }
         }
@@ -514,31 +457,12 @@ fn discovers_method_names_actually_used_per_instrument() {
 #[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
 fn discovers_whether_the_lesson_page_reveals_the_students_level() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
     let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
     let session_cookie: String =
         logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-
-    client
-        .get(dashboard_url(&site))
-        .header(reqwest::header::COOKIE, &session_cookie)
-        .send()
-        .expect("SAM should answer");
-
-    let listing_response: reqwest::blocking::Response = client
-        .get(students_listing_url(&site))
-        .header(reqwest::header::COOKIE, session_cookie.clone())
-        .send()
-        .expect("SAM should answer");
-    let listing_body: String = listing_response
-        .text()
-        .expect("the response body should be text");
-    let listing: serde_json::Value =
-        serde_json::from_str(&listing_body).expect("listing response should be valid JSON");
-    let rows: &Vec<serde_json::Value> = listing["data"]
-        .as_array()
-        .expect("listing response should have a data array");
+    let rows: Vec<serde_json::Value> =
+        roster_rows(&client, &site, &session_cookie).expect("the roster should be listed");
+    let rows: &[serde_json::Value] = &rows;
 
     let sample = one_musician_id_per_level(rows);
     assert!(
@@ -548,12 +472,8 @@ fn discovers_whether_the_lesson_page_reveals_the_students_level() {
 
     let mut level_appears_on_lesson_page: BTreeMap<String, bool> = BTreeMap::new();
     for (level, student_id) in &sample {
-        let response: reqwest::blocking::Response = client
-            .get(student_lessons_url(&site, student_id))
-            .header(reqwest::header::COOKIE, session_cookie.clone())
-            .send()
-            .expect("SAM should answer");
-        let body: String = response.text().expect("the response body should be text");
+        let body: String = lesson_page(&client, &site, &session_cookie, student_id)
+            .expect("the lesson page should be served");
         let page_text: String = scraper::Html::parse_document(&body)
             .root_element()
             .text()
@@ -575,37 +495,14 @@ fn discovers_whether_the_lesson_page_reveals_the_students_level() {
 #[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
 fn discovers_where_almeida_dias_lessons_record_the_phase() {
     let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
     let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
     let session_cookie: String =
         logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-
-    client
-        .get(dashboard_url(&site))
-        .header(reqwest::header::COOKIE, &session_cookie)
-        .send()
-        .expect("SAM should answer");
-
-    let listing_body: String = client
-        .get(students_listing_url(&site))
-        .header(reqwest::header::COOKIE, session_cookie.clone())
-        .send()
-        .expect("SAM should answer")
-        .text()
-        .expect("the response body should be text");
-    let listing: serde_json::Value =
-        serde_json::from_str(&listing_body).expect("listing response should be valid JSON");
-    let rows: &Vec<serde_json::Value> = listing["data"]
-        .as_array()
-        .expect("listing response should have a data array");
+    let rows: Vec<serde_json::Value> =
+        roster_rows(&client, &site, &session_cookie).expect("the roster should be listed");
+    let rows: &[serde_json::Value] = &rows;
 
     let almeida_dias_players: Vec<String> = almeida_dias_players(rows);
-
-    let mtd_row_selector: scraper::Selector = scraper::Selector::parse("table#datatable3 tbody tr")
-        .expect("the selector should be valid");
-    let cell_selector: scraper::Selector =
-        scraper::Selector::parse("td").expect("the selector should be valid");
 
     let mut pages: BTreeMap<String, usize> = BTreeMap::new();
     let mut lessons: BTreeMap<String, usize> = BTreeMap::new();
@@ -615,20 +512,10 @@ fn discovers_where_almeida_dias_lessons_record_the_phase() {
     let mut notes_opening_with_a_phase: usize = 0;
 
     for student_id in &almeida_dias_players {
-        let body: String = client
-            .get(student_lessons_url(&site, student_id))
-            .header(reqwest::header::COOKIE, session_cookie.clone())
-            .send()
-            .expect("SAM should answer")
-            .text()
-            .expect("the response body should be text");
+        let body: String = lesson_page(&client, &site, &session_cookie, student_id)
+            .expect("the lesson page should be served");
 
-        let document: scraper::Html = scraper::Html::parse_document(&body);
-        for row in document.select(&mtd_row_selector) {
-            let cells: Vec<String> = row
-                .select(&cell_selector)
-                .map(|cell| cell.text().collect::<Vec<_>>().join(" ").trim().to_owned())
-                .collect();
+        for cells in method_table_cells(&body) {
             let [page, lesson, method, _, _, _, notes, ..] = cells.as_slice() else {
                 continue;
             };
@@ -684,6 +571,61 @@ fn logged_in_session_cookie(
         .to_owned();
 
     Some(format!("{SESSION_COOKIE}={session_id}"))
+}
+
+fn roster_rows(
+    client: &reqwest::blocking::Client,
+    site: &SamSiteConfig,
+    session_cookie: &str,
+) -> Option<Vec<serde_json::Value>> {
+    client
+        .get(dashboard_url(site))
+        .header(reqwest::header::COOKIE, session_cookie)
+        .send()
+        .ok()?;
+    let listing: serde_json::Value = client
+        .get(students_listing_url(site))
+        .header(reqwest::header::COOKIE, session_cookie)
+        .send()
+        .ok()?
+        .json()
+        .ok()?;
+
+    listing.get("data")?.as_array().cloned()
+}
+
+fn lesson_page(
+    client: &reqwest::blocking::Client,
+    site: &SamSiteConfig,
+    session_cookie: &str,
+    student_id: &str,
+) -> Option<String> {
+    client
+        .get(student_lessons_url(site, student_id))
+        .header(reqwest::header::COOKIE, session_cookie)
+        .send()
+        .ok()?
+        .text()
+        .ok()
+}
+
+fn method_table_cells(lesson_page: &str) -> Vec<Vec<String>> {
+    let document: scraper::Html = scraper::Html::parse_document(lesson_page);
+    let (Ok(rows), Ok(cells)) = (
+        scraper::Selector::parse("table#datatable3 tbody tr"),
+        scraper::Selector::parse("td"),
+    ) else {
+        return Vec::new();
+    };
+
+    document
+        .select(&rows)
+        .map(|row| {
+            row.select(&cells)
+                .map(|cell| cell.text().collect::<Vec<_>>().join(" ").trim().to_owned())
+                .collect()
+        })
+        .collect()
 }
 
 fn redirects_to_the_login_page(
