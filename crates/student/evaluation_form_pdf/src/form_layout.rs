@@ -2,7 +2,7 @@ use lopdf::content::{Content, Operation};
 use student::domain::entities::{Evaluation, EvaluationFormDetails, Instrument, TestType};
 
 use crate::text_drawing::{
-    BOLD_FONT_RESOURCE_NAME, FONT_RESOURCE_NAME, Field, draw, draw_text, winansi,
+    BOLD_FONT_RESOURCE_NAME, FONT_RESOURCE_NAME, Field, TextPlacement, draw, draw_text, winansi,
 };
 
 const CANDIDATE_NAME: Field = Field {
@@ -85,36 +85,45 @@ fn evaluation_marks(evaluation: &Evaluation) -> Vec<Operation> {
             test_type,
             practical_only,
             ..
-        } => {
-            let row: TestTypeRow = row_of(*test_type);
-            let mark: [Operation; 5] = draw_text(
-                FONT_RESOURCE_NAME,
-                TEST_TYPE_MARK_FONT_SIZE,
-                TEST_TYPE_MARK_X,
-                row.baseline_from_top,
-                b"X".to_vec(),
-            );
-            let note: Option<[Operation; 5]> = practical_only.then(|| {
-                draw_text(
-                    FONT_RESOURCE_NAME,
-                    PRACTICAL_ONLY_FONT_SIZE,
-                    row.label_end + PRACTICAL_ONLY_GAP,
-                    row.baseline_from_top,
-                    winansi(PRACTICAL_ONLY_NOTE),
-                )
-            });
-
-            mark.into_iter().chain(note.into_iter().flatten()).collect()
-        }
+        } => test_type_marks(&row_of(*test_type), *practical_only),
         Evaluation::MsaConclusion => draw_text(
-            BOLD_FONT_RESOURCE_NAME,
-            MSA_CONCLUSION_FONT_SIZE,
-            MSA_CONCLUSION_X,
-            OFFICIALIZATION_ROW_BASELINE,
+            &TextPlacement {
+                font: BOLD_FONT_RESOURCE_NAME,
+                size: MSA_CONCLUSION_FONT_SIZE,
+                x: MSA_CONCLUSION_X,
+                baseline_from_top: OFFICIALIZATION_ROW_BASELINE,
+            },
             winansi(MSA_CONCLUSION),
         )
         .to_vec(),
     }
+}
+
+fn test_type_marks(row: &TestTypeRow, practical_only: bool) -> Vec<Operation> {
+    let mark: [Operation; 5] = draw_text(
+        &TextPlacement {
+            font: FONT_RESOURCE_NAME,
+            size: TEST_TYPE_MARK_FONT_SIZE,
+            x: TEST_TYPE_MARK_X,
+            baseline_from_top: row.baseline_from_top,
+        },
+        b"X".to_vec(),
+    );
+    let note: Option<[Operation; 5]> = practical_only.then(|| practical_only_note(row));
+
+    mark.into_iter().chain(note.into_iter().flatten()).collect()
+}
+
+fn practical_only_note(row: &TestTypeRow) -> [Operation; 5] {
+    draw_text(
+        &TextPlacement {
+            font: FONT_RESOURCE_NAME,
+            size: PRACTICAL_ONLY_FONT_SIZE,
+            x: row.label_end + PRACTICAL_ONLY_GAP,
+            baseline_from_top: row.baseline_from_top,
+        },
+        winansi(PRACTICAL_ONLY_NOTE),
+    )
 }
 
 const fn row_of(test_type: TestType) -> TestTypeRow {

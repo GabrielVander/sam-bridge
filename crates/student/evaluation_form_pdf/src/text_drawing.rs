@@ -11,30 +11,32 @@ pub fn draw(field: &Field, text: &str) -> [Operation; 5] {
     let text: Vec<u8> = winansi(&text.to_uppercase());
 
     draw_text(
-        FONT_RESOURCE_NAME,
-        font_size_fitting(field.max_width, &text),
-        field.x,
-        field.baseline_from_top,
+        &TextPlacement {
+            font: FONT_RESOURCE_NAME,
+            size: font_size_fitting(field.max_width, &text),
+            x: field.x,
+            baseline_from_top: field.baseline_from_top,
+        },
         text,
     )
 }
 
-pub fn draw_text(
-    font: &str,
-    size: f32,
-    x: f32,
-    baseline_from_top: f32,
-    text: Vec<u8>,
-) -> [Operation; 5] {
+pub fn draw_text(placement: &TextPlacement, text: Vec<u8>) -> [Operation; 5] {
     [
         Operation::new("BT", vec![]),
         Operation::new(
             "Tf",
-            vec![Object::Name(font.as_bytes().to_vec()), size.into()],
+            vec![
+                Object::Name(placement.font.as_bytes().to_vec()),
+                placement.size.into(),
+            ],
         ),
         Operation::new(
             "Td",
-            vec![x.into(), (PAGE_HEIGHT - baseline_from_top).into()],
+            vec![
+                placement.x.into(),
+                (PAGE_HEIGHT - placement.baseline_from_top).into(),
+            ],
         ),
         Operation::new("Tj", vec![Object::String(text, StringFormat::Literal)]),
         Operation::new("ET", vec![]),
@@ -57,4 +59,11 @@ pub struct Field {
     pub x: f32,
     pub baseline_from_top: f32,
     pub max_width: f32,
+}
+
+pub struct TextPlacement<'a> {
+    pub font: &'a str,
+    pub size: f32,
+    pub x: f32,
+    pub baseline_from_top: f32,
 }
