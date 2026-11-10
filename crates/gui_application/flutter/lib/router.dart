@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:sam_bridge/authentication/auth_presenter.dart';
-import 'package:sam_bridge/authentication/login_screen.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
+import 'package:sam_bridge/authentication/ui/login_screen.dart';
 import 'package:sam_bridge/lessons/student_screen.dart';
 import 'package:sam_bridge/main_screen.dart';
 import 'package:sam_bridge/roster/students_screen.dart';
 import 'package:sam_bridge/settings/settings_screen.dart';
 import 'package:sam_bridge/window/window_controls.dart';
-import 'package:go_router/go_router.dart';
 
 GoRouter buildRouter({
   required String appVersion,

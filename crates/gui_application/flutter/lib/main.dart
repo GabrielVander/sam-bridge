@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:sam_bridge/app.dart';
-import 'package:sam_bridge/authentication/auth_presenter.dart';
+import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/errors/error_report_mapper.dart';
 import 'package:sam_bridge/evaluation_form/evaluation_form_presenter.dart';
 import 'package:sam_bridge/lessons/lessons_presenter.dart';
 import 'package:sam_bridge/roster/students_presenter.dart';
-import 'package:sam_bridge/settings/settings_presenter.dart';
-import 'package:sam_bridge/startup_failure_app.dart';
-import 'package:sam_bridge/version.dart';
 import 'package:sam_bridge/rust/api.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
+import 'package:sam_bridge/settings/settings_presenter.dart';
+import 'package:sam_bridge/startup_failure_app.dart';
+import 'package:sam_bridge/version.dart';
 import 'package:sam_bridge/window/desktop_window.dart'
     if (dart.library.js_interop) 'package:sam_bridge/window/desktop_window_web.dart';
-import 'package:sam_bridge/window/window_controls.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:sam_bridge/window/window_controls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _chosenLocationsKey = 'roster.chosenLocations';

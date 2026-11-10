@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/app.dart';
-import 'package:sam_bridge/authentication/auth_presenter.dart';
+import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/lessons/lessons_presenter.dart';
 import 'package:sam_bridge/roster/students_presenter.dart';
 import 'package:sam_bridge/rust/api/authentication.dart';
-import 'package:sam_bridge/settings/settings_presenter.dart';
 import 'package:sam_bridge/rust/api/lessons.dart';
 import 'package:sam_bridge/rust/api/progress.dart';
 import 'package:sam_bridge/rust/api/roster.dart';
+import 'package:sam_bridge/settings/settings_presenter.dart';
 import 'package:sam_bridge/window/window_controls.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 import 'evaluation_form.dart';
 import 'localization.dart';
