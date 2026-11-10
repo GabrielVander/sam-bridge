@@ -22,24 +22,24 @@ component "gui_application::flutter" as ui <<Main + Infrastructure>>
 component gui_application <<Adapter>>
 component authentication <<Domain + Application>>
 component student <<Domain + Application>>
-component sam <<Adapter + Infrastructure>>
-component credential_store <<Adapter + Infrastructure>>
-component evaluation_form <<Adapter + Infrastructure>>
+component sam_portal <<Adapter + Infrastructure>>
+component encrypted_file_store <<Adapter + Infrastructure>>
+component evaluation_form_pdf <<Adapter + Infrastructure>>
 
 ui --> gui_application
 
 gui_application --> authentication
 gui_application --> student
-gui_application --> sam
-gui_application --> credential_store
-gui_application --> evaluation_form
+gui_application --> sam_portal
+gui_application --> encrypted_file_store
+gui_application --> evaluation_form_pdf
 
-sam --> authentication
-sam --> student
+sam_portal --> authentication
+sam_portal --> student
 
-credential_store --> authentication
+encrypted_file_store --> authentication
 
-evaluation_form --> student
+evaluation_form_pdf --> student
 @enduml
 ```
 
@@ -47,7 +47,7 @@ evaluation_form --> student
 facade, and wires the widget tree), so it owns `<<Main>>`; `gui_application`
 exposes an `ApplicationFacade` that translates use cases into FRB-friendly
 DTOs, making it an `<<Adapter>>` for the delivery mechanism rather than the
-outermost layer. `sam`, `credential_store` and `evaluation_form` implement gateway/store ports
+outermost layer. `sam_portal`, `encrypted_file_store` and `evaluation_form_pdf` implement gateway/store ports
 declared by `authentication` and `student` (dependency inversion), which is
 why the arrows point from adapter to domain and never the reverse.
 
@@ -75,11 +75,11 @@ end box
 box "authentication"
   participant LoginAndRememberCredentialsUseCase as login <<Use Case>>
 end box
-box "sam"
+box "sam_portal"
   participant AuthorizeCredentialGateway as authorizer <<Port>>
   participant SamClient
 end box
-box "credential_store"
+box "encrypted_file_store"
   participant SaveCredentialGateway as storage <<Port>>
 end box
 participant "SAM portal" as portal
@@ -157,11 +157,11 @@ end box
 box "authentication"
   participant RestoreSessionUseCase as restore <<Use Case>>
 end box
-box "credential_store"
+box "encrypted_file_store"
   participant LoadCredentialGateway as loader <<Port>>
   participant ClearCredentialGateway as clearer <<Port>>
 end box
-box "sam"
+box "sam_portal"
   participant AuthorizeCredentialGateway as authorizer <<Port>>
 end box
 
@@ -261,17 +261,31 @@ project.
 
 ### Crates
 
-- `authentication`, `student`: domain and use cases, organised as vertical
+Each bounded context folder holds its core crate and the adapters only it uses.
+`sam_portal` serves both contexts, so it stays at the top level.
+
+```
+crates/
+  authentication/core/                  domain, use cases, ports
+  authentication/encrypted_file_store/  remembers credentials
+  student/core/                         domain, use cases, ports
+  student/evaluation_form_pdf/          fills the evaluation form
+  sam_portal/                           SAM gateways for both contexts
+  shared_kernel/
+  gui_application/                      FRB adapter and the Flutter app
+```
+
+- `authentication/core`, `student/core`: domain and use cases, organised as vertical
   slices (`<slice>/{domain,application/{gateways,use_cases}}`). They declare
   gateway ports and never know about HTTP or HTML.
 - `shared_kernel`: `FailureKind`, shared by both core crates.
-- `sam`: implements the gateways (reqwest and scraper).
-- `credential_store`: encrypted file store (cocoon).
-- `evaluation_form`: fills the bundled PDF template (lopdf).
+- `sam_portal`: implements the gateways (reqwest and scraper).
+- `encrypted_file_store`: encrypted file store (cocoon).
+- `evaluation_form_pdf`: fills the bundled PDF template (lopdf).
 - `gui_application`: FRB adapter. `src/api/` is the only module FRB scans.
   `src/composition.rs` wires everything and is invisible to Dart.
 
-Core crates must never depend on `sam`, `credential_store`, `evaluation_form`
+Core crates must never depend on `sam_portal`, `encrypted_file_store`, `evaluation_form_pdf`
 or `gui_application`.
 
 The bounded contexts are `authentication` and `student`, and `shared_kernel`
@@ -279,7 +293,7 @@ holds only what both genuinely share. Code uses the domain's ubiquitous language
 in English. User-facing text (pt-BR and English) appears only in the ARB files.
 The exception is the evaluation form, a fixed-language pt-BR document whatever
 the app language: its instrument names and file name live in the
-`evaluation_form` crate.
+`evaluation_form_pdf` crate.
 
 ### Design conventions
 
@@ -305,9 +319,10 @@ the app language: its instrument names and file name live in the
 
 ### Rust
 
-- Tests are integration tests in `crates/<crate>/tests/` against the public API.
+- Tests are integration tests in each crate's `tests/` folder, against the public
+  API.
   SAM HTTP is faked with wiremock.
-- Shared test helpers live in `crates/<crate>/tests/support/helpers.rs`, loaded
+- Shared test helpers live in each crate's `tests/support/helpers.rs`, loaded
   with `#[path = "support/helpers.rs"] mod support;`. A top-level
   `tests/support.rs` would compile as its own test binary.
 - Clippy is strict: pedantic and nursery, and it denies
@@ -333,8 +348,9 @@ the app language: its instrument names and file name live in the
 
 ### Flutter
 
-- Each feature folder (`authentication/`, `roster/`, `lessons/`) holds its
-  presenter, mapper, view models, screens and `ports/` (use-case typedefs).
+- Each feature folder (`authentication/`, `roster/`, `lessons/`, ...) shows its
+  layers: `application/ports/` (use-case typedefs), `adapters/` (presenters,
+  mappers, view models) and `ui/` (screens and widgets).
 - Tests keep FRB types inside `test/support/`.
 - Tests find widgets by label, tooltip or text, never by position.
 - Timer-based code needs an explicit `pump(Duration)`, because `pumpAndSettle`
@@ -348,5 +364,5 @@ the app language: its instrument names and file name live in the
 - Regenerate and commit the FRB bindings after changing anything under
   `crates/gui_application/src/api/`, and the localizations after changing an ARB
   file.
-- Commit scopes in use: `auth`, `student`, `sam`, `credential_store`,
-  `evaluation_form`, `gui`, `docs`, `tooling` (toolchains and dependencies).
+- Commit scopes in use: `auth`, `student`, `sam`, `evaluation_form`, `gui`,
+  `docs`, `tooling` (toolchains and dependencies).
