@@ -1,9 +1,9 @@
 use crate::lessons::domain::entities::{
-    InstrumentRequirements, Lesson, MethodAlternative, MethodBook, MethodComponent,
-    MethodMilestone, ProgressionLevel, Range, TestRequirement,
+    AssessError, Checkpoint, CheckpointStatus, InstrumentRequirements, Lesson, MethodAlternative,
+    MethodBook, MethodComponent, MethodMilestone, ProgressAssessment, ProgressionLevel, Range,
+    RequirementStatus, TestRequirement,
 };
 use crate::musician::domain::entities::{Instrument, MusicianLevel};
-use thiserror::Error;
 
 pub fn assess(
     assigned_level: &MusicianLevel,
@@ -45,51 +45,6 @@ fn progression_level_of(level: &MusicianLevel) -> Result<ProgressionLevel, Asses
         MusicianLevel::Officialized => Ok(ProgressionLevel::Officialized),
         MusicianLevel::Unknown(raw) => Err(AssessError::UnknownLevel(raw.clone())),
     }
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct ProgressAssessment {
-    pub checkpoints: Vec<Checkpoint>,
-    pub msa_relative_percent: f64,
-    pub method_relative_percent: f64,
-    pub combined_percent: f64,
-    pub overall_checkpoint_percent: f64,
-    pub next_level: Option<ProgressionLevel>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Checkpoint {
-    pub level: ProgressionLevel,
-    pub status: CheckpointStatus,
-    pub requirement: RequirementStatus,
-}
-
-impl Checkpoint {
-    #[must_use]
-    pub fn is_achieved(&self) -> bool {
-        self.status == CheckpointStatus::Achieved
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CheckpointStatus {
-    Achieved,
-    ReadyForExam,
-    Pending,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RequirementStatus {
-    pub msa_met: bool,
-    pub method_met: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Error)]
-pub enum AssessError {
-    #[error("unrecognized musician level {0:?}")]
-    UnknownLevel(String),
-    #[error("no published test requirements for {0:?}")]
-    UnpublishedRequirements(Instrument),
 }
 
 struct RecordedProgress<'a> {
