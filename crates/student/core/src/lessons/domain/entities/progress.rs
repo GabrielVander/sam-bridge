@@ -95,17 +95,29 @@ fn build_checkpoint(
 ) -> Checkpoint {
     let achieved: bool = assigned_level >= level;
 
-    let Some(requirement) = catalog.requirement_for(level) else {
-        return Checkpoint {
-            level,
-            status: checkpoint_status(achieved, false),
-            requirement: RequirementStatus {
-                msa_met: true,
-                method_met: true,
-            },
-        };
-    };
+    catalog.requirement_for(level).map_or_else(
+        || unpublished_checkpoint(level, achieved),
+        |requirement| measured_checkpoint(level, achieved, requirement, recorded),
+    )
+}
 
+const fn unpublished_checkpoint(level: ProgressionLevel, achieved: bool) -> Checkpoint {
+    Checkpoint {
+        level,
+        status: checkpoint_status(achieved, false),
+        requirement: RequirementStatus {
+            msa_met: true,
+            method_met: true,
+        },
+    }
+}
+
+fn measured_checkpoint(
+    level: ProgressionLevel,
+    achieved: bool,
+    requirement: &TestRequirement,
+    recorded: &RecordedProgress,
+) -> Checkpoint {
     let msa_met: bool = measure_theory(requirement, recorded).met;
     let method_met: bool = measure_method(requirement, recorded).met;
 
@@ -196,15 +208,10 @@ impl MethodComponent {
             MethodMilestone::PageAndLesson {
                 page: page_target,
                 lesson: lesson_target,
-            } => {
-                let page: Measurement = Measurement::against(page(), page_target);
-                let lesson: Measurement = Measurement::against(lesson(), lesson_target);
-
-                Some(Measurement {
-                    percent: page.percent.midpoint(lesson.percent),
-                    met: page.met && lesson.met,
-                })
-            }
+            } => Some(Measurement::both(
+                Measurement::against(page(), page_target),
+                Measurement::against(lesson(), lesson_target),
+            )),
             MethodMilestone::Phase(target) => Some(Measurement::against(
                 recorded.highest_phase_in(self.book),
                 target,
@@ -218,6 +225,13 @@ impl MethodComponent {
 }
 
 impl Measurement {
+    const fn both(first: Self, second: Self) -> Self {
+        Self {
+            percent: first.percent.midpoint(second.percent),
+            met: first.met && second.met,
+        }
+    }
+
     fn against(recorded: f64, target: u32) -> Self {
         let target: f64 = f64::from(target);
 
