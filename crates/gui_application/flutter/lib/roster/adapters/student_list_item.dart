@@ -1,5 +1,5 @@
-import 'package:sam_bridge/roster/instrument.dart';
-import 'package:sam_bridge/roster/student_position.dart';
+import 'package:sam_bridge/roster/adapters/instrument.dart';
+import 'package:sam_bridge/roster/adapters/student_position.dart';
 
 class StudentListItem {
   final String id;

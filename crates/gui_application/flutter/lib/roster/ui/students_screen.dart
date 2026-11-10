@@ -1,10 +1,10 @@
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
-import 'package:sam_bridge/roster/student_list_item.dart';
-import 'package:sam_bridge/roster/students_presenter.dart';
-import 'package:sam_bridge/roster/widgets/location_picker_dialog.dart';
-import 'package:sam_bridge/roster/widgets/student_card.dart';
+import 'package:sam_bridge/roster/adapters/student_list_item.dart';
+import 'package:sam_bridge/roster/adapters/students_presenter.dart';
+import 'package:sam_bridge/roster/ui/location_picker_dialog.dart';
+import 'package:sam_bridge/roster/ui/student_card.dart';
 import 'package:sam_bridge/widgets/error_panel.dart';
 import 'package:sam_bridge/widgets/loading_indicator.dart';
 

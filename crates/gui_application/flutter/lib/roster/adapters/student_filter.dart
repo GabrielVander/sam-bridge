@@ -1,7 +1,7 @@
 import 'package:diacritic/diacritic.dart';
 import 'package:equatable/equatable.dart';
-import 'package:sam_bridge/roster/student_list_item.dart';
 import 'package:fuzzy/fuzzy.dart';
+import 'package:sam_bridge/roster/adapters/student_list_item.dart';
 
 class StudentFilter extends Equatable {
   final String nameQuery;

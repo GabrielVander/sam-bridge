@@ -1,5 +1,5 @@
-import 'package:sam_bridge/roster/location_picker_presenter.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/roster/adapters/location_picker_presenter.dart';
 
 void main() {
   group('LocationPickerPresenter', () {

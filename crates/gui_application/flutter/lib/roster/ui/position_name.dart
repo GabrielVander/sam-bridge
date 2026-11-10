@@ -1,5 +1,5 @@
 import 'package:sam_bridge/l10n/app_localizations.dart';
-import 'package:sam_bridge/roster/student_position.dart';
+import 'package:sam_bridge/roster/adapters/student_position.dart';
 import 'package:sam_bridge/shared/level_name.dart';
 
 extension PositionName on AppLocalizations {

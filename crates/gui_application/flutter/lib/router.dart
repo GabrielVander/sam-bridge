@@ -7,7 +7,7 @@ import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/authentication/ui/login_screen.dart';
 import 'package:sam_bridge/lessons/student_screen.dart';
 import 'package:sam_bridge/main_screen.dart';
-import 'package:sam_bridge/roster/students_screen.dart';
+import 'package:sam_bridge/roster/ui/students_screen.dart';
 import 'package:sam_bridge/settings/settings_screen.dart';
 import 'package:sam_bridge/window/window_controls.dart';
 

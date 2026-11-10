@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:bloc_signals/bloc_signals.dart';
-import 'package:sam_bridge/errors/error_report_mapper.dart';
-import 'package:sam_bridge/roster/student_list_item.dart';
 import 'package:sam_bridge/errors/error_report.dart';
-import 'package:sam_bridge/roster/ports/remember_locations.dart';
-import 'package:sam_bridge/roster/ports/retrieve_students_use_case.dart';
-import 'package:sam_bridge/roster/roster_mapper.dart';
-import 'package:sam_bridge/roster/student_filter.dart';
+import 'package:sam_bridge/errors/error_report_mapper.dart';
+import 'package:sam_bridge/roster/adapters/roster_mapper.dart';
+import 'package:sam_bridge/roster/adapters/student_filter.dart';
+import 'package:sam_bridge/roster/adapters/student_list_item.dart';
+import 'package:sam_bridge/roster/application/ports/remember_locations.dart';
+import 'package:sam_bridge/roster/application/ports/retrieve_students_use_case.dart';
 import 'package:sam_bridge/rust/api/roster.dart';
 
 const Duration _searchDelay = Duration(milliseconds: 250);
