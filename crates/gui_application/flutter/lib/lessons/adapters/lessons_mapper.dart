@@ -4,8 +4,10 @@ import 'package:sam_bridge/rust/api/lessons.dart';
 class LessonsMapper {
   static StudentLessonsView toViewModel(StudentLessonsDto dto) =>
       StudentLessonsView(
-        msa: dto.msa.map((l) => _toItem(l, LessonKind.msa)).toList(),
-        method: dto.method.map((l) => _toItem(l, LessonKind.method)).toList(),
+        msa: dto.msa.map((lesson) => _toItem(lesson, LessonKind.msa)).toList(),
+        method: dto.method
+            .map((lesson) => _toItem(lesson, LessonKind.method))
+            .toList(),
       );
 
   static LessonItem _toItem(LessonDto dto, LessonKind kind) => LessonItem(

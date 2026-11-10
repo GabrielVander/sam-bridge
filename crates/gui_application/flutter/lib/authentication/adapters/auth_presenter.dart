@@ -27,9 +27,8 @@ class AuthPresenter extends CubitSignal<AuthState> {
       switch (outcome) {
         case RestoreSessionOutcomeDto_Restored():
           emit(const AuthSuccess());
-        case RestoreSessionOutcomeDto_NotAvailable():
-          emit(const AuthIdle());
-        case RestoreSessionOutcomeDto_Failure():
+        case RestoreSessionOutcomeDto_NotAvailable() ||
+            RestoreSessionOutcomeDto_Failure():
           emit(const AuthIdle());
       }
     } catch (_) {

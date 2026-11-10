@@ -70,9 +70,7 @@ class StudentsPresenter extends CubitSignal<StudentsState> {
       locations: selectedLocations,
     );
     if (selectedLocations != null) _rememberLocations(_filter.locations);
-    if (stateValue is StudentsLoaded) {
-      emit(_filteredState());
-    }
+    _refreshListing();
   }
 
   void clearSearch() {
@@ -87,9 +85,11 @@ class StudentsPresenter extends CubitSignal<StudentsState> {
     _pendingSearch?.cancel();
     _filter = const StudentFilter();
     _rememberLocations(_filter.locations);
-    if (stateValue is StudentsLoaded) {
-      emit(_filteredState());
-    }
+    _refreshListing();
+  }
+
+  void _refreshListing() {
+    if (stateValue is StudentsLoaded) emit(_filteredState());
   }
 
   StudentsLoaded _filteredState() => StudentsLoaded(

@@ -22,12 +22,14 @@ class StudentFilter extends Equatable {
   List<StudentListItem> apply(List<StudentListItem> students) {
     final byName = _matchingName(students);
     if (locations.isEmpty) return byName;
-    return byName.where((s) => locations.contains(s.location)).toList();
+    return byName
+        .where((student) => locations.contains(student.location))
+        .toList();
   }
 
   static List<String> locationsOf(List<StudentListItem> students) => {
-    for (final s in students)
-      if (s.location.isNotEmpty) s.location,
+    for (final student in students)
+      if (student.location.isNotEmpty) student.location,
   }.toList()..sort();
 
   List<StudentListItem> _matchingName(List<StudentListItem> students) {
@@ -43,22 +45,26 @@ class StudentFilter extends Equatable {
         keys: [
           WeightedKey(
             name: 'name',
-            getter: (s) => _normalize(s.name),
+            getter: (student) => _normalize(student.name),
             weight: 1,
           ),
         ],
       ),
     );
     final results = fuzzy.search(query);
-    if (results.isNotEmpty) return results.map((r) => r.item).toList();
+    if (results.isNotEmpty) {
+      return results.map((result) => result.item).toList();
+    }
 
     // Fuzzy scoring penalises matches far from the start of the name, so a
     // surname deep into a long name needs a plain substring match instead.
-    return students.where((s) => _normalize(s.name).contains(query)).toList();
+    return students
+        .where((student) => _normalize(student.name).contains(query))
+        .toList();
   }
 
-  static String _normalize(String s) =>
-      removeDiacritics(s).toLowerCase().trim();
+  static String _normalize(String text) =>
+      removeDiacritics(text).toLowerCase().trim();
 
   @override
   List<Object?> get props => [nameQuery, locations];
