@@ -1,5 +1,5 @@
-import 'package:sam_bridge/errors/error_reason.dart';
-import 'package:sam_bridge/errors/error_report.dart';
+import 'package:sam_bridge/errors/adapters/error_reason.dart';
+import 'package:sam_bridge/errors/adapters/error_report.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 
 class ErrorReportMapper {

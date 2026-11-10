@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/errors/error_reason.dart';
+import 'package:sam_bridge/errors/adapters/error_reason.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_choices.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.dart';
 

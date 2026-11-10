@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:sam_bridge/errors/error_message.dart';
-import 'package:sam_bridge/errors/error_report.dart';
+import 'package:sam_bridge/errors/adapters/error_report.dart';
+import 'package:sam_bridge/errors/ui/error_message.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 
 class ErrorPanel extends StatelessWidget {

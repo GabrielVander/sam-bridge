@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:sam_bridge/errors/error_reason.dart';
+import 'package:sam_bridge/errors/adapters/error_reason.dart';
 
 class ErrorReport extends Equatable {
   final ErrorReason reason;

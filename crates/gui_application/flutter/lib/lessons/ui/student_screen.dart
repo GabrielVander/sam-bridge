@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:sam_bridge/errors/error_message.dart';
-import 'package:sam_bridge/errors/error_report.dart';
+import 'package:sam_bridge/errors/adapters/error_report.dart';
+import 'package:sam_bridge/errors/ui/error_message.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_choices.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.dart';
 import 'package:sam_bridge/evaluation_form/ui/evaluation_form_button.dart';

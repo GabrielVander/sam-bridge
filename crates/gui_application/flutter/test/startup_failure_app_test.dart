@@ -1,8 +1,8 @@
-import 'package:sam_bridge/errors/error_reason.dart';
-import 'package:sam_bridge/errors/error_report.dart';
-import 'package:sam_bridge/startup_failure_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/errors/adapters/error_reason.dart';
+import 'package:sam_bridge/errors/adapters/error_report.dart';
+import 'package:sam_bridge/startup_failure_app.dart';
 
 import 'support/localization.dart';
 

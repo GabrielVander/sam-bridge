@@ -3,8 +3,8 @@ import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/authentication/application/ports/login_use_case.dart';
 import 'package:sam_bridge/authentication/application/ports/logout_use_case.dart';
 import 'package:sam_bridge/authentication/application/ports/restore_session_use_case.dart';
-import 'package:sam_bridge/errors/error_reason.dart';
-import 'package:sam_bridge/errors/error_report.dart';
+import 'package:sam_bridge/errors/adapters/error_reason.dart';
+import 'package:sam_bridge/errors/adapters/error_report.dart';
 
 import '../support/authentication.dart';
 import '../support/errors.dart';

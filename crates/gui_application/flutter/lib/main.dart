@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sam_bridge/app.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
-import 'package:sam_bridge/errors/error_report_mapper.dart';
+import 'package:sam_bridge/errors/adapters/error_report_mapper.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';

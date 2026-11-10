@@ -1,4 +1,4 @@
-import 'package:sam_bridge/errors/error_reason.dart';
+import 'package:sam_bridge/errors/adapters/error_reason.dart';
 import 'package:sam_bridge/l10n/app_localizations.dart';
 
 extension ErrorMessage on AppLocalizations {

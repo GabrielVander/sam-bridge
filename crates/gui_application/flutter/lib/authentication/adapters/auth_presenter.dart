@@ -3,8 +3,8 @@ import 'package:equatable/equatable.dart';
 import 'package:sam_bridge/authentication/application/ports/login_use_case.dart';
 import 'package:sam_bridge/authentication/application/ports/logout_use_case.dart';
 import 'package:sam_bridge/authentication/application/ports/restore_session_use_case.dart';
-import 'package:sam_bridge/errors/error_report.dart';
-import 'package:sam_bridge/errors/error_report_mapper.dart';
+import 'package:sam_bridge/errors/adapters/error_report.dart';
+import 'package:sam_bridge/errors/adapters/error_report_mapper.dart';
 import 'package:sam_bridge/rust/api/authentication.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 

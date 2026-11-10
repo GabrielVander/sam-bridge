@@ -1,6 +1,6 @@
 import 'package:bloc_signals/bloc_signals.dart';
-import 'package:sam_bridge/errors/error_report.dart';
-import 'package:sam_bridge/errors/error_report_mapper.dart';
+import 'package:sam_bridge/errors/adapters/error_report.dart';
+import 'package:sam_bridge/errors/adapters/error_report_mapper.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_choices.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_mapper.dart';
 import 'package:sam_bridge/evaluation_form/application/ports/generate_evaluation_form_use_case.dart';
