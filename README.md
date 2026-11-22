@@ -24,22 +24,26 @@ while the Flutter side stays a thin presentation layer.
 
 ## Architecture
 
-The project follows Test-Driven Development and applies concepts of Clean
-Architecture (organized as Vertical Slices) and Domain-Driven Design.
+Source dependencies point only inward. Each bounded context is one component: a
+crate holding its use cases and the adapters only it uses, organised as vertical
+slices (`<slice>/{domain,application,adapters}`).
 
-Dependencies point inward: presentation → application → domain.
-Infrastructure implements core-defined gateway ports; the core never knows
-about HTTP or HTML.
+| Circle | Holds | Lives in |
+|---|---|---|
+| Domain | Entities, value objects | `<context>/src/<slice>/domain/` |
+| Application | Use cases, gateway ports | `<context>/src/<slice>/application/` |
+| Adapters | Gateway implementations, facade and DTOs, presenters, mappers and view models | `<context>/src/<slice>/adapters/`, `sam_portal/src/<slice>/adapters/`, `gui_application/src/api/`, `flutter/lib/<feature>/adapters/` |
+| Infrastructure | HTTP and HTML (reqwest, scraper), FRB, widgets, the Main components | `sam_portal/src/portal/`, `gui_application/src/composition.rs`, `flutter/lib/<feature>/ui/`, `flutter/lib/main.dart` |
 
 ```plantuml
 @startuml
 title SAM Bridge Component Diagram
 
-component "gui_application::flutter" as ui <<Main + Infrastructure>>
-component gui_application <<Adapter>>
-component authentication <<Domain + Application + Adapter>>
-component student <<Domain + Application + Adapter>>
-component sam_portal <<Adapter + Infrastructure>>
+component "gui_application::flutter" as ui <<Infrastructure + Adapters>>
+component gui_application <<Adapters + Infrastructure>>
+component authentication <<Domain + Application + Adapters>>
+component student <<Domain + Application + Adapters>>
+component sam_portal <<Adapters + Infrastructure>>
 
 ui --> gui_application
 
@@ -52,15 +56,27 @@ sam_portal --> student
 @enduml
 ```
 
-`ui` is the true composition root (`main.dart` calls `RustLib.init()`, builds the
-facade, and wires the widget tree), so it owns `<<Main>>`; `gui_application`
-exposes an `ApplicationFacade` that translates use cases into FRB-friendly
-DTOs, making it an `<<Adapter>>` for the delivery mechanism rather than the
-outermost layer. `sam_portal` implements gateway ports declared by `authentication` and
-`student` (dependency inversion), which is why the arrows point from adapter to
-domain and never the reverse. Each context also holds the adapters only it uses:
-`authentication` holds the encrypted credential store, and `student` holds the
-evaluation form PDF.
+```
+crates/
+  authentication/     the authentication context, with the encrypted credential store (cocoon)
+  student/            the student context, with the evaluation form PDF (lopdf)
+  sam_portal/         SAM gateways for both contexts (reqwest, scraper)
+  shared_kernel/      FailureKind, shared by both contexts
+  gui_application/    FRB facade, Rust composition root and the Flutter app
+```
+
+- Context crates declare gateway ports and never know about HTTP or HTML. They
+  never depend on `sam_portal` or `gui_application`.
+- Inside a context crate, `domain/` and `application/` never import from
+  `adapters/`.
+- There are two Main components. `src/composition.rs` wires the Rust side and is
+  invisible to Dart. `main.dart` initialises FRB, restores the session and
+  builds the widget tree.
+- Code uses the domain's ubiquitous language in English. User-facing text (pt-BR
+  and English) appears only in the ARB files. The exception is the evaluation
+  form, a fixed-language pt-BR document whatever the app language: its
+  instrument names and file name live in the `student` crate's evaluation form
+  adapter.
 
 ## Development
 
@@ -111,42 +127,6 @@ as the fallback.
 
 ## Conventions
 
-### Crates
-
-Each bounded context is one crate, holding its domain, use cases, and the
-adapters only it uses. `sam_portal` serves both contexts, so it is a crate of its
-own.
-
-```
-crates/
-  authentication/                       the authentication context
-  student/                              the student context
-  sam_portal/                           SAM gateways for both contexts
-  shared_kernel/
-  gui_application/                      FRB adapter and the Flutter app
-```
-
-- `authentication`, `student`: one crate per context, organised as vertical
-  slices (`<slice>/{domain,application/{gateways,use_cases},adapters/gateways}`).
-  The `remembered_credentials` slice of `authentication` holds the encrypted file
-  store (cocoon). The `evaluation_form` slice of `student` fills the bundled PDF
-  template (lopdf).
-- `shared_kernel`: `FailureKind`, shared by both contexts.
-- `sam_portal`: implements the gateways (reqwest and scraper).
-- `gui_application`: FRB adapter. `src/api/` is the only module FRB scans.
-  `src/composition.rs` wires everything and is invisible to Dart.
-
-Context crates declare gateway ports and never know about HTTP or HTML. They
-must never depend on `sam_portal` or `gui_application`. Inside a context crate,
-`domain/` and `application/` never import from `adapters/`.
-
-The bounded contexts are `authentication` and `student`, and `shared_kernel`
-holds only what both genuinely share. Code uses the domain's ubiquitous language
-in English. User-facing text (pt-BR and English) appears only in the ARB files.
-The exception is the evaluation form, a fixed-language pt-BR document whatever
-the app language: its instrument names and file name live in the evaluation form
-adapter of the `student` crate.
-
 ### Code order
 
 The Step Down Rule applies to Rust and Dart alike. Each public function comes
@@ -175,6 +155,7 @@ file, below the imports.
 
 ### Bridge rules (`crates/gui_application/src/api/`)
 
+- `src/api/` is the only module FRB scans.
 - Bridge types take a `Dto` suffix. Enums use struct variants
   (`Success { students }`), never tuple variants.
 - Send enums and `DateDto` across the bridge, never preformatted strings. Dart
@@ -193,7 +174,8 @@ file, below the imports.
   user events to the presenter, with no decisions of their own.
 - Each feature folder (`authentication/`, `roster/`, `lessons/`, ...) shows its
   layers: `application/ports/` (use-case typedefs), `adapters/` (presenters,
-  mappers, view models) and `ui/` (screens and widgets).
+  mappers, view models) and `ui/` (screens and widgets, the Infrastructure
+  circle).
 - `test/` mirrors the feature and layer folders of `lib/`.
 - Tests keep FRB types inside `test/support/`.
 - Tests find widgets by label, tooltip or text, never by position.
