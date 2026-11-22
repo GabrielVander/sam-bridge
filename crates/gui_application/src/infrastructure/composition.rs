@@ -5,15 +5,7 @@ use std::time::Duration;
 use authentication::login::{AuthorizeCredentialGateway, LoginAndRememberCredentialsUseCase};
 use authentication::logout::LogoutUseCase;
 use authentication::remembered_credentials::{FileCredentialStore, RestoreSessionUseCase};
-use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
-use sam_portal::lessons::adapters::gateways::{
-    MusicianProfileGatewaySamImpl, StudentLessonsGatewaySamImpl,
-};
-use sam_portal::portal::client::{
-    CacheTtl, SamClient, SamClientCacheDecorator, SamClientImpl, SystemClock,
-};
-use sam_portal::portal::http::{SamEndpoints, SamOperations};
-use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
+use sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
 use student::evaluation_form::{
     EvaluationFormGatewayPdfImpl, GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,
 };
@@ -37,16 +29,17 @@ pub fn build_application(
 }
 
 pub struct Config {
-    pub base_url: String,
-    pub endpoints: SamEndpoints,
+    pub sam_site: SamSite,
 }
 
 impl Config {
     #[must_use]
     pub fn production() -> Self {
         Self {
-            base_url: "https://musical.congregacao.org.br".to_owned(),
-            endpoints: SamEndpoints::portal(),
+            sam_site: SamSite {
+                base_url: "https://musical.congregacao.org.br".to_owned(),
+                endpoints: SamEndpoints::portal(),
+            },
         }
     }
 }
@@ -64,11 +57,11 @@ pub fn build_application_with(
 ) -> Result<ApplicationFacade, StartupError> {
     let credential_store: Arc<FileCredentialStore> =
         Arc::new(FileCredentialStore::under(data_directory));
-    let sam_client: Arc<dyn SamClient> = build_sam_client(config, http_client_builder)?;
+    let sam_portal: SamPortal = build_sam_portal(config, http_client_builder)?;
 
     let authentication: AuthenticationUseCases =
-        authentication_use_cases(credential_store, sam_client.clone());
-    let student: StudentUseCases = student_use_cases(sam_client);
+        authentication_use_cases(credential_store, &sam_portal);
+    let student: StudentUseCases = student_use_cases(&sam_portal);
 
     Ok(ApplicationFacade::new(UseCases {
         login_and_remember_credentials: authentication.login_and_remember_credentials,
@@ -82,33 +75,32 @@ pub fn build_application_with(
     }))
 }
 
-fn build_sam_client(
+fn build_sam_portal(
     config: &Config,
     http_client_builder: reqwest::blocking::ClientBuilder,
-) -> Result<Arc<dyn SamClient>, StartupError> {
-    let reqwest_client: reqwest::blocking::Client = http_client_builder
+) -> Result<SamPortal, StartupError> {
+    let http_client: reqwest::blocking::Client = http_client_builder
         .build()
         .map_err(StartupError::HttpClient)?;
 
-    let sam_operations: SamOperations =
-        SamOperations::new(reqwest_client, &config.base_url, &config.endpoints);
-
-    Ok(Arc::new(SamClientCacheDecorator::new(
-        Arc::new(SamClientImpl::new(sam_operations)),
-        Arc::new(SystemClock),
-        CacheTtl {
-            students: STUDENTS_CACHE_TTL,
-            lessons: LESSONS_CACHE_TTL,
+    Ok(SamPortal::new(
+        &config.sam_site,
+        http_client,
+        CachePolicy {
+            ttl: CacheTtl {
+                students: STUDENTS_CACHE_TTL,
+                lessons: LESSONS_CACHE_TTL,
+            },
+            clock: Arc::new(SystemClock),
         },
-    )))
+    ))
 }
 
 fn authentication_use_cases(
     credential_store: Arc<FileCredentialStore>,
-    sam_client: Arc<dyn SamClient>,
+    sam_portal: &SamPortal,
 ) -> AuthenticationUseCases {
-    let authorization: Arc<dyn AuthorizeCredentialGateway> =
-        Arc::new(AuthorizationGatewaySamImpl::new(sam_client));
+    let authorization: Arc<dyn AuthorizeCredentialGateway> = sam_portal.authorization_gateway();
 
     AuthenticationUseCases {
         login_and_remember_credentials: LoginAndRememberCredentialsUseCase::new(
@@ -124,13 +116,10 @@ fn authentication_use_cases(
     }
 }
 
-fn student_use_cases(sam_client: Arc<dyn SamClient>) -> StudentUseCases {
-    let students: Arc<dyn StudentGateway> =
-        Arc::new(StudentGatewaySamImpl::new(sam_client.clone()));
-    let lessons: Arc<dyn StudentLessonsGateway> =
-        Arc::new(StudentLessonsGatewaySamImpl::new(sam_client.clone()));
-    let profiles: Arc<dyn MusicianProfileGateway> =
-        Arc::new(MusicianProfileGatewaySamImpl::new(sam_client));
+fn student_use_cases(sam_portal: &SamPortal) -> StudentUseCases {
+    let students: Arc<dyn StudentGateway> = sam_portal.student_gateway();
+    let lessons: Arc<dyn StudentLessonsGateway> = sam_portal.student_lessons_gateway();
+    let profiles: Arc<dyn MusicianProfileGateway> = sam_portal.musician_profile_gateway();
 
     StudentUseCases {
         retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(students.clone()),

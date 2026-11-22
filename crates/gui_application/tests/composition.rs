@@ -10,7 +10,7 @@ use gui_application::infrastructure::composition::{
     Config, REQUEST_TIMEOUT, build_application_with, http_client_builder,
 };
 use pretty_assertions::assert_eq;
-use sam_portal::portal::http::SamEndpoints;
+use sam_portal::{SamEndpoints, SamSite};
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -248,8 +248,10 @@ fn facade_talking_to(
 
 fn config_for(base_url: &str) -> Config {
     Config {
-        base_url: base_url.to_owned(),
-        endpoints: SamEndpoints::portal(),
+        sam_site: SamSite {
+            base_url: base_url.to_owned(),
+            endpoints: SamEndpoints::portal(),
+        },
     }
 }
 
