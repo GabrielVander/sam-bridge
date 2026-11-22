@@ -32,8 +32,8 @@ slices (`<slice>/{domain,application,adapters}`).
 |---|---|---|
 | Domain | Entities, value objects | `<context>/src/<slice>/domain/` |
 | Application | Use cases, gateway ports | `<context>/src/<slice>/application/` |
-| Adapters | Gateway implementations, facade and DTOs, presenters, mappers and view models | `<context>/src/<slice>/adapters/`, `sam_portal/src/<slice>/adapters/`, `gui_application/src/api/`, `flutter/lib/<feature>/adapters/` |
-| Infrastructure | HTTP and HTML (reqwest, scraper), FRB, widgets, the Main components | `sam_portal/src/portal/`, `gui_application/src/composition.rs`, `flutter/lib/<feature>/ui/`, `flutter/lib/main.dart` |
+| Adapters | Gateway implementations, the SAM client port, facade and DTOs, presenters, mappers and view models | `<context>/src/<slice>/adapters/`, `sam_portal/src/<slice>/adapters/`, `sam_portal/src/portal/adapters/`, `gui_application/src/api/`, `flutter/lib/<feature>/adapters/` |
+| Infrastructure | HTTP and HTML (reqwest, scraper), FRB, widgets, the Main components | `sam_portal/src/portal/infrastructure/`, `gui_application/src/infrastructure/`, `gui_application/src/api/startup.rs`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
 
 ```plantuml
 @startuml
@@ -67,11 +67,15 @@ crates/
 
 - Context crates declare gateway ports and never know about HTTP or HTML. They
   never depend on `sam_portal` or `gui_application`.
+- A context crate's public API is its slices (`student::roster::Student`,
+  `authentication::login::LoginAndRememberCredentialsUseCase`). `sam_portal`
+  exposes only `SamPortal`, its configuration and `error_chain`.
 - Inside a context crate, `domain/` and `application/` never import from
   `adapters/`.
-- There are two Main components. `src/composition.rs` wires the Rust side and is
-  invisible to Dart. `main.dart` initialises FRB, restores the session and
-  builds the widget tree.
+- There are two Main components. `src/infrastructure/composition.rs` wires the
+  Rust side. Because FRB only scans `src/api/`, the entry Dart calls at startup
+  lives in `src/api/startup.rs`. `main.dart` initialises FRB, restores the
+  session and builds the widget tree.
 - Code uses the domain's ubiquitous language in English. User-facing text (pt-BR
   and English) appears only in the ARB files. The exception is the evaluation
   form, a fixed-language pt-BR document whatever the app language: its
@@ -163,7 +167,8 @@ file, below the imports.
   resolve user-facing text through `context.l10n` and format dates with the
   current locale.
 - Errors cross as `ErrorReportDto { kind, details }`. Every error-to-report
-  mapping is in `api/error_report.rs`. `details` is the error source chain and
+  mapping is in `api/error_report.rs`, except the startup one in
+  `api/startup.rs`. `details` is the error source chain and
   must never contain credentials.
 - `ApplicationFacade` methods are one-liners that hold use cases, never gateways.
 
@@ -174,8 +179,7 @@ file, below the imports.
   user events to the presenter, with no decisions of their own.
 - Each feature folder (`authentication/`, `roster/`, `lessons/`, ...) shows its
   layers: `application/ports/` (use-case typedefs), `adapters/` (presenters,
-  mappers, view models) and `ui/` (screens and widgets, the Infrastructure
-  circle).
+  mappers, view models) and `infrastructure/` (screens and widgets).
 - `test/` mirrors the feature and layer folders of `lib/`.
 - Tests keep FRB types inside `test/support/`.
 - Tests find widgets by label, tooltip or text, never by position.
