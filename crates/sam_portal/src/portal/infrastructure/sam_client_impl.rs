@@ -1,43 +1,13 @@
-use thiserror::Error;
-
-use crate::portal::http::{SamOperationError, SamOperations, SamResponse};
-use crate::portal::pages::{
+use crate::portal::adapters::sam_client::{
+    LoginOutcome, SamClient, SamClientError, SamCredentials,
+};
+use crate::portal::adapters::sam_pages::{SamStudent, StudentLessonsPage};
+use crate::portal::infrastructure::pages::{
     self, AuthResponse, DashboardResponse, parse_authentication_response, parse_dashboard_response,
 };
-
-pub use crate::portal::pages::{MethodLesson, MsaLesson, SamStudent, StudentLessonsPage};
-
-pub trait SamClient: Send + Sync {
-    fn login(&self, credentials: &SamCredentials) -> Result<LoginOutcome, SamClientError>;
-
-    fn students(&self) -> Result<Vec<SamStudent>, SamClientError>;
-
-    fn student_lessons(&self, student_id: &str) -> Result<StudentLessonsPage, SamClientError>;
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LoginOutcome {
-    Authenticated,
-    Rejected,
-}
-
-pub struct SamCredentials {
-    pub login: String,
-    pub password: String,
-}
-
-#[derive(Error, Debug)]
-pub enum SamClientError {
-    #[error("Request failed")]
-    RequestError {
-        #[from]
-        http_error: SamOperationError,
-    },
-    #[error("Unexpected response: {context}")]
-    UnexpectedResponse { context: String },
-    #[error("Session expired")]
-    SessionExpired,
-}
+use crate::portal::infrastructure::sam_operations::{
+    SamOperationError, SamOperations, SamResponse,
+};
 
 #[derive(Debug, Clone)]
 pub struct SamClientImpl {
@@ -109,4 +79,12 @@ impl SamClientImpl {
 fn status_of(response: &SamResponse) -> reqwest::StatusCode {
     reqwest::StatusCode::from_u16(response.status)
         .unwrap_or(reqwest::StatusCode::INTERNAL_SERVER_ERROR)
+}
+
+impl From<SamOperationError> for SamClientError {
+    fn from(error: SamOperationError) -> Self {
+        Self::RequestError {
+            source: Box::new(error),
+        }
+    }
 }

@@ -5,8 +5,9 @@ use student::lessons::{
 use student::musician::StudentId;
 
 use crate::lessons::adapters::gateways::method_books::recognize_method_books;
-use crate::portal::client::{MethodLesson, MsaLesson, SamClient, StudentLessonsPage};
-use crate::portal::diagnostics::{error_chain, failure_kind};
+use crate::portal::adapters::diagnostics::{error_chain, failure_kind};
+use crate::portal::adapters::sam_client::SamClient;
+use crate::portal::adapters::sam_pages::{MethodLesson, MsaLesson, StudentLessonsPage};
 
 const SAM_DATE_FORMAT: &str = "%d/%m/%Y";
 const RANGE_SEPARATOR: &str = " - ";

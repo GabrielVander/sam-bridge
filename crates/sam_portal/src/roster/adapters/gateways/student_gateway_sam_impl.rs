@@ -4,9 +4,12 @@ use student::roster::{
     Location, OrganistLevel, Student, StudentGateway, StudentGatewayError, StudentPosition,
 };
 
-use crate::portal::client::{SamClient, SamStudent};
-use crate::portal::diagnostics::{error_chain, failure_kind};
-use crate::portal::musician_vocabulary::{MUSICIAN_ROLE, parse_instrument, parse_musician_level};
+use crate::portal::adapters::diagnostics::{error_chain, failure_kind};
+use crate::portal::adapters::musician_vocabulary::{
+    MUSICIAN_ROLE, parse_instrument, parse_musician_level,
+};
+use crate::portal::adapters::sam_client::SamClient;
+use crate::portal::adapters::sam_pages::SamStudent;
 
 const LOCATION_SEPARATOR: &str = " | ";
 

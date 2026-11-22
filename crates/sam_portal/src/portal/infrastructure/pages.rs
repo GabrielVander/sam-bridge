@@ -11,6 +11,8 @@ pub use method_lessons::*;
 pub use msa_lessons::*;
 pub use students_listing::*;
 
+use crate::portal::adapters::sam_pages::StudentLessonsPage;
+
 pub fn parse_student_lessons_page(
     response_status: reqwest::StatusCode,
     body: &str,
@@ -23,10 +25,4 @@ pub fn parse_student_lessons_page(
         msa: parse_msa_lessons_body(body),
         method: parse_method_lessons_body(body),
     })
-}
-
-#[derive(Debug, PartialEq, Eq, Clone, Default)]
-pub struct StudentLessonsPage {
-    pub msa: Vec<MsaLesson>,
-    pub method: Vec<MethodLesson>,
 }

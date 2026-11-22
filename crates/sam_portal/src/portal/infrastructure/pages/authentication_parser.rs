@@ -1,6 +1,6 @@
 use reqwest::StatusCode;
 
-use crate::portal::http::SamResponse;
+use crate::portal::infrastructure::sam_operations::SamResponse;
 
 const INVALID_CREDENTIALS_MARKER: &str = "<p>* Oops... O usuário ou senha incorretos!</p>";
 

@@ -2,9 +2,10 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use super::{
-    LoginOutcome, SamClient, SamClientError, SamCredentials, SamStudent, StudentLessonsPage,
+use crate::portal::adapters::sam_client::{
+    LoginOutcome, SamClient, SamClientError, SamCredentials,
 };
+use crate::portal::adapters::sam_pages::{SamStudent, StudentLessonsPage};
 
 /// Decorates a [`SamClient`] so that repeated reads within a TTL are served from memory.
 ///

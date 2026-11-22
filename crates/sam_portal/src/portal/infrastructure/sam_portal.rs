@@ -8,8 +8,12 @@ use crate::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
 use crate::lessons::adapters::gateways::{
     MusicianProfileGatewaySamImpl, StudentLessonsGatewaySamImpl,
 };
-use crate::portal::client::{CacheTtl, Clock, SamClient, SamClientCacheDecorator, SamClientImpl};
-use crate::portal::http::{SamEndpoints, SamOperations};
+use crate::portal::adapters::sam_client::SamClient;
+use crate::portal::infrastructure::sam_client_cache_decorator::{
+    CacheTtl, Clock, SamClientCacheDecorator,
+};
+use crate::portal::infrastructure::sam_client_impl::SamClientImpl;
+use crate::portal::infrastructure::sam_operations::{SamEndpoints, SamOperations};
 use crate::roster::adapters::gateways::StudentGatewaySamImpl;
 
 /// The SAM gateways of every context, sharing one session and one cache.
