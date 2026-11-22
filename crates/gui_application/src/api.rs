@@ -4,6 +4,7 @@ pub mod evaluation_form;
 pub mod lessons;
 pub mod progress;
 pub mod roster;
+pub mod startup;
 
 use ::authentication::login::LoginAndRememberCredentialsUseCase;
 use ::authentication::logout::LogoutUseCase;
@@ -14,21 +15,13 @@ use student::musician::StudentId;
 use student::roster::RetrieveAllAvailableStudentsUseCase;
 
 use crate::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
-use crate::api::error_report::ErrorReportDto;
 use crate::api::evaluation_form::{
     EvaluationDto, GenerateEvaluationFormOutcomeDto, SuggestEvaluationDefaultsOutcomeDto,
 };
 use crate::api::lessons::{DateDto, RetrieveStudentLessonsOutcomeDto};
 use crate::api::progress::AssessStudentProgressOutcomeDto;
 use crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
-use crate::composition::{self, Config};
 use flutter_rust_bridge::frb;
-use std::path::PathBuf;
-
-pub fn build_main_application(data_directory: String) -> Result<ApplicationFacade, ErrorReportDto> {
-    composition::build_application(&Config::production(), &PathBuf::from(data_directory))
-        .map_err(ErrorReportDto::from)
-}
 
 pub struct ApplicationFacade {
     use_cases: UseCases,

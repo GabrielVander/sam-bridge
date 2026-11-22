@@ -10,6 +10,7 @@ import 'api/evaluation_form.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
+import 'api/startup.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -73,7 +74,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.14.0-beta.2';
 
   @override
-  int get rustContentHash => -388579530;
+  int get rustContentHash => 592495751;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -130,7 +131,7 @@ abstract class RustLibApi extends BaseApi {
     required String studentId,
   });
 
-  Future<ApplicationFacade> crateApiBuildMainApplication({
+  Future<ApplicationFacade> crateApiStartupBuildMainApplication({
     required String dataDirectory,
   });
 
@@ -466,7 +467,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<ApplicationFacade> crateApiBuildMainApplication({
+  Future<ApplicationFacade> crateApiStartupBuildMainApplication({
     required String dataDirectory,
   }) {
     return handler.executeNormal(
@@ -486,14 +487,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
               sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade,
           decodeErrorData: sse_decode_error_report_dto,
         ),
-        constMeta: kCrateApiBuildMainApplicationConstMeta,
+        constMeta: kCrateApiStartupBuildMainApplicationConstMeta,
         argValues: [dataDirectory],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiBuildMainApplicationConstMeta =>
+  TaskConstMeta get kCrateApiStartupBuildMainApplicationConstMeta =>
       const TaskConstMeta(
         debugName: "build_main_application",
         argNames: ["dataDirectory"],

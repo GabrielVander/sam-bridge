@@ -11,6 +11,7 @@ import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.da
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 import 'package:sam_bridge/rust/api.dart';
+import 'package:sam_bridge/rust/api/startup.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';

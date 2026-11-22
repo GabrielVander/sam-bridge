@@ -1,7 +1,6 @@
 use authentication::login::AuthorizationError;
 use authentication::logout::LogoutError;
 use authentication::remembered_credentials::SaveCredentialGatewayError;
-use sam_portal::portal::diagnostics::error_chain;
 use shared_kernel::failure_kind::FailureKind;
 use student::evaluation_form::EvaluationFormError;
 use student::lessons::{
@@ -9,8 +8,6 @@ use student::lessons::{
     StudentLessonsGatewayError,
 };
 use student::roster::StudentGatewayError;
-
-use crate::composition::StartupError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ErrorReportDto {
@@ -25,19 +22,6 @@ pub enum ErrorKindDto {
     SessionExpired,
     LocalStorage,
     Unknown,
-}
-
-impl From<StartupError> for ErrorReportDto {
-    fn from(error: StartupError) -> Self {
-        let kind: ErrorKindDto = match error {
-            StartupError::HttpClient(_) => ErrorKindDto::Unknown,
-        };
-
-        Self {
-            kind,
-            details: error_chain(&error),
-        }
-    }
 }
 
 impl From<AuthorizationError> for ErrorReportDto {

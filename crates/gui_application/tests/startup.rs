@@ -1,4 +1,4 @@
-use gui_application::api::build_main_application;
+use gui_application::api::startup::build_main_application;
 
 #[test]
 fn the_production_application_stores_credentials_in_the_given_data_directory() {
