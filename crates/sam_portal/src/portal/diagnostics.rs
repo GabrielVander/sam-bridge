@@ -36,6 +36,5 @@ pub(crate) const fn failure_kind(error: &SamClientError) -> FailureKind {
         SamClientError::RequestError { .. } => FailureKind::Transient,
         SamClientError::UnexpectedResponse { .. } => FailureKind::Unexpected,
         SamClientError::SessionExpired => FailureKind::SessionExpired,
-        SamClientError::InvalidCredentials => FailureKind::Unclassified,
     }
 }

@@ -1,7 +1,8 @@
 #![allow(dead_code)]
 
 use sam_portal::portal::client::{
-    SamClient, SamClientError, SamClientImpl, SamCredentials, SamStudent, StudentLessonsPage,
+    LoginOutcome, SamClient, SamClientError, SamClientImpl, SamCredentials, SamStudent,
+    StudentLessonsPage,
 };
 use std::sync::Arc;
 
@@ -103,8 +104,8 @@ impl FakeSamClient {
 }
 
 impl SamClient for FakeSamClient {
-    fn login(&self, _credentials: &SamCredentials) -> Result<(), SamClientError> {
-        Ok(())
+    fn login(&self, _credentials: &SamCredentials) -> Result<LoginOutcome, SamClientError> {
+        Ok(LoginOutcome::Authenticated)
     }
 
     fn students(&self) -> Result<Vec<SamStudent>, SamClientError> {

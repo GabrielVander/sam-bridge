@@ -2,7 +2,9 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use super::{SamClient, SamClientError, SamCredentials, SamStudent, StudentLessonsPage};
+use super::{
+    LoginOutcome, SamClient, SamClientError, SamCredentials, SamStudent, StudentLessonsPage,
+};
 
 /// Decorates a [`SamClient`] so that repeated reads within a TTL are served from memory.
 ///
@@ -33,7 +35,7 @@ impl SamClientCacheDecorator {
 }
 
 impl SamClient for SamClientCacheDecorator {
-    fn login(&self, credentials: &SamCredentials) -> Result<(), SamClientError> {
+    fn login(&self, credentials: &SamCredentials) -> Result<LoginOutcome, SamClientError> {
         *self.cache() = Cache::default();
 
         self.inner.login(credentials)

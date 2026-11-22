@@ -2,7 +2,7 @@ use authentication::credential::Credential;
 use authentication::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
 use std::sync::Arc;
 
-use crate::portal::client::{SamClient, SamClientError, SamCredentials};
+use crate::portal::client::{LoginOutcome, SamClient, SamClientError, SamCredentials};
 use crate::portal::diagnostics::{error_chain, failure_kind};
 
 pub struct AuthorizationGatewaySamImpl {
@@ -21,8 +21,8 @@ impl AuthorizeCredentialGateway for AuthorizationGatewaySamImpl {
         credential: &Credential,
     ) -> Result<AuthorizationResult, AuthorizationError> {
         match self.client.login(&credential.into()) {
-            Ok(()) => Ok(AuthorizationResult::Authorized),
-            Err(SamClientError::InvalidCredentials | SamClientError::SessionExpired) => {
+            Ok(LoginOutcome::Authenticated) => Ok(AuthorizationResult::Authorized),
+            Ok(LoginOutcome::Rejected) | Err(SamClientError::SessionExpired) => {
                 Ok(AuthorizationResult::Unauthorized)
             }
             Err(error) => Err(AuthorizationError::UnableToPerformOperation {

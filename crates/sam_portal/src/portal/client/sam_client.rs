@@ -8,11 +8,17 @@ use crate::portal::pages::{
 pub use crate::portal::pages::{MethodLesson, MsaLesson, SamStudent, StudentLessonsPage};
 
 pub trait SamClient: Send + Sync {
-    fn login(&self, credentials: &SamCredentials) -> Result<(), SamClientError>;
+    fn login(&self, credentials: &SamCredentials) -> Result<LoginOutcome, SamClientError>;
 
     fn students(&self) -> Result<Vec<SamStudent>, SamClientError>;
 
     fn student_lessons(&self, student_id: &str) -> Result<StudentLessonsPage, SamClientError>;
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LoginOutcome {
+    Authenticated,
+    Rejected,
 }
 
 pub struct SamCredentials {
@@ -29,8 +35,6 @@ pub enum SamClientError {
     },
     #[error("Unexpected response: {context}")]
     UnexpectedResponse { context: String },
-    #[error("Invalid credentials")]
-    InvalidCredentials,
     #[error("Session expired")]
     SessionExpired,
 }
@@ -48,14 +52,14 @@ impl SamClientImpl {
 }
 
 impl SamClient for SamClientImpl {
-    fn login(&self, credentials: &SamCredentials) -> Result<(), SamClientError> {
+    fn login(&self, credentials: &SamCredentials) -> Result<LoginOutcome, SamClientError> {
         let response: SamResponse = self
             .operations
             .authenticate(&credentials.login, &credentials.password)?;
 
         match parse_authentication_response(&response) {
-            AuthResponse::Authenticated => Ok(()),
-            AuthResponse::InvalidCredentials => Err(SamClientError::InvalidCredentials),
+            AuthResponse::Authenticated => Ok(LoginOutcome::Authenticated),
+            AuthResponse::InvalidCredentials => Ok(LoginOutcome::Rejected),
             AuthResponse::Unexpected => Err(SamClientError::UnexpectedResponse {
                 context: "Unexpected authentication response".to_string(),
             }),

@@ -1,8 +1,6 @@
 use std::sync::Arc;
 
-use sam_portal::portal::client::{
-    SamClient, SamClientError, SamCredentials, SamStudent, StudentLessonsPage,
-};
+use sam_portal::portal::client::SamStudent;
 use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
 use shared_kernel::failure_kind::FailureKind;
 use student::musician::{Instrument, MusicianLevel, StudentId};
@@ -172,17 +170,6 @@ fn an_unreachable_site_is_a_network_error_naming_the_operation() {
 
     assert_eq!(kind, FailureKind::Transient);
     assert!(details.contains("dashboard"), "got: {details}");
-}
-
-#[test]
-fn a_client_reporting_invalid_credentials_for_a_data_fetch_fails_with_an_unknown_kind() {
-    let gateway: StudentGatewaySamImpl = StudentGatewaySamImpl::new(Arc::new(FailingSamClient));
-
-    let (kind, details) =
-        failure_of(gateway.get_available_records()).expect("students retrieval should have failed");
-
-    assert_eq!(kind, FailureKind::Unclassified);
-    assert!(details.contains("Invalid credentials"), "got: {details}");
 }
 
 #[test]
@@ -437,22 +424,6 @@ fn json_response(body: &str) -> ResponseTemplate {
     ResponseTemplate::new(200)
         .set_body_string(body)
         .insert_header("Content-Type", "application/json")
-}
-
-struct FailingSamClient;
-
-impl SamClient for FailingSamClient {
-    fn login(&self, _credentials: &SamCredentials) -> Result<(), SamClientError> {
-        Err(SamClientError::InvalidCredentials)
-    }
-
-    fn students(&self) -> Result<Vec<SamStudent>, SamClientError> {
-        Err(SamClientError::InvalidCredentials)
-    }
-
-    fn student_lessons(&self, _student_id: &str) -> Result<StudentLessonsPage, SamClientError> {
-        Err(SamClientError::InvalidCredentials)
-    }
 }
 
 fn student_listed_as(role: &str, level: &str, instrument: &str) -> Option<Student> {
