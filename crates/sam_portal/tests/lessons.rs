@@ -1,8 +1,6 @@
 use std::sync::Arc;
 
 use chrono::NaiveDate;
-use sam_portal::lessons::adapters::gateways::StudentLessonsGatewaySamImpl;
-use sam_portal::portal::client::{MsaLesson, StudentLessonsPage};
 use shared_kernel::failure_kind::FailureKind;
 use student::lessons::{
     Clef, Lesson, MethodBook, Range, StudentLessons, StudentLessonsGateway,
@@ -16,7 +14,7 @@ const STUDENT_ID: &str = "500132";
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::{FakeSamClient, UNREACHABLE_SITE, failure_of, gateway_for};
+use support::{UNREACHABLE_SITE, failure_of, portal_for};
 
 #[test]
 fn a_lessons_page_is_read_into_both_kinds_of_lesson() {
@@ -55,9 +53,9 @@ fn a_lessons_page_is_read_into_both_kinds_of_lesson() {
 fn both_kinds_of_lesson_come_from_one_fetch_without_a_dashboard_visit() {
     smol::block_on(async {
         let mock_server: MockServer = sam_answering(html_response(&student_lessons_page())).await;
-        let gateway: StudentLessonsGatewaySamImpl =
-            gateway_for(&mock_server.uri(), StudentLessonsGatewaySamImpl::new)
-                .expect("gateway should be built");
+        let gateway: Arc<dyn StudentLessonsGateway> = portal_for(&mock_server.uri())
+            .map(|portal| portal.student_lessons_gateway())
+            .expect("gateway should be built");
 
         let _ = gateway.get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned()));
 
@@ -93,9 +91,9 @@ fn a_redirect_away_from_the_lessons_page_is_an_expired_session() {
 
 #[test]
 fn an_unreachable_site_is_a_network_error_naming_the_operation() {
-    let gateway: StudentLessonsGatewaySamImpl =
-        gateway_for(UNREACHABLE_SITE, StudentLessonsGatewaySamImpl::new)
-            .expect("gateway should be built");
+    let gateway: Arc<dyn StudentLessonsGateway> = portal_for(UNREACHABLE_SITE)
+        .map(|portal| portal.student_lessons_gateway())
+        .expect("gateway should be built");
 
     let (kind, details) =
         failure_of(gateway.get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned())))
@@ -121,9 +119,9 @@ fn a_truncated_response_is_a_network_error_about_decoding() {
         }
     });
 
-    let gateway: StudentLessonsGatewaySamImpl =
-        gateway_for(&format!("http://{addr}"), StudentLessonsGatewaySamImpl::new)
-            .expect("gateway should be built");
+    let gateway: Arc<dyn StudentLessonsGateway> = portal_for(&format!("http://{addr}"))
+        .map(|portal| portal.student_lessons_gateway())
+        .expect("gateway should be built");
 
     let (kind, details) =
         failure_of(gateway.get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned())))
@@ -619,7 +617,8 @@ fn lessons_answered_with(
         let mock_server: MockServer = sam_answering(response).await;
 
         Some(
-            gateway_for(&mock_server.uri(), StudentLessonsGatewaySamImpl::new)
+            portal_for(&mock_server.uri())
+                .map(|portal| portal.student_lessons_gateway())
                 .ok()?
                 .get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned())),
         )
@@ -703,37 +702,21 @@ fn method_lesson_with_notes(notes: &str) -> Option<Lesson> {
 }
 
 fn msa_lesson_with_date(date: &str) -> Option<Lesson> {
-    msa_lesson_read_from(MsaLesson {
-        date: Some(date.to_owned()),
-        ..MsaLesson::default()
-    })
+    msa_lesson_listed_as(date, "", "")
 }
 
 fn msa_lesson_with_phases(phases: &str) -> Option<Lesson> {
-    msa_lesson_read_from(MsaLesson {
-        phases: Some(phases.to_owned()),
-        ..MsaLesson::default()
-    })
+    msa_lesson_listed_as("", phases, "")
 }
 
 fn msa_lesson_with_clef(clefs: &str) -> Option<Lesson> {
-    msa_lesson_read_from(MsaLesson {
-        clefs: Some(clefs.to_owned()),
-        ..MsaLesson::default()
-    })
+    msa_lesson_listed_as("", "", clefs)
 }
 
-fn msa_lesson_read_from(row: MsaLesson) -> Option<Lesson> {
-    let gateway: StudentLessonsGatewaySamImpl = StudentLessonsGatewaySamImpl::new(Arc::new(
-        FakeSamClient::showing_lessons(StudentLessonsPage {
-            msa: vec![row],
-            method: Vec::new(),
-        }),
-    ));
+fn msa_lesson_listed_as(date: &str, phases: &str, clefs: &str) -> Option<Lesson> {
+    let row: String = format!(
+        "<tr><td>{date}</td><td>{phases}</td><td></td><td></td><td>{clefs}</td><td></td><td></td><td></td></tr>"
+    );
 
-    gateway
-        .get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned()))
-        .ok()?
-        .msa
-        .pop()
+    msa_lessons_listed(&row)?.pop()
 }
