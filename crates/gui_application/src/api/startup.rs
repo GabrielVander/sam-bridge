@@ -6,7 +6,7 @@ use sam_portal::portal::diagnostics::error_chain;
 
 use crate::api::ApplicationFacade;
 use crate::api::error_report::{ErrorKindDto, ErrorReportDto};
-use crate::composition::{self, Config, StartupError};
+use crate::infrastructure::composition::{self, Config, StartupError};
 
 pub fn build_main_application(data_directory: String) -> Result<ApplicationFacade, ErrorReportDto> {
     composition::build_application(&Config::production(), &PathBuf::from(data_directory))
