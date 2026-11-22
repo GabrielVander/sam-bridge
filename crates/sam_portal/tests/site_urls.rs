@@ -1,15 +1,9 @@
 use std::sync::Arc;
+use std::time::Duration;
 
 use authentication::credential::{Credential, Email, Password};
-use authentication::login::AuthorizeCredentialGateway;
-use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
-use sam_portal::lessons::adapters::gateways::StudentLessonsGatewaySamImpl;
-use sam_portal::portal::client::{SamClient, SamClientImpl};
-use sam_portal::portal::http::{SamEndpoints, SamOperations};
-use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
-use student::lessons::StudentLessonsGateway;
+use sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
 use student::musician::StudentId;
-use student::roster::StudentGateway;
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 const EXPECTED_PATHS: [&str; 4] = [
@@ -23,13 +17,13 @@ const EXPECTED_PATHS: [&str; 4] = [
 fn endpoints_given_without_a_leading_slash_are_requested_under_the_base_url() {
     smol::block_on(async {
         let mock_server: MockServer = sam_answering_every_request().await;
-        let client: Arc<dyn SamClient> = build_client(
+        let portal: SamPortal = build_portal(
             &mock_server.uri(),
             ["autenticar", "painel", "alunos/listagem", "licoes/index"],
         )
         .expect("HTTP client should be built");
 
-        let paths: Vec<String> = paths_requested_by_every_operation(&client, &mock_server)
+        let paths: Vec<String> = paths_requested_by_every_operation(&portal, &mock_server)
             .await
             .expect("requests should have been recorded");
 
@@ -41,7 +35,7 @@ fn endpoints_given_without_a_leading_slash_are_requested_under_the_base_url() {
 fn a_leading_slash_on_an_endpoint_does_not_double_the_slash_after_the_base_url() {
     smol::block_on(async {
         let mock_server: MockServer = sam_answering_every_request().await;
-        let client: Arc<dyn SamClient> = build_client(
+        let portal: SamPortal = build_portal(
             &mock_server.uri(),
             [
                 "/autenticar",
@@ -52,7 +46,7 @@ fn a_leading_slash_on_an_endpoint_does_not_double_the_slash_after_the_base_url()
         )
         .expect("HTTP client should be built");
 
-        let paths: Vec<String> = paths_requested_by_every_operation(&client, &mock_server)
+        let paths: Vec<String> = paths_requested_by_every_operation(&portal, &mock_server)
             .await
             .expect("requests should have been recorded");
 
@@ -64,13 +58,13 @@ fn a_leading_slash_on_an_endpoint_does_not_double_the_slash_after_the_base_url()
 fn a_trailing_slash_on_the_base_url_does_not_double_the_slash_before_an_endpoint() {
     smol::block_on(async {
         let mock_server: MockServer = sam_answering_every_request().await;
-        let client: Arc<dyn SamClient> = build_client(
+        let portal: SamPortal = build_portal(
             &format!("{}/", mock_server.uri()),
             ["/autenticar", "painel", "/alunos/listagem", "licoes/index"],
         )
         .expect("HTTP client should be built");
 
-        let paths: Vec<String> = paths_requested_by_every_operation(&client, &mock_server)
+        let paths: Vec<String> = paths_requested_by_every_operation(&portal, &mock_server)
             .await
             .expect("requests should have been recorded");
 
@@ -88,37 +82,45 @@ async fn sam_answering_every_request() -> MockServer {
     mock_server
 }
 
-fn build_client(
-    base_url: &str,
-    endpoints: [&str; 4],
-) -> Result<Arc<dyn SamClient>, reqwest::Error> {
+fn build_portal(base_url: &str, endpoints: [&str; 4]) -> Result<SamPortal, reqwest::Error> {
     let http_client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .build()?;
     let [authentication, dashboard, students_listing, student_lessons] = endpoints;
-
-    Ok(Arc::new(SamClientImpl::new(SamOperations::new(
-        http_client,
-        base_url,
-        &SamEndpoints {
+    let site: SamSite = SamSite {
+        base_url: base_url.to_owned(),
+        endpoints: SamEndpoints {
             authentication: authentication.to_owned(),
             dashboard: dashboard.to_owned(),
             students_listing: students_listing.to_owned(),
             student_lessons: student_lessons.to_owned(),
         },
-    ))))
+    };
+
+    Ok(SamPortal::new(&site, http_client, uncached()))
+}
+
+fn uncached() -> CachePolicy {
+    CachePolicy {
+        ttl: CacheTtl {
+            students: Duration::ZERO,
+            lessons: Duration::ZERO,
+        },
+        clock: Arc::new(SystemClock),
+    }
 }
 
 async fn paths_requested_by_every_operation(
-    client: &Arc<dyn SamClient>,
+    portal: &SamPortal,
     mock_server: &MockServer,
 ) -> Option<Vec<String>> {
-    let _ = AuthorizationGatewaySamImpl::new(client.clone()).authorize(&Credential::new(
+    let _ = portal.authorization_gateway().authorize(&Credential::new(
         Email::new("user@example.com".to_owned()),
         Password::new("hunter2".to_owned()),
     ));
-    let _ = StudentGatewaySamImpl::new(client.clone()).get_available_records();
-    let _ = StudentLessonsGatewaySamImpl::new(client.clone())
+    let _ = portal.student_gateway().get_available_records();
+    let _ = portal
+        .student_lessons_gateway()
         .get_all_for_student_with_id(&StudentId::new("500132".to_owned()));
 
     mock_server.received_requests().await.map(|requests| {
