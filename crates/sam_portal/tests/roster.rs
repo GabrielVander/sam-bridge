@@ -1,7 +1,5 @@
 use std::sync::Arc;
 
-use sam_portal::portal::client::SamStudent;
-use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
 use shared_kernel::failure_kind::FailureKind;
 use student::musician::{Instrument, MusicianLevel, StudentId};
 use student::roster::{
@@ -12,7 +10,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::{FakeSamClient, UNREACHABLE_SITE, failure_of, gateway_for, sam_student};
+use support::{UNREACHABLE_SITE, failure_of, listing_of, listing_row, portal_for};
 
 const EMPTY_LISTING: &str = r#"{"draw":"1","recordsTotal":0,"recordsFiltered":0,"data":[]}"#;
 const LOCATION: &str = "JARDIM PALMARES DO SUL <span class='m-r-10'></span> | <span class='m-r-10'></span> BR-SP-ARARAQUARA-SÃO CARLOS";
@@ -43,9 +41,9 @@ fn the_dashboard_is_visited_before_the_students_listing() {
     smol::block_on(async {
         let mock_server: MockServer =
             sam_answering(ResponseTemplate::new(200), json_response(EMPTY_LISTING)).await;
-        let gateway: StudentGatewaySamImpl =
-            gateway_for(&mock_server.uri(), StudentGatewaySamImpl::new)
-                .expect("client should be built");
+        let gateway: Arc<dyn StudentGateway> = portal_for(&mock_server.uri())
+            .map(|portal| portal.student_gateway())
+            .expect("client should be built");
 
         let _ = gateway.get_available_records();
 
@@ -162,8 +160,9 @@ fn missing_trailing_columns_are_read_as_empty() {
 
 #[test]
 fn an_unreachable_site_is_a_network_error_naming_the_operation() {
-    let gateway: StudentGatewaySamImpl =
-        gateway_for(UNREACHABLE_SITE, StudentGatewaySamImpl::new).expect("client should be built");
+    let gateway: Arc<dyn StudentGateway> = portal_for(UNREACHABLE_SITE)
+        .map(|portal| portal.student_gateway())
+        .expect("client should be built");
 
     let (kind, details) =
         failure_of(gateway.get_available_records()).expect("students retrieval should have failed");
@@ -398,7 +397,8 @@ fn records_answered_with(
     smol::block_on(async {
         let mock_server: MockServer = sam_answering(dashboard, listing).await;
 
-        gateway_for(&mock_server.uri(), StudentGatewaySamImpl::new)
+        portal_for(&mock_server.uri())
+            .map(|portal| portal.student_gateway())
             .ok()
             .map(|gateway| gateway.get_available_records())
     })
@@ -427,13 +427,11 @@ fn json_response(body: &str) -> ResponseTemplate {
 }
 
 fn student_listed_as(role: &str, level: &str, instrument: &str) -> Option<Student> {
-    student_listed(sam_student(role, level, instrument, LOCATION))
+    student_listed(&listing_row(role, level, instrument, LOCATION))
 }
 
-fn student_listed(row: SamStudent) -> Option<Student> {
-    let gateway = StudentGatewaySamImpl::new(Arc::new(FakeSamClient::listing(vec![row])));
-
-    gateway.get_available_records().ok()?.pop()
+fn student_listed(row: &str) -> Option<Student> {
+    listing_served(&listing_of(&[row.to_owned()]))?.ok()?.pop()
 }
 
 const fn musician(level: MusicianLevel, instrument: Option<Instrument>) -> StudentPosition {
@@ -441,5 +439,5 @@ const fn musician(level: MusicianLevel, instrument: Option<Instrument>) -> Stude
 }
 
 fn student_located_at(location: &str) -> Option<Student> {
-    student_listed(sam_student("MÚSICO", "RJM", "VIOLINO", location))
+    student_listed(&listing_row("MÚSICO", "RJM", "VIOLINO", location))
 }

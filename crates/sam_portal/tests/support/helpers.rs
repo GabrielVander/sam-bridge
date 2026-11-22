@@ -160,3 +160,27 @@ pub fn sam_student(role: &str, level: &str, instrument: &str, location: &str) ->
         level: level.to_owned(),
     }
 }
+
+#[must_use]
+pub fn listing_of(rows: &[String]) -> String {
+    format!(
+        r#"{{"draw":"1","recordsTotal":{count},"recordsFiltered":{count},"data":[{rows}]}}"#,
+        count = rows.len(),
+        rows = rows.join(",")
+    )
+}
+
+#[must_use]
+pub fn listing_row(role: &str, level: &str, instrument: &str, location: &str) -> String {
+    serde_json::json!([
+        "99999",
+        "CARLOS ALBERTO DE NOBREGA",
+        location,
+        role,
+        instrument,
+        level,
+        "99999",
+        "0"
+    ])
+    .to_string()
+}
