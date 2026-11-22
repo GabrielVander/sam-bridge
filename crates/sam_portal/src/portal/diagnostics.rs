@@ -31,7 +31,7 @@ fn truncate(text: String) -> String {
     truncated
 }
 
-pub(crate) const fn failure_kind(error: &SamClientError) -> FailureKind {
+pub const fn failure_kind(error: &SamClientError) -> FailureKind {
     match error {
         SamClientError::RequestError { .. } => FailureKind::Transient,
         SamClientError::UnexpectedResponse { .. } => FailureKind::Unexpected,

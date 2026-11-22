@@ -33,7 +33,7 @@ impl SamOperations {
         )
     }
 
-    pub(crate) fn authenticate(
+    pub fn authenticate(
         &self,
         login: &str,
         password: &str,
@@ -46,21 +46,18 @@ impl SamOperations {
         )
     }
 
-    pub(crate) fn dashboard(&self) -> Result<SamResponse, SamOperationError> {
+    pub fn dashboard(&self) -> Result<SamResponse, SamOperationError> {
         Self::execute(self.client.get(self.dashboard_url.clone()), "dashboard")
     }
 
-    pub(crate) fn students_listing(&self) -> Result<SamResponse, SamOperationError> {
+    pub fn students_listing(&self) -> Result<SamResponse, SamOperationError> {
         Self::execute(
             self.client.get(self.students_listing_url.clone()),
             "students_listing",
         )
     }
 
-    pub(crate) fn student_lessons(
-        &self,
-        student_id: &str,
-    ) -> Result<SamResponse, SamOperationError> {
+    pub fn student_lessons(&self, student_id: &str) -> Result<SamResponse, SamOperationError> {
         Self::execute(
             self.client
                 .get(format!("{}/{student_id}", self.student_lessons_base_url)),
