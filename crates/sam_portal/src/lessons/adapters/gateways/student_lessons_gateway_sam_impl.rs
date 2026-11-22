@@ -89,9 +89,6 @@ fn parse_date(raw: &str) -> Option<chrono::NaiveDate> {
 
 fn parse_range(raw: &str) -> Option<Range> {
     let trimmed: &str = raw.trim();
-    if trimmed.is_empty() {
-        return None;
-    }
 
     if let Some((from, to)) = trimmed.split_once(RANGE_SEPARATOR) {
         return Some(Range::new(from.trim().to_owned(), to.trim().to_owned()));
