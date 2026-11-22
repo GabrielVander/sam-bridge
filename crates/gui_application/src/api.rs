@@ -5,7 +5,13 @@ pub mod lessons;
 pub mod progress;
 pub mod roster;
 
+use ::authentication::login::LoginAndRememberCredentialsUseCase;
+use ::authentication::logout::LogoutUseCase;
+use ::authentication::remembered_credentials::RestoreSessionUseCase;
+use student::evaluation_form::{GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase};
+use student::lessons::{AssessStudentProgressUseCase, RetrieveStudentLessonsUseCase};
 use student::musician::StudentId;
+use student::roster::RetrieveAllAvailableStudentsUseCase;
 
 use crate::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
 use crate::api::error_report::ErrorReportDto;
@@ -15,7 +21,7 @@ use crate::api::evaluation_form::{
 use crate::api::lessons::{DateDto, RetrieveStudentLessonsOutcomeDto};
 use crate::api::progress::AssessStudentProgressOutcomeDto;
 use crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
-use crate::composition::{self, Config, UseCases};
+use crate::composition::{self, Config};
 use flutter_rust_bridge::frb;
 use std::path::PathBuf;
 
@@ -105,4 +111,16 @@ impl ApplicationFacade {
             })
             .into()
     }
+}
+
+#[frb(ignore)]
+pub struct UseCases {
+    pub login_and_remember_credentials: LoginAndRememberCredentialsUseCase,
+    pub restore_session: RestoreSessionUseCase,
+    pub logout: LogoutUseCase,
+    pub retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase,
+    pub retrieve_student_lessons: RetrieveStudentLessonsUseCase,
+    pub assess_student_progress: AssessStudentProgressUseCase,
+    pub generate_evaluation_form: GenerateEvaluationFormUseCase,
+    pub suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase,
 }

@@ -23,7 +23,7 @@ use student::lessons::{
 };
 use student::roster::{RetrieveAllAvailableStudentsUseCase, StudentGateway};
 
-use crate::api::ApplicationFacade;
+use crate::api::{ApplicationFacade, UseCases};
 
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 const STUDENTS_CACHE_TTL: Duration = Duration::from_secs(300);
@@ -34,17 +34,6 @@ pub fn build_application(
     data_directory: &Path,
 ) -> Result<ApplicationFacade, StartupError> {
     build_application_with(config, data_directory, http_client_builder(REQUEST_TIMEOUT))
-}
-
-pub struct UseCases {
-    pub login_and_remember_credentials: LoginAndRememberCredentialsUseCase,
-    pub restore_session: RestoreSessionUseCase,
-    pub logout: LogoutUseCase,
-    pub retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase,
-    pub retrieve_student_lessons: RetrieveStudentLessonsUseCase,
-    pub assess_student_progress: AssessStudentProgressUseCase,
-    pub generate_evaluation_form: GenerateEvaluationFormUseCase,
-    pub suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase,
 }
 
 pub struct Config {

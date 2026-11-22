@@ -13,8 +13,7 @@ use authentication::remembered_credentials::{
     ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
     RestoreSessionUseCase, SaveCredentialGateway, SaveCredentialGatewayError,
 };
-use gui_application::api::ApplicationFacade;
-use gui_application::composition::UseCases;
+use gui_application::api::{ApplicationFacade, UseCases};
 use student::evaluation_form::{
     EvaluationFormDetails, EvaluationFormDocument, EvaluationFormGateway,
     EvaluationFormGatewayError, GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,
