@@ -5,6 +5,23 @@ A cross-platform application built with Flutter and Rust that bridges the SAM
 stateful HTTP sessions, HTML parsing, and business orchestration to Rust,
 while the Flutter side stays a thin presentation layer.
 
+## Principles
+
+- **Canon TDD** (Kent Beck): write the list of test scenarios first, then turn
+  one into a failing test at a time. Coverage targets 100% of hand-written
+  lines, and failure paths are covered by injecting dependencies.
+- **Preparatory Refactoring** (Kent Beck): make the change easy, then make the
+  easy change.
+- **Clean Code** (Robert C. Martin): the whole book. The smells of chapter 17
+  are defects.
+- **Clean Architecture** (Robert C. Martin): the Dependency Rule, package by
+  component, and Screaming Architecture.
+- **Domain-Driven Design** (Eric Evans): bounded contexts and ubiquitous
+  language, used where the domain earns them.
+- **Commits**: small, each one building and green, with the message
+  `(<scope>) <Imperative summary>`. Refactoring and behaviour changes go in
+  separate commits.
+
 ## Architecture
 
 The project follows Test-Driven Development and applies concepts of Clean
@@ -92,11 +109,7 @@ supported, Flutter falls back to the first entry of the generated
 sorting before `en` must come with a `localeResolutionCallback` to keep English
 as the fallback.
 
-## Contributing
-
-The general engineering principles (commits, Clean Code, Clean Architecture,
-Canon TDD) are in `CLAUDE.md`. The conventions below are specific to this
-project.
+## Conventions
 
 ### Crates
 
@@ -191,7 +204,7 @@ file, below the imports.
 
 - Run the formatters listed under Development, even when they change code you
   did not touch.
-- Coverage targets 100% of hand-written lines, measured by `scripts/coverage.sh`.
+- Run `scripts/coverage.sh` to check coverage.
 - Regenerate and commit the FRB bindings after changing anything under
   `crates/gui_application/src/api/`, and the localizations after changing an ARB
   file.
