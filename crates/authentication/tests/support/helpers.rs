@@ -4,14 +4,14 @@
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use authentication::{
-    application::gateways::{
-        AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
-        ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
-        SaveCredentialGateway, SaveCredentialGatewayError,
-    },
-    domain::entities::{Credential, Email, Password},
+use authentication::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
+
+use authentication::remembered_credentials::{
+    ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
+    SaveCredentialGateway, SaveCredentialGatewayError,
 };
+
+use authentication::credential::{Credential, Email, Password};
 
 pub const EMAIL: &str = "someone@example.com";
 pub const PASSWORD: &str = "hunter2";

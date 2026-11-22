@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use authentication::application::gateways::AuthorizeCredentialGateway;
-use authentication::domain::entities::{Credential, Email, Password};
+use authentication::credential::{Credential, Email, Password};
+use authentication::login::AuthorizeCredentialGateway;
 use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
 use sam_portal::lessons::adapters::gateways::StudentLessonsGatewaySamImpl;
 use sam_portal::portal::client::{SamClient, SamClientImpl};

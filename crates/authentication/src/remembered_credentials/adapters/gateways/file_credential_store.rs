@@ -1,9 +1,7 @@
-use crate::{
-    application::gateways::{
-        ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
-        SaveCredentialGateway, SaveCredentialGatewayError,
-    },
-    domain::entities::{Credential, Email, Password},
+use crate::credential::{Credential, Email, Password};
+use crate::remembered_credentials::{
+    ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
+    SaveCredentialGateway, SaveCredentialGatewayError,
 };
 use std::path::{Path, PathBuf};
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};

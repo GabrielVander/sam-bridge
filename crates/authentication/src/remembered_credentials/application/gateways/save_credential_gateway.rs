@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-use crate::credential::domain::entities::Credential;
+use crate::credential::Credential;
 
 pub trait SaveCredentialGateway: Send + Sync {
     fn save(&self, credential: &Credential) -> Result<(), SaveCredentialGatewayError>;

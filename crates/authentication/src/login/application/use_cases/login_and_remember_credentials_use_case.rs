@@ -1,12 +1,10 @@
 use std::sync::Arc;
 
-use crate::{
-    application::gateways::{
-        AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, SaveCredentialGateway,
-        SaveCredentialGatewayError,
-    },
-    domain::entities::{Credential, Email, Password},
-};
+use crate::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
+
+use crate::remembered_credentials::{SaveCredentialGateway, SaveCredentialGatewayError};
+
+use crate::credential::{Credential, Email, Password};
 
 #[derive(Clone)]
 pub struct LoginAndRememberCredentialsUseCase {

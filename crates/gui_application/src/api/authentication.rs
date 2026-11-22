@@ -1,6 +1,6 @@
-use authentication::application::use_cases::{
-    LoginError, LoginOutcome, LogoutError, RestoreSessionError, RestoreSessionOutcome,
-};
+use authentication::login::{LoginError, LoginOutcome};
+use authentication::logout::LogoutError;
+use authentication::remembered_credentials::{RestoreSessionError, RestoreSessionOutcome};
 
 use crate::api::error_report::ErrorReportDto;
 

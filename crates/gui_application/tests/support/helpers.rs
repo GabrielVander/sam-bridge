@@ -4,15 +4,16 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use authentication::application::gateways::{
-    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, ClearCredentialGateway,
-    ClearCredentialGatewayError, LoadCredentialGateway, SaveCredentialGateway,
-    SaveCredentialGatewayError,
+use authentication::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
+
+use authentication::credential::{Credential, Email, Password};
+use authentication::login::LoginAndRememberCredentialsUseCase;
+use authentication::logout::LogoutUseCase;
+use authentication::remembered_credentials::RestoreSessionUseCase;
+use authentication::remembered_credentials::{
+    ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
+    SaveCredentialGateway, SaveCredentialGatewayError,
 };
-use authentication::application::use_cases::{
-    LoginAndRememberCredentialsUseCase, LogoutUseCase, RestoreSessionUseCase,
-};
-use authentication::domain::entities::{Credential, Email, Password};
 use gui_application::api::ApplicationFacade;
 use gui_application::composition::UseCases;
 use student::application::gateways::{

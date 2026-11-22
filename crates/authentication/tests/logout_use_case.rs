@@ -1,5 +1,5 @@
-use authentication::application::gateways::LoadCredentialGateway;
-use authentication::application::use_cases::{LogoutError, LogoutUseCase};
+use authentication::logout::{LogoutError, LogoutUseCase};
+use authentication::remembered_credentials::LoadCredentialGateway;
 use pretty_assertions::assert_eq;
 use std::sync::Arc;
 

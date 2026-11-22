@@ -1,9 +1,9 @@
-use authentication::adapters::gateways::FileCredentialStore;
-use authentication::application::gateways::{
+use authentication::credential::{Credential, Email, Password};
+use authentication::remembered_credentials::FileCredentialStore;
+use authentication::remembered_credentials::{
     ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
     SaveCredentialGateway, SaveCredentialGatewayError,
 };
-use authentication::domain::entities::{Credential, Email, Password};
 
 const APP_DIRECTORY: &str = "sam_bridge";
 const CREDENTIAL_FILE: &str = "session.enc";

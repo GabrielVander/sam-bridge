@@ -2,10 +2,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use authentication::application::gateways::{
-    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
-};
-use authentication::domain::entities::{Credential, Email, Password};
+use authentication::credential::{Credential, Email, Password};
+use authentication::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
 use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
 use sam_portal::lessons::adapters::gateways::{
     MusicianProfileGatewaySamImpl, StudentLessonsGatewaySamImpl,

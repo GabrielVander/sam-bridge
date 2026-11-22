@@ -1,7 +1,5 @@
-use authentication::{
-    application::gateways::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway},
-    domain::entities::Credential,
-};
+use authentication::credential::Credential;
+use authentication::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
 use std::sync::Arc;
 
 use crate::portal::client::{SamClient, SamClientError, SamCredentials};

@@ -1,4 +1,4 @@
-use authentication::domain::entities::{Credential, Email, Password};
+use authentication::credential::{Credential, Email, Password};
 
 #[test]
 fn debug_output_never_shows_the_password() {

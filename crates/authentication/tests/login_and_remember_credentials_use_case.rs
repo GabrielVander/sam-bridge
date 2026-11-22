@@ -1,10 +1,8 @@
-use authentication::application::gateways::{
-    AuthorizationError, FailureKind, LoadCredentialGateway, SaveCredentialGatewayError,
-};
-use authentication::application::use_cases::{
-    LoginAndRememberCredentialsUseCase, LoginError, LoginOutcome,
-};
+use authentication::login::AuthorizationError;
+use authentication::login::{LoginAndRememberCredentialsUseCase, LoginError, LoginOutcome};
+use authentication::remembered_credentials::{LoadCredentialGateway, SaveCredentialGatewayError};
 use pretty_assertions::assert_eq;
+use shared_kernel::failure_kind::FailureKind;
 use std::sync::Arc;
 
 #[path = "support/helpers.rs"]

@@ -1,9 +1,11 @@
-use authentication::application::gateways::{AuthorizationError, AuthorizationResult, FailureKind};
+use authentication::login::AuthorizationError;
+use authentication::login::AuthorizationResult;
 use gui_application::api::authentication::{
     LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto,
 };
 use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
 use pretty_assertions::assert_eq;
+use shared_kernel::failure_kind::FailureKind;
 
 #[path = "support/helpers.rs"]
 mod support;

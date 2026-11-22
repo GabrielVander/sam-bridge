@@ -5,7 +5,7 @@ use sam_portal::portal::client::{
 };
 use std::sync::Arc;
 
-use authentication::application::gateways::AuthorizationError;
+use authentication::login::AuthorizationError;
 use sam_portal::portal::http::{SamEndpoints, SamOperations};
 use shared_kernel::failure_kind::FailureKind;
 use student::application::gateways::{

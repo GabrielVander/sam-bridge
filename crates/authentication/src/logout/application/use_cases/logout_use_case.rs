@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use thiserror::Error;
 
-use crate::application::gateways::{ClearCredentialGateway, ClearCredentialGatewayError};
+use crate::remembered_credentials::{ClearCredentialGateway, ClearCredentialGatewayError};
 
 #[derive(Clone)]
 pub struct LogoutUseCase {

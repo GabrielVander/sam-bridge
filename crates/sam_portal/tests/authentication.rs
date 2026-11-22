@@ -1,8 +1,7 @@
-use authentication::application::gateways::{
-    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, FailureKind,
-};
-use authentication::domain::entities::{Credential, Email, Password};
+use authentication::credential::{Credential, Email, Password};
+use authentication::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
 use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
+use shared_kernel::failure_kind::FailureKind;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

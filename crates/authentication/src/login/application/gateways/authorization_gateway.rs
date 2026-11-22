@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-use crate::credential::domain::entities::Credential;
+use crate::credential::Credential;
 use shared_kernel::failure_kind::FailureKind;
 
 pub trait AuthorizeCredentialGateway: Send + Sync {

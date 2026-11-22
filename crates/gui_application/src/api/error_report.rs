@@ -1,5 +1,6 @@
-use authentication::application::gateways::{AuthorizationError, SaveCredentialGatewayError};
-use authentication::application::use_cases::LogoutError;
+use authentication::login::AuthorizationError;
+use authentication::logout::LogoutError;
+use authentication::remembered_credentials::SaveCredentialGatewayError;
 use sam_portal::portal::diagnostics::error_chain;
 use shared_kernel::failure_kind::FailureKind;
 use student::application::gateways::{

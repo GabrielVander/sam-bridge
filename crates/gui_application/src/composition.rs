@@ -2,11 +2,9 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use authentication::adapters::gateways::FileCredentialStore;
-use authentication::application::gateways::AuthorizeCredentialGateway;
-use authentication::application::use_cases::{
-    LoginAndRememberCredentialsUseCase, LogoutUseCase, RestoreSessionUseCase,
-};
+use authentication::login::{AuthorizeCredentialGateway, LoginAndRememberCredentialsUseCase};
+use authentication::logout::LogoutUseCase;
+use authentication::remembered_credentials::{FileCredentialStore, RestoreSessionUseCase};
 use sam_portal::{
     authentication::adapters::gateways::AuthorizationGatewaySamImpl,
     lessons::adapters::gateways::{MusicianProfileGatewaySamImpl, StudentLessonsGatewaySamImpl},
