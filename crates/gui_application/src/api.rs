@@ -5,15 +5,14 @@ pub mod lessons;
 pub mod progress;
 pub mod roster;
 
-use student::domain::entities::StudentId;
+use student::musician::StudentId;
 
 use crate::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
 use crate::api::error_report::ErrorReportDto;
 use crate::api::evaluation_form::{
     EvaluationDto, GenerateEvaluationFormOutcomeDto, SuggestEvaluationDefaultsOutcomeDto,
 };
-use crate::api::lessons::DateDto;
-use crate::api::lessons::RetrieveStudentLessonsOutcomeDto;
+use crate::api::lessons::{DateDto, RetrieveStudentLessonsOutcomeDto};
 use crate::api::progress::AssessStudentProgressOutcomeDto;
 use crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
 use crate::composition::{self, Config, UseCases};

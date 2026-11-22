@@ -2,9 +2,11 @@ use std::sync::Arc;
 
 use chrono::NaiveDate;
 use pretty_assertions::assert_eq;
-use student::application::gateways::{FailureKind, StudentLessonsGatewayError};
-use student::application::use_cases::RetrieveStudentLessonsUseCase;
-use student::domain::entities::{Clef, Lesson, Range, StudentId, StudentLessons};
+use shared_kernel::failure_kind::FailureKind;
+use student::lessons::{
+    Clef, Lesson, Range, RetrieveStudentLessonsUseCase, StudentLessons, StudentLessonsGatewayError,
+};
+use student::musician::StudentId;
 
 #[path = "support/helpers.rs"]
 mod support;

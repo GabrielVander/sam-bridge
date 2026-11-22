@@ -1,4 +1,4 @@
-use crate::lessons::domain::entities::MethodBook;
+use crate::lessons::MethodBook;
 
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 pub struct StudentLessons {

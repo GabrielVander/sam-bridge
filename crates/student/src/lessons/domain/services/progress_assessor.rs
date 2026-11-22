@@ -1,9 +1,9 @@
-use crate::lessons::domain::entities::{
+use crate::lessons::{
     AssessError, Checkpoint, CheckpointStatus, InstrumentRequirements, Lesson, MethodAlternative,
     MethodBook, MethodComponent, MethodMilestone, ProgressAssessment, ProgressionLevel, Range,
     RequirementStatus, TestRequirement,
 };
-use crate::musician::domain::entities::{Instrument, MusicianLevel};
+use crate::musician::{Instrument, MusicianLevel};
 
 const COMPLETE_PERCENT: f64 = 100.0;
 

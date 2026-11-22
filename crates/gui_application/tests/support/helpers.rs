@@ -9,26 +9,24 @@ use authentication::login::{AuthorizationError, AuthorizationResult, AuthorizeCr
 use authentication::credential::{Credential, Email, Password};
 use authentication::login::LoginAndRememberCredentialsUseCase;
 use authentication::logout::LogoutUseCase;
-use authentication::remembered_credentials::RestoreSessionUseCase;
 use authentication::remembered_credentials::{
     ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
-    SaveCredentialGateway, SaveCredentialGatewayError,
+    RestoreSessionUseCase, SaveCredentialGateway, SaveCredentialGatewayError,
 };
 use gui_application::api::ApplicationFacade;
 use gui_application::composition::UseCases;
-use student::application::gateways::{
-    EvaluationFormGateway, EvaluationFormGatewayError, MusicianProfileGateway,
-    MusicianProfileGatewayError, StudentGateway, StudentGatewayError, StudentLessonsGateway,
-    StudentLessonsGatewayError,
+use student::evaluation_form::{
+    EvaluationFormDetails, EvaluationFormDocument, EvaluationFormGateway,
+    EvaluationFormGatewayError, GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,
 };
-use student::application::use_cases::{
-    AssessStudentProgressUseCase, GenerateEvaluationFormUseCase,
-    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase,
-    SuggestEvaluationDefaultsUseCase,
+use student::lessons::{
+    AssessStudentProgressUseCase, MusicianProfile, MusicianProfileGateway,
+    MusicianProfileGatewayError, RetrieveStudentLessonsUseCase, StudentLessons,
+    StudentLessonsGateway, StudentLessonsGatewayError,
 };
-use student::domain::entities::{
-    EvaluationFormDetails, EvaluationFormDocument, MusicianProfile, Student, StudentId,
-    StudentLessons,
+use student::musician::StudentId;
+use student::roster::{
+    RetrieveAllAvailableStudentsUseCase, Student, StudentGateway, StudentGatewayError,
 };
 
 pub struct FakeSam {

@@ -3,11 +3,12 @@ use authentication::logout::LogoutError;
 use authentication::remembered_credentials::SaveCredentialGatewayError;
 use sam_portal::portal::diagnostics::error_chain;
 use shared_kernel::failure_kind::FailureKind;
-use student::application::gateways::{
-    MusicianProfileGatewayError, StudentGatewayError, StudentLessonsGatewayError,
+use student::evaluation_form::EvaluationFormError;
+use student::lessons::{
+    AssessError, AssessStudentProgressError, MusicianProfileGatewayError,
+    StudentLessonsGatewayError,
 };
-use student::application::use_cases::{AssessStudentProgressError, EvaluationFormError};
-use student::domain::entities::AssessError;
+use student::roster::StudentGatewayError;
 
 use crate::composition::StartupError;
 

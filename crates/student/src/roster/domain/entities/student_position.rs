@@ -1,4 +1,4 @@
-use crate::musician::domain::entities::{Instrument, MusicianLevel};
+use crate::musician::{Instrument, MusicianLevel};
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub enum StudentPosition {

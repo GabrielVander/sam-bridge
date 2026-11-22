@@ -1,9 +1,6 @@
 use std::sync::Arc;
 
-use crate::roster::{
-    application::gateways::{StudentGateway, StudentGatewayError},
-    domain::entities::Student,
-};
+use crate::roster::{Student, StudentGateway, StudentGatewayError};
 
 #[derive(Clone)]
 pub struct RetrieveAllAvailableStudentsUseCase {

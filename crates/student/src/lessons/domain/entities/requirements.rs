@@ -1,4 +1,4 @@
-use crate::lessons::domain::entities::{MethodBook, ProgressionLevel};
+use crate::lessons::{MethodBook, ProgressionLevel};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InstrumentRequirements {

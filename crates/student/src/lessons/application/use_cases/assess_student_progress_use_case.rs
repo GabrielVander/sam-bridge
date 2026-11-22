@@ -1,16 +1,10 @@
 use std::sync::Arc;
 
 use crate::lessons::{
-    application::gateways::{
-        MusicianProfileGateway, MusicianProfileGatewayError, StudentLessonsGateway,
-        StudentLessonsGatewayError,
-    },
-    domain::{
-        entities::{AssessError, ProgressAssessment},
-        services::assess,
-    },
+    AssessError, MusicianProfileGateway, MusicianProfileGatewayError, ProgressAssessment,
+    StudentLessonsGateway, StudentLessonsGatewayError, assess,
 };
-use crate::musician::domain::entities::StudentId;
+use crate::musician::StudentId;
 use thiserror::Error;
 
 #[derive(Clone)]

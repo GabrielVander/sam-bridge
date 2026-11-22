@@ -1,7 +1,5 @@
-use student::application::gateways::StudentGatewayError;
-use student::domain::entities::{
-    Instrument, MusicianLevel, OrganistLevel, Student, StudentPosition,
-};
+use student::musician::{Instrument, MusicianLevel};
+use student::roster::{OrganistLevel, Student, StudentGatewayError, StudentPosition};
 
 use crate::api::error_report::ErrorReportDto;
 

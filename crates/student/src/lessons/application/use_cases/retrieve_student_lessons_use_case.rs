@@ -1,10 +1,7 @@
 use std::sync::Arc;
 
-use crate::lessons::{
-    application::gateways::{StudentLessonsGateway, StudentLessonsGatewayError},
-    domain::entities::StudentLessons,
-};
-use crate::musician::domain::entities::StudentId;
+use crate::lessons::{StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError};
+use crate::musician::StudentId;
 
 #[derive(Clone)]
 pub struct RetrieveStudentLessonsUseCase {

@@ -3,8 +3,8 @@ use gui_application::api::lessons::{
     ClefDto, DateDto, LessonDto, RangeDto, RetrieveStudentLessonsOutcomeDto, StudentLessonsDto,
 };
 use pretty_assertions::assert_eq;
-use student::application::gateways::{FailureKind, StudentLessonsGatewayError};
-use student::domain::entities::{Clef, Lesson, Range, StudentLessons};
+use shared_kernel::failure_kind::FailureKind;
+use student::lessons::{Clef, Lesson, Range, StudentLessons, StudentLessonsGatewayError};
 
 #[path = "support/helpers.rs"]
 mod support;

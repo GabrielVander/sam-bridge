@@ -3,10 +3,12 @@ use std::sync::Arc;
 use chrono::NaiveDate;
 use sam_portal::lessons::adapters::gateways::StudentLessonsGatewaySamImpl;
 use sam_portal::portal::client::{MsaLesson, StudentLessonsPage};
-use student::application::gateways::{
-    FailureKind, StudentLessonsGateway, StudentLessonsGatewayError,
+use shared_kernel::failure_kind::FailureKind;
+use student::lessons::{
+    Clef, Lesson, MethodBook, Range, StudentLessons, StudentLessonsGateway,
+    StudentLessonsGatewayError,
 };
-use student::domain::entities::{Clef, Lesson, MethodBook, Range, StudentId, StudentLessons};
+use student::musician::StudentId;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

@@ -1,7 +1,7 @@
 use thiserror::Error;
 
-use crate::evaluation_form::application::gateways::EvaluationFormGatewayError;
-use crate::roster::application::gateways::StudentGatewayError;
+use crate::evaluation_form::EvaluationFormGatewayError;
+use crate::roster::StudentGatewayError;
 
 #[derive(Error, Debug, Clone, PartialEq, Eq)]
 pub enum EvaluationFormError {

@@ -1,4 +1,4 @@
-use crate::evaluation_form::domain::entities::TestType;
+use crate::evaluation_form::TestType;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct EvaluationDefaults {

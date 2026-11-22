@@ -5,24 +5,23 @@ use std::time::Duration;
 use authentication::login::{AuthorizeCredentialGateway, LoginAndRememberCredentialsUseCase};
 use authentication::logout::LogoutUseCase;
 use authentication::remembered_credentials::{FileCredentialStore, RestoreSessionUseCase};
-use sam_portal::{
-    authentication::adapters::gateways::AuthorizationGatewaySamImpl,
-    lessons::adapters::gateways::{MusicianProfileGatewaySamImpl, StudentLessonsGatewaySamImpl},
-    portal::{
-        client::{CacheTtl, SamClient, SamClientCacheDecorator, SamClientImpl, SystemClock},
-        http::{SamEndpoints, SamOperations},
-    },
-    roster::adapters::gateways::StudentGatewaySamImpl,
+use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
+use sam_portal::lessons::adapters::gateways::{
+    MusicianProfileGatewaySamImpl, StudentLessonsGatewaySamImpl,
 };
-use student::adapters::gateways::EvaluationFormGatewayPdfImpl;
-use student::application::gateways::{
-    MusicianProfileGateway, StudentGateway, StudentLessonsGateway,
+use sam_portal::portal::client::{
+    CacheTtl, SamClient, SamClientCacheDecorator, SamClientImpl, SystemClock,
 };
-use student::application::use_cases::{
-    AssessStudentProgressUseCase, GenerateEvaluationFormUseCase,
-    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase,
-    SuggestEvaluationDefaultsUseCase,
+use sam_portal::portal::http::{SamEndpoints, SamOperations};
+use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
+use student::evaluation_form::{
+    EvaluationFormGatewayPdfImpl, GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,
 };
+use student::lessons::{
+    AssessStudentProgressUseCase, MusicianProfileGateway, RetrieveStudentLessonsUseCase,
+    StudentLessonsGateway,
+};
+use student::roster::{RetrieveAllAvailableStudentsUseCase, StudentGateway};
 
 use crate::api::ApplicationFacade;
 

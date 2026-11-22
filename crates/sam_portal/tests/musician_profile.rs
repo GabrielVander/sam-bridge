@@ -1,10 +1,9 @@
 use std::sync::Arc;
 
 use sam_portal::lessons::adapters::gateways::MusicianProfileGatewaySamImpl;
-use student::application::gateways::{
-    FailureKind, MusicianProfileGateway, MusicianProfileGatewayError,
-};
-use student::domain::entities::{Instrument, MusicianLevel, MusicianProfile, StudentId};
+use shared_kernel::failure_kind::FailureKind;
+use student::lessons::{MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError};
+use student::musician::{Instrument, MusicianLevel, StudentId};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

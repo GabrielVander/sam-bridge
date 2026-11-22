@@ -2,14 +2,13 @@ use std::sync::{Arc, Mutex};
 
 use chrono::NaiveDate;
 use pretty_assertions::assert_eq;
-use student::application::gateways::{
-    EvaluationFormGateway, EvaluationFormGatewayError, FailureKind, StudentGatewayError,
+use shared_kernel::failure_kind::FailureKind;
+use student::evaluation_form::{
+    Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormError,
+    EvaluationFormGateway, EvaluationFormGatewayError, GenerateEvaluationFormUseCase, TestType,
 };
-use student::application::use_cases::{EvaluationFormError, GenerateEvaluationFormUseCase};
-use student::domain::entities::{
-    Evaluation, EvaluationFormDetails, EvaluationFormDocument, Instrument, Location, MusicianLevel,
-    OrganistLevel, Student, StudentId, StudentPosition, TestType,
-};
+use student::musician::{Instrument, MusicianLevel, StudentId};
+use student::roster::{Location, OrganistLevel, Student, StudentGatewayError, StudentPosition};
 
 #[path = "support/helpers.rs"]
 mod support;

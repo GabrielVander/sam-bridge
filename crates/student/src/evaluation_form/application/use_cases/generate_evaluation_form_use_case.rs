@@ -2,16 +2,13 @@ use std::sync::Arc;
 
 use chrono::NaiveDate;
 
+use super::find_student::find_student;
 use crate::evaluation_form::{
-    application::{
-        gateways::EvaluationFormGateway,
-        use_cases::{EvaluationFormError, find_student::find_student},
-    },
-    domain::entities::{Evaluation, EvaluationFormDetails, EvaluationFormDocument},
+    Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormError,
+    EvaluationFormGateway,
 };
-use crate::musician::domain::entities::{Instrument, StudentId};
-use crate::roster::application::gateways::StudentGateway;
-use crate::roster::domain::entities::{Student, StudentPosition};
+use crate::musician::{Instrument, StudentId};
+use crate::roster::{Student, StudentGateway, StudentPosition};
 
 #[derive(Clone)]
 pub struct GenerateEvaluationFormUseCase {

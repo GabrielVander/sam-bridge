@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-use crate::evaluation_form::domain::entities::{EvaluationFormDetails, EvaluationFormDocument};
+use crate::evaluation_form::{EvaluationFormDetails, EvaluationFormDocument};
 
 pub trait EvaluationFormGateway: Send + Sync {
     fn render(

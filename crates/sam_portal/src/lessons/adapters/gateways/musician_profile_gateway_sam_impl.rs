@@ -1,6 +1,6 @@
 use std::sync::Arc;
-use student::application::gateways::{MusicianProfileGateway, MusicianProfileGatewayError};
-use student::domain::entities::{MusicianProfile, StudentId};
+use student::lessons::{MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError};
+use student::musician::StudentId;
 
 use crate::portal::client::{SamClient, SamStudent};
 use crate::portal::diagnostics::{error_chain, failure_kind};

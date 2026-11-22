@@ -1,7 +1,7 @@
 use std::sync::Arc;
-use student::{
-    application::gateways::{StudentGateway, StudentGatewayError},
-    domain::entities::{Location, OrganistLevel, Student, StudentId, StudentPosition},
+use student::musician::StudentId;
+use student::roster::{
+    Location, OrganistLevel, Student, StudentGateway, StudentGatewayError, StudentPosition,
 };
 
 use crate::portal::client::{SamClient, SamStudent};

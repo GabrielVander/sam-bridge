@@ -4,9 +4,10 @@ use sam_portal::portal::client::{
     SamClient, SamClientError, SamCredentials, SamStudent, StudentLessonsPage,
 };
 use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
-use student::application::gateways::{FailureKind, StudentGateway, StudentGatewayError};
-use student::domain::entities::{
-    Instrument, Location, MusicianLevel, OrganistLevel, Student, StudentId, StudentPosition,
+use shared_kernel::failure_kind::FailureKind;
+use student::musician::{Instrument, MusicianLevel, StudentId};
+use student::roster::{
+    Location, OrganistLevel, Student, StudentGateway, StudentGatewayError, StudentPosition,
 };
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};

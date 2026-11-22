@@ -1,13 +1,30 @@
 #![allow(dead_code)]
 
-use student::application::gateways::{
-    MusicianProfileGateway, MusicianProfileGatewayError, StudentGateway, StudentGatewayError,
-    StudentLessonsGateway, StudentLessonsGatewayError,
-};
-use student::domain::entities::{
-    Checkpoint, Lesson, MethodBook, MusicianProfile, ProgressAssessment, ProgressionLevel, Range,
-    Student, StudentId, StudentLessons,
-};
+use student::lessons::MusicianProfileGateway;
+
+use student::lessons::MusicianProfileGatewayError;
+
+use student::lessons::StudentLessonsGateway;
+
+use student::lessons::StudentLessonsGatewayError;
+
+use student::lessons::Checkpoint;
+
+use student::lessons::Lesson;
+
+use student::lessons::MethodBook;
+
+use student::lessons::MusicianProfile;
+
+use student::lessons::ProgressAssessment;
+
+use student::lessons::ProgressionLevel;
+
+use student::lessons::Range;
+
+use student::lessons::StudentLessons;
+use student::musician::StudentId;
+use student::roster::{Student, StudentGateway, StudentGatewayError};
 
 pub struct FakeStudentGateway {
     result: Result<Vec<Student>, StudentGatewayError>,

@@ -1,4 +1,5 @@
-use crate::domain::entities::{Evaluation, EvaluationFormDetails, Instrument, TestType};
+use crate::evaluation_form::{Evaluation, EvaluationFormDetails, TestType};
+use crate::musician::Instrument;
 use lopdf::content::{Content, Operation};
 
 use super::text_drawing::{

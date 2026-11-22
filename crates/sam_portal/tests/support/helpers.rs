@@ -8,9 +8,8 @@ use std::sync::Arc;
 use authentication::login::AuthorizationError;
 use sam_portal::portal::http::{SamEndpoints, SamOperations};
 use shared_kernel::failure_kind::FailureKind;
-use student::application::gateways::{
-    MusicianProfileGatewayError, StudentGatewayError, StudentLessonsGatewayError,
-};
+use student::lessons::{MusicianProfileGatewayError, StudentLessonsGatewayError};
+use student::roster::StudentGatewayError;
 
 pub const UNREACHABLE_SITE: &str = "http://127.0.0.1:1";
 

@@ -1,5 +1,5 @@
-use crate::lessons::domain::entities::ProgressionLevel;
-use crate::musician::domain::entities::Instrument;
+use crate::lessons::ProgressionLevel;
+use crate::musician::Instrument;
 use thiserror::Error;
 
 #[derive(Debug, Clone, PartialEq)]

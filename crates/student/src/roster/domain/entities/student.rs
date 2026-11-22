@@ -1,6 +1,5 @@
-use crate::musician::domain::entities::StudentId;
-use crate::roster::domain::entities::location::Location;
-use crate::roster::domain::entities::student_position::StudentPosition;
+use crate::musician::StudentId;
+use crate::roster::{Location, StudentPosition};
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct Student {

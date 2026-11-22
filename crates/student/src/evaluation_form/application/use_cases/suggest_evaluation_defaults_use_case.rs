@@ -1,14 +1,10 @@
 use std::sync::Arc;
 
-use crate::evaluation_form::{
-    application::use_cases::{EvaluationFormError, find_student::find_student},
-    domain::entities::{EvaluationDefaults, TestType},
-};
-use crate::lessons::application::gateways::StudentLessonsGateway;
-use crate::lessons::domain::entities::Lesson;
-use crate::musician::domain::entities::{MusicianLevel, StudentId};
-use crate::roster::application::gateways::StudentGateway;
-use crate::roster::domain::entities::{Student, StudentPosition};
+use super::find_student::find_student;
+use crate::evaluation_form::{EvaluationDefaults, EvaluationFormError, TestType};
+use crate::lessons::{Lesson, StudentLessonsGateway};
+use crate::musician::{MusicianLevel, StudentId};
+use crate::roster::{Student, StudentGateway, StudentPosition};
 
 const METHOD_TITLE_SEPARATOR: &str = " - ";
 

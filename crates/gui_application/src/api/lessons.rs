@@ -1,6 +1,5 @@
 use chrono::Datelike;
-use student::application::gateways::StudentLessonsGatewayError;
-use student::domain::entities::{Clef, Lesson, Range, StudentLessons};
+use student::lessons::{Clef, Lesson, Range, StudentLessons, StudentLessonsGatewayError};
 
 use crate::api::error_report::ErrorReportDto;
 

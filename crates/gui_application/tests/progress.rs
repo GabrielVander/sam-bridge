@@ -4,12 +4,12 @@ use gui_application::api::progress::{
     ProgressionLevelDto, RequirementStatusDto,
 };
 use pretty_assertions::assert_eq;
-use student::application::gateways::{
-    FailureKind, MusicianProfileGatewayError, StudentLessonsGatewayError,
+use shared_kernel::failure_kind::FailureKind;
+use student::lessons::{
+    Lesson, MethodBook, MusicianProfile, MusicianProfileGatewayError, Range, StudentLessons,
+    StudentLessonsGatewayError,
 };
-use student::domain::entities::{
-    Instrument, Lesson, MethodBook, MusicianLevel, MusicianProfile, Range, StudentLessons,
-};
+use student::musician::{Instrument, MusicianLevel};
 
 #[path = "support/helpers.rs"]
 mod support;

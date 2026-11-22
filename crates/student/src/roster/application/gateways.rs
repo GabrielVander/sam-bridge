@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-use crate::domain::entities::Student;
+use crate::roster::Student;
 use shared_kernel::failure_kind::FailureKind;
 
 pub trait StudentGateway: Send + Sync {

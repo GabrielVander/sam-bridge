@@ -7,8 +7,9 @@ use sam_portal::lessons::adapters::gateways::StudentLessonsGatewaySamImpl;
 use sam_portal::portal::client::{SamClient, SamClientImpl};
 use sam_portal::portal::http::{SamEndpoints, SamOperations};
 use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
-use student::application::gateways::{StudentGateway, StudentLessonsGateway};
-use student::domain::entities::StudentId;
+use student::lessons::StudentLessonsGateway;
+use student::musician::StudentId;
+use student::roster::StudentGateway;
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 const EXPECTED_PATHS: [&str; 4] = [

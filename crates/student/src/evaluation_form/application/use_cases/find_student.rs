@@ -1,7 +1,6 @@
-use crate::evaluation_form::application::use_cases::EvaluationFormError;
-use crate::musician::domain::entities::StudentId;
-use crate::roster::application::gateways::StudentGateway;
-use crate::roster::domain::entities::Student;
+use crate::evaluation_form::EvaluationFormError;
+use crate::musician::StudentId;
+use crate::roster::{Student, StudentGateway};
 
 pub fn find_student(
     gateway: &dyn StudentGateway,

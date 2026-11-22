@@ -1,6 +1,8 @@
 use std::sync::Arc;
-use student::application::gateways::{StudentLessonsGateway, StudentLessonsGatewayError};
-use student::domain::entities::{Clef, Lesson, Range, StudentId, StudentLessons};
+use student::lessons::{
+    Clef, Lesson, Range, StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError,
+};
+use student::musician::StudentId;
 
 use crate::lessons::adapters::gateways::method_books::recognize_method_books;
 use crate::portal::client::{MethodLesson, MsaLesson, SamClient, StudentLessonsPage};

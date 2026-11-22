@@ -12,11 +12,9 @@ use sam_portal::portal::client::{
     CacheTtl, Clock, SamClient, SamClientCacheDecorator, SamClientImpl,
 };
 use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
-use student::application::gateways::{
-    MusicianProfileGateway, StudentGateway, StudentGatewayError, StudentLessonsGateway,
-    StudentLessonsGatewayError,
-};
-use student::domain::entities::StudentId;
+use student::lessons::{MusicianProfileGateway, StudentLessonsGateway, StudentLessonsGatewayError};
+use student::musician::StudentId;
+use student::roster::{StudentGateway, StudentGatewayError};
 use wiremock::matchers::any;
 use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 

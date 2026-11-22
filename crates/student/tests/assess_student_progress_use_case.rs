@@ -1,14 +1,13 @@
 use std::sync::Arc;
 
 use pretty_assertions::assert_eq;
-use student::application::gateways::{
-    FailureKind, MusicianProfileGatewayError, StudentLessonsGatewayError,
+use shared_kernel::failure_kind::FailureKind;
+use student::lessons::{
+    AssessError, AssessStudentProgressError, AssessStudentProgressUseCase, Checkpoint,
+    CheckpointStatus, MethodBook, MusicianProfile, MusicianProfileGatewayError, ProgressAssessment,
+    ProgressionLevel, StudentLessons, StudentLessonsGatewayError,
 };
-use student::application::use_cases::{AssessStudentProgressError, AssessStudentProgressUseCase};
-use student::domain::entities::{
-    AssessError, Checkpoint, CheckpointStatus, Instrument, MethodBook, MusicianLevel,
-    MusicianProfile, ProgressAssessment, ProgressionLevel, StudentId, StudentLessons,
-};
+use student::musician::{Instrument, MusicianLevel, StudentId};
 
 #[path = "support/helpers.rs"]
 mod support;

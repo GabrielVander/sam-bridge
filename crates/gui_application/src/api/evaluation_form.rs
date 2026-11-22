@@ -1,6 +1,7 @@
 use chrono::NaiveDate;
-use student::application::use_cases::EvaluationFormError;
-use student::domain::entities::{Evaluation, EvaluationDefaults, EvaluationFormDocument, TestType};
+use student::evaluation_form::{
+    Evaluation, EvaluationDefaults, EvaluationFormDocument, EvaluationFormError, TestType,
+};
 
 use crate::api::error_report::ErrorReportDto;
 use crate::api::lessons::DateDto;

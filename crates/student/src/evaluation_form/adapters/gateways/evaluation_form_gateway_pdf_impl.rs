@@ -2,8 +2,10 @@ mod form_layout;
 mod page_overlay;
 mod text_drawing;
 
-use crate::application::gateways::{EvaluationFormGateway, EvaluationFormGatewayError};
-use crate::domain::entities::{EvaluationFormDetails, EvaluationFormDocument};
+use crate::evaluation_form::{
+    EvaluationFormDetails, EvaluationFormDocument, EvaluationFormGateway,
+    EvaluationFormGatewayError,
+};
 use lopdf::Document;
 
 use form_layout::{form_page_overlay, practical_test_page_overlay};

@@ -1,4 +1,4 @@
-use student::domain::entities::{Instrument, MusicianLevel};
+use student::musician::{Instrument, MusicianLevel};
 
 pub const MUSICIAN_ROLE: &str = "MÚSICO";
 

@@ -1,4 +1,4 @@
-use student::domain::entities::MethodBook;
+use student::lessons::MethodBook;
 
 pub fn recognize_method_books(sam_name: &str) -> Vec<MethodBook> {
     let normalized: String = sam_name.split_whitespace().collect::<Vec<&str>>().join(" ");

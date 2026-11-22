@@ -1,13 +1,9 @@
+use shared_kernel::failure_kind::FailureKind;
 use std::sync::Arc;
-use student::domain::entities::StudentId;
-use student::{
-    application::{
-        gateways::{FailureKind, StudentGatewayError},
-        use_cases::RetrieveAllAvailableStudentsUseCase,
-    },
-    domain::entities::{
-        Instrument, Location, MusicianLevel, OrganistLevel, Student, StudentPosition,
-    },
+use student::musician::{Instrument, MusicianLevel, StudentId};
+use student::roster::{
+    Location, OrganistLevel, RetrieveAllAvailableStudentsUseCase, Student, StudentGatewayError,
+    StudentPosition,
 };
 
 use pretty_assertions::assert_eq;

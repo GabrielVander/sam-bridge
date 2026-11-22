@@ -1,8 +1,8 @@
-use crate::lessons::domain::entities::{
+use crate::lessons::{
     InstrumentRequirements, MethodAlternative, MethodBook, MethodComponent, MethodMilestone,
     ProgressionLevel, TestRequirement, TheoryRequirement,
 };
-use crate::musician::domain::entities::Instrument;
+use crate::musician::Instrument;
 
 const THEORY_PHASE_FOR_OFFICIAL_LEVELS: u32 = 16;
 const THEORY_PHASE_FOR_EARLIER_LEVELS: u32 = 12;

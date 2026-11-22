@@ -1,7 +1,7 @@
 use chrono::NaiveDate;
 
-use crate::evaluation_form::domain::entities::Evaluation;
-use crate::musician::domain::entities::Instrument;
+use crate::evaluation_form::Evaluation;
+use crate::musician::Instrument;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct EvaluationFormDetails {

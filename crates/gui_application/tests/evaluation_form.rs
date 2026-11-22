@@ -8,13 +8,13 @@ use gui_application::api::evaluation_form::{
 };
 use gui_application::api::lessons::DateDto;
 use pretty_assertions::assert_eq;
-use student::application::gateways::{
-    EvaluationFormGatewayError, FailureKind, StudentGatewayError,
+use shared_kernel::failure_kind::FailureKind;
+use student::evaluation_form::{
+    Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormGatewayError, TestType,
 };
-use student::domain::entities::{
-    Evaluation, EvaluationFormDetails, EvaluationFormDocument, Lesson, Location, MusicianLevel,
-    Student, StudentId, StudentLessons, StudentPosition, TestType,
-};
+use student::lessons::{Lesson, StudentLessons};
+use student::musician::{MusicianLevel, StudentId};
+use student::roster::{Location, Student, StudentGatewayError, StudentPosition};
 
 #[path = "support/helpers.rs"]
 mod support;
