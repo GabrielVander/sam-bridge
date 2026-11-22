@@ -5,14 +5,46 @@ use sam_portal::portal::client::{
     StudentLessonsPage,
 };
 use std::sync::Arc;
+use std::time::Duration;
 
 use authentication::login::AuthorizationError;
-use sam_portal::portal::http::{SamEndpoints, SamOperations};
+use sam_portal::portal::http::SamOperations;
+use sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
 use shared_kernel::failure_kind::FailureKind;
 use student::lessons::{MusicianProfileGatewayError, StudentLessonsGatewayError};
 use student::roster::StudentGatewayError;
 
 pub const UNREACHABLE_SITE: &str = "http://127.0.0.1:1";
+
+pub fn portal_for(base_url: &str) -> Result<SamPortal, reqwest::Error> {
+    portal_with(
+        &SamSite {
+            base_url: base_url.to_owned(),
+            endpoints: SamEndpoints::portal(),
+        },
+        uncached(),
+    )
+}
+
+pub fn portal_with(site: &SamSite, cache: CachePolicy) -> Result<SamPortal, reqwest::Error> {
+    let http_client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .cookie_store(true)
+        .build()?;
+
+    Ok(SamPortal::new(site, http_client, cache))
+}
+
+#[must_use]
+pub fn uncached() -> CachePolicy {
+    CachePolicy {
+        ttl: CacheTtl {
+            students: Duration::ZERO,
+            lessons: Duration::ZERO,
+        },
+        clock: Arc::new(SystemClock),
+    }
+}
 
 pub fn gateway_for<Gateway>(
     base_url: &str,

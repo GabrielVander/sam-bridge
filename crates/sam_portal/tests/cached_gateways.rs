@@ -4,14 +4,7 @@ use std::time::{Duration, Instant};
 
 use authentication::credential::{Credential, Email, Password};
 use authentication::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
-use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
-use sam_portal::lessons::adapters::gateways::{
-    MusicianProfileGatewaySamImpl, StudentLessonsGatewaySamImpl,
-};
-use sam_portal::portal::client::{
-    CacheTtl, Clock, SamClient, SamClientCacheDecorator, SamClientImpl,
-};
-use sam_portal::roster::adapters::gateways::StudentGatewaySamImpl;
+use sam_portal::{CachePolicy, CacheTtl, Clock, SamEndpoints, SamPortal, SamSite};
 use student::lessons::{MusicianProfileGateway, StudentLessonsGateway, StudentLessonsGatewayError};
 use student::musician::StudentId;
 use student::roster::{StudentGateway, StudentGatewayError};
@@ -20,7 +13,7 @@ use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::sam_operations_for;
+use support::portal_with;
 
 const STUDENTS_TTL: Duration = Duration::from_secs(300);
 const LESSONS_TTL: Duration = Duration::from_secs(60);
@@ -221,10 +214,10 @@ struct Sam {
     server: MockServer,
     site: FakeSite,
     clock: Arc<FakeClock>,
-    students: StudentGatewaySamImpl,
-    profiles: MusicianProfileGatewaySamImpl,
-    lessons: StudentLessonsGatewaySamImpl,
-    authorization: AuthorizationGatewaySamImpl,
+    students: Arc<dyn StudentGateway>,
+    profiles: Arc<dyn MusicianProfileGateway>,
+    lessons: Arc<dyn StudentLessonsGateway>,
+    authorization: Arc<dyn AuthorizeCredentialGateway>,
 }
 
 impl Sam {
@@ -237,23 +230,28 @@ impl Sam {
             .await;
 
         let clock: Arc<FakeClock> = Arc::new(FakeClock::new());
-        let client: Arc<dyn SamClient> = Arc::new(SamClientCacheDecorator::new(
-            Arc::new(SamClientImpl::new(sam_operations_for(&server.uri())?)),
-            clock.clone(),
-            CacheTtl {
-                students: STUDENTS_TTL,
-                lessons: LESSONS_TTL,
+        let portal: SamPortal = portal_with(
+            &SamSite {
+                base_url: server.uri(),
+                endpoints: SamEndpoints::portal(),
             },
-        ));
+            CachePolicy {
+                ttl: CacheTtl {
+                    students: STUDENTS_TTL,
+                    lessons: LESSONS_TTL,
+                },
+                clock: clock.clone(),
+            },
+        )?;
 
         Ok(Self {
             server,
             site,
             clock,
-            students: StudentGatewaySamImpl::new(client.clone()),
-            profiles: MusicianProfileGatewaySamImpl::new(client.clone()),
-            lessons: StudentLessonsGatewaySamImpl::new(client.clone()),
-            authorization: AuthorizationGatewaySamImpl::new(client),
+            students: portal.student_gateway(),
+            profiles: portal.musician_profile_gateway(),
+            lessons: portal.student_lessons_gateway(),
+            authorization: portal.authorization_gateway(),
         })
     }
 

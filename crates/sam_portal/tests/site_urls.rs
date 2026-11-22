@@ -1,10 +1,11 @@
-use std::sync::Arc;
-use std::time::Duration;
-
 use authentication::credential::{Credential, Email, Password};
-use sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
+use sam_portal::{SamEndpoints, SamPortal, SamSite};
 use student::musician::StudentId;
 use wiremock::{Mock, MockServer, ResponseTemplate};
+
+#[path = "support/helpers.rs"]
+mod support;
+use support::{portal_with, uncached};
 
 const EXPECTED_PATHS: [&str; 4] = [
     "/autenticar",
@@ -83,9 +84,6 @@ async fn sam_answering_every_request() -> MockServer {
 }
 
 fn build_portal(base_url: &str, endpoints: [&str; 4]) -> Result<SamPortal, reqwest::Error> {
-    let http_client: reqwest::blocking::Client = reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()?;
     let [authentication, dashboard, students_listing, student_lessons] = endpoints;
     let site: SamSite = SamSite {
         base_url: base_url.to_owned(),
@@ -97,17 +95,7 @@ fn build_portal(base_url: &str, endpoints: [&str; 4]) -> Result<SamPortal, reqwe
         },
     };
 
-    Ok(SamPortal::new(&site, http_client, uncached()))
-}
-
-fn uncached() -> CachePolicy {
-    CachePolicy {
-        ttl: CacheTtl {
-            students: Duration::ZERO,
-            lessons: Duration::ZERO,
-        },
-        clock: Arc::new(SystemClock),
-    }
+    portal_with(&site, uncached())
 }
 
 async fn paths_requested_by_every_operation(
