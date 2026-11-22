@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sam_bridge/lessons/ui/back_bar.dart';
+import 'package:sam_bridge/lessons/infrastructure/back_bar.dart';
 
 import '../../support/localization.dart';
 

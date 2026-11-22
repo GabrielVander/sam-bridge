@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
-import 'package:sam_bridge/lessons/ui/student_screen.dart';
+import 'package:sam_bridge/lessons/infrastructure/student_screen.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 import 'package:sam_bridge/rust/api/lessons.dart';
 import 'package:sam_bridge/rust/api/progress.dart';

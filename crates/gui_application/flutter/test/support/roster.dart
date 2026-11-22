@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
-import 'package:sam_bridge/roster/ui/students_screen.dart';
+import 'package:sam_bridge/roster/infrastructure/students_screen.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 import 'package:sam_bridge/rust/api/roster.dart';
 

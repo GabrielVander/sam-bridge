@@ -2,21 +2,21 @@ import 'dart:async';
 
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:sam_bridge/design_system/ui/error_panel.dart';
-import 'package:sam_bridge/design_system/ui/loading_indicator.dart';
+import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
+import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
 import 'package:sam_bridge/errors/adapters/error_report.dart';
-import 'package:sam_bridge/errors/ui/error_message.dart';
+import 'package:sam_bridge/errors/infrastructure/error_message.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_choices.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.dart';
-import 'package:sam_bridge/evaluation_form/ui/evaluation_form_button.dart';
-import 'package:sam_bridge/evaluation_form/ui/evaluation_form_options_dialog.dart';
+import 'package:sam_bridge/evaluation_form/infrastructure/evaluation_form_button.dart';
+import 'package:sam_bridge/evaluation_form/infrastructure/evaluation_form_options_dialog.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
-import 'package:sam_bridge/lessons/ui/back_bar.dart';
-import 'package:sam_bridge/lessons/ui/category_lessons_view.dart';
-import 'package:sam_bridge/lessons/ui/checkpoint_timeline.dart';
-import 'package:sam_bridge/lessons/ui/unknown_level_banner.dart';
+import 'package:sam_bridge/lessons/infrastructure/back_bar.dart';
+import 'package:sam_bridge/lessons/infrastructure/category_lessons_view.dart';
+import 'package:sam_bridge/lessons/infrastructure/checkpoint_timeline.dart';
+import 'package:sam_bridge/lessons/infrastructure/unknown_level_banner.dart';
 
 class StudentScreen extends StatefulWidget {
   final String studentId;

@@ -1,12 +1,12 @@
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:sam_bridge/design_system/ui/error_panel.dart';
-import 'package:sam_bridge/design_system/ui/loading_indicator.dart';
+import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
+import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/roster/adapters/student_list_item.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
-import 'package:sam_bridge/roster/ui/location_picker_dialog.dart';
-import 'package:sam_bridge/roster/ui/student_card.dart';
+import 'package:sam_bridge/roster/infrastructure/location_picker_dialog.dart';
+import 'package:sam_bridge/roster/infrastructure/student_card.dart';
 
 class StudentsScreen extends StatefulWidget {
   const StudentsScreen({super.key});

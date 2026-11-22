@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/authentication/application/ports/login_use_case.dart';
-import 'package:sam_bridge/authentication/ui/login_screen.dart';
-import 'package:sam_bridge/design_system/ui/error_panel.dart';
+import 'package:sam_bridge/authentication/infrastructure/login_screen.dart';
+import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 
 import '../../support/authentication.dart';
 import '../../support/clipboard.dart';

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:sam_bridge/design_system/ui/info_chip.dart';
+import 'package:sam_bridge/design_system/infrastructure/info_chip.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
-import 'package:sam_bridge/lessons/ui/clef_name.dart';
+import 'package:sam_bridge/lessons/infrastructure/clef_name.dart';
 
 final class LessonCard extends StatelessWidget {
   final LessonItem lesson;

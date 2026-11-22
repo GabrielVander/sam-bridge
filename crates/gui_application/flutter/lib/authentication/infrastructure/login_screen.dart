@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sam_bridge/app/router.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
-import 'package:sam_bridge/design_system/ui/error_panel.dart';
-import 'package:sam_bridge/design_system/ui/loading_indicator.dart';
+import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
+import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
 import 'package:sam_bridge/errors/adapters/error_report.dart';
-import 'package:sam_bridge/errors/ui/error_message.dart';
+import 'package:sam_bridge/errors/infrastructure/error_message.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 
 class LoginScreen extends StatelessWidget {

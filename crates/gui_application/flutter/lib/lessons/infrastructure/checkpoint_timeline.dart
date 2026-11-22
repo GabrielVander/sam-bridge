@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:sam_bridge/design_system/ui/progress_bar.dart';
+import 'package:sam_bridge/design_system/infrastructure/progress_bar.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
 import 'package:sam_bridge/musician_level/adapters/level.dart';
-import 'package:sam_bridge/musician_level/ui/level_name.dart';
+import 'package:sam_bridge/musician_level/infrastructure/level_name.dart';
 
 final class CheckpointTimeline extends StatelessWidget {
   final ProgressView progress;

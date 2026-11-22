@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/lessons/ui/unknown_level_banner.dart';
+import 'package:sam_bridge/lessons/infrastructure/unknown_level_banner.dart';
 
 import '../../support/builders.dart';
 

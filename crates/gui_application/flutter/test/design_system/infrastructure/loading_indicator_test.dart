@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/design_system/ui/loading_indicator.dart';
+import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
 
 import '../../support/localization.dart';
 
