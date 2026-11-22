@@ -1,13 +1,14 @@
+use std::sync::Arc;
+
 use authentication::credential::{Credential, Email, Password};
 use authentication::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
-use sam_portal::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
 use shared_kernel::failure_kind::FailureKind;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::{UNREACHABLE_SITE, failure_of, gateway_for};
+use support::{UNREACHABLE_SITE, failure_of, portal_for};
 
 const EMAIL: &str = "someone@example.com";
 const PASSWORD: &str = "hunter2";
@@ -54,9 +55,9 @@ fn a_server_error_fails_instead_of_rejecting_the_credential() {
 
 #[test]
 fn an_unreachable_site_fails_naming_the_operation_but_never_the_credential() {
-    let gateway: AuthorizationGatewaySamImpl =
-        gateway_for(UNREACHABLE_SITE, AuthorizationGatewaySamImpl::new)
-            .expect("client should be built");
+    let gateway: Arc<dyn AuthorizeCredentialGateway> = portal_for(UNREACHABLE_SITE)
+        .map(|portal| portal.authorization_gateway())
+        .expect("client should be built");
 
     let (kind, details) =
         failure_of(gateway.authorize(&credential())).expect("authorization should have failed");
@@ -78,8 +79,9 @@ fn authorization_answered_with(
             .mount(&mock_server)
             .await;
 
-        let gateway: AuthorizationGatewaySamImpl =
-            gateway_for(&mock_server.uri(), AuthorizationGatewaySamImpl::new).ok()?;
+        let gateway: Arc<dyn AuthorizeCredentialGateway> = portal_for(&mock_server.uri())
+            .map(|portal| portal.authorization_gateway())
+            .ok()?;
 
         Some(gateway.authorize(&credential()))
     })
