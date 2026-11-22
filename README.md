@@ -134,27 +134,15 @@ The exception is the evaluation form, a fixed-language pt-BR document whatever
 the app language: its instrument names and file name live in the evaluation form
 adapter of the `student` crate.
 
-### Design conventions
+### Code order
 
-- Humble Presenter (Humble Object): presenters hold all presentation logic and
-  state and expose ready-to-render view models. Widgets only render the view
-  model and forward user events to the presenter, with no decisions of their
-  own.
-- YAGNI: build only what a current test or requirement needs. No speculative
-  parameters, abstractions, extension points or configuration.
-- KISS: prefer the simplest design that works, and add indirection only when it
-  removes real complexity.
-- DRY: every piece of knowledge has a single, authoritative representation.
-  Remove duplicated knowledge, not code that merely looks alike but would change
-  for different reasons.
-- Use GoF patterns only when a concrete problem calls for one.
-- Step Down Rule, in Rust and Dart alike: each public function comes first,
-  followed by the functions it calls. Tests come first, then their helpers. A
-  type comes after the code that composes, returns or emits it (a presenter
-  before its states, an outcome DTO before the DTOs it holds). A sealed base
-  precedes its variants, a trait its implementations, a widget its `State`, and
-  a type keeps its `impl` blocks. Named constants stay at the top of the file,
-  below the imports.
+The Step Down Rule applies to Rust and Dart alike. Each public function comes
+first, followed by the functions it calls. Tests come first, then their helpers.
+A type comes after the code that composes, returns or emits it (a presenter
+before its states, an outcome DTO before the DTOs it holds). A sealed base
+precedes its variants, a trait its implementations and a widget its `State`. A
+type keeps its `impl` blocks next to it. Named constants stay at the top of the
+file, below the imports.
 
 ### Rust
 
@@ -187,6 +175,9 @@ adapter of the `student` crate.
 
 ### Flutter
 
+- Presenters hold all presentation logic and state, and expose ready-to-render
+  view models (Humble Object). Widgets only render the view model and forward
+  user events to the presenter, with no decisions of their own.
 - Each feature folder (`authentication/`, `roster/`, `lessons/`, ...) shows its
   layers: `application/ports/` (use-case typedefs), `adapters/` (presenters,
   mappers, view models) and `ui/` (screens and widgets).
