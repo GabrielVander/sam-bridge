@@ -73,6 +73,28 @@ fn a_login_that_cannot_reach_sam_is_reported_with_its_kind_and_details() {
 }
 
 #[test]
+fn a_login_sam_answers_unexpectedly_is_reported_as_an_unexpected_response() {
+    let facade = FakeSam::default()
+        .authorizing(Err(AuthorizationError::UnableToPerformOperation {
+            kind: FailureKind::Unexpected,
+            details: "Unexpected authentication response".to_owned(),
+        }))
+        .build();
+
+    let result = facade.login(EMAIL.to_owned(), PASSWORD.to_owned());
+
+    assert_eq!(
+        result,
+        LoginOutcomeDto::Failure {
+            report: ErrorReportDto {
+                kind: ErrorKindDto::UnexpectedResponse,
+                details: "Unexpected authentication response".to_owned(),
+            }
+        }
+    );
+}
+
+#[test]
 fn a_session_with_valid_stored_credentials_is_restored() {
     let facade = FakeSam::default().with_a_stored_credential().build();
 
