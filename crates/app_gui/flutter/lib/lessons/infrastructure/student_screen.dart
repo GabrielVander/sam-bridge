@@ -1,15 +1,11 @@
-import 'dart:async';
-
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
-import 'package:sam_bridge/errors/adapters/error_report.dart';
 import 'package:sam_bridge/errors/infrastructure/error_message.dart';
-import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_choices.dart';
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.dart';
 import 'package:sam_bridge/evaluation_form/infrastructure/evaluation_form_button.dart';
-import 'package:sam_bridge/evaluation_form/infrastructure/evaluation_form_options_dialog.dart';
+import 'package:sam_bridge/evaluation_form/infrastructure/evaluation_form_listener.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
@@ -41,9 +37,8 @@ final class _StudentScreenState extends State<StudentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocSignalListener<EvaluationFormPresenter, EvaluationFormState>(
-      listener: (context, state) =>
-          _announceEvaluationForm(context, state, studentId: widget.studentId),
+    return EvaluationFormListener(
+      studentId: widget.studentId,
       child: Scaffold(
         body: Column(
           children: [
@@ -75,67 +70,6 @@ final class _StudentScreenState extends State<StudentScreen> {
     );
   }
 }
-
-void _announceEvaluationForm(
-  BuildContext context,
-  EvaluationFormState state, {
-  required String studentId,
-}) {
-  switch (state) {
-    case final EvaluationFormChoosing choosing:
-      unawaited(
-        _chooseEvaluationFormOptions(context, choosing, studentId: studentId),
-      );
-    case EvaluationFormSaved():
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.evaluationFormSaved)));
-    case EvaluationFormFailed(:final report, :final retry):
-      unawaited(_showEvaluationFormFailure(context, report, retry));
-    case EvaluationFormIdle() ||
-        EvaluationFormPreparing() ||
-        EvaluationFormGenerating():
-      break;
-  }
-}
-
-Future<void> _chooseEvaluationFormOptions(
-  BuildContext context,
-  EvaluationFormChoosing choosing, {
-  required String studentId,
-}) async {
-  final EvaluationFormPresenter presenter = context
-      .read<EvaluationFormPresenter>();
-
-  await presenter.proceed(
-    studentId,
-    await showDialog<EvaluationFormChoices>(
-      context: context,
-      builder: (_) => EvaluationFormOptionsDialog(
-        testDate: choosing.testDate,
-        option: choosing.option,
-        methodName: choosing.methodName,
-      ),
-    ),
-  );
-}
-
-Future<void> _showEvaluationFormFailure(
-  BuildContext context,
-  ErrorReport report,
-  Future<void> Function() retry,
-) => showDialog<void>(
-  context: context,
-  builder: (dialogContext) => Dialog(
-    child: ErrorPanel(
-      report: report,
-      onRetry: () {
-        Navigator.of(dialogContext).pop();
-        unawaited(retry());
-      },
-    ),
-  ),
-);
 
 final class _StudentDetail extends StatelessWidget {
   final StudentLessonsView view;
