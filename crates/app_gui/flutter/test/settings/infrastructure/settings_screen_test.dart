@@ -40,6 +40,18 @@ void main() {
     expect(find.byTooltip('Configurações'), findsNothing);
   });
 
+  testWidgets('offers the system language and every language the app speaks', (
+    tester,
+  ) async {
+    await pumpApp(tester, await composeFakeApp());
+
+    await openSettings(tester);
+
+    expect(find.text('Idioma do sistema'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Português'), findsOneWidget);
+  });
+
   testWidgets('switches the app to the language the user picks', (
     tester,
   ) async {
