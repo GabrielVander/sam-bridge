@@ -1,11 +1,17 @@
+#[path = "support/helpers.rs"]
+mod support;
+
 use lib_student::evaluation_form::{
-    EvaluationFormRenderer, EvaluationFormRendererKrillaImpl, EvaluationFormRenderingError,
-    FormDocument, FormPage,
+    Element, EvaluationFormRenderer, EvaluationFormRendererKrillaImpl,
+    EvaluationFormRenderingError, FormDocument, FormPage, Typeface,
 };
 use pretty_assertions::assert_eq;
+use support::{InkBounds, ink_on_first_page, near};
 
 const A4: (f32, f32) = (595.28, 841.89);
 const A5: (f32, f32) = (419.53, 595.28);
+// Glyphs start a little after the pen position, by their left side bearing.
+const MAX_SIDE_BEARING_IN_EMS: f32 = 0.15;
 
 #[test]
 fn each_form_page_becomes_a_pdf_page_of_its_size() {
@@ -14,6 +20,32 @@ fn each_form_page_becomes_a_pdf_page_of_its_size() {
     });
 
     assert_eq!(pdf.and_then(|pdf| page_sizes(&pdf)), Some(vec![A4, A5]));
+}
+
+#[test]
+fn a_text_starts_at_its_position_and_sits_on_its_baseline() {
+    let ink = ink_of(text("NOME", 12.0, 100.0, 200.0));
+
+    assert!(
+        ink.as_ref().is_some_and(|ink| {
+            (100.0..MAX_SIDE_BEARING_IN_EMS.mul_add(12.0, 100.0)).contains(&ink.left)
+                && near(ink.bottom, 200.0)
+        }),
+        "{ink:?}"
+    );
+}
+
+#[test]
+fn a_text_twice_the_size_is_drawn_twice_as_tall() {
+    let small = ink_of(text("NOME", 10.0, 100.0, 200.0)).map(|ink| ink.height());
+    let large = ink_of(text("NOME", 20.0, 100.0, 200.0)).map(|ink| ink.height());
+
+    assert!(
+        small
+            .zip(large)
+            .is_some_and(|(small, large)| near(large, 2.0 * small)),
+        "{small:?} {large:?}"
+    );
 }
 
 #[test]
@@ -36,8 +68,36 @@ fn rendered(document: &FormDocument) -> Option<lopdf::Document> {
     lopdf::Document::load_mem(&pdf_bytes).ok()
 }
 
+fn ink_of(element: Element) -> Option<InkBounds> {
+    let pdf_bytes = EvaluationFormRendererKrillaImpl::bundled()
+        .render(&FormDocument {
+            pages: vec![FormPage {
+                width: A4.0,
+                height: A4.1,
+                elements: vec![element],
+            }],
+        })
+        .ok()?;
+
+    ink_on_first_page(pdf_bytes)
+}
+
+fn text(text: &str, size: f32, x: f32, baseline: f32) -> Element {
+    Element::Text {
+        text: text.to_owned(),
+        typeface: Typeface::Arial,
+        size,
+        x,
+        baseline,
+    }
+}
+
 const fn blank_page((width, height): (f32, f32)) -> FormPage {
-    FormPage { width, height }
+    FormPage {
+        width,
+        height,
+        elements: Vec::new(),
+    }
 }
 
 fn page_sizes(pdf: &lopdf::Document) -> Option<Vec<(f32, f32)>> {
