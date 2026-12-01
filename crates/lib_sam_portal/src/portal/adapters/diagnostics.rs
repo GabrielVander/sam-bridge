@@ -1,6 +1,6 @@
 use std::error::Error;
 
-use lib_shared_kernel::failure_kind::FailureKind;
+use lib_student::gateway_failure::FailureKind;
 
 use crate::portal::adapters::sam_client::SamClientError;
 
@@ -31,10 +31,12 @@ fn truncate(text: String) -> String {
     truncated
 }
 
-pub const fn failure_kind(error: &SamClientError) -> FailureKind {
-    match error {
-        SamClientError::RequestError { .. } => FailureKind::Transient,
-        SamClientError::UnexpectedResponse { .. } => FailureKind::Unexpected,
-        SamClientError::SessionExpired => FailureKind::SessionExpired,
+impl From<&SamClientError> for FailureKind {
+    fn from(error: &SamClientError) -> Self {
+        match error {
+            SamClientError::RequestError { .. } => Self::Transient,
+            SamClientError::UnexpectedResponse { .. } => Self::Unexpected,
+            SamClientError::SessionExpired => Self::SessionExpired,
+        }
     }
 }

@@ -3,7 +3,7 @@ use app_gui::api::progress::{
     AssessStudentProgressOutcomeDto, CheckpointDto, CheckpointStatusDto, ProgressAssessmentDto,
     ProgressionLevelDto, RequirementStatusDto,
 };
-use lib_shared_kernel::failure_kind::FailureKind;
+use lib_student::gateway_failure::FailureKind;
 use lib_student::lessons::{
     Lesson, MethodBook, MusicianProfile, MusicianProfileGatewayError, Range, StudentLessons,
     StudentLessonsGatewayError,

@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use lib_authentication::credential::{self, AuthorizationError};
 use lib_sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
-use lib_shared_kernel::failure_kind::FailureKind;
+use lib_student::gateway_failure::FailureKind;
 use lib_student::lessons::{MusicianProfileGatewayError, StudentLessonsGatewayError};
 use lib_student::roster::StudentGatewayError;
 

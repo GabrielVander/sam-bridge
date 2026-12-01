@@ -1,9 +1,10 @@
 use std::sync::Arc;
 
+use lib_student::gateway_failure::FailureKind;
 use lib_student::lessons::{MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError};
 use lib_student::musician::StudentId;
 
-use crate::portal::adapters::diagnostics::{error_chain, failure_kind};
+use crate::portal::adapters::diagnostics::error_chain;
 use crate::portal::adapters::musician_vocabulary::{
     MUSICIAN_ROLE, parse_instrument, parse_musician_level,
 };
@@ -24,7 +25,7 @@ impl MusicianProfileGateway for MusicianProfileGatewaySamImpl {
     fn get_by_id(&self, id: &StudentId) -> Result<MusicianProfile, MusicianProfileGatewayError> {
         let sam_students: Vec<SamStudent> = self.client.students().map_err(|error| {
             MusicianProfileGatewayError::UnableToPerformOperation {
-                kind: failure_kind(&error),
+                kind: FailureKind::from(&error),
                 details: error_chain(&error),
             }
         })?;

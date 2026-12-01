@@ -2,7 +2,7 @@ use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::api::roster::{
     InstrumentDto, RetrieveAllAvailableStudentsOutcomeDto, StudentPositionDto, StudentSummaryDto,
 };
-use lib_shared_kernel::failure_kind::FailureKind;
+use lib_student::gateway_failure::FailureKind;
 use lib_student::musician::{Instrument, MusicianLevel, StudentId};
 use lib_student::roster::{Location, OrganistLevel, Student, StudentGatewayError, StudentPosition};
 use pretty_assertions::assert_eq;

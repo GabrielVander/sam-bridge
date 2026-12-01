@@ -1,8 +1,8 @@
 use lib_authentication::credential::{self, AuthorizationError};
 use lib_authentication::logout::LogoutError;
 use lib_authentication::remembered_credentials::SaveCredentialGatewayError;
-use lib_shared_kernel::failure_kind::FailureKind;
 use lib_student::evaluation_form::EvaluationFormError;
+use lib_student::gateway_failure;
 use lib_student::lessons::{
     AssessError, AssessStudentProgressError, MusicianProfileGatewayError,
     StudentLessonsGatewayError,
@@ -117,12 +117,12 @@ impl ErrorReportDto {
     }
 }
 
-impl From<FailureKind> for ErrorKindDto {
-    fn from(kind: FailureKind) -> Self {
+impl From<gateway_failure::FailureKind> for ErrorKindDto {
+    fn from(kind: gateway_failure::FailureKind) -> Self {
         match kind {
-            FailureKind::Transient => Self::Network,
-            FailureKind::Unexpected => Self::UnexpectedResponse,
-            FailureKind::SessionExpired => Self::SessionExpired,
+            gateway_failure::FailureKind::Transient => Self::Network,
+            gateway_failure::FailureKind::Unexpected => Self::UnexpectedResponse,
+            gateway_failure::FailureKind::SessionExpired => Self::SessionExpired,
         }
     }
 }

@@ -1,6 +1,6 @@
-use lib_shared_kernel::failure_kind::FailureKind;
 use thiserror::Error;
 
+use crate::gateway_failure::FailureKind;
 use crate::lessons::{MusicianProfile, StudentLessons};
 use crate::musician::StudentId;
 

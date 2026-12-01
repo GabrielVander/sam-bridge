@@ -7,10 +7,10 @@ use app_gui::api::evaluation_form::{
 };
 use app_gui::api::lessons::DateDto;
 use chrono::NaiveDate;
-use lib_shared_kernel::failure_kind::FailureKind;
 use lib_student::evaluation_form::{
     Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormGatewayError, TestType,
 };
+use lib_student::gateway_failure::FailureKind;
 use lib_student::lessons::{Lesson, StudentLessons};
 use lib_student::musician::{MusicianLevel, StudentId};
 use lib_student::roster::{Location, Student, StudentGatewayError, StudentPosition};

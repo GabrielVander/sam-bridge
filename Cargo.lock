@@ -139,7 +139,6 @@ dependencies = [
  "flutter_rust_bridge",
  "lib_authentication",
  "lib_sam_portal",
- "lib_shared_kernel",
  "lib_student",
  "pretty_assertions",
  "reqwest",
@@ -1677,7 +1676,6 @@ dependencies = [
  "anyhow",
  "chrono",
  "lib_authentication",
- "lib_shared_kernel",
  "lib_student",
  "reqwest",
  "scraper",
@@ -1697,7 +1695,6 @@ name = "lib_student"
 version = "0.1.0"
 dependencies = [
  "chrono",
- "lib_shared_kernel",
  "lopdf",
  "pretty_assertions",
  "thiserror",

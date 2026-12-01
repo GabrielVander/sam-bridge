@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use lib_shared_kernel::failure_kind::FailureKind;
+use lib_student::gateway_failure::FailureKind;
 use lib_student::lessons::{
     AssessError, AssessStudentProgressError, AssessStudentProgressUseCase, Checkpoint,
     CheckpointStatus, MethodBook, MusicianProfile, MusicianProfileGatewayError, ProgressAssessment,

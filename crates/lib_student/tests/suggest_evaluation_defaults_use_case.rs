@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
 use chrono::NaiveDate;
-use lib_shared_kernel::failure_kind::FailureKind;
 use lib_student::evaluation_form::{
     EvaluationDefaults, EvaluationFormError, SuggestEvaluationDefaultsUseCase, TestType,
 };
+use lib_student::gateway_failure::FailureKind;
 use lib_student::lessons::{Lesson, MethodBook, StudentLessons, StudentLessonsGatewayError};
 use lib_student::musician::{Instrument, MusicianLevel, StudentId};
 use lib_student::roster::{Location, OrganistLevel, Student, StudentGatewayError, StudentPosition};

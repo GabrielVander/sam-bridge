@@ -1,12 +1,13 @@
 use std::sync::Arc;
 
+use lib_student::gateway_failure::FailureKind;
 use lib_student::lessons::{
     Clef, Lesson, Range, StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError,
 };
 use lib_student::musician::StudentId;
 
 use crate::lessons::adapters::gateways::method_books::recognize_method_books;
-use crate::portal::adapters::diagnostics::{error_chain, failure_kind};
+use crate::portal::adapters::diagnostics::error_chain;
 use crate::portal::adapters::sam_client::SamClient;
 use crate::portal::adapters::sam_pages::{MethodLesson, MsaLesson, StudentLessonsPage};
 
@@ -32,7 +33,7 @@ impl StudentLessonsGateway for StudentLessonsGatewaySamImpl {
         let page: StudentLessonsPage =
             self.client.student_lessons(id.as_str()).map_err(|error| {
                 StudentLessonsGatewayError::UnableToPerformOperation {
-                    kind: failure_kind(&error),
+                    kind: FailureKind::from(&error),
                     details: error_chain(&error),
                 }
             })?;

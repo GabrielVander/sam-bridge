@@ -2,7 +2,7 @@ use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::api::lessons::{
     ClefDto, DateDto, LessonDto, RangeDto, RetrieveStudentLessonsOutcomeDto, StudentLessonsDto,
 };
-use lib_shared_kernel::failure_kind::FailureKind;
+use lib_student::gateway_failure::FailureKind;
 use lib_student::lessons::{Clef, Lesson, Range, StudentLessons, StudentLessonsGatewayError};
 use pretty_assertions::assert_eq;
 

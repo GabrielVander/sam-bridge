@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use chrono::NaiveDate;
-use lib_shared_kernel::failure_kind::FailureKind;
+use lib_student::gateway_failure::FailureKind;
 use lib_student::lessons::{
     Clef, Lesson, MethodBook, Range, StudentLessons, StudentLessonsGateway,
     StudentLessonsGatewayError,
