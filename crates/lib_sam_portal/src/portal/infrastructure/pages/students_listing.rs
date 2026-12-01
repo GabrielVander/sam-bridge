@@ -1,17 +1,21 @@
-use anyhow::{Context, bail};
+use reqwest::StatusCode;
 
 use crate::portal::adapters::sam_pages::SamStudent;
+use crate::portal::infrastructure::pages::PageError;
 
 pub fn parse_students_listing(
-    response_status: reqwest::StatusCode,
+    response_status: StatusCode,
     body: &str,
-) -> anyhow::Result<Vec<SamStudent>> {
-    if response_status != reqwest::StatusCode::OK {
-        bail!("Unexpected status for student listing response: {response_status:?}");
+) -> Result<Vec<SamStudent>, PageError> {
+    if response_status != StatusCode::OK {
+        return Err(PageError::UnexpectedStatus {
+            page: "student listing",
+            status: response_status,
+        });
     }
 
     let response: SamStudentsJsonResponse =
-        serde_json::from_str(body).context("Unable to decode student listing JSON response")?;
+        serde_json::from_str(body).map_err(PageError::MalformedStudentListing)?;
 
     Ok(response.data.iter().map(SamStudent::from).collect())
 }

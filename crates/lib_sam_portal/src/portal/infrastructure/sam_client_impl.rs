@@ -1,3 +1,4 @@
+use crate::portal::adapters::diagnostics::error_chain;
 use crate::portal::adapters::sam_client::{
     LoginOutcome, SamClient, SamClientError, SamCredentials,
 };
@@ -43,7 +44,7 @@ impl SamClient for SamClientImpl {
 
         pages::parse_students_listing(response.status, &response.body).map_err(|error| {
             SamClientError::UnexpectedResponse {
-                context: format!("{error:#}"),
+                context: error_chain(&error),
             }
         })
     }
@@ -57,7 +58,7 @@ impl SamClient for SamClientImpl {
 
         pages::parse_student_lessons_page(response.status, &response.body).map_err(|error| {
             SamClientError::UnexpectedResponse {
-                context: format!("{error:#}"),
+                context: error_chain(&error),
             }
         })
     }
