@@ -1,9 +1,8 @@
 import 'package:diacritic/diacritic.dart';
-import 'package:equatable/equatable.dart';
 import 'package:fuzzy/fuzzy.dart';
 import 'package:sam_bridge/roster/adapters/student_list_item.dart';
 
-class StudentFilter extends Equatable {
+final class StudentFilter {
   final String nameQuery;
   final Set<String> locations;
 
@@ -65,7 +64,4 @@ class StudentFilter extends Equatable {
 
   static String _normalize(String text) =>
       removeDiacritics(text).toLowerCase().trim();
-
-  @override
-  List<Object?> get props => [nameQuery, locations];
 }
