@@ -159,9 +159,8 @@ file, below the imports.
   unwrap/expect/panic/indexing/`as`/arithmetic side effects outside tests. Shared
   test helpers that are not `#[test]` fns return `Option` or `Result` instead of
   panicking.
-- Rust is a dated nightly pinned in `rust-toolchain.toml` and
-  `crates/app_gui/rust-toolchain.toml`. Keep the two in sync. The Flutter
-  build rejects a bare `nightly` channel, so the pin must stay dated.
+- Rust is an exact stable version pinned in `rust-toolchain.toml` and
+  `crates/app_gui/rust-toolchain.toml`. Keep the two in sync.
 
 ### Bridge rules (`crates/app_gui/src/api/`)
 
