@@ -36,6 +36,17 @@ LessonDto lesson({
   method: method,
 );
 
+LessonDto completeLesson({ClefDto clef = Clefs.g}) => lesson(
+  id: '1',
+  date: (2024, 2, 1),
+  phase: ('2', '2'),
+  page: ('10', '10'),
+  lesson: ('3', '3'),
+  clef: clef,
+  description: 'Escalas maiores',
+  instructor: 'Maria Souza',
+);
+
 RangeDto? _range((String, String)? range) =>
     range == null ? null : RangeDto(from: range.$1, to: range.$2);
 
@@ -113,8 +124,35 @@ AssessStudentProgressOutcomeDto notAMusician() =>
 AssessStudentProgressOutcomeDto progressFailed(ErrorReportDto report) =>
     AssessStudentProgressOutcomeDto.failure(report: report);
 
+Future<void> pumpStudentWithMsa(
+  WidgetTester tester,
+  List<LessonDto> msa, {
+  Locale locale = portuguese,
+}) => pumpStudent(
+  tester,
+  lessons: [lessonsRetrieved(studentLessons(msa: msa))],
+  locale: locale,
+);
+
+Future<void> pumpStudentWithMethod(
+  WidgetTester tester,
+  List<LessonDto> method,
+) async {
+  await pumpStudent(
+    tester,
+    lessons: [lessonsRetrieved(studentLessons(method: method))],
+  );
+  await openMethodTab(tester);
+}
+
+Future<void> openMethodTab(WidgetTester tester) async {
+  await tester.tap(find.textContaining('Método ('));
+  await tester.pumpAndSettle();
+}
+
 Future<void> pumpStudent(
   WidgetTester tester, {
+  String? studentName,
   List<RetrieveStudentLessonsOutcomeDto> lessons = const [],
   AssessStudentProgressOutcomeDto? progress,
   EvaluationFormPresenter? evaluationFormPresenter,
@@ -122,6 +160,7 @@ Future<void> pumpStudent(
 }) async {
   await tester.pumpWidget(
     _studentApp(
+      studentName: studentName,
       lessons: lessons,
       progress: progress,
       evaluationFormPresenter: evaluationFormPresenter,
@@ -144,6 +183,7 @@ Future<void> pumpStudentWhileGenerating(
 }
 
 Widget _studentApp({
+  String? studentName,
   List<RetrieveStudentLessonsOutcomeDto> lessons = const [],
   AssessStudentProgressOutcomeDto? progress,
   EvaluationFormPresenter? evaluationFormPresenter,
@@ -169,7 +209,7 @@ Widget _studentApp({
     ],
     child: localizedApp(
       locale: locale,
-      home: const StudentScreen(studentId: '500132'),
+      home: StudentScreen(studentId: '500132', studentName: studentName),
     ),
   );
 }

@@ -1,0 +1,189 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/errors.dart';
+import '../../support/lessons.dart';
+
+void main() {
+  group('StudentScreen lessons', () {
+    testWidgets('shows every detail of a complete lesson', (tester) async {
+      await pumpStudentWithMsa(tester, [completeLesson()]);
+
+      expect(find.text('01/02/2024'), findsOneWidget);
+      expect(find.text('Fase 2'), findsOneWidget);
+      expect(find.text('Pág. 10'), findsOneWidget);
+      expect(find.text('Lição 3'), findsOneWidget);
+      expect(find.text('Clave: Sol'), findsOneWidget);
+      expect(find.text('Escalas maiores'), findsOneWidget);
+      expect(find.text('Maria Souza'), findsOneWidget);
+    });
+
+    testWidgets('shows the date, a phase range and a single page', (
+      tester,
+    ) async {
+      await pumpStudentWithMsa(tester, [
+        lesson(
+          id: '1',
+          date: (2025, 9, 9),
+          phase: ('3.4', '4.1'),
+          page: ('38', '38'),
+        ),
+      ]);
+
+      expect(find.text('09/09/2025'), findsOneWidget);
+      expect(find.text('Fase 3.4 - 4.1'), findsOneWidget);
+      expect(find.text('Pág. 38'), findsOneWidget);
+    });
+
+    const clefNames = {Clefs.g: 'Sol', Clefs.c: 'Dó', Clefs.f: 'Fá'};
+
+    for (final MapEntry(key: clef, value: name) in clefNames.entries) {
+      testWidgets('names the ${clef.name} clef', (tester) async {
+        await pumpStudentWithMsa(tester, [completeLesson(clef: clef)]);
+
+        expect(find.text('Clave: $name'), findsOneWidget);
+      });
+    }
+
+    testWidgets('shows a lesson in English', (tester) async {
+      await pumpStudentWithMsa(tester, [
+        completeLesson(),
+      ], locale: const Locale('en'));
+
+      expect(find.text('2/1/2024'), findsOneWidget);
+      expect(find.text('Phase 2'), findsOneWidget);
+      expect(find.text('p. 10'), findsOneWidget);
+      expect(find.text('Lesson 3'), findsOneWidget);
+      expect(find.text('G clef'), findsOneWidget);
+    });
+
+    testWidgets('shows a dash when the date is unknown', (tester) async {
+      await pumpStudentWithMsa(tester, [lesson(id: '1')]);
+
+      expect(find.text('—'), findsOneWidget);
+    });
+
+    testWidgets('shows only the date of a lesson with nothing else recorded', (
+      tester,
+    ) async {
+      await pumpStudentWithMsa(tester, [lesson(id: '1', date: (2024, 2, 1))]);
+
+      expect(find.text('01/02/2024'), findsOneWidget);
+      expect(find.textContaining('Fase'), findsNothing);
+      expect(find.textContaining('Pág.'), findsNothing);
+      expect(find.textContaining('Lição'), findsNothing);
+      expect(find.textContaining('Clave'), findsNothing);
+      expect(_textsInTheLessonCardOf('01/02/2024'), findsOneWidget);
+    });
+
+    testWidgets('shows only the parts of the notes that exist', (tester) async {
+      await pumpStudentWithMsa(tester, [
+        lesson(id: '1', description: 'Escalas'),
+      ]);
+
+      expect(find.text('Escalas'), findsOneWidget);
+      expect(find.textContaining('Clave'), findsNothing);
+    });
+
+    testWidgets('shows the instructor even without a clef or description', (
+      tester,
+    ) async {
+      await pumpStudentWithMsa(tester, [
+        lesson(id: '1', instructor: 'Maria Souza'),
+      ]);
+
+      expect(find.text('Maria Souza'), findsOneWidget);
+    });
+
+    testWidgets('names the method book the lesson was recorded in', (
+      tester,
+    ) async {
+      await pumpStudentWithMethod(tester, [
+        lesson(id: '1', method: 'MÉTODO CCB - SCHIMOLL - VIOLINO'),
+      ]);
+
+      expect(find.text('MÉTODO CCB - SCHIMOLL - VIOLINO'), findsOneWidget);
+    });
+
+    testWidgets('tells MSA lessons apart from method lessons by icon', (
+      tester,
+    ) async {
+      await pumpStudent(
+        tester,
+        lessons: [
+          lessonsRetrieved(
+            studentLessons(
+              msa: [lesson(id: '1')],
+              method: [lesson(id: '2')],
+            ),
+          ),
+        ],
+      );
+      expect(find.byIcon(Icons.menu_book), findsOneWidget);
+      expect(find.byIcon(Icons.music_note), findsNothing);
+
+      await openMethodTab(tester);
+
+      expect(find.byIcon(Icons.music_note), findsOneWidget);
+      expect(find.byIcon(Icons.menu_book), findsNothing);
+    });
+
+    testWidgets('lists every lesson in the order given', (tester) async {
+      await pumpStudentWithMsa(tester, [
+        lesson(id: '1', date: (2024, 2, 1)),
+        lesson(id: '2', date: (2024, 2, 8)),
+      ]);
+
+      expect(
+        tester.getTopLeft(find.text('01/02/2024')).dy,
+        lessThan(tester.getTopLeft(find.text('08/02/2024')).dy),
+      );
+    });
+
+    testWidgets('explains that there are no MSA lessons yet', (tester) async {
+      await pumpStudentWithMsa(tester, []);
+
+      expect(find.text('Nenhuma lição aprovada registrada.'), findsOneWidget);
+    });
+
+    testWidgets('explains that there are no method lessons yet', (
+      tester,
+    ) async {
+      await pumpStudentWithMethod(tester, []);
+
+      expect(find.text('Nenhuma lição de método registrada.'), findsOneWidget);
+    });
+
+    testWidgets('explains a failure of an unknown kind generically', (
+      tester,
+    ) async {
+      await pumpStudent(
+        tester,
+        lessons: [lessonsFailed(unknownFailure('boom'))],
+      );
+
+      expect(find.text('Algo deu errado. Tente novamente.'), findsOneWidget);
+    });
+
+    testWidgets('loads the lessons again when retrying after a failure', (
+      tester,
+    ) async {
+      await pumpStudent(
+        tester,
+        lessons: [lessonsFailed(networkFailure('connection refused'))],
+      );
+      expect(find.text('Tentar novamente'), findsOneWidget);
+
+      await tester.tap(find.text('Tentar novamente'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tentar novamente'), findsNothing);
+      expect(find.text('MSA (0)'), findsOneWidget);
+    });
+  });
+}
+
+Finder _textsInTheLessonCardOf(String date) => find.descendant(
+  of: find.ancestor(of: find.text(date), matching: find.byType(Card)),
+  matching: find.byType(Text),
+);
