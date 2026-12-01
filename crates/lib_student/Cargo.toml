@@ -9,7 +9,9 @@ chrono = { workspace = true }
 lopdf = { workspace = true }
 
 [dev-dependencies]
+krilla = { workspace = true }
 pretty_assertions = { workspace = true }
+hayro = { workspace = true }
 
 [lints]
 workspace = true
