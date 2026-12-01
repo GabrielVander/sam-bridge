@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
-import 'package:sam_bridge/window/window_controls.dart';
+import 'package:sam_bridge/window/adapters/window_controls.dart';
 
 final class WindowTitleBar extends StatelessWidget
     implements PreferredSizeWidget {

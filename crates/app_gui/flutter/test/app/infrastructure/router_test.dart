@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/app/router.dart';
+import 'package:sam_bridge/app/infrastructure/router.dart';
 
 void main() {
   group('PresenterRefreshListenable', () {

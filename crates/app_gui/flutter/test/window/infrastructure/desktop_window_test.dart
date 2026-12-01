@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:sam_bridge/window/desktop_window.dart' as desktop;
-import 'package:sam_bridge/window/desktop_window_web.dart' as web;
-import 'package:sam_bridge/window/window_controls.dart';
+import 'package:sam_bridge/window/infrastructure/desktop_window.dart'
+    as desktop;
+import 'package:sam_bridge/window/infrastructure/desktop_window_web.dart'
+    as web;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/window/adapters/window_controls.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

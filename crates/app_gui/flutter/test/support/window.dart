@@ -1,4 +1,4 @@
-import 'package:sam_bridge/window/window_controls.dart';
+import 'package:sam_bridge/window/adapters/window_controls.dart';
 
 final class FakeWindow {
   final List<String> requests = [];

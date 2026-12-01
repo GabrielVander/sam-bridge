@@ -1,12 +1,12 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/app/startup_failure_app.dart';
+import 'package:sam_bridge/app/infrastructure/startup_failure_app.dart';
 import 'package:sam_bridge/errors/adapters/error_reason.dart';
 import 'package:sam_bridge/errors/adapters/error_report.dart';
 
-import '../support/app.dart';
-import '../support/localization.dart';
-import '../support/window.dart';
+import '../../support/app.dart';
+import '../../support/localization.dart';
+import '../../support/window.dart';
 
 void main() {
   group('a window without the platform frame', () {

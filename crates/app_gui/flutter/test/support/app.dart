@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/app/app.dart';
+import 'package:sam_bridge/app/infrastructure/app.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
@@ -10,7 +10,7 @@ import 'package:sam_bridge/rust/api/progress.dart';
 import 'package:sam_bridge/rust/api/roster.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
-import 'package:sam_bridge/window/window_controls.dart';
+import 'package:sam_bridge/window/adapters/window_controls.dart';
 
 import 'evaluation_form.dart';
 import 'localization.dart';
