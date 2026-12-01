@@ -1,3 +1,3 @@
-mod domain;
+mod entities;
 
-pub use domain::entities::*;
+pub use entities::*;
