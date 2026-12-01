@@ -195,6 +195,29 @@ fn a_full_test_carries_no_practical_only_note() {
     assert_eq!(written_on_row(form.as_ref(), "Troca"), vec!["X".to_owned()]);
 }
 
+#[test]
+fn an_msa_conclusion_is_written_on_the_officialization_row_and_marks_no_test_type() {
+    let form = composed_for(organist("1"), Evaluation::MsaConclusion);
+    let rows = [
+        "Reunião de Jovens e Menores",
+        "Culto Oficial",
+        "Oficialização",
+        "Troca",
+        "Retorno",
+    ];
+
+    assert_eq!(
+        rows.map(|row| written_on_row(form.as_ref(), row)),
+        [
+            vec![],
+            vec![],
+            vec!["CONCLUSÃO MSA".to_owned()],
+            vec![],
+            vec![]
+        ]
+    );
+}
+
 fn generate_for(
     id: &str,
     students: Result<Vec<Student>, StudentGatewayError>,

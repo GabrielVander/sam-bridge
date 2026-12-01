@@ -19,6 +19,10 @@ const PRACTICAL_ONLY_SIZE: f32 = 13.0;
 const LABEL_SIZE: f32 = 9.01;
 const VALUE_SIZE: f32 = 10.0;
 const TEST_DATE_FORMAT: &str = "%d/%m/%Y";
+const MSA_CONCLUSION: &str = "CONCLUSÃO MSA";
+const MSA_CONCLUSION_SIZE: f32 = 14.0;
+// Written on the Oficialização row, to the right of its label.
+const MSA_CONCLUSION_POSITION: (f32, f32) = (379.5, 123.00);
 const TEST_TYPE_ROWS: [TestTypeRow; 5] = [
     TestTypeRow {
         test_type: TestType::YouthService,
@@ -84,7 +88,19 @@ fn header(evaluation: &Evaluation) -> Vec<Element> {
                 .iter()
                 .flat_map(|row| row.drawn_for(evaluation)),
         )
+        .chain(msa_conclusion(evaluation))
         .collect()
+}
+
+fn msa_conclusion(evaluation: &Evaluation) -> Option<Element> {
+    matches!(evaluation, Evaluation::MsaConclusion).then(|| {
+        text(
+            Typeface::ArialBold,
+            MSA_CONCLUSION_SIZE,
+            MSA_CONCLUSION_POSITION,
+            MSA_CONCLUSION,
+        )
+    })
 }
 
 fn identification(details: &EvaluationFormDetails) -> Vec<Element> {
