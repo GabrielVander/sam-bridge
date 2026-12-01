@@ -6,12 +6,12 @@ use lib_authentication::credential::{Credential, Email, Password};
 use lib_authentication::login::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
 };
+use lib_sam_portal::{CachePolicy, CacheTtl, Clock, SamEndpoints, SamPortal, SamSite};
 use lib_student::lessons::{
     MusicianProfileGateway, StudentLessonsGateway, StudentLessonsGatewayError,
 };
 use lib_student::musician::StudentId;
 use lib_student::roster::{StudentGateway, StudentGatewayError};
-use sam_portal::{CachePolicy, CacheTtl, Clock, SamEndpoints, SamPortal, SamSite};
 use wiremock::matchers::any;
 use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 

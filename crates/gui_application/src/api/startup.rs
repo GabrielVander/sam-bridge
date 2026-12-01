@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use sam_portal::error_chain;
+use lib_sam_portal::error_chain;
 
 use crate::api::ApplicationFacade;
 use crate::api::error_report::{ErrorKindDto, ErrorReportDto};

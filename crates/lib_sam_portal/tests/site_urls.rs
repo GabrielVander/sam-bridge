@@ -1,6 +1,6 @@
 use lib_authentication::credential::{Credential, Email, Password};
+use lib_sam_portal::{SamEndpoints, SamPortal, SamSite};
 use lib_student::musician::StudentId;
-use sam_portal::{SamEndpoints, SamPortal, SamSite};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 #[path = "support/helpers.rs"]

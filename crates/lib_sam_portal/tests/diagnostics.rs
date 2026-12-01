@@ -1,4 +1,4 @@
-use sam_portal::error_chain;
+use lib_sam_portal::error_chain;
 use thiserror::Error;
 
 const MAX_CHARS: usize = 500;

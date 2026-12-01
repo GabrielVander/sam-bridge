@@ -5,6 +5,7 @@ use std::time::Duration;
 use lib_authentication::login::{AuthorizeCredentialGateway, LoginAndRememberCredentialsUseCase};
 use lib_authentication::logout::LogoutUseCase;
 use lib_authentication::remembered_credentials::{FileCredentialStore, RestoreSessionUseCase};
+use lib_sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
 use lib_student::evaluation_form::{
     EvaluationFormGatewayPdfImpl, GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,
 };
@@ -13,7 +14,6 @@ use lib_student::lessons::{
     StudentLessonsGateway,
 };
 use lib_student::roster::{RetrieveAllAvailableStudentsUseCase, StudentGateway};
-use sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
 
 use crate::api::{ApplicationFacade, UseCases};
 

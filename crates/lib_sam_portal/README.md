@@ -1,4 +1,4 @@
-# sam_portal
+# lib_sam_portal
 
 Main component responsible for interacting and abstracting the main SAM site
 

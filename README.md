@@ -32,8 +32,8 @@ slices (`<slice>/{entities,use_cases,adapters}`).
 |---|---|---|
 | Entities | Entities, value objects, domain services | `<context>/src/<slice>/entities/` |
 | Use Cases | Use cases, gateway ports | `<context>/src/<slice>/use_cases/`, `flutter/lib/<feature>/use_cases/` |
-| Adapters | Gateway implementations, the SAM client port, facade and DTOs, presenters, mappers and view models | `<context>/src/<slice>/adapters/`, `sam_portal/src/<slice>/adapters/`, `sam_portal/src/portal/adapters/`, `gui_application/src/api/`, `flutter/lib/<feature>/adapters/` |
-| Infrastructure | HTTP and HTML (reqwest, scraper), FRB, widgets, the Main components | `sam_portal/src/portal/infrastructure/`, `gui_application/src/infrastructure/`, `gui_application/src/api/startup.rs`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
+| Adapters | Gateway implementations, the SAM client port, facade and DTOs, presenters, mappers and view models | `<context>/src/<slice>/adapters/`, `lib_sam_portal/src/<slice>/adapters/`, `lib_sam_portal/src/portal/adapters/`, `gui_application/src/api/`, `flutter/lib/<feature>/adapters/` |
+| Infrastructure | HTTP and HTML (reqwest, scraper), FRB, widgets, the Main components | `lib_sam_portal/src/portal/infrastructure/`, `gui_application/src/infrastructure/`, `gui_application/src/api/startup.rs`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
 
 ```plantuml
 @startuml
@@ -43,16 +43,16 @@ component "gui_application::flutter" as ui <<Infrastructure + Adapters>>
 component gui_application <<Adapters + Infrastructure>>
 component lib_authentication <<Entities + Use Cases + Adapters>>
 component lib_student <<Entities + Use Cases + Adapters>>
-component sam_portal <<Adapters + Infrastructure>>
+component lib_sam_portal <<Adapters + Infrastructure>>
 
 ui --> gui_application
 
 gui_application --> lib_authentication
 gui_application --> lib_student
-gui_application --> sam_portal
+gui_application --> lib_sam_portal
 
-sam_portal --> lib_authentication
-sam_portal --> lib_student
+lib_sam_portal --> lib_authentication
+lib_sam_portal --> lib_student
 @enduml
 ```
 
@@ -60,15 +60,15 @@ sam_portal --> lib_student
 crates/
   lib_authentication/   the authentication context, with the encrypted credential store (cocoon)
   lib_student/          the student context, with the evaluation form PDF (lopdf)
-  sam_portal/           SAM gateways for both contexts (reqwest, scraper)
+  lib_sam_portal/       SAM gateways for both contexts (reqwest, scraper)
   lib_shared_kernel/    FailureKind, shared by both contexts
   gui_application/      FRB facade, Rust composition root and the Flutter app
 ```
 
 - Context crates declare gateway ports and never know about HTTP or HTML. They
-  never depend on `sam_portal` or `gui_application`.
+  never depend on `lib_sam_portal` or `gui_application`.
 - A context crate's public API is its slices (`lib_student::roster::Student`,
-  `lib_authentication::login::LoginAndRememberCredentialsUseCase`). `sam_portal`
+  `lib_authentication::login::LoginAndRememberCredentialsUseCase`). `lib_sam_portal`
   exposes only `SamPortal`, its configuration and `error_chain`.
 - Inside a context crate, `entities/` and `use_cases/` never import from
   `adapters/`.

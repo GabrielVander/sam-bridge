@@ -2,7 +2,7 @@
 members = [
   "crates/lib_authentication",
   "crates/gui_application",
-  "crates/sam_portal",
+  "crates/lib_sam_portal",
   "crates/lib_shared_kernel",
   "crates/lib_student",
 ]
@@ -11,7 +11,7 @@ resolver = "3"
 [workspace.dependencies]
 lib_authentication = { path = "crates/lib_authentication" }
 lib_student = { path = "crates/lib_student" }
-sam_portal = { path = "crates/sam_portal" }
+lib_sam_portal = { path = "crates/lib_sam_portal" }
 lib_shared_kernel = { path = "crates/lib_shared_kernel" }
 anyhow = "1.0.104"
 thiserror = "2.0.21"

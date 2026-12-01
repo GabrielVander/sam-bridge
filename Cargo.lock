@@ -1220,11 +1220,11 @@ dependencies = [
  "chrono",
  "flutter_rust_bridge",
  "lib_authentication",
+ "lib_sam_portal",
  "lib_shared_kernel",
  "lib_student",
  "pretty_assertions",
  "reqwest",
- "sam_portal",
  "smol",
  "tempfile",
  "thiserror",
@@ -1669,6 +1669,24 @@ dependencies = [
  "tempfile",
  "thiserror",
  "zeroize",
+]
+
+[[package]]
+name = "lib_sam_portal"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "lib_authentication",
+ "lib_shared_kernel",
+ "lib_student",
+ "reqwest",
+ "scraper",
+ "serde",
+ "serde_json",
+ "smol",
+ "thiserror",
+ "wiremock",
 ]
 
 [[package]]
@@ -2490,24 +2508,6 @@ name = "ryu"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
-
-[[package]]
-name = "sam_portal"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "chrono",
- "lib_authentication",
- "lib_shared_kernel",
- "lib_student",
- "reqwest",
- "scraper",
- "serde",
- "serde_json",
- "smol",
- "thiserror",
- "wiremock",
-]
 
 [[package]]
 name = "same-file"

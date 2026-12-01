@@ -9,8 +9,8 @@ use gui_application::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
 use gui_application::infrastructure::composition::{
     Config, REQUEST_TIMEOUT, build_application_with, http_client_builder,
 };
+use lib_sam_portal::{SamEndpoints, SamSite};
 use pretty_assertions::assert_eq;
-use sam_portal::{SamEndpoints, SamSite};
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
