@@ -72,6 +72,7 @@ crates/
   exposes only `SamPortal`, its configuration and `error_chain`.
 - Inside a context crate, `entities/` and `use_cases/` never import from
   `adapters/`.
+- A slice holds only the layers it has. Never create an empty layer folder.
 - There are two Main components. `src/infrastructure/composition.rs` wires the
   Rust side. Because FRB only scans `src/api/`, the entry Dart calls at startup
   lives in `src/api/startup.rs`. `main.dart` initialises FRB, restores the
@@ -143,6 +144,10 @@ file, below the imports.
 
 ### Rust
 
+- Follow the Rust API Guidelines, Clippy, `rustfmt` and the 2018+ module layout
+  (no `mod.rs`).
+- Expose only a crate's public API with `pub`. Everything else is `pub(crate)`
+  or private.
 - Tests are integration tests in each crate's `tests/` folder, against the public
   API.
   SAM HTTP is faked with wiremock.
