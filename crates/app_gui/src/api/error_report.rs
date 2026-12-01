@@ -1,4 +1,4 @@
-use lib_authentication::login::AuthorizationError;
+use lib_authentication::credential::AuthorizationError;
 use lib_authentication::logout::LogoutError;
 use lib_authentication::remembered_credentials::SaveCredentialGatewayError;
 use lib_shared_kernel::failure_kind::FailureKind;

@@ -3,7 +3,7 @@ use std::sync::Arc;
 use thiserror::Error;
 
 use crate::credential::Credential;
-use crate::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
+use crate::credential::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
 use crate::remembered_credentials::{
     ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
 };

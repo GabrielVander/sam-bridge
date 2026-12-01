@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
+use crate::credential::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
 use crate::credential::{Credential, Email, Password};
-use crate::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
 use crate::remembered_credentials::{SaveCredentialGateway, SaveCredentialGatewayError};
 
 #[derive(Clone)]

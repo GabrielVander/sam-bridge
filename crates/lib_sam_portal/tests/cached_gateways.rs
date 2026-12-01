@@ -2,10 +2,10 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use lib_authentication::credential::{Credential, Email, Password};
-use lib_authentication::login::{
+use lib_authentication::credential::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
 };
+use lib_authentication::credential::{Credential, Email, Password};
 use lib_sam_portal::{CachePolicy, CacheTtl, Clock, SamEndpoints, SamPortal, SamSite};
 use lib_student::lessons::{
     MusicianProfileGateway, StudentLessonsGateway, StudentLessonsGatewayError,

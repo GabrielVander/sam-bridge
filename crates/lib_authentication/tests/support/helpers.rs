@@ -4,10 +4,10 @@
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use lib_authentication::credential::{Credential, Email, Password};
-use lib_authentication::login::{
+use lib_authentication::credential::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
 };
+use lib_authentication::credential::{Credential, Email, Password};
 use lib_authentication::remembered_credentials::{
     ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
     SaveCredentialGateway, SaveCredentialGatewayError,

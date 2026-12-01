@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use lib_authentication::credential::Credential;
-use lib_authentication::login::{
+use lib_authentication::credential::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
 };
 

@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use lib_authentication::login::AuthorizationError;
+use lib_authentication::credential::AuthorizationError;
 use lib_authentication::login::{LoginAndRememberCredentialsUseCase, LoginError, LoginOutcome};
 use lib_authentication::remembered_credentials::{
     LoadCredentialGateway, SaveCredentialGatewayError,
