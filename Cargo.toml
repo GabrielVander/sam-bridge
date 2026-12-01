@@ -1,7 +1,7 @@
 [workspace]
 members = [
   "crates/lib_authentication",
-  "crates/gui_application",
+  "crates/app_gui",
   "crates/lib_sam_portal",
   "crates/lib_shared_kernel",
   "crates/lib_student",

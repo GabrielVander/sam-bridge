@@ -32,24 +32,24 @@ slices (`<slice>/{entities,use_cases,adapters}`).
 |---|---|---|
 | Entities | Entities, value objects, domain services | `<context>/src/<slice>/entities/` |
 | Use Cases | Use cases, gateway ports | `<context>/src/<slice>/use_cases/`, `flutter/lib/<feature>/use_cases/` |
-| Adapters | Gateway implementations, the SAM client port, facade and DTOs, presenters, mappers and view models | `<context>/src/<slice>/adapters/`, `lib_sam_portal/src/<slice>/adapters/`, `lib_sam_portal/src/portal/adapters/`, `gui_application/src/api/`, `flutter/lib/<feature>/adapters/` |
-| Infrastructure | HTTP and HTML (reqwest, scraper), FRB, widgets, the Main components | `lib_sam_portal/src/portal/infrastructure/`, `gui_application/src/infrastructure/`, `gui_application/src/api/startup.rs`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
+| Adapters | Gateway implementations, the SAM client port, facade and DTOs, presenters, mappers and view models | `<context>/src/<slice>/adapters/`, `lib_sam_portal/src/<slice>/adapters/`, `lib_sam_portal/src/portal/adapters/`, `app_gui/src/api/`, `flutter/lib/<feature>/adapters/` |
+| Infrastructure | HTTP and HTML (reqwest, scraper), FRB, widgets, the Main components | `lib_sam_portal/src/portal/infrastructure/`, `app_gui/src/infrastructure/`, `app_gui/src/api/startup.rs`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
 
 ```plantuml
 @startuml
 title SAM Bridge Component Diagram
 
-component "gui_application::flutter" as ui <<Infrastructure + Adapters>>
-component gui_application <<Adapters + Infrastructure>>
+component "app_gui::flutter" as ui <<Infrastructure + Adapters>>
+component app_gui <<Adapters + Infrastructure>>
 component lib_authentication <<Entities + Use Cases + Adapters>>
 component lib_student <<Entities + Use Cases + Adapters>>
 component lib_sam_portal <<Adapters + Infrastructure>>
 
-ui --> gui_application
+ui --> app_gui
 
-gui_application --> lib_authentication
-gui_application --> lib_student
-gui_application --> lib_sam_portal
+app_gui --> lib_authentication
+app_gui --> lib_student
+app_gui --> lib_sam_portal
 
 lib_sam_portal --> lib_authentication
 lib_sam_portal --> lib_student
@@ -62,11 +62,11 @@ crates/
   lib_student/          the student context, with the evaluation form PDF (lopdf)
   lib_sam_portal/       SAM gateways for both contexts (reqwest, scraper)
   lib_shared_kernel/    FailureKind, shared by both contexts
-  gui_application/      FRB facade, Rust composition root and the Flutter app
+  app_gui/              FRB facade, Rust composition root and the Flutter app
 ```
 
 - Context crates declare gateway ports and never know about HTTP or HTML. They
-  never depend on `lib_sam_portal` or `gui_application`.
+  never depend on `lib_sam_portal` or `app_gui`.
 - A context crate's public API is its slices (`lib_student::roster::Student`,
   `lib_authentication::login::LoginAndRememberCredentialsUseCase`). `lib_sam_portal`
   exposes only `SamPortal`, its configuration and `error_chain`.
@@ -93,7 +93,7 @@ cargo test --workspace
 cargo clippy --workspace --all-targets
 cargo llvm-cov nextest --workspace --summary-only --ignore-filename-regex 'frb_generated\.rs|/tests/support/'
 
-# Flutter (inside crates/gui_application/flutter)
+# Flutter (inside crates/app_gui/flutter)
 flutter pub get
 dart format .
 flutter analyze
@@ -104,15 +104,15 @@ flutter build linux --debug     # rm -rf build/linux if CMake cache goes stale
 # Both stacks (repository root): combined line-coverage percentage
 scripts/coverage.sh
 
-# Regenerate FRB bindings after changing anything under crates/gui_application/src/api/
-cd crates/gui_application/flutter && flutter_rust_bridge_codegen generate
+# Regenerate FRB bindings after changing anything under crates/app_gui/src/api/
+cd crates/app_gui/flutter && flutter_rust_bridge_codegen generate
 ```
 
 ## Localization
 
 The UI speaks Brazilian Portuguese and English, chosen from the OS language:
 any Portuguese locale gets Portuguese, everything else gets English.
-Translations live in `crates/gui_application/flutter/lib/l10n/app_<language>.arb`,
+Translations live in `crates/app_gui/flutter/lib/l10n/app_<language>.arb`,
 with `app_pt.arb` as the template. Mappers hand widgets enums and dates, and
 widgets turn them into text through `context.l10n`.
 
@@ -120,7 +120,7 @@ To add or change a message, edit every ARB file (a test checks they share the
 same keys) and regenerate the committed bindings:
 
 ```sh
-cd crates/gui_application/flutter && flutter gen-l10n
+cd crates/app_gui/flutter && flutter gen-l10n
 ```
 
 To add a language, add `app_<language>.arb`. When the OS language is not
@@ -154,10 +154,10 @@ file, below the imports.
   test helpers that are not `#[test]` fns return `Option` or `Result` instead of
   panicking.
 - Rust is a dated nightly pinned in `rust-toolchain.toml` and
-  `crates/gui_application/rust-toolchain.toml`. Keep the two in sync. The Flutter
+  `crates/app_gui/rust-toolchain.toml`. Keep the two in sync. The Flutter
   build rejects a bare `nightly` channel, so the pin must stay dated.
 
-### Bridge rules (`crates/gui_application/src/api/`)
+### Bridge rules (`crates/app_gui/src/api/`)
 
 - `src/api/` is the only module FRB scans.
 - Bridge types take a `Dto` suffix. Enums use struct variants
@@ -192,7 +192,7 @@ file, below the imports.
   did not touch.
 - Run `scripts/coverage.sh` to check coverage.
 - Regenerate and commit the FRB bindings after changing anything under
-  `crates/gui_application/src/api/`, and the localizations after changing an ARB
+  `crates/app_gui/src/api/`, and the localizations after changing an ARB
   file.
 - Commit scopes in use: `auth`, `student`, `sam`, `gui`, `docs`, `tooling`
   (toolchains and dependencies).

@@ -1,5 +1,5 @@
-use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
-use gui_application::api::roster::{
+use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
+use app_gui::api::roster::{
     InstrumentDto, RetrieveAllAvailableStudentsOutcomeDto, StudentPositionDto, StudentSummaryDto,
 };
 use lib_shared_kernel::failure_kind::FailureKind;

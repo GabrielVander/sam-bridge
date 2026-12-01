@@ -8,7 +8,7 @@ use lib_authentication::login::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
 };
 
-use gui_application::api::{ApplicationFacade, UseCases};
+use app_gui::api::{ApplicationFacade, UseCases};
 use lib_authentication::credential::{Credential, Email, Password};
 use lib_authentication::login::LoginAndRememberCredentialsUseCase;
 use lib_authentication::logout::LogoutUseCase;

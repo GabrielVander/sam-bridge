@@ -1,12 +1,12 @@
 use std::time::Duration;
 
-use gui_application::api::ApplicationFacade;
-use gui_application::api::authentication::{LoginOutcomeDto, RestoreSessionOutcomeDto};
-use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
-use gui_application::api::evaluation_form::{EvaluationDto, GenerateEvaluationFormOutcomeDto};
-use gui_application::api::lessons::DateDto;
-use gui_application::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
-use gui_application::infrastructure::composition::{
+use app_gui::api::ApplicationFacade;
+use app_gui::api::authentication::{LoginOutcomeDto, RestoreSessionOutcomeDto};
+use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
+use app_gui::api::evaluation_form::{EvaluationDto, GenerateEvaluationFormOutcomeDto};
+use app_gui::api::lessons::DateDto;
+use app_gui::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
+use app_gui::infrastructure::composition::{
     Config, REQUEST_TIMEOUT, build_application_with, http_client_builder,
 };
 use lib_sam_portal::{SamEndpoints, SamSite};

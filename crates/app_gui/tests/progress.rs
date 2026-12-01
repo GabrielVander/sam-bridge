@@ -1,5 +1,5 @@
-use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
-use gui_application::api::progress::{
+use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
+use app_gui::api::progress::{
     AssessStudentProgressOutcomeDto, CheckpointDto, CheckpointStatusDto, ProgressAssessmentDto,
     ProgressionLevelDto, RequirementStatusDto,
 };

@@ -1,7 +1,5 @@
-use gui_application::api::authentication::{
-    LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto,
-};
-use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
+use app_gui::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
+use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
 use lib_authentication::login::AuthorizationError;
 use lib_authentication::login::AuthorizationResult;
 use lib_shared_kernel::failure_kind::FailureKind;

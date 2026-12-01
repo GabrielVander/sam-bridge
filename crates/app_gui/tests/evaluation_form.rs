@@ -1,12 +1,12 @@
 use std::sync::{Arc, Mutex};
 
-use chrono::NaiveDate;
-use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
-use gui_application::api::evaluation_form::{
+use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
+use app_gui::api::evaluation_form::{
     EvaluationDto, GenerateEvaluationFormOutcomeDto, SuggestEvaluationDefaultsOutcomeDto,
     TestTypeDto,
 };
-use gui_application::api::lessons::DateDto;
+use app_gui::api::lessons::DateDto;
+use chrono::NaiveDate;
 use lib_shared_kernel::failure_kind::FailureKind;
 use lib_student::evaluation_form::{
     Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormGatewayError, TestType,

@@ -131,6 +131,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
+name = "app_gui"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "flutter_rust_bridge",
+ "lib_authentication",
+ "lib_sam_portal",
+ "lib_shared_kernel",
+ "lib_student",
+ "pretty_assertions",
+ "reqwest",
+ "smol",
+ "tempfile",
+ "thiserror",
+ "webpki-root-certs",
+ "wiremock",
+]
+
+[[package]]
 name = "assert-json-diff"
 version = "2.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1211,26 +1231,6 @@ name = "gimli"
 version = "0.32.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e629b9b98ef3dd8afe6ca2bd0f89306cec16d43d907889945bc5d6687f2f13c7"
-
-[[package]]
-name = "gui_application"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "chrono",
- "flutter_rust_bridge",
- "lib_authentication",
- "lib_sam_portal",
- "lib_shared_kernel",
- "lib_student",
- "pretty_assertions",
- "reqwest",
- "smol",
- "tempfile",
- "thiserror",
- "webpki-root-certs",
- "wiremock",
-]
 
 [[package]]
 name = "h2"
