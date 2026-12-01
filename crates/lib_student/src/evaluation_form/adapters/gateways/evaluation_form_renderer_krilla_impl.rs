@@ -1,8 +1,11 @@
 mod typefaces;
 
 use krilla::Document;
-use krilla::geom::Point;
+use krilla::color::luma;
+use krilla::geom::{PathBuilder, Point, Rect};
+use krilla::num::NormalizedF32;
 use krilla::page::PageSettings;
+use krilla::paint::{Fill, FillRule};
 use krilla::surface::Surface;
 use krilla::text::TextDirection;
 use typefaces::{LoadedTypeface, Typefaces};
@@ -83,8 +86,31 @@ fn draw(
                 TextDirection::Auto,
             );
         }
+        Element::Rectangle {
+            x,
+            y,
+            width,
+            height,
+            lightness,
+        } => fill_rectangle(surface, *x, *y, *width, *height, *lightness),
     }
     Ok(())
+}
+
+fn fill_rectangle(surface: &mut Surface, x: f32, y: f32, width: f32, height: f32, lightness: u8) {
+    let mut path: PathBuilder = PathBuilder::new();
+    if let Some(rect) = Rect::from_xywh(x, y, width, height) {
+        path.push_rect(rect);
+    }
+    if let Some(path) = path.finish() {
+        surface.set_fill(Some(Fill {
+            paint: luma::Color::new(lightness).into(),
+            opacity: NormalizedF32::ONE,
+            rule: FillRule::default(),
+        }));
+        surface.draw_path(&path);
+        surface.set_fill(None);
+    }
 }
 
 const fn unable_to_render(details: String) -> EvaluationFormRenderingError {

@@ -22,6 +22,14 @@ pub enum Element {
         baseline: f32,
         fit_width: Option<f32>,
     },
+    /// A filled area, from black (lightness 0) to white (255). Lines and frames are thin rectangles.
+    Rectangle {
+        x: f32,
+        y: f32,
+        width: f32,
+        height: f32,
+        lightness: u8,
+    },
 }
 
 /// The faces of the original form, which renderers may substitute with metric-compatible ones.

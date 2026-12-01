@@ -146,6 +146,19 @@ pub fn ink_on_first_page(pdf_bytes: Vec<u8>) -> Option<InkBounds> {
     InkBounds::of(&pixmap)
 }
 
+/// The lightness, from black (0) to white (255), of the first page at a point given from its top left.
+pub fn lightness_on_first_page(pdf_bytes: Vec<u8>, x: f32, y: f32) -> Option<u8> {
+    let pdf = Pdf::new(pdf_bytes).ok()?;
+    let pixmap = rasterised(pdf.pages().first()?);
+    let to_pixel = |points: f32| {
+        format!("{:.0}", points * DOTS_PER_POINT)
+            .parse::<u16>()
+            .ok()
+    };
+
+    Some(pixmap.sample(to_pixel(x)?, to_pixel(y)?).g)
+}
+
 fn rasterised(page: &Page) -> Pixmap {
     render(
         page,

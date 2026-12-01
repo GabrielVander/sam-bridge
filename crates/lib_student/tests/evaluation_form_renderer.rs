@@ -6,7 +6,7 @@ use lib_student::evaluation_form::{
     EvaluationFormRenderingError, FormDocument, FormPage, Typeface,
 };
 use pretty_assertions::assert_eq;
-use support::{InkBounds, ink_on_first_page, near};
+use support::{InkBounds, ink_on_first_page, lightness_on_first_page, near};
 
 const A4: (f32, f32) = (595.28, 841.89);
 const A5: (f32, f32) = (419.53, 595.28);
@@ -104,6 +104,66 @@ fn accented_and_non_latin_characters_survive() {
 }
 
 #[test]
+fn a_rectangle_is_filled_with_its_lightness_where_placed() {
+    let lightness_at = |x: f32, y: f32| {
+        lightness_on_page(
+            Element::Rectangle {
+                x: 100.0,
+                y: 200.0,
+                width: 50.0,
+                height: 2.0,
+                lightness: 217,
+            },
+            x,
+            y,
+        )
+    };
+
+    assert_eq!(lightness_at(125.0, 201.0), Some(217));
+    assert_eq!(lightness_at(125.0, 204.0), Some(255));
+    assert_eq!(lightness_at(152.0, 201.0), Some(255));
+}
+
+#[test]
+fn a_rectangle_without_area_draws_nothing() {
+    let pdf_bytes = EvaluationFormRendererKrillaImpl::bundled().render(&FormDocument {
+        pages: vec![FormPage {
+            elements: vec![Element::Rectangle {
+                x: 10.0,
+                y: 10.0,
+                width: 0.0,
+                height: 20.0,
+                lightness: 0,
+            }],
+            ..blank_page(A4)
+        }],
+    });
+
+    assert_eq!(pdf_bytes.map(ink_on_first_page), Ok(None));
+}
+
+#[test]
+fn a_text_drawn_after_a_grey_rectangle_stays_black() {
+    let pdf_bytes = EvaluationFormRendererKrillaImpl::bundled().render(&FormDocument {
+        pages: vec![FormPage {
+            elements: vec![
+                Element::Rectangle {
+                    x: 10.0,
+                    y: 10.0,
+                    width: 20.0,
+                    height: 20.0,
+                    lightness: 217,
+                },
+                text("NOME", 12.0, 100.0, 200.0),
+            ],
+            ..blank_page(A4)
+        }],
+    });
+
+    assert!(pdf_bytes.ok().and_then(ink_on_first_page).is_some());
+}
+
+#[test]
 fn a_page_without_area_is_reported_as_a_render_failure() {
     let result = EvaluationFormRendererKrillaImpl::bundled().render(&FormDocument {
         pages: vec![blank_page((0.0, A4.1))],
@@ -135,6 +195,19 @@ fn ink_of(element: Element) -> Option<InkBounds> {
         .ok()?;
 
     ink_on_first_page(pdf_bytes)
+}
+
+fn lightness_on_page(element: Element, x: f32, y: f32) -> Option<u8> {
+    let pdf_bytes = EvaluationFormRendererKrillaImpl::bundled()
+        .render(&FormDocument {
+            pages: vec![FormPage {
+                elements: vec![element],
+                ..blank_page(A4)
+            }],
+        })
+        .ok()?;
+
+    lightness_on_first_page(pdf_bytes, x, y)
 }
 
 fn embedded_fonts(element: Element) -> Option<Vec<String>> {
