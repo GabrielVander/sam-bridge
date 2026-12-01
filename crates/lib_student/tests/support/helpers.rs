@@ -27,7 +27,12 @@ use lib_student::musician::{Instrument, MusicianLevel, StudentId};
 use lib_student::roster::{Student, StudentGateway, StudentGatewayError};
 
 const DOTS_PER_POINT: f32 = 4.0;
+const COMPARISON_DOTS_PER_POINT: f32 = 2.0;
 const DARK: u8 = 128;
+// Anything darker than near-white, so the grey behind labels counts as ink too.
+const INK: u8 = 240;
+// Ink within this many comparison pixels (half a point) of the other's ink is drawn alike.
+const REACH: i32 = 1;
 const INK_TOLERANCE_IN_POINTS: f32 = 0.75;
 
 pub fn assessed(
@@ -141,7 +146,7 @@ pub fn checkpoint(assessment: &ProgressAssessment, level: ProgressionLevel) -> O
 
 pub fn ink_on_first_page(pdf_bytes: Vec<u8>) -> Option<InkBounds> {
     let pdf = Pdf::new(pdf_bytes).ok()?;
-    let pixmap = rasterised(pdf.pages().first()?);
+    let pixmap = rasterised(pdf.pages().first()?, DOTS_PER_POINT);
 
     InkBounds::of(&pixmap)
 }
@@ -149,7 +154,7 @@ pub fn ink_on_first_page(pdf_bytes: Vec<u8>) -> Option<InkBounds> {
 /// The lightness, from black (0) to white (255), of the first page at a point given from its top left.
 pub fn lightness_on_first_page(pdf_bytes: Vec<u8>, x: f32, y: f32) -> Option<u8> {
     let pdf = Pdf::new(pdf_bytes).ok()?;
-    let pixmap = rasterised(pdf.pages().first()?);
+    let pixmap = rasterised(pdf.pages().first()?, DOTS_PER_POINT);
     let to_pixel = |points: f32| {
         format!("{:.0}", points * DOTS_PER_POINT)
             .parse::<u16>()
@@ -159,15 +164,95 @@ pub fn lightness_on_first_page(pdf_bytes: Vec<u8>, x: f32, y: f32) -> Option<u8>
     Some(pixmap.sample(to_pixel(x)?, to_pixel(y)?).g)
 }
 
-fn rasterised(page: &Page) -> Pixmap {
+/// A box on a page, in points from its top left corner.
+#[derive(Debug, Clone, Copy)]
+pub struct Region {
+    pub left: f32,
+    pub top: f32,
+    pub right: f32,
+    pub bottom: f32,
+}
+
+/// The share of ink in a region of a page with no ink of the other document within reach.
+pub fn share_of_ink_drawn_differently(
+    ours: Vec<u8>,
+    theirs: Vec<u8>,
+    page: usize,
+    region: Region,
+) -> Option<f64> {
+    let ours = InkMap::of(
+        &rasterised(
+            Pdf::new(ours).ok()?.pages().get(page)?,
+            COMPARISON_DOTS_PER_POINT,
+        ),
+        region,
+    )?;
+    let theirs = InkMap::of(
+        &rasterised(
+            Pdf::new(theirs).ok()?.pages().get(page)?,
+            COMPARISON_DOTS_PER_POINT,
+        ),
+        region,
+    )?;
+    let unmatched: usize = ours
+        .ink_away_from(&theirs)
+        .checked_add(theirs.ink_away_from(&ours))?;
+    let ink: usize = ours.inked.len().checked_add(theirs.inked.len())?;
+
+    Some(f64::from(u32::try_from(unmatched).ok()?) / f64::from(u32::try_from(ink.max(1)).ok()?))
+}
+
+/// The pixels of a region holding any ink, grey included.
+struct InkMap {
+    inked: std::collections::HashSet<(i32, i32)>,
+}
+
+impl InkMap {
+    fn of(pixmap: &Pixmap, region: Region) -> Option<Self> {
+        let to_pixel = |points: f32| {
+            format!("{:.0}", points * COMPARISON_DOTS_PER_POINT)
+                .parse::<u16>()
+                .ok()
+        };
+        let columns = to_pixel(region.left)?..to_pixel(region.right)?;
+        let rows = to_pixel(region.top)?..to_pixel(region.bottom)?;
+
+        Some(Self {
+            inked: rows
+                .flat_map(|y| columns.clone().map(move |x| (x, y)))
+                .filter(|&(x, y)| pixmap.sample(x, y).g < INK)
+                .map(|(x, y)| (i32::from(x), i32::from(y)))
+                .collect(),
+        })
+    }
+
+    fn ink_away_from(&self, other: &Self) -> usize {
+        self.inked
+            .iter()
+            .filter(|&&(x, y)| !other.has_ink_near(x, y))
+            .count()
+    }
+
+    fn has_ink_near(&self, x: i32, y: i32) -> bool {
+        (-REACH..=REACH).any(|dy| {
+            (-REACH..=REACH).any(|dx| {
+                x.checked_add(dx)
+                    .zip(y.checked_add(dy))
+                    .is_some_and(|near| self.inked.contains(&near))
+            })
+        })
+    }
+}
+
+fn rasterised(page: &Page, dots_per_point: f32) -> Pixmap {
     render(
         page,
         &RenderCache::new(),
         &InterpreterSettings::default(),
         &RenderSettings::default(),
         &PixmapSettings {
-            x_scale: DOTS_PER_POINT,
-            y_scale: DOTS_PER_POINT,
+            x_scale: dots_per_point,
+            y_scale: dots_per_point,
             bg_color: WHITE,
         },
     )
