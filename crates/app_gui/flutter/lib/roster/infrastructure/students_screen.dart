@@ -45,7 +45,7 @@ final class _StudentsScreenState extends State<StudentsScreen> {
           report: report,
           onRetry: () => _presenter.load(),
         ),
-        _ => const SizedBox.shrink(),
+        StudentsIdle() => const SizedBox.shrink(),
       },
     );
   }

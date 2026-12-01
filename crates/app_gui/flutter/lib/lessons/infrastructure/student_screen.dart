@@ -65,7 +65,7 @@ final class _StudentScreenState extends State<StudentScreen> {
                     onRetry: () =>
                         context.read<LessonsPresenter>().load(widget.studentId),
                   ),
-                  _ => const SizedBox.shrink(),
+                  LessonsIdle() => const SizedBox.shrink(),
                 },
               ),
             ),
