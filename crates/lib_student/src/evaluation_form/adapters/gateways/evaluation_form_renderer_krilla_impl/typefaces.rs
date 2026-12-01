@@ -19,20 +19,69 @@ const CARLITO_BOLD: &[u8] = font_file!("Carlito-Bold.ttf");
 const LIBERATION_SERIF: &[u8] = font_file!("LiberationSerif-Regular.ttf");
 const LIBERATION_SERIF_BOLD: &[u8] = font_file!("LiberationSerif-Bold.ttf");
 
+/// The font file drawing each typeface of the form.
+#[derive(Debug, Clone, Copy)]
+pub struct TypefaceFiles {
+    pub arial: &'static [u8],
+    pub arial_bold: &'static [u8],
+    pub calibri: &'static [u8],
+    pub calibri_bold: &'static [u8],
+    pub times_new_roman: &'static [u8],
+    pub times_new_roman_bold: &'static [u8],
+    pub liberation_sans_bold: &'static [u8],
+}
+
+impl TypefaceFiles {
+    /// Freely licensed fonts with the same character widths as the faces they stand in for.
+    #[must_use]
+    pub const fn bundled() -> Self {
+        Self {
+            arial: LIBERATION_SANS,
+            arial_bold: LIBERATION_SANS_BOLD,
+            calibri: CARLITO,
+            calibri_bold: CARLITO_BOLD,
+            times_new_roman: LIBERATION_SERIF,
+            times_new_roman_bold: LIBERATION_SERIF_BOLD,
+            liberation_sans_bold: LIBERATION_SANS_BOLD,
+        }
+    }
+
+    const fn file_for(&self, typeface: Typeface) -> &'static [u8] {
+        match typeface {
+            Typeface::Arial => self.arial,
+            Typeface::ArialBold => self.arial_bold,
+            Typeface::Calibri => self.calibri,
+            Typeface::CalibriBold => self.calibri_bold,
+            Typeface::TimesNewRoman => self.times_new_roman,
+            Typeface::TimesNewRomanBold => self.times_new_roman_bold,
+            Typeface::LiberationSansBold => self.liberation_sans_bold,
+        }
+    }
+}
+
 /// Loads each typeface at most once per rendered document.
-#[derive(Default)]
 pub struct Typefaces {
+    files: TypefaceFiles,
     loaded: HashMap<Typeface, LoadedTypeface>,
 }
 
 impl Typefaces {
+    pub fn new(files: TypefaceFiles) -> Self {
+        Self {
+            files,
+            loaded: HashMap::new(),
+        }
+    }
+
     pub fn get(
         &mut self,
         typeface: Typeface,
     ) -> Result<&LoadedTypeface, EvaluationFormRenderingError> {
         Ok(match self.loaded.entry(typeface) {
             Entry::Occupied(entry) => entry.into_mut(),
-            Entry::Vacant(entry) => entry.insert(LoadedTypeface::of(typeface)?),
+            Entry::Vacant(entry) => {
+                entry.insert(LoadedTypeface::of(typeface, self.files.file_for(typeface))?)
+            }
         })
     }
 }
@@ -43,9 +92,7 @@ pub struct LoadedTypeface {
 }
 
 impl LoadedTypeface {
-    fn of(typeface: Typeface) -> Result<Self, EvaluationFormRenderingError> {
-        let file: &'static [u8] = font_file_for(typeface);
-
+    fn of(typeface: Typeface, file: &'static [u8]) -> Result<Self, EvaluationFormRenderingError> {
         Font::new(file.to_vec().into(), 0)
             .zip(Face::from_slice(file, 0))
             .map(|(font, face)| Self { font, face })
@@ -74,17 +121,5 @@ impl LoadedTypeface {
             .map(|position| f32::from(i16::try_from(position.x_advance).unwrap_or(i16::MAX)))
             .sum::<f32>()
             / f32::from(u16::try_from(self.face.units_per_em()).unwrap_or(u16::MAX))
-    }
-}
-
-// Each clone has the same character widths as the face it stands in for.
-const fn font_file_for(typeface: Typeface) -> &'static [u8] {
-    match typeface {
-        Typeface::Arial => LIBERATION_SANS,
-        Typeface::ArialBold | Typeface::LiberationSansBold => LIBERATION_SANS_BOLD,
-        Typeface::Calibri => CARLITO,
-        Typeface::CalibriBold => CARLITO_BOLD,
-        Typeface::TimesNewRoman => LIBERATION_SERIF,
-        Typeface::TimesNewRomanBold => LIBERATION_SERIF_BOLD,
     }
 }

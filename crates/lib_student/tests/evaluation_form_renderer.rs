@@ -3,13 +3,16 @@ mod support;
 
 use lib_student::evaluation_form::{
     Element, EvaluationFormRenderer, EvaluationFormRendererKrillaImpl,
-    EvaluationFormRenderingError, FormDocument, FormImage, FormPage, Typeface,
+    EvaluationFormRenderingError, FormDocument, FormImage, FormPage, Typeface, TypefaceFiles,
 };
 use pretty_assertions::assert_eq;
 use support::{InkBounds, ink_on_first_page, lightness_on_first_page, near};
 
 const A4: (f32, f32) = (595.28, 841.89);
 const A5: (f32, f32) = (419.53, 595.28);
+// The signature and the image header chunk, enough to read the size but not the picture.
+const PNG_HEADER_LENGTH: usize = 33;
+const CCB_LOGO: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/ccb_logo.png"));
 // Glyphs start a little after the pen position, by their left side bearing.
 const MAX_SIDE_BEARING_IN_EMS: f32 = 0.15;
 
@@ -165,13 +168,7 @@ fn a_text_drawn_after_a_grey_rectangle_stays_black() {
 
 #[test]
 fn the_ccb_logo_fills_its_box() {
-    let ink = ink_of(Element::Image {
-        image: FormImage::CcbLogo,
-        x: 100.0,
-        y: 50.0,
-        width: 124.0,
-        height: 63.0,
-    });
+    let ink = ink_of(logo());
 
     assert!(
         ink.as_ref().is_some_and(|ink| {
@@ -205,6 +202,45 @@ fn a_page_without_area_is_reported_as_a_render_failure() {
 
     assert!(matches!(
         result,
+        Err(EvaluationFormRenderingError::UnableToRender { .. })
+    ));
+}
+
+#[test]
+fn an_unreadable_font_is_reported_as_a_render_failure() {
+    let renderer = EvaluationFormRendererKrillaImpl::new(
+        TypefaceFiles {
+            calibri: b"not a font",
+            ..TypefaceFiles::bundled()
+        },
+        CCB_LOGO,
+    );
+
+    let result = renderer.render(&page_with(text_in(Typeface::Calibri)));
+
+    assert!(matches!(
+        result,
+        Err(EvaluationFormRenderingError::UnableToRender { .. })
+    ));
+}
+
+#[test]
+fn an_unreadable_logo_is_reported_as_a_render_failure() {
+    let renderer = EvaluationFormRendererKrillaImpl::new(TypefaceFiles::bundled(), b"not a png");
+
+    assert!(matches!(
+        renderer.render(&page_with(logo())),
+        Err(EvaluationFormRenderingError::UnableToRender { .. })
+    ));
+}
+
+#[test]
+fn a_logo_with_damaged_picture_data_is_reported_as_a_render_failure() {
+    let header_only = CCB_LOGO.get(..PNG_HEADER_LENGTH).unwrap_or_default();
+    let renderer = EvaluationFormRendererKrillaImpl::new(TypefaceFiles::bundled(), header_only);
+
+    assert!(matches!(
+        renderer.render(&page_with(logo())),
         Err(EvaluationFormRenderingError::UnableToRender { .. })
     ));
 }
@@ -294,6 +330,25 @@ fn text_in(typeface: Typeface) -> Element {
         x: 20.0,
         baseline: 40.0,
         fit_width: None,
+    }
+}
+
+const fn logo() -> Element {
+    Element::Image {
+        image: FormImage::CcbLogo,
+        x: 100.0,
+        y: 50.0,
+        width: 124.0,
+        height: 63.0,
+    }
+}
+
+fn page_with(element: Element) -> FormDocument {
+    FormDocument {
+        pages: vec![FormPage {
+            elements: vec![element],
+            ..blank_page(A4)
+        }],
     }
 }
 
