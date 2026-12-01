@@ -1687,10 +1687,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "lib_shared_kernel"
-version = "0.1.0"
-
-[[package]]
 name = "lib_student"
 version = "0.1.0"
 dependencies = [
