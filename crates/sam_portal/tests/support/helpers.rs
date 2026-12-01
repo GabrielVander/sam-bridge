@@ -4,8 +4,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use authentication::login::AuthorizationError;
+use lib_shared_kernel::failure_kind::FailureKind;
 use sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
-use shared_kernel::failure_kind::FailureKind;
 use student::lessons::{MusicianProfileGatewayError, StudentLessonsGatewayError};
 use student::roster::StudentGatewayError;
 

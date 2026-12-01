@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
+use lib_shared_kernel::failure_kind::FailureKind;
 use pretty_assertions::assert_eq;
-use shared_kernel::failure_kind::FailureKind;
 use student::lessons::{
     AssessError, AssessStudentProgressError, AssessStudentProgressUseCase, Checkpoint,
     CheckpointStatus, MethodBook, MusicianProfile, MusicianProfileGatewayError, ProgressAssessment,

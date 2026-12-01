@@ -3,8 +3,8 @@ use gui_application::api::progress::{
     AssessStudentProgressOutcomeDto, CheckpointDto, CheckpointStatusDto, ProgressAssessmentDto,
     ProgressionLevelDto, RequirementStatusDto,
 };
+use lib_shared_kernel::failure_kind::FailureKind;
 use pretty_assertions::assert_eq;
-use shared_kernel::failure_kind::FailureKind;
 use student::lessons::{
     Lesson, MethodBook, MusicianProfile, MusicianProfileGatewayError, Range, StudentLessons,
     StudentLessonsGatewayError,

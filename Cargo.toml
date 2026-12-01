@@ -3,7 +3,7 @@ members = [
   "crates/authentication",
   "crates/gui_application",
   "crates/sam_portal",
-  "crates/shared_kernel",
+  "crates/lib_shared_kernel",
   "crates/student",
 ]
 resolver = "3"
@@ -12,7 +12,7 @@ resolver = "3"
 authentication = { path = "crates/authentication" }
 student = { path = "crates/student" }
 sam_portal = { path = "crates/sam_portal" }
-shared_kernel = { path = "crates/shared_kernel" }
+lib_shared_kernel = { path = "crates/lib_shared_kernel" }
 anyhow = "1.0.104"
 thiserror = "2.0.21"
 chrono = "0.4.45"

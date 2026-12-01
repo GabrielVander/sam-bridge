@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use shared_kernel::failure_kind::FailureKind;
+use lib_shared_kernel::failure_kind::FailureKind;
 use student::musician::{Instrument, MusicianLevel, StudentId};
 use student::roster::{
     Location, OrganistLevel, Student, StudentGateway, StudentGatewayError, StudentPosition,

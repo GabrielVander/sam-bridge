@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use chrono::NaiveDate;
+use lib_shared_kernel::failure_kind::FailureKind;
 use pretty_assertions::assert_eq;
-use shared_kernel::failure_kind::FailureKind;
 use student::evaluation_form::{
     EvaluationDefaults, EvaluationFormError, SuggestEvaluationDefaultsUseCase, TestType,
 };

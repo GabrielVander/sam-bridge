@@ -1,8 +1,8 @@
 use std::sync::{Arc, Mutex};
 
 use chrono::NaiveDate;
+use lib_shared_kernel::failure_kind::FailureKind;
 use pretty_assertions::assert_eq;
-use shared_kernel::failure_kind::FailureKind;
 use student::evaluation_form::{
     Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormError,
     EvaluationFormGateway, EvaluationFormGatewayError, GenerateEvaluationFormUseCase, TestType,

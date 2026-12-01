@@ -9,7 +9,7 @@ crate-type = ["cdylib", "staticlib", "lib"]
 [dependencies]
 authentication = { workspace = true }
 sam_portal = { workspace = true }
-shared_kernel = { workspace = true }
+lib_shared_kernel = { workspace = true }
 student = { workspace = true }
 flutter_rust_bridge = { workspace = true }
 anyhow = { workspace = true }

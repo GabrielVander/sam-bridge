@@ -1,4 +1,4 @@
-use shared_kernel::failure_kind::FailureKind;
+use lib_shared_kernel::failure_kind::FailureKind;
 use std::sync::Arc;
 use student::musician::{Instrument, MusicianLevel, StudentId};
 use student::roster::{

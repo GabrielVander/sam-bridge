@@ -1,6 +1,6 @@
 use std::error::Error;
 
-use shared_kernel::failure_kind::FailureKind;
+use lib_shared_kernel::failure_kind::FailureKind;
 
 use crate::portal::adapters::sam_client::SamClientError;
 

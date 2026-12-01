@@ -7,8 +7,8 @@ use gui_application::api::evaluation_form::{
     TestTypeDto,
 };
 use gui_application::api::lessons::DateDto;
+use lib_shared_kernel::failure_kind::FailureKind;
 use pretty_assertions::assert_eq;
-use shared_kernel::failure_kind::FailureKind;
 use student::evaluation_form::{
     Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormGatewayError, TestType,
 };

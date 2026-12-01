@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use shared_kernel::failure_kind::FailureKind;
+use lib_shared_kernel::failure_kind::FailureKind;
 use student::lessons::{MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError};
 use student::musician::{Instrument, MusicianLevel, StudentId};
 use wiremock::matchers::{method, path};

@@ -4,8 +4,8 @@ use gui_application::api::authentication::{
     LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto,
 };
 use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
+use lib_shared_kernel::failure_kind::FailureKind;
 use pretty_assertions::assert_eq;
-use shared_kernel::failure_kind::FailureKind;
 
 #[path = "support/helpers.rs"]
 mod support;

@@ -58,11 +58,11 @@ sam_portal --> student
 
 ```
 crates/
-  authentication/     the authentication context, with the encrypted credential store (cocoon)
-  student/            the student context, with the evaluation form PDF (lopdf)
-  sam_portal/         SAM gateways for both contexts (reqwest, scraper)
-  shared_kernel/      FailureKind, shared by both contexts
-  gui_application/    FRB facade, Rust composition root and the Flutter app
+  authentication/       the authentication context, with the encrypted credential store (cocoon)
+  student/              the student context, with the evaluation form PDF (lopdf)
+  sam_portal/           SAM gateways for both contexts (reqwest, scraper)
+  lib_shared_kernel/    FailureKind, shared by both contexts
+  gui_application/      FRB facade, Rust composition root and the Flutter app
 ```
 
 - Context crates declare gateway ports and never know about HTTP or HTML. They

@@ -1,7 +1,7 @@
 use authentication::login::AuthorizationError;
 use authentication::logout::LogoutError;
 use authentication::remembered_credentials::SaveCredentialGatewayError;
-use shared_kernel::failure_kind::FailureKind;
+use lib_shared_kernel::failure_kind::FailureKind;
 use student::evaluation_form::EvaluationFormError;
 use student::lessons::{
     AssessError, AssessStudentProgressError, MusicianProfileGatewayError,

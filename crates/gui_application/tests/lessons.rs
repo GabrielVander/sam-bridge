@@ -2,8 +2,8 @@ use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
 use gui_application::api::lessons::{
     ClefDto, DateDto, LessonDto, RangeDto, RetrieveStudentLessonsOutcomeDto, StudentLessonsDto,
 };
+use lib_shared_kernel::failure_kind::FailureKind;
 use pretty_assertions::assert_eq;
-use shared_kernel::failure_kind::FailureKind;
 use student::lessons::{Clef, Lesson, Range, StudentLessons, StudentLessonsGatewayError};
 
 #[path = "support/helpers.rs"]

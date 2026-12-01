@@ -278,10 +278,10 @@ dependencies = [
  "anyhow",
  "cocoon",
  "getrandom 0.4.3",
+ "lib_shared_kernel",
  "pretty_assertions",
  "serde",
  "serde_json",
- "shared_kernel",
  "tempfile",
  "thiserror",
  "zeroize",
@@ -1236,10 +1236,10 @@ dependencies = [
  "authentication",
  "chrono",
  "flutter_rust_bridge",
+ "lib_shared_kernel",
  "pretty_assertions",
  "reqwest",
  "sam_portal",
- "shared_kernel",
  "smol",
  "student",
  "tempfile",
@@ -1670,6 +1670,10 @@ name = "lazy_static"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bbd2bcb4c963f2ddae06a2efc7e9f3591312473c50c6685e1f298068316e66fe"
+
+[[package]]
+name = "lib_shared_kernel"
+version = "0.1.0"
 
 [[package]]
 name = "libc"
@@ -2483,11 +2487,11 @@ dependencies = [
  "anyhow",
  "authentication",
  "chrono",
+ "lib_shared_kernel",
  "reqwest",
  "scraper",
  "serde",
  "serde_json",
- "shared_kernel",
  "smol",
  "student",
  "thiserror",
@@ -2670,10 +2674,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "shared_kernel"
-version = "0.1.0"
-
-[[package]]
 name = "shlex"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2802,9 +2802,9 @@ name = "student"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "lib_shared_kernel",
  "lopdf",
  "pretty_assertions",
- "shared_kernel",
  "thiserror",
 ]
 
