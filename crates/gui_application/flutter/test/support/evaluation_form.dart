@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.dart';
-import 'package:sam_bridge/evaluation_form/application/ports/generate_evaluation_form_use_case.dart';
-import 'package:sam_bridge/evaluation_form/application/ports/save_file.dart';
-import 'package:sam_bridge/evaluation_form/application/ports/suggest_evaluation_defaults_use_case.dart';
+import 'package:sam_bridge/evaluation_form/use_cases/ports/generate_evaluation_form_use_case.dart';
+import 'package:sam_bridge/evaluation_form/use_cases/ports/save_file.dart';
+import 'package:sam_bridge/evaluation_form/use_cases/ports/suggest_evaluation_defaults_use_case.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 import 'package:sam_bridge/rust/api/evaluation_form.dart';
 

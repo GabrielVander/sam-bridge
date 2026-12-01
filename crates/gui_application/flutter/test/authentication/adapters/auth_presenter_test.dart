@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
-import 'package:sam_bridge/authentication/application/ports/login_use_case.dart';
-import 'package:sam_bridge/authentication/application/ports/logout_use_case.dart';
-import 'package:sam_bridge/authentication/application/ports/restore_session_use_case.dart';
+import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
+import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
+import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
 import 'package:sam_bridge/errors/adapters/error_reason.dart';
 import 'package:sam_bridge/errors/adapters/error_report.dart';
 

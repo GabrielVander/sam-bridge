@@ -1,4 +1,4 @@
-import 'package:sam_bridge/authentication/application/ports/login_use_case.dart';
+import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
 import 'package:sam_bridge/rust/api/authentication.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 
