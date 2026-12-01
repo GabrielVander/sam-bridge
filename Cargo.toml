@@ -11,7 +11,6 @@ resolver = "3"
 lib_authentication = { path = "crates/lib_authentication" }
 lib_student = { path = "crates/lib_student" }
 lib_sam_portal = { path = "crates/lib_sam_portal" }
-anyhow = "1.0.104"
 thiserror = "2.0.21"
 chrono = "0.4.45"
 pretty_assertions = "1.4.1"
