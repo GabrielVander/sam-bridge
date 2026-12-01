@@ -1,10 +1,10 @@
-use crate::portal::adapters::diagnostics::error_chain;
 use crate::portal::adapters::sam_client::{
     LoginOutcome, SamClient, SamClientError, SamCredentials,
 };
 use crate::portal::adapters::sam_pages::{SamStudent, StudentLessonsPage};
 use crate::portal::infrastructure::pages::{
-    self, AuthResponse, DashboardResponse, parse_authentication_response, parse_dashboard_response,
+    self, AuthResponse, DashboardResponse, PageError, parse_authentication_response,
+    parse_dashboard_response,
 };
 use crate::portal::infrastructure::sam_operations::{
     SamOperationError, SamOperations, SamResponse,
@@ -31,9 +31,7 @@ impl SamClient for SamClientImpl {
         match parse_authentication_response(&response) {
             AuthResponse::Authenticated => Ok(LoginOutcome::Authenticated),
             AuthResponse::InvalidCredentials => Ok(LoginOutcome::Rejected),
-            AuthResponse::Unexpected => Err(SamClientError::UnexpectedResponse {
-                context: "Unexpected authentication response".to_string(),
-            }),
+            AuthResponse::Unexpected => Err(PageError::UnrecognisedAuthenticationPage.into()),
         }
     }
 
@@ -42,11 +40,10 @@ impl SamClient for SamClientImpl {
 
         let response: SamResponse = self.operations.students_listing()?;
 
-        pages::parse_students_listing(response.status, &response.body).map_err(|error| {
-            SamClientError::UnexpectedResponse {
-                context: error_chain(&error),
-            }
-        })
+        Ok(pages::parse_students_listing(
+            response.status,
+            &response.body,
+        )?)
     }
 
     fn student_lessons(&self, student_id: &str) -> Result<StudentLessonsPage, SamClientError> {
@@ -56,11 +53,10 @@ impl SamClient for SamClientImpl {
             return Err(SamClientError::SessionExpired);
         }
 
-        pages::parse_student_lessons_page(response.status, &response.body).map_err(|error| {
-            SamClientError::UnexpectedResponse {
-                context: error_chain(&error),
-            }
-        })
+        Ok(pages::parse_student_lessons_page(
+            response.status,
+            &response.body,
+        )?)
     }
 }
 
@@ -78,6 +74,14 @@ impl SamClientImpl {
 impl From<SamOperationError> for SamClientError {
     fn from(error: SamOperationError) -> Self {
         Self::RequestError {
+            source: Box::new(error),
+        }
+    }
+}
+
+impl From<PageError> for SamClientError {
+    fn from(error: PageError) -> Self {
+        Self::UnexpectedResponse {
             source: Box::new(error),
         }
     }

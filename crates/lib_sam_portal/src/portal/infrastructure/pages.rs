@@ -41,4 +41,6 @@ pub enum PageError {
     },
     #[error("Unable to decode student listing JSON response")]
     MalformedStudentListing(#[source] serde_json::Error),
+    #[error("Unexpected authentication response")]
+    UnrecognisedAuthenticationPage,
 }

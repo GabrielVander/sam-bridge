@@ -1672,7 +1672,6 @@ dependencies = [
 name = "lib_sam_portal"
 version = "0.1.0"
 dependencies = [
- "anyhow",
  "chrono",
  "lib_authentication",
  "lib_student",

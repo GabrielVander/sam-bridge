@@ -6,7 +6,6 @@ edition = "2024"
 [dependencies]
 lib_authentication = { workspace = true }
 lib_student = { workspace = true }
-anyhow = { workspace = true }
 thiserror = { workspace = true }
 reqwest = { workspace = true }
 serde = { workspace = true, features = ["derive"] }

@@ -28,8 +28,11 @@ pub enum SamClientError {
         #[source]
         source: Box<dyn std::error::Error + Send + Sync>,
     },
-    #[error("Unexpected response: {context}")]
-    UnexpectedResponse { context: String },
+    #[error("Unexpected response")]
+    UnexpectedResponse {
+        #[source]
+        source: Box<dyn std::error::Error + Send + Sync>,
+    },
     #[error("Session expired")]
     SessionExpired,
 }
