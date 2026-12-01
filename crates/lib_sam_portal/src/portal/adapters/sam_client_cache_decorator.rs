@@ -29,10 +29,6 @@ impl SamClientCacheDecorator {
             cache: Mutex::new(Cache::default()),
         }
     }
-
-    fn cache(&self) -> MutexGuard<'_, Cache> {
-        self.cache.lock().unwrap_or_else(PoisonError::into_inner)
-    }
 }
 
 impl SamClient for SamClientCacheDecorator {
@@ -43,48 +39,56 @@ impl SamClient for SamClientCacheDecorator {
     }
 
     fn students(&self) -> Result<Vec<SamStudent>, SamClientError> {
-        let cached: Option<Vec<SamStudent>> = self
-            .cache()
-            .students
-            .as_ref()
-            .and_then(|entry| entry.fresh_value(self.clock.now(), self.ttl.students));
-
-        if let Some(students) = cached {
-            return Ok(students);
-        }
-
-        let students: Vec<SamStudent> = self.inner.students()?;
-
-        self.cache().students = Some(Entry {
-            value: students.clone(),
-            stored_at: self.clock.now(),
-        });
-
-        Ok(students)
+        self.read_through(
+            self.ttl.students,
+            |cache| cache.students.as_ref(),
+            || self.inner.students(),
+            |cache, entry| cache.students = Some(entry),
+        )
     }
 
     fn student_lessons(&self, student_id: &str) -> Result<StudentLessonsPage, SamClientError> {
-        let cached: Option<StudentLessonsPage> = self
-            .cache()
-            .lessons
-            .get(student_id)
-            .and_then(|entry| entry.fresh_value(self.clock.now(), self.ttl.lessons));
+        self.read_through(
+            self.ttl.lessons,
+            |cache| cache.lessons.get(student_id),
+            || self.inner.student_lessons(student_id),
+            |cache, entry| {
+                cache.lessons.insert(student_id.to_owned(), entry);
+            },
+        )
+    }
+}
 
-        if let Some(page) = cached {
-            return Ok(page);
+impl SamClientCacheDecorator {
+    fn read_through<T: Clone>(
+        &self,
+        ttl: Duration,
+        cached: impl FnOnce(&Cache) -> Option<&Entry<T>>,
+        fetch: impl FnOnce() -> Result<T, SamClientError>,
+        store: impl FnOnce(&mut Cache, Entry<T>),
+    ) -> Result<T, SamClientError> {
+        let fresh: Option<T> =
+            cached(&self.cache()).and_then(|entry| entry.fresh_value(self.clock.now(), ttl));
+
+        if let Some(value) = fresh {
+            return Ok(value);
         }
 
-        let page: StudentLessonsPage = self.inner.student_lessons(student_id)?;
+        let value: T = fetch()?;
 
-        self.cache().lessons.insert(
-            student_id.to_owned(),
+        store(
+            &mut self.cache(),
             Entry {
-                value: page.clone(),
+                value: value.clone(),
                 stored_at: self.clock.now(),
             },
         );
 
-        Ok(page)
+        Ok(value)
+    }
+
+    fn cache(&self) -> MutexGuard<'_, Cache> {
+        self.cache.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
 
