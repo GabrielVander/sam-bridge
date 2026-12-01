@@ -12,6 +12,10 @@ const TEST_TYPE_SIZE: f32 = 14.09;
 // The gap between the parentheses of a test type only fits an X this small.
 const TEST_TYPE_MARK_SIZE: f32 = 11.0;
 const TEST_TYPE_MARK_X: f32 = 169.0;
+const PRACTICAL_ONLY_NOTE: &str = "(Somente Prática Instrumental)";
+const PRACTICAL_ONLY_GAP: f32 = 4.0;
+// Any larger and the note crosses the frame on the longest row, Reunião de Jovens e Menores.
+const PRACTICAL_ONLY_SIZE: f32 = 13.0;
 const LABEL_SIZE: f32 = 9.01;
 const VALUE_SIZE: f32 = 10.0;
 const TEST_DATE_FORMAT: &str = "%d/%m/%Y";
@@ -21,30 +25,35 @@ const TEST_TYPE_ROWS: [TestTypeRow; 5] = [
         label: "(  ) Reunião de Jovens e Menores",
         x: 163.73,
         baseline: 74.49,
+        label_end: 385.87,
     },
     TestTypeRow {
         test_type: TestType::OfficialService,
         label: "(  ) Culto Oficial",
         x: 163.73,
         baseline: 99.50,
+        label_end: 267.33,
     },
     TestTypeRow {
         test_type: TestType::Officialization,
         label: "(  ) Oficialização",
         x: 163.70,
         baseline: 123.00,
+        label_end: 270.50,
     },
     TestTypeRow {
         test_type: TestType::Exchange,
         label: "(  ) Troca",
         x: 163.76,
         baseline: 148.31,
+        label_end: 223.00,
     },
     TestTypeRow {
         test_type: TestType::Return,
         label: "(  ) Retorno",
         x: 163.73,
         baseline: 171.52,
+        label_end: 238.54,
     },
 ];
 
@@ -109,6 +118,7 @@ struct TestTypeRow {
     label: &'static str,
     x: f32,
     baseline: f32,
+    label_end: f32,
 }
 
 impl TestTypeRow {
@@ -119,16 +129,34 @@ impl TestTypeRow {
             (self.x, self.baseline),
             self.label,
         );
-        let chosen: bool = matches!(evaluation, Evaluation::Test { test_type, .. } if *test_type == self.test_type);
-        let mark: Option<Element> = chosen.then(|| {
+        let marks: Vec<Element> = match evaluation {
+            Evaluation::Test {
+                test_type,
+                practical_only,
+                ..
+            } if *test_type == self.test_type => self.marks(*practical_only),
+            Evaluation::Test { .. } | Evaluation::MsaConclusion => Vec::new(),
+        };
+
+        once(label).chain(marks).collect()
+    }
+
+    fn marks(&self, practical_only: bool) -> Vec<Element> {
+        let mark: Element = text(
+            Typeface::Arial,
+            TEST_TYPE_MARK_SIZE,
+            (TEST_TYPE_MARK_X, self.baseline),
+            "X",
+        );
+        let note: Option<Element> = practical_only.then(|| {
             text(
                 Typeface::Arial,
-                TEST_TYPE_MARK_SIZE,
-                (TEST_TYPE_MARK_X, self.baseline),
-                "X",
+                PRACTICAL_ONLY_SIZE,
+                (self.label_end + PRACTICAL_ONLY_GAP, self.baseline),
+                PRACTICAL_ONLY_NOTE,
             )
         });
 
-        once(label).chain(mark).collect()
+        once(mark).chain(note).collect()
     }
 }

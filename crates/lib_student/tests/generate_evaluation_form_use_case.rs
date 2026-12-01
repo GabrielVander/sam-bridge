@@ -172,6 +172,29 @@ fn the_chosen_test_type_and_no_other_is_marked_with_an_x() {
     }
 }
 
+#[test]
+fn a_practical_only_test_is_noted_on_its_row() {
+    let practical_only = Evaluation::Test {
+        test_type: TestType::Exchange,
+        practical_only: true,
+        method_name: "Galli".to_owned(),
+    };
+
+    let form = composed_for(organist("1"), practical_only);
+
+    assert_eq!(
+        written_on_row(form.as_ref(), "Troca"),
+        vec!["X".to_owned(), "(Somente Prática Instrumental)".to_owned()]
+    );
+}
+
+#[test]
+fn a_full_test_carries_no_practical_only_note() {
+    let form = composed_for(organist("1"), a_full(TestType::Exchange));
+
+    assert_eq!(written_on_row(form.as_ref(), "Troca"), vec!["X".to_owned()]);
+}
+
 fn generate_for(
     id: &str,
     students: Result<Vec<Student>, StudentGatewayError>,
