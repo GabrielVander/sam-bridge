@@ -1,5 +1,6 @@
 use std::path::{Path, PathBuf};
 
+use thiserror::Error;
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 use crate::credential::{Credential, Email, Password};
@@ -58,7 +59,7 @@ impl SaveCredentialGateway for FileCredentialStore {
 
         self.encrypt_to_file(&stored).map_err(|error| {
             SaveCredentialGatewayError::UnableToPerformOperation {
-                details: format!("Unable to save the credential file: {error:#}"),
+                details: format!("Unable to save the credential file: {error}"),
             }
         })
     }
@@ -86,7 +87,7 @@ impl ClearCredentialGateway for FileCredentialStore {
 }
 
 impl FileCredentialStore {
-    fn encrypt_to_file(&self, credential: &StoredCredential) -> anyhow::Result<()> {
+    fn encrypt_to_file(&self, credential: &StoredCredential) -> Result<(), CredentialFileError> {
         let json: Zeroizing<Vec<u8>> = Zeroizing::new(serde_json::to_vec(credential)?);
         let ciphertext: Vec<u8> = self.encrypt(&json)?;
 
@@ -97,14 +98,14 @@ impl FileCredentialStore {
         )
     }
 
-    fn encrypt(&self, plaintext: &[u8]) -> anyhow::Result<Vec<u8>> {
+    fn encrypt(&self, plaintext: &[u8]) -> Result<Vec<u8>, CredentialFileError> {
         let key: EncryptionKey = self.load_or_create_key()?;
 
         let mut cocoon = cocoon::Cocoon::new(&key);
         cocoon.wrap(plaintext).map_err(encryption_failed)
     }
 
-    fn load_or_create_key(&self) -> anyhow::Result<EncryptionKey> {
+    fn load_or_create_key(&self) -> Result<EncryptionKey, CredentialFileError> {
         if let Some(key) = self.read_key() {
             return Ok(key);
         }
@@ -126,7 +127,7 @@ impl FileCredentialStore {
         path: &Path,
         temporary_name: &str,
         data: &[u8],
-    ) -> anyhow::Result<()> {
+    ) -> Result<(), CredentialFileError> {
         std::fs::create_dir_all(&self.directory)?;
 
         let temporary_path: PathBuf = self.directory.join(temporary_name);
@@ -180,12 +181,22 @@ const fn restrict_permissions(_path: &Path, _mode: u32) -> std::io::Result<()> {
 
 // The OS random source and AEAD over a few bytes are not expected to fail.
 #[coverage(off)]
-fn key_generation_failed(error: getrandom::Error) -> anyhow::Error {
-    anyhow::anyhow!("Failed to generate encryption key: {error}")
+fn key_generation_failed(error: getrandom::Error) -> CredentialFileError {
+    CredentialFileError::Cryptography(format!("Failed to generate encryption key: {error}"))
 }
 
 #[coverage(off)]
 #[allow(clippy::needless_pass_by_value)] // `map_err` hands the error over by value
-fn encryption_failed(error: cocoon::Error) -> anyhow::Error {
-    anyhow::anyhow!("Failed to encrypt credential file: {error:?}")
+fn encryption_failed(error: cocoon::Error) -> CredentialFileError {
+    CredentialFileError::Cryptography(format!("Failed to encrypt credential file: {error:?}"))
+}
+
+#[derive(Error, Debug)]
+enum CredentialFileError {
+    #[error(transparent)]
+    Io(#[from] std::io::Error),
+    #[error(transparent)]
+    Serialization(#[from] serde_json::Error),
+    #[error("{0}")]
+    Cryptography(String),
 }
