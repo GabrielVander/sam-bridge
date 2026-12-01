@@ -1,5 +1,5 @@
 use chrono::Datelike;
-use student::lessons::{Clef, Lesson, Range, StudentLessons, StudentLessonsGatewayError};
+use lib_student::lessons::{Clef, Lesson, Range, StudentLessons, StudentLessonsGatewayError};
 
 use crate::api::error_report::ErrorReportDto;
 

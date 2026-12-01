@@ -1,13 +1,13 @@
 use std::sync::Arc;
 
 use lib_shared_kernel::failure_kind::FailureKind;
-use pretty_assertions::assert_eq;
-use student::lessons::{
+use lib_student::lessons::{
     AssessError, AssessStudentProgressError, AssessStudentProgressUseCase, Checkpoint,
     CheckpointStatus, MethodBook, MusicianProfile, MusicianProfileGatewayError, ProgressAssessment,
     ProgressionLevel, StudentLessons, StudentLessonsGatewayError,
 };
-use student::musician::{Instrument, MusicianLevel, StudentId};
+use lib_student::musician::{Instrument, MusicianLevel, StudentId};
+use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]
 mod support;

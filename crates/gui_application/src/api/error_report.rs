@@ -2,12 +2,12 @@ use authentication::login::AuthorizationError;
 use authentication::logout::LogoutError;
 use authentication::remembered_credentials::SaveCredentialGatewayError;
 use lib_shared_kernel::failure_kind::FailureKind;
-use student::evaluation_form::EvaluationFormError;
-use student::lessons::{
+use lib_student::evaluation_form::EvaluationFormError;
+use lib_student::lessons::{
     AssessError, AssessStudentProgressError, MusicianProfileGatewayError,
     StudentLessonsGatewayError,
 };
-use student::roster::StudentGatewayError;
+use lib_student::roster::StudentGatewayError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ErrorReportDto {

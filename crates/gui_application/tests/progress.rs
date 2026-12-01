@@ -4,12 +4,12 @@ use gui_application::api::progress::{
     ProgressionLevelDto, RequirementStatusDto,
 };
 use lib_shared_kernel::failure_kind::FailureKind;
-use pretty_assertions::assert_eq;
-use student::lessons::{
+use lib_student::lessons::{
     Lesson, MethodBook, MusicianProfile, MusicianProfileGatewayError, Range, StudentLessons,
     StudentLessonsGatewayError,
 };
-use student::musician::{Instrument, MusicianLevel};
+use lib_student::musician::{Instrument, MusicianLevel};
+use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]
 mod support;

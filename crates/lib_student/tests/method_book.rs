@@ -1,4 +1,4 @@
-use student::lessons::MethodBook;
+use lib_student::lessons::MethodBook;
 
 #[test]
 fn every_method_book_goes_by_the_name_teachers_know_it_by() {

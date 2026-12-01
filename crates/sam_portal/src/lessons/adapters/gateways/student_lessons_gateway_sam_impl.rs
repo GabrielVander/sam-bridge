@@ -1,8 +1,8 @@
-use std::sync::Arc;
-use student::lessons::{
+use lib_student::lessons::{
     Clef, Lesson, Range, StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError,
 };
-use student::musician::StudentId;
+use lib_student::musician::StudentId;
+use std::sync::Arc;
 
 use crate::lessons::adapters::gateways::method_books::recognize_method_books;
 use crate::portal::adapters::diagnostics::{error_chain, failure_kind};

@@ -8,13 +8,13 @@ use gui_application::api::evaluation_form::{
 };
 use gui_application::api::lessons::DateDto;
 use lib_shared_kernel::failure_kind::FailureKind;
-use pretty_assertions::assert_eq;
-use student::evaluation_form::{
+use lib_student::evaluation_form::{
     Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormGatewayError, TestType,
 };
-use student::lessons::{Lesson, StudentLessons};
-use student::musician::{MusicianLevel, StudentId};
-use student::roster::{Location, Student, StudentGatewayError, StudentPosition};
+use lib_student::lessons::{Lesson, StudentLessons};
+use lib_student::musician::{MusicianLevel, StudentId};
+use lib_student::roster::{Location, Student, StudentGatewayError, StudentPosition};
+use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]
 mod support;

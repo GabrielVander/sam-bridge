@@ -2,13 +2,13 @@ use std::sync::Arc;
 
 use chrono::NaiveDate;
 use lib_shared_kernel::failure_kind::FailureKind;
-use pretty_assertions::assert_eq;
-use student::evaluation_form::{
+use lib_student::evaluation_form::{
     EvaluationDefaults, EvaluationFormError, SuggestEvaluationDefaultsUseCase, TestType,
 };
-use student::lessons::{Lesson, MethodBook, StudentLessons, StudentLessonsGatewayError};
-use student::musician::{Instrument, MusicianLevel, StudentId};
-use student::roster::{Location, OrganistLevel, Student, StudentGatewayError, StudentPosition};
+use lib_student::lessons::{Lesson, MethodBook, StudentLessons, StudentLessonsGatewayError};
+use lib_student::musician::{Instrument, MusicianLevel, StudentId};
+use lib_student::roster::{Location, OrganistLevel, Student, StudentGatewayError, StudentPosition};
+use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]
 mod support;

@@ -1,8 +1,8 @@
-use std::sync::Arc;
-use student::musician::StudentId;
-use student::roster::{
+use lib_student::musician::StudentId;
+use lib_student::roster::{
     Location, OrganistLevel, Student, StudentGateway, StudentGatewayError, StudentPosition,
 };
+use std::sync::Arc;
 
 use crate::portal::adapters::diagnostics::{error_chain, failure_kind};
 use crate::portal::adapters::musician_vocabulary::{

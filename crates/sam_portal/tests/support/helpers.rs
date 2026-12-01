@@ -5,9 +5,9 @@ use std::time::Duration;
 
 use authentication::login::AuthorizationError;
 use lib_shared_kernel::failure_kind::FailureKind;
+use lib_student::lessons::{MusicianProfileGatewayError, StudentLessonsGatewayError};
+use lib_student::roster::StudentGatewayError;
 use sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
-use student::lessons::{MusicianProfileGatewayError, StudentLessonsGatewayError};
-use student::roster::StudentGatewayError;
 
 pub const UNREACHABLE_SITE: &str = "http://127.0.0.1:1";
 

@@ -1,5 +1,5 @@
 use chrono::NaiveDate;
-use student::evaluation_form::{
+use lib_student::evaluation_form::{
     Evaluation, EvaluationDefaults, EvaluationFormDocument, EvaluationFormError, TestType,
 };
 

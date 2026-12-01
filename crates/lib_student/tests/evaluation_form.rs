@@ -1,11 +1,11 @@
 use chrono::NaiveDate;
-use lopdf::{Document, Object, dictionary};
-use pretty_assertions::assert_eq;
-use student::evaluation_form::{
+use lib_student::evaluation_form::{
     Evaluation, EvaluationFormDetails, EvaluationFormGateway, EvaluationFormGatewayError,
     EvaluationFormGatewayPdfImpl, TestType,
 };
-use student::musician::Instrument;
+use lib_student::musician::Instrument;
+use lopdf::{Document, Object, dictionary};
+use pretty_assertions::assert_eq;
 
 const REGULAR_FONT_SIZE: f32 = 10.0;
 const PAGE_HEIGHT: f32 = 842.23;

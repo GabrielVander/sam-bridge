@@ -1,5 +1,5 @@
-use student::lessons as student_lessons;
-use student::lessons::{AssessStudentProgressError, MusicianProfileGatewayError};
+use lib_student::lessons as student_lessons;
+use lib_student::lessons::{AssessStudentProgressError, MusicianProfileGatewayError};
 
 use crate::api::error_report::ErrorReportDto;
 

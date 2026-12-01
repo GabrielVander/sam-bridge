@@ -3,9 +3,9 @@ use gui_application::api::roster::{
     InstrumentDto, RetrieveAllAvailableStudentsOutcomeDto, StudentPositionDto, StudentSummaryDto,
 };
 use lib_shared_kernel::failure_kind::FailureKind;
+use lib_student::musician::{Instrument, MusicianLevel, StudentId};
+use lib_student::roster::{Location, OrganistLevel, Student, StudentGatewayError, StudentPosition};
 use pretty_assertions::assert_eq;
-use student::musician::{Instrument, MusicianLevel, StudentId};
-use student::roster::{Location, OrganistLevel, Student, StudentGatewayError, StudentPosition};
 
 #[path = "support/helpers.rs"]
 mod support;

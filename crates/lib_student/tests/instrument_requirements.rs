@@ -1,9 +1,9 @@
-use pretty_assertions::assert_eq;
-use student::lessons::{
+use lib_student::lessons::{
     InstrumentRequirements, Lesson, MethodBook, ProgressAssessment, ProgressionLevel,
     TestRequirement, assess,
 };
-use student::musician::{Instrument, MusicianLevel};
+use lib_student::musician::{Instrument, MusicianLevel};
+use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]
 mod support;

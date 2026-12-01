@@ -4,10 +4,12 @@ use std::time::{Duration, Instant};
 
 use authentication::credential::{Credential, Email, Password};
 use authentication::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
+use lib_student::lessons::{
+    MusicianProfileGateway, StudentLessonsGateway, StudentLessonsGatewayError,
+};
+use lib_student::musician::StudentId;
+use lib_student::roster::{StudentGateway, StudentGatewayError};
 use sam_portal::{CachePolicy, CacheTtl, Clock, SamEndpoints, SamPortal, SamSite};
-use student::lessons::{MusicianProfileGateway, StudentLessonsGateway, StudentLessonsGatewayError};
-use student::musician::StudentId;
-use student::roster::{StudentGateway, StudentGatewayError};
 use wiremock::matchers::any;
 use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 

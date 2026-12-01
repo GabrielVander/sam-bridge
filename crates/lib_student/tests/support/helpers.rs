@@ -1,30 +1,30 @@
 #![allow(dead_code)]
 
-use student::lessons::MusicianProfileGateway;
+use lib_student::lessons::MusicianProfileGateway;
 
-use student::lessons::MusicianProfileGatewayError;
+use lib_student::lessons::MusicianProfileGatewayError;
 
-use student::lessons::StudentLessonsGateway;
+use lib_student::lessons::StudentLessonsGateway;
 
-use student::lessons::StudentLessonsGatewayError;
+use lib_student::lessons::StudentLessonsGatewayError;
 
-use student::lessons::Checkpoint;
+use lib_student::lessons::Checkpoint;
 
-use student::lessons::Lesson;
+use lib_student::lessons::Lesson;
 
-use student::lessons::MethodBook;
+use lib_student::lessons::MethodBook;
 
-use student::lessons::MusicianProfile;
+use lib_student::lessons::MusicianProfile;
 
-use student::lessons::ProgressAssessment;
+use lib_student::lessons::ProgressAssessment;
 
-use student::lessons::ProgressionLevel;
+use lib_student::lessons::ProgressionLevel;
 
-use student::lessons::Range;
+use lib_student::lessons::Range;
 
-use student::lessons::StudentLessons;
-use student::musician::StudentId;
-use student::roster::{Student, StudentGateway, StudentGatewayError};
+use lib_student::lessons::StudentLessons;
+use lib_student::musician::StudentId;
+use lib_student::roster::{Student, StudentGateway, StudentGatewayError};
 
 pub struct FakeStudentGateway {
     result: Result<Vec<Student>, StudentGatewayError>,

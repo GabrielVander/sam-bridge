@@ -1237,11 +1237,11 @@ dependencies = [
  "chrono",
  "flutter_rust_bridge",
  "lib_shared_kernel",
+ "lib_student",
  "pretty_assertions",
  "reqwest",
  "sam_portal",
  "smol",
- "student",
  "tempfile",
  "thiserror",
  "webpki-root-certs",
@@ -1674,6 +1674,17 @@ checksum = "bbd2bcb4c963f2ddae06a2efc7e9f3591312473c50c6685e1f298068316e66fe"
 [[package]]
 name = "lib_shared_kernel"
 version = "0.1.0"
+
+[[package]]
+name = "lib_student"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "lib_shared_kernel",
+ "lopdf",
+ "pretty_assertions",
+ "thiserror",
+]
 
 [[package]]
 name = "libc"
@@ -2488,12 +2499,12 @@ dependencies = [
  "authentication",
  "chrono",
  "lib_shared_kernel",
+ "lib_student",
  "reqwest",
  "scraper",
  "serde",
  "serde_json",
  "smol",
- "student",
  "thiserror",
  "wiremock",
 ]
@@ -2795,17 +2806,6 @@ dependencies = [
  "unicode-bidi",
  "unicode-normalization",
  "unicode-properties",
-]
-
-[[package]]
-name = "student"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "lib_shared_kernel",
- "lopdf",
- "pretty_assertions",
- "thiserror",
 ]
 
 [[package]]

@@ -1,10 +1,10 @@
 use lib_shared_kernel::failure_kind::FailureKind;
-use std::sync::Arc;
-use student::musician::{Instrument, MusicianLevel, StudentId};
-use student::roster::{
+use lib_student::musician::{Instrument, MusicianLevel, StudentId};
+use lib_student::roster::{
     Location, OrganistLevel, RetrieveAllAvailableStudentsUseCase, Student, StudentGatewayError,
     StudentPosition,
 };
+use std::sync::Arc;
 
 use pretty_assertions::assert_eq;
 

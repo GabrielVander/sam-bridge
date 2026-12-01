@@ -9,10 +9,12 @@ pub mod startup;
 use ::authentication::login::LoginAndRememberCredentialsUseCase;
 use ::authentication::logout::LogoutUseCase;
 use ::authentication::remembered_credentials::RestoreSessionUseCase;
-use student::evaluation_form::{GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase};
-use student::lessons::{AssessStudentProgressUseCase, RetrieveStudentLessonsUseCase};
-use student::musician::StudentId;
-use student::roster::RetrieveAllAvailableStudentsUseCase;
+use lib_student::evaluation_form::{
+    GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,
+};
+use lib_student::lessons::{AssessStudentProgressUseCase, RetrieveStudentLessonsUseCase};
+use lib_student::musician::StudentId;
+use lib_student::roster::RetrieveAllAvailableStudentsUseCase;
 
 use crate::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
 use crate::api::evaluation_form::{

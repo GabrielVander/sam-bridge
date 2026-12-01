@@ -14,17 +14,17 @@ use authentication::remembered_credentials::{
     RestoreSessionUseCase, SaveCredentialGateway, SaveCredentialGatewayError,
 };
 use gui_application::api::{ApplicationFacade, UseCases};
-use student::evaluation_form::{
+use lib_student::evaluation_form::{
     EvaluationFormDetails, EvaluationFormDocument, EvaluationFormGateway,
     EvaluationFormGatewayError, GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,
 };
-use student::lessons::{
+use lib_student::lessons::{
     AssessStudentProgressUseCase, MusicianProfile, MusicianProfileGateway,
     MusicianProfileGatewayError, RetrieveStudentLessonsUseCase, StudentLessons,
     StudentLessonsGateway, StudentLessonsGatewayError,
 };
-use student::musician::StudentId;
-use student::roster::{
+use lib_student::musician::StudentId;
+use lib_student::roster::{
     RetrieveAllAvailableStudentsUseCase, Student, StudentGateway, StudentGatewayError,
 };
 
