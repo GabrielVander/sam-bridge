@@ -8,10 +8,18 @@ use crate::evaluation_form::{
     Element, EvaluationFormRenderer, EvaluationFormRenderingError, FormDocument, FormPage, Typeface,
 };
 
-const LIBERATION_SANS: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/assets/fonts/LiberationSans-Regular.ttf"
-));
+macro_rules! font_file {
+    ($name:literal) => {
+        include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/fonts/", $name))
+    };
+}
+
+const LIBERATION_SANS: &[u8] = font_file!("LiberationSans-Regular.ttf");
+const LIBERATION_SANS_BOLD: &[u8] = font_file!("LiberationSans-Bold.ttf");
+const CARLITO: &[u8] = font_file!("Carlito-Regular.ttf");
+const CARLITO_BOLD: &[u8] = font_file!("Carlito-Bold.ttf");
+const LIBERATION_SERIF: &[u8] = font_file!("LiberationSerif-Regular.ttf");
+const LIBERATION_SERIF_BOLD: &[u8] = font_file!("LiberationSerif-Bold.ttf");
 
 pub struct EvaluationFormRendererKrillaImpl;
 
@@ -74,8 +82,14 @@ fn draw(surface: &mut Surface, element: &Element) -> Result<(), EvaluationFormRe
 }
 
 fn font_for(typeface: Typeface) -> Result<Font, EvaluationFormRenderingError> {
+    // Each clone has the same character widths as the face it stands in for.
     let file: &'static [u8] = match typeface {
         Typeface::Arial => LIBERATION_SANS,
+        Typeface::ArialBold | Typeface::LiberationSansBold => LIBERATION_SANS_BOLD,
+        Typeface::Calibri => CARLITO,
+        Typeface::CalibriBold => CARLITO_BOLD,
+        Typeface::TimesNewRoman => LIBERATION_SERIF,
+        Typeface::TimesNewRomanBold => LIBERATION_SERIF_BOLD,
     };
 
     Font::new(file.to_vec().into(), 0)

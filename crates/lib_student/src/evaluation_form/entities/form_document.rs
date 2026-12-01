@@ -26,4 +26,10 @@ pub enum Element {
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Typeface {
     Arial,
+    ArialBold,
+    Calibri,
+    CalibriBold,
+    TimesNewRoman,
+    TimesNewRomanBold,
+    LiberationSansBold,
 }

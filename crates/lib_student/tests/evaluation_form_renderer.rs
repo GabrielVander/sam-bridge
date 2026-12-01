@@ -49,6 +49,27 @@ fn a_text_twice_the_size_is_drawn_twice_as_tall() {
 }
 
 #[test]
+fn each_typeface_of_the_form_is_drawn_with_its_metric_compatible_font() {
+    let clones = [
+        (Typeface::Arial, "LiberationSans"),
+        (Typeface::ArialBold, "LiberationSans-Bold"),
+        (Typeface::Calibri, "Carlito-Regular"),
+        (Typeface::CalibriBold, "Carlito-Bold"),
+        (Typeface::TimesNewRoman, "LiberationSerif"),
+        (Typeface::TimesNewRomanBold, "LiberationSerif-Bold"),
+        (Typeface::LiberationSansBold, "LiberationSans-Bold"),
+    ];
+
+    for (typeface, clone) in clones {
+        assert_eq!(
+            embedded_fonts(text_in(typeface)),
+            Some(vec![clone.to_owned()]),
+            "{typeface:?}"
+        );
+    }
+}
+
+#[test]
 fn a_page_without_area_is_reported_as_a_render_failure() {
     let result = EvaluationFormRendererKrillaImpl::bundled().render(&FormDocument {
         pages: vec![blank_page((0.0, A4.1))],
@@ -82,6 +103,26 @@ fn ink_of(element: Element) -> Option<InkBounds> {
     ink_on_first_page(pdf_bytes)
 }
 
+fn embedded_fonts(element: Element) -> Option<Vec<String>> {
+    let pdf = rendered(&FormDocument {
+        pages: vec![FormPage {
+            elements: vec![element],
+            ..blank_page(A4)
+        }],
+    })?;
+    let page = *pdf.get_pages().get(&1)?;
+
+    pdf.get_page_fonts(page)
+        .ok()?
+        .values()
+        .map(|font| {
+            let base_font = font.get(b"BaseFont").ok()?.as_name().ok()?;
+            let (_subset_tag, name) = std::str::from_utf8(base_font).ok()?.split_once('+')?;
+            Some(name.to_owned())
+        })
+        .collect()
+}
+
 fn text(text: &str, size: f32, x: f32, baseline: f32) -> Element {
     Element::Text {
         text: text.to_owned(),
@@ -89,6 +130,16 @@ fn text(text: &str, size: f32, x: f32, baseline: f32) -> Element {
         size,
         x,
         baseline,
+    }
+}
+
+fn text_in(typeface: Typeface) -> Element {
+    Element::Text {
+        text: "Nome".to_owned(),
+        typeface,
+        size: 10.0,
+        x: 20.0,
+        baseline: 40.0,
     }
 }
 
