@@ -12,5 +12,5 @@ pub use method_book::*;
 pub use musician_profile::*;
 pub use progress_assessment::*;
 pub use progression_level::*;
-pub use requirements::*;
-pub use services::*;
+pub(super) use requirements::*;
+pub(super) use services::*;
