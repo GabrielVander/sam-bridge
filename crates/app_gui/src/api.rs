@@ -96,14 +96,13 @@ impl ApplicationFacade {
         test_date: DateDto,
         evaluation: EvaluationDto,
     ) -> GenerateEvaluationFormOutcomeDto {
-        chrono::NaiveDate::try_from(test_date)
-            .and_then(|test_date| {
-                self.use_cases.generate_evaluation_form.execute(
-                    &StudentId::new(student_id),
-                    test_date,
-                    evaluation.into(),
-                )
-            })
+        self.use_cases
+            .generate_evaluation_form
+            .execute(
+                &StudentId::new(student_id),
+                test_date.into(),
+                evaluation.into(),
+            )
             .into()
     }
 }

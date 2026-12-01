@@ -27,10 +27,11 @@
 
 // Section: imports
 
-use crate::api::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
 use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
+
+use crate::api::*;
 
 // Section: boilerplate
 
@@ -2787,13 +2788,14 @@ mod io {
 
     // Section: imports
 
-    use super::*;
-    use crate::api::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
     use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
+
+    use super::*;
+    use crate::api::*;
 
     // Section: boilerplate
 
@@ -2824,8 +2826,6 @@ mod web {
 
     // Section: imports
 
-    use super::*;
-    use crate::api::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
@@ -2833,6 +2833,9 @@ mod web {
     use flutter_rust_bridge::for_generated::wasm_bindgen::prelude::*;
     use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
+
+    use super::*;
+    use crate::api::*;
 
     // Section: boilerplate
 

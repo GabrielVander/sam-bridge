@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use chrono::NaiveDate;
 use lib_shared_kernel::failure_kind::FailureKind;
 use lib_student::evaluation_form::{
-    Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormError,
+    CalendarDate, Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormError,
     EvaluationFormGateway, EvaluationFormGatewayError, GenerateEvaluationFormUseCase, TestType,
 };
 use lib_student::musician::{Instrument, MusicianLevel, StudentId};
@@ -45,6 +45,24 @@ fn a_failure_to_render_the_form_is_propagated() {
 }
 
 #[test]
+fn an_impossible_test_date_is_reported_instead_of_rendered() {
+    let form_gateway = Arc::new(FakeEvaluationFormGateway::returning(Ok(document())));
+
+    let result = use_case(Ok(vec![organist("1")]), form_gateway.clone()).execute(
+        &StudentId::new("1".to_owned()),
+        CalendarDate {
+            year: 2026,
+            month: 2,
+            day: 30,
+        },
+        a_test(),
+    );
+
+    assert_eq!(result, Err(EvaluationFormError::InvalidTestDate));
+    assert_eq!(form_gateway.rendered(), None);
+}
+
+#[test]
 fn the_form_carries_the_details_of_the_student_with_the_given_id() {
     let form_gateway = Arc::new(FakeEvaluationFormGateway::returning(Ok(document())));
 
@@ -62,7 +80,7 @@ fn the_form_carries_the_details_of_the_student_with_the_given_id() {
             instrument: None,
             congregation: "Centro".to_owned(),
             municipality: "São Carlos".to_owned(),
-            test_date: test_date(),
+            test_date: NaiveDate::from_ymd_opt(2026, 11, 7).unwrap_or_default(),
             evaluation: a_test(),
         })
     );
@@ -138,8 +156,12 @@ fn use_case(
     )
 }
 
-fn test_date() -> NaiveDate {
-    NaiveDate::from_ymd_opt(2026, 11, 7).unwrap_or_default()
+const fn test_date() -> CalendarDate {
+    CalendarDate {
+        year: 2026,
+        month: 11,
+        day: 7,
+    }
 }
 
 fn a_test() -> Evaluation {

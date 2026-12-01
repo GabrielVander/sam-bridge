@@ -1,6 +1,6 @@
-use chrono::NaiveDate;
 use lib_student::evaluation_form::{
-    Evaluation, EvaluationDefaults, EvaluationFormDocument, EvaluationFormError, TestType,
+    CalendarDate, Evaluation, EvaluationDefaults, EvaluationFormDocument, EvaluationFormError,
+    TestType,
 };
 
 use crate::api::error_report::ErrorReportDto;
@@ -118,11 +118,12 @@ impl From<EvaluationDto> for Evaluation {
     }
 }
 
-impl TryFrom<DateDto> for NaiveDate {
-    type Error = EvaluationFormError;
-
-    fn try_from(date: DateDto) -> Result<Self, Self::Error> {
-        Self::from_ymd_opt(date.year, date.month, date.day)
-            .ok_or(EvaluationFormError::InvalidTestDate)
+impl From<DateDto> for CalendarDate {
+    fn from(date: DateDto) -> Self {
+        Self {
+            year: date.year,
+            month: date.month,
+            day: date.day,
+        }
     }
 }

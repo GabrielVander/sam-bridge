@@ -4,7 +4,7 @@ use chrono::NaiveDate;
 
 use super::find_student::find_student;
 use crate::evaluation_form::{
-    Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormError,
+    CalendarDate, Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormError,
     EvaluationFormGateway,
 };
 use crate::musician::{Instrument, StudentId};
@@ -30,9 +30,10 @@ impl GenerateEvaluationFormUseCase {
     pub fn execute(
         &self,
         id: &StudentId,
-        test_date: NaiveDate,
+        test_date: CalendarDate,
         evaluation: Evaluation,
     ) -> Result<EvaluationFormDocument, EvaluationFormError> {
+        let test_date: NaiveDate = test_date.try_into()?;
         let student: Student = find_student(self.student_gateway.as_ref(), id)?;
 
         let instrument: Option<Instrument> = match evaluation {
