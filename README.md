@@ -33,7 +33,7 @@ slices (`<slice>/{entities,use_cases,adapters}`).
 | Entities | Entities, value objects, domain services | `<context>/src/<slice>/entities/` |
 | Use Cases | Use cases, gateway ports | `<context>/src/<slice>/use_cases/`, `flutter/lib/<feature>/use_cases/` |
 | Adapters | Gateway implementations, the SAM client port, facade and DTOs, presenters, mappers and view models | `<context>/src/<slice>/adapters/`, `lib_sam_portal/src/<slice>/adapters/`, `lib_sam_portal/src/portal/adapters/`, `app_gui/src/api/`, `flutter/lib/<feature>/adapters/` |
-| Infrastructure | HTTP and HTML (reqwest, scraper), FRB, widgets, the Main components | `lib_sam_portal/src/portal/infrastructure/`, `app_gui/src/infrastructure/`, `app_gui/src/api/startup.rs`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
+| Infrastructure | HTTP and HTML (reqwest, scraper), FRB, widgets, the Main components | `lib_sam_portal/src/portal/infrastructure/`, `lib_sam_portal/src/infrastructure/`, `app_gui/src/infrastructure/`, `app_gui/src/api/startup.rs`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
 
 ```plantuml
 @startuml
