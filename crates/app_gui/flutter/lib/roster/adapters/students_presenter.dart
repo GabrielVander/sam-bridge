@@ -53,8 +53,8 @@ class StudentsPresenter extends CubitSignal<StudentsState> {
         case RetrieveAllAvailableStudentsOutcomeDto_Failure(:final report):
           emit(StudentsFailure(ErrorReportMapper.toViewModel(report)));
       }
-    } catch (e) {
-      emit(StudentsFailure(ErrorReportMapper.fromThrown(e)));
+    } catch (error) {
+      emit(StudentsFailure(ErrorReportMapper.fromThrown(error)));
     }
   }
 

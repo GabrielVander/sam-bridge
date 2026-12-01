@@ -43,8 +43,8 @@ class LessonsPresenter extends CubitSignal<LessonsState> {
         case RetrieveStudentLessonsOutcomeDto_Failure(:final report):
           emitIfLatest(LessonsFailure(ErrorReportMapper.toViewModel(report)));
       }
-    } catch (e) {
-      emitIfLatest(LessonsFailure(ErrorReportMapper.fromThrown(e)));
+    } catch (error) {
+      emitIfLatest(LessonsFailure(ErrorReportMapper.fromThrown(error)));
     }
   }
 
@@ -53,8 +53,8 @@ class LessonsPresenter extends CubitSignal<LessonsState> {
       return _toProgressStatus(
         await _assessStudentProgress(studentId: studentId),
       );
-    } catch (e) {
-      return ProgressUnavailable(ErrorReportMapper.fromThrown(e));
+    } catch (error) {
+      return ProgressUnavailable(ErrorReportMapper.fromThrown(error));
     }
   }
 

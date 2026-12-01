@@ -104,9 +104,9 @@ class EvaluationFormPresenter extends CubitSignal<EvaluationFormState> {
     EvaluationFormState result;
     try {
       result = await work(retry);
-    } catch (e) {
+    } catch (error) {
       result = EvaluationFormFailed(
-        ErrorReportMapper.fromThrown(e),
+        ErrorReportMapper.fromThrown(error),
         retry: retry,
       );
     }

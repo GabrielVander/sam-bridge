@@ -62,8 +62,8 @@ class AuthPresenter extends CubitSignal<AuthState> {
         case LoginOutcomeDto_Failure(:final report):
           emit(AuthFailure(ErrorReportMapper.toViewModel(report)));
       }
-    } catch (e) {
-      emit(AuthFailure(ErrorReportMapper.fromThrown(e)));
+    } catch (error) {
+      emit(AuthFailure(ErrorReportMapper.fromThrown(error)));
     }
   }
 
