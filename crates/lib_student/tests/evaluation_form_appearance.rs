@@ -16,25 +16,39 @@ const MOST_INK_DRAWN_DIFFERENTLY: f64 = 0.05;
 const PRACTICAL_ONLY_MUSICIAN_TEST: &[u8] =
     include_bytes!("fixtures/practical_only_musician_test.pdf");
 const FIRST_PAGE: usize = 0;
+const PAGE_WIDTH: f32 = 595.0;
 
 #[test]
 fn the_header_looks_like_the_original_form() {
+    assert_looks_like_the_original(FIRST_PAGE, band_of_page(0.0, 186.0));
+}
+
+#[test]
+fn the_identification_of_the_candidate_looks_like_the_original_form() {
+    assert_looks_like_the_original(FIRST_PAGE, band_of_page(186.0, 290.0));
+}
+
+fn assert_looks_like_the_original(page: usize, region: Region) {
     let difference = share_of_ink_drawn_differently(
         practical_only_musician_test(),
         PRACTICAL_ONLY_MUSICIAN_TEST.to_vec(),
-        FIRST_PAGE,
-        Region {
-            left: 0.0,
-            top: 0.0,
-            right: 595.0,
-            bottom: 186.0,
-        },
+        page,
+        region,
     );
 
     assert!(
         difference.is_some_and(|difference| difference <= MOST_INK_DRAWN_DIFFERENTLY),
         "{difference:?}"
     );
+}
+
+const fn band_of_page(top: f32, bottom: f32) -> Region {
+    Region {
+        left: 0.0,
+        top,
+        right: PAGE_WIDTH,
+        bottom,
+    }
 }
 
 fn practical_only_musician_test() -> Vec<u8> {

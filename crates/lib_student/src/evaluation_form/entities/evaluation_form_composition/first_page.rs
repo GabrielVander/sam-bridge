@@ -1,6 +1,6 @@
 use std::iter::once;
 
-use super::form_elements::{filled_in, page, picture, rule, text};
+use super::form_elements::{band, filled_in, page, picture, rule, text};
 use super::instrument_names::instrument_name;
 use crate::evaluation_form::{
     Element, Evaluation, EvaluationFormDetails, FormImage, FormPage, TestType, Typeface,
@@ -17,6 +17,11 @@ const PRACTICAL_ONLY_GAP: f32 = 4.0;
 // Any larger and the note crosses the frame on the longest row, Reunião de Jovens e Menores.
 const PRACTICAL_ONLY_SIZE: f32 = 13.0;
 const LABEL_SIZE: f32 = 9.01;
+const CONSENT_SIZE: f32 = 8.50;
+const CONSENT: [&str; 2] = [
+    "\"Autorizo a Congregação Cristã no Brasil – CCB a tratar meus dados pessoais, inclusive sensíveis, para a gestão da Música, os",
+    "quais não serão divulgados a terceiros\".",
+];
 const VALUE_SIZE: f32 = 10.0;
 const TEST_DATE_FORMAT: &str = "%d/%m/%Y";
 const MSA_CONCLUSION: &str = "CONCLUSÃO MSA";
@@ -104,16 +109,57 @@ fn msa_conclusion(evaluation: &Evaluation) -> Option<Element> {
 }
 
 fn identification(details: &EvaluationFormDetails) -> Vec<Element> {
-    let instrument: &str = details.instrument.as_ref().map_or("", instrument_name);
-    let test_date: String = details.test_date.format(TEST_DATE_FORMAT).to_string();
+    [
+        identification_frame().to_vec(),
+        identification_labels().to_vec(),
+        identification_values(details),
+        consent().to_vec(),
+    ]
+    .concat()
+}
 
-    vec![
+const fn identification_frame() -> [Element; 20] {
+    [
+        rule((13.54, 190.88), (2.40, 95.88)),
+        rule((13.54, 190.88), (568.50, 2.16)),
+        rule((284.83, 190.88), (0.96, 30.28)),
+        rule((480.97, 190.88), (0.96, 30.28)),
+        rule((579.40, 190.88), (2.16, 95.88)),
+        rule((581.56, 190.88), (0.24, 13.22)),
+        band((15.94, 193.04), (268.88, 10.57)),
+        band((285.79, 193.28), (195.18, 10.57)),
+        band((481.93, 193.28), (97.47, 10.57)),
+        rule((13.54, 219.96), (568.26, 0.96)),
+        rule((174.15, 219.96), (0.96, 30.04)),
+        rule((323.96, 219.96), (0.96, 30.04)),
+        band((15.94, 220.92), (158.21, 11.29)),
+        band((175.11, 221.16), (148.85, 11.05)),
+        band((324.92, 221.16), (254.48, 11.05)),
+        rule((13.54, 248.31), (568.50, 1.44)),
+        band((15.94, 249.99), (563.45, 34.12)),
+        rule((13.54, 284.12), (568.50, 2.16)),
+        rule((13.54, 286.28), (2.64, 0.48)),
+        rule((579.40, 286.28), (2.64, 0.48)),
+    ]
+}
+
+fn identification_labels() -> [Element; 6] {
+    [
         label((17.18, 202.71), "Nome do Candidato"),
         label((287.09, 202.71), "Instrumento"),
         label((483.22, 202.71), "Data do Teste"),
         label((17.18, 230.68), "Comum Congregação"),
+        // As misspelt on the original form.
         label((176.06, 230.68), "Municícpio"),
         label((326.61, 230.46), "Encarregado"),
+    ]
+}
+
+fn identification_values(details: &EvaluationFormDetails) -> Vec<Element> {
+    let instrument: &str = details.instrument.as_ref().map_or("", instrument_name);
+    let test_date: String = details.test_date.format(TEST_DATE_FORMAT).to_string();
+
+    [
         filled_in(VALUE_SIZE, (17.0, 217.0), 265.0, &details.candidate_name),
         filled_in(VALUE_SIZE, (287.0, 217.0), 190.0, instrument),
         filled_in(VALUE_SIZE, (505.0, 217.0), 70.0, &test_date),
@@ -123,6 +169,25 @@ fn identification(details: &EvaluationFormDetails) -> Vec<Element> {
     .into_iter()
     .filter(|element| !matches!(element, Element::Text { text, .. } if text.is_empty()))
     .collect()
+}
+
+fn consent() -> [Element; 2] {
+    let [first_line, second_line] = CONSENT;
+
+    [
+        text(
+            Typeface::LiberationSansBold,
+            CONSENT_SIZE,
+            (17.66, 263.08),
+            first_line,
+        ),
+        text(
+            Typeface::LiberationSansBold,
+            CONSENT_SIZE,
+            (17.66, 275.84),
+            second_line,
+        ),
+    ]
 }
 
 fn label(position: (f32, f32), name: &str) -> Element {
