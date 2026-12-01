@@ -69,7 +69,9 @@ class StudentsPresenter extends CubitSignal<StudentsState> {
       nameQuery: nameQuery,
       locations: selectedLocations,
     );
-    if (selectedLocations != null) _rememberLocations(_filter.locations);
+    if (selectedLocations != null) {
+      unawaited(_rememberLocations(_filter.locations));
+    }
     _refreshListing();
   }
 
@@ -84,7 +86,7 @@ class StudentsPresenter extends CubitSignal<StudentsState> {
   void clearFilters() {
     _pendingSearch?.cancel();
     _filter = const StudentFilter();
-    _rememberLocations(_filter.locations);
+    unawaited(_rememberLocations(_filter.locations));
     _refreshListing();
   }
 
