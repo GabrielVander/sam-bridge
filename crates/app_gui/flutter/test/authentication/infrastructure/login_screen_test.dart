@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
 import 'package:sam_bridge/authentication/infrastructure/login_screen.dart';
-import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 
 import '../../support/authentication.dart';
 import '../../support/clipboard.dart';
@@ -29,11 +28,9 @@ void main() {
 
       expect(find.text(_details), findsOneWidget);
       expect(
-        find.descendant(
-          of: find.byType(TechnicalDetails),
-          matching: find.textContaining('hunter2-secret'),
-        ),
-        findsNothing,
+        find.textContaining('hunter2-secret'),
+        findsOneWidget,
+        reason: 'only the password field may hold the password',
       );
     });
   });
