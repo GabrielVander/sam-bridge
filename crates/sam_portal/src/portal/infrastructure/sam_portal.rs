@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use authentication::login::AuthorizeCredentialGateway;
+use lib_authentication::login::AuthorizeCredentialGateway;
 use lib_student::lessons::{MusicianProfileGateway, StudentLessonsGateway};
 use lib_student::roster::StudentGateway;
 

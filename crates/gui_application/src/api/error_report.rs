@@ -1,6 +1,6 @@
-use authentication::login::AuthorizationError;
-use authentication::logout::LogoutError;
-use authentication::remembered_credentials::SaveCredentialGatewayError;
+use lib_authentication::login::AuthorizationError;
+use lib_authentication::logout::LogoutError;
+use lib_authentication::remembered_credentials::SaveCredentialGatewayError;
 use lib_shared_kernel::failure_kind::FailureKind;
 use lib_student::evaluation_form::EvaluationFormError;
 use lib_student::lessons::{

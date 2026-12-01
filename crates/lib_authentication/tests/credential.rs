@@ -1,4 +1,4 @@
-use authentication::credential::{Credential, Email, Password};
+use lib_authentication::credential::{Credential, Email, Password};
 
 #[test]
 fn debug_output_never_shows_the_password() {

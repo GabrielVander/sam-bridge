@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use authentication::login::AuthorizationError;
+use lib_authentication::login::AuthorizationError;
 use lib_shared_kernel::failure_kind::FailureKind;
 use lib_student::lessons::{MusicianProfileGatewayError, StudentLessonsGatewayError};
 use lib_student::roster::StudentGatewayError;

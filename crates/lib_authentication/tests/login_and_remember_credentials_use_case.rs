@@ -1,6 +1,8 @@
-use authentication::login::AuthorizationError;
-use authentication::login::{LoginAndRememberCredentialsUseCase, LoginError, LoginOutcome};
-use authentication::remembered_credentials::{LoadCredentialGateway, SaveCredentialGatewayError};
+use lib_authentication::login::AuthorizationError;
+use lib_authentication::login::{LoginAndRememberCredentialsUseCase, LoginError, LoginOutcome};
+use lib_authentication::remembered_credentials::{
+    LoadCredentialGateway, SaveCredentialGatewayError,
+};
 use lib_shared_kernel::failure_kind::FailureKind;
 use pretty_assertions::assert_eq;
 use std::sync::Arc;

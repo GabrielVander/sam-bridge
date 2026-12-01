@@ -7,7 +7,7 @@ edition = "2024"
 crate-type = ["cdylib", "staticlib", "lib"]
 
 [dependencies]
-authentication = { workspace = true }
+lib_authentication = { workspace = true }
 sam_portal = { workspace = true }
 lib_shared_kernel = { workspace = true }
 lib_student = { workspace = true }

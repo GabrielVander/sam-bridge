@@ -1,6 +1,6 @@
-use authentication::credential::{Credential, Email, Password};
-use authentication::remembered_credentials::FileCredentialStore;
-use authentication::remembered_credentials::{
+use lib_authentication::credential::{Credential, Email, Password};
+use lib_authentication::remembered_credentials::FileCredentialStore;
+use lib_authentication::remembered_credentials::{
     ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
     SaveCredentialGateway, SaveCredentialGatewayError,
 };

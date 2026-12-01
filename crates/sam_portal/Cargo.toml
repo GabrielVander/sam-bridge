@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-authentication = { workspace = true }
+lib_authentication = { workspace = true }
 lib_student = { workspace = true }
 lib_shared_kernel = { workspace = true }
 anyhow = { workspace = true }

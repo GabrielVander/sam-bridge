@@ -1,4 +1,4 @@
-use authentication::credential::{Credential, Email, Password};
+use lib_authentication::credential::{Credential, Email, Password};
 use lib_student::musician::StudentId;
 use sam_portal::{SamEndpoints, SamPortal, SamSite};
 use wiremock::{Mock, MockServer, ResponseTemplate};

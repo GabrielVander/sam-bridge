@@ -1,9 +1,9 @@
-use authentication::login::AuthorizationError;
-use authentication::login::AuthorizationResult;
 use gui_application::api::authentication::{
     LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto,
 };
 use gui_application::api::error_report::{ErrorKindDto, ErrorReportDto};
+use lib_authentication::login::AuthorizationError;
+use lib_authentication::login::AuthorizationResult;
 use lib_shared_kernel::failure_kind::FailureKind;
 use pretty_assertions::assert_eq;
 

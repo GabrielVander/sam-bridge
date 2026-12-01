@@ -2,8 +2,10 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use authentication::credential::{Credential, Email, Password};
-use authentication::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
+use lib_authentication::credential::{Credential, Email, Password};
+use lib_authentication::login::{
+    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
+};
 use lib_student::lessons::{
     MusicianProfileGateway, StudentLessonsGateway, StudentLessonsGatewayError,
 };

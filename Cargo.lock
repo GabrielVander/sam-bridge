@@ -272,22 +272,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
-name = "authentication"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "cocoon",
- "getrandom 0.4.3",
- "lib_shared_kernel",
- "pretty_assertions",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "zeroize",
-]
-
-[[package]]
 name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1233,9 +1217,9 @@ name = "gui_application"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "authentication",
  "chrono",
  "flutter_rust_bridge",
+ "lib_authentication",
  "lib_shared_kernel",
  "lib_student",
  "pretty_assertions",
@@ -1670,6 +1654,22 @@ name = "lazy_static"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bbd2bcb4c963f2ddae06a2efc7e9f3591312473c50c6685e1f298068316e66fe"
+
+[[package]]
+name = "lib_authentication"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cocoon",
+ "getrandom 0.4.3",
+ "lib_shared_kernel",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "zeroize",
+]
 
 [[package]]
 name = "lib_shared_kernel"
@@ -2496,8 +2496,8 @@ name = "sam_portal"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "authentication",
  "chrono",
+ "lib_authentication",
  "lib_shared_kernel",
  "lib_student",
  "reqwest",

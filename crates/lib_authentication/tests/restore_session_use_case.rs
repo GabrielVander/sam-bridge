@@ -1,6 +1,8 @@
-use authentication::login::AuthorizationError;
-use authentication::remembered_credentials::{ClearCredentialGatewayError, LoadCredentialGateway};
-use authentication::remembered_credentials::{
+use lib_authentication::login::AuthorizationError;
+use lib_authentication::remembered_credentials::{
+    ClearCredentialGatewayError, LoadCredentialGateway,
+};
+use lib_authentication::remembered_credentials::{
     RestoreSessionError, RestoreSessionOutcome, RestoreSessionUseCase,
 };
 use lib_shared_kernel::failure_kind::FailureKind;

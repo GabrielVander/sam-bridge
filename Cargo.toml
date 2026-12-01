@@ -1,6 +1,6 @@
 [workspace]
 members = [
-  "crates/authentication",
+  "crates/lib_authentication",
   "crates/gui_application",
   "crates/sam_portal",
   "crates/lib_shared_kernel",
@@ -9,7 +9,7 @@ members = [
 resolver = "3"
 
 [workspace.dependencies]
-authentication = { path = "crates/authentication" }
+lib_authentication = { path = "crates/lib_authentication" }
 lib_student = { path = "crates/lib_student" }
 sam_portal = { path = "crates/sam_portal" }
 lib_shared_kernel = { path = "crates/lib_shared_kernel" }

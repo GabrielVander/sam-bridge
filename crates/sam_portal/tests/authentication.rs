@@ -1,7 +1,9 @@
 use std::sync::Arc;
 
-use authentication::credential::{Credential, Email, Password};
-use authentication::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
+use lib_authentication::credential::{Credential, Email, Password};
+use lib_authentication::login::{
+    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
+};
 use lib_shared_kernel::failure_kind::FailureKind;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};

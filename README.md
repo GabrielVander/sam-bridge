@@ -41,24 +41,24 @@ title SAM Bridge Component Diagram
 
 component "gui_application::flutter" as ui <<Infrastructure + Adapters>>
 component gui_application <<Adapters + Infrastructure>>
-component authentication <<Entities + Use Cases + Adapters>>
+component lib_authentication <<Entities + Use Cases + Adapters>>
 component lib_student <<Entities + Use Cases + Adapters>>
 component sam_portal <<Adapters + Infrastructure>>
 
 ui --> gui_application
 
-gui_application --> authentication
+gui_application --> lib_authentication
 gui_application --> lib_student
 gui_application --> sam_portal
 
-sam_portal --> authentication
+sam_portal --> lib_authentication
 sam_portal --> lib_student
 @enduml
 ```
 
 ```
 crates/
-  authentication/       the authentication context, with the encrypted credential store (cocoon)
+  lib_authentication/   the authentication context, with the encrypted credential store (cocoon)
   lib_student/          the student context, with the evaluation form PDF (lopdf)
   sam_portal/           SAM gateways for both contexts (reqwest, scraper)
   lib_shared_kernel/    FailureKind, shared by both contexts
@@ -68,7 +68,7 @@ crates/
 - Context crates declare gateway ports and never know about HTTP or HTML. They
   never depend on `sam_portal` or `gui_application`.
 - A context crate's public API is its slices (`lib_student::roster::Student`,
-  `authentication::login::LoginAndRememberCredentialsUseCase`). `sam_portal`
+  `lib_authentication::login::LoginAndRememberCredentialsUseCase`). `sam_portal`
   exposes only `SamPortal`, its configuration and `error_chain`.
 - Inside a context crate, `entities/` and `use_cases/` never import from
   `adapters/`.

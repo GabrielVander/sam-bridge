@@ -4,16 +4,18 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use authentication::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
+use lib_authentication::login::{
+    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
+};
 
-use authentication::credential::{Credential, Email, Password};
-use authentication::login::LoginAndRememberCredentialsUseCase;
-use authentication::logout::LogoutUseCase;
-use authentication::remembered_credentials::{
+use gui_application::api::{ApplicationFacade, UseCases};
+use lib_authentication::credential::{Credential, Email, Password};
+use lib_authentication::login::LoginAndRememberCredentialsUseCase;
+use lib_authentication::logout::LogoutUseCase;
+use lib_authentication::remembered_credentials::{
     ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
     RestoreSessionUseCase, SaveCredentialGateway, SaveCredentialGatewayError,
 };
-use gui_application::api::{ApplicationFacade, UseCases};
 use lib_student::evaluation_form::{
     EvaluationFormDetails, EvaluationFormDocument, EvaluationFormGateway,
     EvaluationFormGatewayError, GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,

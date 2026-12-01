@@ -6,9 +6,9 @@ pub mod progress;
 pub mod roster;
 pub mod startup;
 
-use ::authentication::login::LoginAndRememberCredentialsUseCase;
-use ::authentication::logout::LogoutUseCase;
-use ::authentication::remembered_credentials::RestoreSessionUseCase;
+use lib_authentication::login::LoginAndRememberCredentialsUseCase;
+use lib_authentication::logout::LogoutUseCase;
+use lib_authentication::remembered_credentials::RestoreSessionUseCase;
 use lib_student::evaluation_form::{
     GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,
 };
