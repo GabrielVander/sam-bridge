@@ -8,7 +8,8 @@ use lib_authentication::logout::LogoutUseCase;
 use lib_authentication::remembered_credentials::{FileCredentialStore, RestoreSessionUseCase};
 use lib_sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
 use lib_student::evaluation_form::{
-    EvaluationFormGatewayPdfImpl, GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,
+    EvaluationFormRendererKrillaImpl, GenerateEvaluationFormUseCase,
+    SuggestEvaluationDefaultsUseCase,
 };
 use lib_student::lessons::{
     AssessStudentProgressUseCase, MusicianProfileGateway, RetrieveStudentLessonsUseCase,
@@ -128,7 +129,7 @@ fn student_use_cases(sam_portal: &SamPortal) -> StudentUseCases {
         assess_student_progress: AssessStudentProgressUseCase::new(profiles, lessons.clone()),
         generate_evaluation_form: GenerateEvaluationFormUseCase::new(
             students.clone(),
-            Arc::new(EvaluationFormGatewayPdfImpl::bundled()),
+            Arc::new(EvaluationFormRendererKrillaImpl::bundled()),
         ),
         suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase::new(students, lessons),
     }

@@ -5,7 +5,7 @@ use chrono::NaiveDate;
 use super::find_student::find_student;
 use crate::evaluation_form::{
     CalendarDate, Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormError,
-    EvaluationFormGateway,
+    EvaluationFormRenderer, compose, file_name_for,
 };
 use crate::musician::{Instrument, StudentId};
 use crate::roster::{Student, StudentGateway, StudentPosition};
@@ -13,17 +13,17 @@ use crate::roster::{Student, StudentGateway, StudentPosition};
 #[derive(Clone)]
 pub struct GenerateEvaluationFormUseCase {
     student_gateway: Arc<dyn StudentGateway>,
-    evaluation_form_gateway: Arc<dyn EvaluationFormGateway>,
+    renderer: Arc<dyn EvaluationFormRenderer>,
 }
 
 impl GenerateEvaluationFormUseCase {
     pub fn new(
         student_gateway: Arc<dyn StudentGateway>,
-        evaluation_form_gateway: Arc<dyn EvaluationFormGateway>,
+        renderer: Arc<dyn EvaluationFormRenderer>,
     ) -> Self {
         Self {
             student_gateway,
-            evaluation_form_gateway,
+            renderer,
         }
     }
 
@@ -41,16 +41,19 @@ impl GenerateEvaluationFormUseCase {
             Evaluation::MsaConclusion => None,
         };
 
-        Ok(self
-            .evaluation_form_gateway
-            .render(&EvaluationFormDetails {
-                candidate_name: student.name,
-                instrument,
-                congregation: student.location.congregation,
-                municipality: student.location.municipality,
-                test_date,
-                evaluation,
-            })?)
+        let details: EvaluationFormDetails = EvaluationFormDetails {
+            candidate_name: student.name,
+            instrument,
+            congregation: student.location.congregation,
+            municipality: student.location.municipality,
+            test_date,
+            evaluation,
+        };
+
+        Ok(EvaluationFormDocument {
+            pdf_bytes: self.renderer.render(&compose(&details))?,
+            file_name: file_name_for(&details.candidate_name),
+        })
     }
 }
 

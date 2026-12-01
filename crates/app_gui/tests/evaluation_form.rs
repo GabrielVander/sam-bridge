@@ -6,9 +6,9 @@ use app_gui::api::evaluation_form::{
     TestTypeDto,
 };
 use app_gui::api::lessons::DateDto;
-use chrono::NaiveDate;
 use lib_student::evaluation_form::{
-    Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormGatewayError, TestType,
+    CalendarDate, Evaluation, EvaluationFormRenderingError, FormDocument,
+    GenerateEvaluationFormUseCase, TestType,
 };
 use lib_student::gateway_failure::FailureKind;
 use lib_student::lessons::{Lesson, StudentLessons};
@@ -18,22 +18,16 @@ use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::FakeSam;
+use support::{Answering, FakeSam, RecordingRenderer};
 
 #[test]
 fn the_generated_form_crosses_the_bridge() {
-    let result = generate(
-        Ok(vec![student("1")]),
-        Ok(EvaluationFormDocument {
-            file_name: "ANA - FICHA.pdf".to_owned(),
-            pdf_bytes: vec![1, 2, 3],
-        }),
-    );
+    let result = generate(Ok(vec![student("1")]), Ok(vec![1, 2, 3]));
 
     assert_eq!(
         result,
         GenerateEvaluationFormOutcomeDto::Success {
-            file_name: "ANA - FICHA.pdf".to_owned(),
+            file_name: "ANA - FICHA DE AVALIAÇÃO.pdf".to_owned(),
             pdf_bytes: vec![1, 2, 3],
         }
     );
@@ -46,7 +40,7 @@ fn a_failure_to_list_students_keeps_its_kind_and_details() {
             kind: FailureKind::SessionExpired,
             details: "signed out".to_owned(),
         }),
-        Ok(document()),
+        Ok(Vec::new()),
     );
 
     assert_eq!(
@@ -62,7 +56,7 @@ fn a_failure_to_list_students_keeps_its_kind_and_details() {
 
 #[test]
 fn a_student_no_longer_listed_is_an_unexpected_response() {
-    let result = generate(Ok(vec![student("another")]), Ok(document()));
+    let result = generate(Ok(vec![student("another")]), Ok(Vec::new()));
 
     assert_eq!(
         result,
@@ -79,8 +73,8 @@ fn a_student_no_longer_listed_is_an_unexpected_response() {
 fn a_failure_to_render_is_reported_with_its_details() {
     let result = generate(
         Ok(vec![student("1")]),
-        Err(EvaluationFormGatewayError::UnableToRender {
-            details: "corrupt template".to_owned(),
+        Err(EvaluationFormRenderingError::UnableToRender {
+            details: "unreadable font".to_owned(),
         }),
     );
 
@@ -89,7 +83,7 @@ fn a_failure_to_render_is_reported_with_its_details() {
         GenerateEvaluationFormOutcomeDto::Failure {
             report: ErrorReportDto {
                 kind: ErrorKindDto::Unknown,
-                details: "Unable to render the evaluation form: corrupt template".to_owned(),
+                details: "Unable to render the evaluation form: unreadable font".to_owned(),
             }
         }
     );
@@ -115,19 +109,20 @@ fn the_chosen_evaluation_reaches_the_form() {
     ];
 
     for (dto, evaluation) in evaluations {
-        let rendered: Option<EvaluationFormDetails> = rendered_for(date(2026, 11, 7), dto);
-
-        assert_eq!(rendered.map(|details| details.evaluation), Some(evaluation));
+        assert_eq!(
+            rendered_for(date(2026, 11, 7), dto),
+            composed_directly(calendar_date(2026, 11, 7), evaluation)
+        );
     }
 }
 
 #[test]
 fn the_chosen_date_reaches_the_form() {
-    let rendered: Option<EvaluationFormDetails> = rendered_for(date(2026, 11, 7), a_test());
+    let (dto, evaluation) = test_pair(TestTypeDto::Return, TestType::Return, false);
 
     assert_eq!(
-        rendered.map(|details| details.test_date),
-        NaiveDate::from_ymd_opt(2026, 11, 7)
+        rendered_for(date(2027, 1, 31), dto),
+        composed_directly(calendar_date(2027, 1, 31), evaluation)
     );
 }
 
@@ -243,7 +238,7 @@ fn a_failure_to_suggest_is_reported() {
 
 fn generate(
     students: Result<Vec<Student>, StudentGatewayError>,
-    rendering: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
+    rendering: Result<Vec<u8>, EvaluationFormRenderingError>,
 ) -> GenerateEvaluationFormOutcomeDto {
     FakeSam::default()
         .listing(students)
@@ -252,14 +247,30 @@ fn generate(
         .generate_evaluation_form("1".to_owned(), date(2026, 11, 7), a_test())
 }
 
-fn rendered_for(test_date: DateDto, evaluation: EvaluationDto) -> Option<EvaluationFormDetails> {
-    let rendered: Arc<Mutex<Option<EvaluationFormDetails>>> = Arc::default();
+fn rendered_for(test_date: DateDto, evaluation: EvaluationDto) -> Option<FormDocument> {
+    let rendered: Arc<Mutex<Option<FormDocument>>> = Arc::default();
 
     let _ = FakeSam::default()
         .listing(Ok(vec![student("1")]))
         .recording_renders_in(Arc::clone(&rendered))
         .build()
         .generate_evaluation_form("1".to_owned(), test_date, evaluation);
+
+    rendered.lock().ok()?.clone()
+}
+
+/// The form the student context composes for the domain's own evaluation and date.
+fn composed_directly(test_date: CalendarDate, evaluation: Evaluation) -> Option<FormDocument> {
+    let rendered: Arc<Mutex<Option<FormDocument>>> = Arc::default();
+
+    let _ = GenerateEvaluationFormUseCase::new(
+        Arc::new(Answering(Ok(vec![student("1")]))),
+        Arc::new(RecordingRenderer {
+            result: Ok(Vec::new()),
+            rendered: Arc::clone(&rendered),
+        }),
+    )
+    .execute(&StudentId::new("1".to_owned()), test_date, evaluation);
 
     rendered.lock().ok()?.clone()
 }
@@ -287,18 +298,15 @@ const fn date(year: i32, month: u32, day: u32) -> DateDto {
     DateDto { year, month, day }
 }
 
+const fn calendar_date(year: i32, month: u32, day: u32) -> CalendarDate {
+    CalendarDate { year, month, day }
+}
+
 fn a_test() -> EvaluationDto {
     EvaluationDto::Test {
         test_type: TestTypeDto::OfficialService,
         practical_only: false,
         method_name: "GALLI".to_owned(),
-    }
-}
-
-const fn document() -> EvaluationFormDocument {
-    EvaluationFormDocument {
-        file_name: String::new(),
-        pdf_bytes: Vec::new(),
     }
 }
 

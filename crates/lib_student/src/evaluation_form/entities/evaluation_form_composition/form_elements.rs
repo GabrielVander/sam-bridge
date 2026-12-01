@@ -1,0 +1,36 @@
+use crate::evaluation_form::{Element, FormPage, Typeface};
+
+// The size of the original form's pages, in points.
+const PAGE_WIDTH: f32 = 595.474;
+const PAGE_HEIGHT: f32 = 842.23;
+
+pub const fn page(elements: Vec<Element>) -> FormPage {
+    FormPage {
+        width: PAGE_WIDTH,
+        height: PAGE_HEIGHT,
+        elements,
+    }
+}
+
+pub fn text(typeface: Typeface, size: f32, (x, baseline): (f32, f32), text: &str) -> Element {
+    Element::Text {
+        text: text.to_owned(),
+        typeface,
+        size,
+        x,
+        baseline,
+        fit_width: None,
+    }
+}
+
+/// A value written in capitals, shrunk if wider than its box.
+pub fn filled_in(size: f32, (x, baseline): (f32, f32), width: f32, value: &str) -> Element {
+    Element::Text {
+        text: value.to_uppercase(),
+        typeface: Typeface::Arial,
+        size,
+        x,
+        baseline,
+        fit_width: Some(width),
+    }
+}

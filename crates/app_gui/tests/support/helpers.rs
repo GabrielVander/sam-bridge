@@ -16,8 +16,8 @@ use lib_authentication::remembered_credentials::{
     RestoreSessionUseCase, SaveCredentialGateway, SaveCredentialGatewayError,
 };
 use lib_student::evaluation_form::{
-    EvaluationFormDetails, EvaluationFormDocument, EvaluationFormGateway,
-    EvaluationFormGatewayError, GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,
+    EvaluationFormRenderer, EvaluationFormRenderingError, FormDocument,
+    GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,
 };
 use lib_student::lessons::{
     AssessStudentProgressUseCase, MusicianProfile, MusicianProfileGateway,
@@ -37,8 +37,8 @@ pub struct FakeSam {
     students: Result<Vec<Student>, StudentGatewayError>,
     musician_profile: Result<MusicianProfile, MusicianProfileGatewayError>,
     lessons: Result<StudentLessons, StudentLessonsGatewayError>,
-    rendering: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
-    rendered: Arc<Mutex<Option<EvaluationFormDetails>>>,
+    rendering: Result<Vec<u8>, EvaluationFormRenderingError>,
+    rendered: Arc<Mutex<Option<FormDocument>>>,
 }
 
 impl Default for FakeSam {
@@ -51,10 +51,7 @@ impl Default for FakeSam {
             students: Ok(Vec::new()),
             musician_profile: Err(MusicianProfileGatewayError::NotFound),
             lessons: Ok(StudentLessons::default()),
-            rendering: Ok(EvaluationFormDocument {
-                file_name: String::new(),
-                pdf_bytes: Vec::new(),
-            }),
+            rendering: Ok(Vec::new()),
             rendered: Arc::default(),
         }
     }
@@ -121,15 +118,12 @@ impl FakeSam {
     }
 
     #[must_use]
-    pub fn rendering(
-        self,
-        rendering: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
-    ) -> Self {
+    pub fn rendering(self, rendering: Result<Vec<u8>, EvaluationFormRenderingError>) -> Self {
         Self { rendering, ..self }
     }
 
     #[must_use]
-    pub fn recording_renders_in(self, rendered: Arc<Mutex<Option<EvaluationFormDetails>>>) -> Self {
+    pub fn recording_renders_in(self, rendered: Arc<Mutex<Option<FormDocument>>>) -> Self {
         Self { rendered, ..self }
     }
 
@@ -176,7 +170,7 @@ impl FakeSam {
     }
 }
 
-struct Answering<T>(T);
+pub struct Answering<T>(pub T);
 
 impl AuthorizeCredentialGateway for Answering<Result<AuthorizationResult, AuthorizationError>> {
     fn authorize(&self, _: &Credential) -> Result<AuthorizationResult, AuthorizationError> {
@@ -205,17 +199,14 @@ impl StudentLessonsGateway for Answering<Result<StudentLessons, StudentLessonsGa
     }
 }
 
-struct RecordingRenderer {
-    result: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
-    rendered: Arc<Mutex<Option<EvaluationFormDetails>>>,
+pub struct RecordingRenderer {
+    pub result: Result<Vec<u8>, EvaluationFormRenderingError>,
+    pub rendered: Arc<Mutex<Option<FormDocument>>>,
 }
 
-impl EvaluationFormGateway for RecordingRenderer {
-    fn render(
-        &self,
-        details: &EvaluationFormDetails,
-    ) -> Result<EvaluationFormDocument, EvaluationFormGatewayError> {
-        *self.rendered.lock().unwrap_or_else(PoisonError::into_inner) = Some(details.clone());
+impl EvaluationFormRenderer for RecordingRenderer {
+    fn render(&self, document: &FormDocument) -> Result<Vec<u8>, EvaluationFormRenderingError> {
+        *self.rendered.lock().unwrap_or_else(PoisonError::into_inner) = Some(document.clone());
         self.result.clone()
     }
 }

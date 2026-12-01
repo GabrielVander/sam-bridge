@@ -1,9 +1,9 @@
 use std::sync::{Arc, Mutex};
 
-use chrono::NaiveDate;
 use lib_student::evaluation_form::{
-    CalendarDate, Evaluation, EvaluationFormDetails, EvaluationFormDocument, EvaluationFormError,
-    EvaluationFormGateway, EvaluationFormGatewayError, GenerateEvaluationFormUseCase, TestType,
+    CalendarDate, Element, Evaluation, EvaluationFormDocument, EvaluationFormError,
+    EvaluationFormRenderer, EvaluationFormRenderingError, FormDocument,
+    GenerateEvaluationFormUseCase, TestType,
 };
 use lib_student::gateway_failure::FailureKind;
 use lib_student::musician::{Instrument, MusicianLevel, StudentId};
@@ -14,9 +14,14 @@ use pretty_assertions::assert_eq;
 mod support;
 use support::FakeStudentGateway;
 
+const PDF_BYTES: [u8; 3] = [1, 2, 3];
+// How far below its label, and to the right of the label's start, a written value may sit.
+const VALUE_BELOW_LABEL: f32 = 20.0;
+const VALUE_RIGHT_OF_LABEL: f32 = 30.0;
+
 #[test]
 fn a_student_missing_from_the_records_is_not_found() {
-    let result = generate_for("unknown", Ok(vec![]), Ok(document()));
+    let result = generate_for("unknown", Ok(vec![]), Ok(PDF_BYTES.to_vec()));
 
     assert_eq!(result, Err(EvaluationFormError::StudentNotFound));
 }
@@ -28,15 +33,15 @@ fn a_failure_to_retrieve_students_is_propagated() {
         details: "offline".to_owned(),
     };
 
-    let result = generate_for("1", Err(error.clone()), Ok(document()));
+    let result = generate_for("1", Err(error.clone()), Ok(PDF_BYTES.to_vec()));
 
     assert_eq!(result, Err(EvaluationFormError::Students(error)));
 }
 
 #[test]
 fn a_failure_to_render_the_form_is_propagated() {
-    let error = EvaluationFormGatewayError::UnableToRender {
-        details: "corrupt template".to_owned(),
+    let error = EvaluationFormRenderingError::UnableToRender {
+        details: "unreadable font".to_owned(),
     };
 
     let result = generate_for("1", Ok(vec![organist("1")]), Err(error.clone()));
@@ -46,9 +51,9 @@ fn a_failure_to_render_the_form_is_propagated() {
 
 #[test]
 fn an_impossible_test_date_is_reported_instead_of_rendered() {
-    let form_gateway = Arc::new(FakeEvaluationFormGateway::returning(Ok(document())));
+    let renderer = Arc::new(RecordingRenderer::default());
 
-    let result = use_case(Ok(vec![organist("1")]), form_gateway.clone()).execute(
+    let result = use_case(Ok(vec![organist("1")]), renderer.clone()).execute(
         &StudentId::new("1".to_owned()),
         CalendarDate {
             year: 2026,
@@ -59,107 +64,145 @@ fn an_impossible_test_date_is_reported_instead_of_rendered() {
     );
 
     assert_eq!(result, Err(EvaluationFormError::InvalidTestDate));
-    assert_eq!(form_gateway.rendered(), None);
+    assert_eq!(renderer.rendered(), None);
 }
 
 #[test]
-fn the_form_carries_the_details_of_the_student_with_the_given_id() {
-    let form_gateway = Arc::new(FakeEvaluationFormGateway::returning(Ok(document())));
+fn the_rendered_form_is_named_after_the_candidate() {
+    let result = generate_for("1", Ok(vec![organist("1")]), Ok(PDF_BYTES.to_vec()));
 
-    let result = use_case(Ok(vec![organist("1"), organist("2")]), form_gateway.clone()).execute(
-        &StudentId::new("2".to_owned()),
-        test_date(),
-        a_test(),
-    );
-
-    assert_eq!(result, Ok(document()));
     assert_eq!(
-        form_gateway.rendered(),
-        Some(EvaluationFormDetails {
-            candidate_name: "Maria".to_owned(),
-            instrument: None,
-            congregation: "Centro".to_owned(),
-            municipality: "São Carlos".to_owned(),
-            test_date: NaiveDate::from_ymd_opt(2026, 11, 7).unwrap_or_default(),
-            evaluation: a_test(),
+        result,
+        Ok(EvaluationFormDocument {
+            file_name: "MARIA CONCEIÇÃO - FICHA DE AVALIAÇÃO.pdf".to_owned(),
+            pdf_bytes: PDF_BYTES.to_vec(),
         })
     );
 }
 
 #[test]
-fn the_form_of_a_musician_names_their_instrument() {
-    let form_gateway = Arc::new(FakeEvaluationFormGateway::returning(Ok(document())));
-    let musician = student(
-        "1",
-        StudentPosition::Musician {
-            level: MusicianLevel::Candidate,
-            instrument: Some(Instrument::Trumpet),
-        },
-    );
+fn characters_no_file_system_accepts_become_spaces_in_the_file_name() {
+    let student = Student {
+        name: "Ana/Lima".to_owned(),
+        ..organist("1")
+    };
 
-    let _ = use_case(Ok(vec![musician]), form_gateway.clone()).execute(
-        &StudentId::new("1".to_owned()),
-        test_date(),
-        a_test(),
-    );
+    let file_name = generate_for("1", Ok(vec![student]), Ok(PDF_BYTES.to_vec()))
+        .map(|document| document.file_name);
 
     assert_eq!(
-        form_gateway
-            .rendered()
-            .and_then(|details| details.instrument),
-        Some(Instrument::Trumpet)
+        file_name,
+        Ok("ANA LIMA - FICHA DE AVALIAÇÃO.pdf".to_owned())
+    );
+}
+
+#[test]
+fn the_candidate_and_their_location_are_written_in_capitals_under_their_labels() {
+    let form = composed_for(organist("2"), a_test());
+
+    assert_eq!(
+        value_under(form.as_ref(), "Nome do Candidato"),
+        Some("MARIA CONCEIÇÃO".to_owned())
+    );
+    assert_eq!(
+        value_under(form.as_ref(), "Comum Congregação"),
+        Some("JARDIM PALMARES".to_owned())
+    );
+    assert_eq!(
+        value_under(form.as_ref(), "Municícpio"),
+        Some("SÃO CARLOS".to_owned())
+    );
+}
+
+#[test]
+fn the_test_date_is_written_with_a_padded_day_and_month() {
+    let form = composed_for(organist("1"), a_test());
+
+    assert_eq!(
+        value_under(form.as_ref(), "Data do Teste"),
+        Some("07/03/2026".to_owned())
+    );
+}
+
+#[test]
+fn the_form_of_a_musician_names_their_instrument_in_portuguese() {
+    let form = composed_for(musician_playing(Instrument::Trumpet), a_test());
+
+    assert_eq!(
+        value_under(form.as_ref(), "Instrumento"),
+        Some("TROMPETE".to_owned())
     );
 }
 
 #[test]
 fn an_msa_conclusion_leaves_out_the_instrument_of_a_musician() {
-    let form_gateway = Arc::new(FakeEvaluationFormGateway::returning(Ok(document())));
-    let musician = student(
-        "1",
-        StudentPosition::Musician {
-            level: MusicianLevel::Candidate,
-            instrument: Some(Instrument::Trumpet),
-        },
-    );
-
-    let _ = use_case(Ok(vec![musician]), form_gateway.clone()).execute(
-        &StudentId::new("1".to_owned()),
-        test_date(),
+    let form = composed_for(
+        musician_playing(Instrument::Trumpet),
         Evaluation::MsaConclusion,
     );
 
-    assert_eq!(
-        form_gateway.rendered().map(|details| details.instrument),
-        Some(None)
-    );
+    assert_eq!(value_under(form.as_ref(), "Instrumento"), None);
 }
 
 fn generate_for(
     id: &str,
     students: Result<Vec<Student>, StudentGatewayError>,
-    rendering: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
+    rendering: Result<Vec<u8>, EvaluationFormRenderingError>,
 ) -> Result<EvaluationFormDocument, EvaluationFormError> {
-    use_case(
-        students,
-        Arc::new(FakeEvaluationFormGateway::returning(rendering)),
+    use_case(students, Arc::new(RecordingRenderer::returning(rendering))).execute(
+        &StudentId::new(id.to_owned()),
+        test_date(),
+        a_test(),
     )
-    .execute(&StudentId::new(id.to_owned()), test_date(), a_test())
+}
+
+fn composed_for(student: Student, evaluation: Evaluation) -> Option<FormDocument> {
+    let renderer = Arc::new(RecordingRenderer::default());
+    let id = student.id.clone();
+
+    let _ = use_case(Ok(vec![organist("other"), student]), renderer.clone()).execute(
+        &id,
+        test_date(),
+        evaluation,
+    );
+    renderer.rendered()
 }
 
 fn use_case(
     students: Result<Vec<Student>, StudentGatewayError>,
-    evaluation_form_gateway: Arc<FakeEvaluationFormGateway>,
+    renderer: Arc<RecordingRenderer>,
 ) -> GenerateEvaluationFormUseCase {
-    GenerateEvaluationFormUseCase::new(
-        Arc::new(FakeStudentGateway::returning(students)),
-        evaluation_form_gateway,
-    )
+    GenerateEvaluationFormUseCase::new(Arc::new(FakeStudentGateway::returning(students)), renderer)
+}
+
+/// The text written just below a label of the form, if any.
+fn value_under(form: Option<&FormDocument>, label: &str) -> Option<String> {
+    let texts: Vec<(&str, f32, f32)> = form?
+        .pages
+        .iter()
+        .flat_map(|page| &page.elements)
+        .filter_map(|element| match element {
+            Element::Text {
+                text, x, baseline, ..
+            } => Some((text.as_str(), *x, *baseline)),
+            _ => None,
+        })
+        .collect();
+    let (_, label_x, label_baseline) = texts.iter().find(|(text, ..)| *text == label)?;
+
+    texts
+        .iter()
+        .find(|(_, x, baseline)| {
+            (label_x - 1.0..label_x + VALUE_RIGHT_OF_LABEL).contains(x)
+                && (label_baseline + 1.0..label_baseline + VALUE_BELOW_LABEL).contains(baseline)
+        })
+        .map(|(text, ..)| (*text).to_owned())
 }
 
 const fn test_date() -> CalendarDate {
     CalendarDate {
         year: 2026,
-        month: 11,
+        month: 3,
         day: 7,
     }
 }
@@ -168,14 +211,7 @@ fn a_test() -> Evaluation {
     Evaluation::Test {
         test_type: TestType::OfficialService,
         practical_only: true,
-        method_name: "GALLI".to_owned(),
-    }
-}
-
-fn document() -> EvaluationFormDocument {
-    EvaluationFormDocument {
-        file_name: "form.pdf".to_owned(),
-        pdf_bytes: vec![1, 2, 3],
+        method_name: "Galli".to_owned(),
     }
 }
 
@@ -188,44 +224,57 @@ fn organist(id: &str) -> Student {
     )
 }
 
+fn musician_playing(instrument: Instrument) -> Student {
+    student(
+        "1",
+        StudentPosition::Musician {
+            level: MusicianLevel::Candidate,
+            instrument: Some(instrument),
+        },
+    )
+}
+
 fn student(id: &str, position: StudentPosition) -> Student {
     Student {
         id: StudentId::new(id.to_owned()),
-        name: "Maria".to_owned(),
+        name: "Maria Conceição".to_owned(),
         position,
         location: Location {
-            description: "Centro | BR-SP-Araraquara-São Carlos".to_owned(),
-            congregation: "Centro".to_owned(),
+            description: "Jardim Palmares | BR-SP-Araraquara-São Carlos".to_owned(),
+            congregation: "Jardim Palmares".to_owned(),
             municipality: "São Carlos".to_owned(),
         },
     }
 }
 
-struct FakeEvaluationFormGateway {
-    result: Result<EvaluationFormDocument, EvaluationFormGatewayError>,
-    rendered: Mutex<Option<EvaluationFormDetails>>,
+struct RecordingRenderer {
+    result: Result<Vec<u8>, EvaluationFormRenderingError>,
+    rendered: Mutex<Option<FormDocument>>,
 }
 
-impl FakeEvaluationFormGateway {
-    const fn returning(result: Result<EvaluationFormDocument, EvaluationFormGatewayError>) -> Self {
+impl Default for RecordingRenderer {
+    fn default() -> Self {
+        Self::returning(Ok(PDF_BYTES.to_vec()))
+    }
+}
+
+impl RecordingRenderer {
+    const fn returning(result: Result<Vec<u8>, EvaluationFormRenderingError>) -> Self {
         Self {
             result,
             rendered: Mutex::new(None),
         }
     }
 
-    fn rendered(&self) -> Option<EvaluationFormDetails> {
+    fn rendered(&self) -> Option<FormDocument> {
         self.rendered.lock().ok()?.clone()
     }
 }
 
-impl EvaluationFormGateway for FakeEvaluationFormGateway {
-    fn render(
-        &self,
-        details: &EvaluationFormDetails,
-    ) -> Result<EvaluationFormDocument, EvaluationFormGatewayError> {
+impl EvaluationFormRenderer for RecordingRenderer {
+    fn render(&self, document: &FormDocument) -> Result<Vec<u8>, EvaluationFormRenderingError> {
         if let Ok(mut rendered) = self.rendered.lock() {
-            *rendered = Some(details.clone());
+            *rendered = Some(document.clone());
         }
         self.result.clone()
     }

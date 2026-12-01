@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-use crate::evaluation_form::EvaluationFormGatewayError;
+use crate::evaluation_form::EvaluationFormRenderingError;
 use crate::roster::StudentGatewayError;
 
 #[derive(Error, Debug, Clone, PartialEq, Eq)]
@@ -12,5 +12,5 @@ pub enum EvaluationFormError {
     #[error("The test date is not a date on the calendar")]
     InvalidTestDate,
     #[error(transparent)]
-    Rendering(#[from] EvaluationFormGatewayError),
+    Rendering(#[from] EvaluationFormRenderingError),
 }
