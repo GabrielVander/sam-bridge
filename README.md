@@ -149,7 +149,8 @@ file, below the imports.
 - Expose only a crate's public API with `pub`. Everything else is `pub(crate)`
   or private.
 - Tests are integration tests in each crate's `tests/` folder, against the public
-  API.
+  API. Never widen that API for a test: reach entities and domain services
+  through the use case that owns them.
   SAM HTTP is faked with wiremock.
 - Shared test helpers live in each crate's `tests/support/helpers.rs`, loaded
   with `#[path = "support/helpers.rs"] mod support;`. A top-level
@@ -185,7 +186,10 @@ file, below the imports.
 - Each feature folder (`authentication/`, `roster/`, `lessons/`, ...) shows its
   layers: `use_cases/ports/` (use-case typedefs), `adapters/` (presenters,
   mappers, view models) and `infrastructure/` (screens and widgets).
-- `test/` mirrors the feature and layer folders of `lib/`.
+- `test/` mirrors the feature and layer folders of `lib/`, but tests go
+  through stable boundaries: presenters, screens and design-system widgets.
+  Never write a test file for a widget or value private to one screen or
+  presenter; test it through its owner, so a refactor breaks no test.
 - Tests keep FRB types inside `test/support/`.
 - Tests find widgets by label, tooltip or text, never by position.
 - Timer-based code needs an explicit `pump(Duration)`, because `pumpAndSettle`
