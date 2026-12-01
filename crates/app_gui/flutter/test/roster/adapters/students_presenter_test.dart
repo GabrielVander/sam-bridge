@@ -238,6 +238,83 @@ void main() {
       expect(listedIds(cubit), ['2']);
     });
 
+    test('finds names ignoring accents, case and surrounding spaces', () async {
+      final cubit = await _loadedWith(['João Silva', 'Maria Souza']);
+
+      cubit.filter(nameQuery: '  JOAO ');
+
+      expect(listedIds(cubit), ['João Silva']);
+    });
+
+    test('tolerates small typos in the name', () async {
+      final cubit = await _loadedWith(['João Silva', 'Maria Souza']);
+
+      cubit.filter(nameQuery: 'mria');
+
+      expect(listedIds(cubit), contains('Maria Souza'));
+    });
+
+    test('finds a word far into a long name', () async {
+      const longName =
+          'Maria Aparecida da Conceição dos Santos Oliveira Pereira';
+      final cubit = await _loadedWith([longName, 'Pedro Santos']);
+
+      cubit.filter(nameQuery: 'pereira');
+
+      expect(listedIds(cubit), [longName]);
+    });
+
+    test('combines the name and the locations', () async {
+      final cubit = presenterAnswering([
+        rosterLoaded([
+          studentSummary(id: '1', name: 'Maria', location: 'Centro'),
+          studentSummary(id: '2', name: 'Pedro', location: 'Jardim'),
+          studentSummary(id: '3', name: 'Maria', location: 'Jardim'),
+        ]),
+      ]);
+      await cubit.load();
+
+      cubit.filter(nameQuery: 'maria', selectedLocations: {'Jardim'});
+
+      expect(listedIds(cubit), ['3']);
+    });
+
+    test('choosing locations keeps the name being searched', () async {
+      final cubit = presenterAnswering([
+        rosterLoaded([
+          studentSummary(id: '1', name: 'Maria', location: 'Centro'),
+          studentSummary(id: '2', name: 'Pedro', location: 'Centro'),
+        ]),
+      ]);
+      await cubit.load();
+      cubit.filter(nameQuery: 'maria');
+
+      cubit.filter(selectedLocations: {'Centro'});
+
+      expect(cubit.nameQuery, 'maria');
+      expect(listedIds(cubit), ['1']);
+    });
+
+    test('offers each named location once, in alphabetical order', () async {
+      final cubit = presenterAnswering([
+        rosterLoaded([
+          studentSummary(id: '1', location: 'Vila Nova'),
+          studentSummary(id: '2', location: 'Centro'),
+          studentSummary(id: '3', location: 'Jardim'),
+          studentSummary(id: '4', location: 'Centro'),
+          studentSummary(id: '5', location: ''),
+        ]),
+      ]);
+
+      await cubit.load();
+
+      expect((cubit.stateValue as StudentsLoaded).availableLocations, [
+        'Centro',
+        'Jardim',
+        'Vila Nova',
+      ]);
+    });
+
     // testWidgets only for its fake clock: no widget is involved.
     testWidgets('closing drops a search still waiting to apply', (
       tester,
@@ -385,3 +462,13 @@ List<String> listedIds(StudentsPresenter presenter) =>
       Matches(:final students) => students.map((s) => s.id).toList(),
       _ => [],
     };
+
+Future<StudentsPresenter> _loadedWith(List<String> names) async {
+  final cubit = presenterAnswering([
+    rosterLoaded([
+      for (final name in names) studentSummary(id: name, name: name),
+    ]),
+  ]);
+  await cubit.load();
+  return cubit;
+}
