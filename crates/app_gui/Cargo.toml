@@ -11,7 +11,6 @@ lib_authentication = { workspace = true }
 lib_sam_portal = { workspace = true }
 lib_student = { workspace = true }
 flutter_rust_bridge = { workspace = true }
-anyhow = { workspace = true }
 reqwest = { workspace = true }
 chrono = { workspace = true }
 thiserror = { workspace = true }
