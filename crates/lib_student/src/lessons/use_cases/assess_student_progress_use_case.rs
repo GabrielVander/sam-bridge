@@ -3,8 +3,8 @@ use std::sync::Arc;
 use thiserror::Error;
 
 use crate::lessons::{
-    AssessError, MusicianProfileGateway, MusicianProfileGatewayError, ProgressAssessment,
-    StudentLessonsGateway, StudentLessonsGatewayError, assess,
+    AssessError, MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError,
+    ProgressAssessment, StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError, assess,
 };
 use crate::musician::StudentId;
 
@@ -29,12 +29,12 @@ impl AssessStudentProgressUseCase {
         &self,
         student_id: &StudentId,
     ) -> Result<ProgressAssessment, AssessStudentProgressError> {
-        let profile = self.profile_gateway.get_by_id(student_id)?;
+        let profile: MusicianProfile = self.profile_gateway.get_by_id(student_id)?;
         let Some(instrument) = profile.instrument else {
             return Err(AssessStudentProgressError::NoInstrumentAssigned);
         };
 
-        let lessons = self
+        let lessons: StudentLessons = self
             .lessons_gateway
             .get_all_for_student_with_id(student_id)?;
 
