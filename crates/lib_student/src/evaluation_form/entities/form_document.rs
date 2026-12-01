@@ -30,6 +30,20 @@ pub enum Element {
         height: f32,
         lightness: u8,
     },
+    /// A picture stretched to fill its box.
+    Image {
+        image: FormImage,
+        x: f32,
+        y: f32,
+        width: f32,
+        height: f32,
+    },
+}
+
+/// The pictures of the form, which each renderer supplies.
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum FormImage {
+    CcbLogo,
 }
 
 /// The faces of the original form, which renderers may substitute with metric-compatible ones.

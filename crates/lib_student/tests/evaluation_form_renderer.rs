@@ -3,7 +3,7 @@ mod support;
 
 use lib_student::evaluation_form::{
     Element, EvaluationFormRenderer, EvaluationFormRendererKrillaImpl,
-    EvaluationFormRenderingError, FormDocument, FormPage, Typeface,
+    EvaluationFormRenderingError, FormDocument, FormImage, FormPage, Typeface,
 };
 use pretty_assertions::assert_eq;
 use support::{InkBounds, ink_on_first_page, lightness_on_first_page, near};
@@ -161,6 +161,40 @@ fn a_text_drawn_after_a_grey_rectangle_stays_black() {
     });
 
     assert!(pdf_bytes.ok().and_then(ink_on_first_page).is_some());
+}
+
+#[test]
+fn the_ccb_logo_fills_its_box() {
+    let ink = ink_of(Element::Image {
+        image: FormImage::CcbLogo,
+        x: 100.0,
+        y: 50.0,
+        width: 124.0,
+        height: 63.0,
+    });
+
+    assert!(
+        ink.as_ref().is_some_and(|ink| {
+            (100.0..=104.0).contains(&ink.left)
+                && (220.0..=224.0).contains(&ink.right)
+                && (50.0..=54.0).contains(&ink.top)
+                && (109.0..=113.0).contains(&ink.bottom)
+        }),
+        "{ink:?}"
+    );
+}
+
+#[test]
+fn an_image_without_area_draws_nothing() {
+    let ink = ink_of(Element::Image {
+        image: FormImage::CcbLogo,
+        x: 100.0,
+        y: 50.0,
+        width: 124.0,
+        height: 0.0,
+    });
+
+    assert_eq!(ink, None);
 }
 
 #[test]

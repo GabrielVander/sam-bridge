@@ -2,7 +2,8 @@ mod typefaces;
 
 use krilla::Document;
 use krilla::color::luma;
-use krilla::geom::{PathBuilder, Point, Rect};
+use krilla::geom::{PathBuilder, Point, Rect, Size, Transform};
+use krilla::image::Image;
 use krilla::num::NormalizedF32;
 use krilla::page::PageSettings;
 use krilla::paint::{Fill, FillRule};
@@ -11,8 +12,11 @@ use krilla::text::TextDirection;
 use typefaces::{LoadedTypeface, Typefaces};
 
 use crate::evaluation_form::{
-    Element, EvaluationFormRenderer, EvaluationFormRenderingError, FormDocument, FormPage,
+    Element, EvaluationFormRenderer, EvaluationFormRenderingError, FormDocument, FormImage,
+    FormPage,
 };
+
+const CCB_LOGO: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/ccb_logo.png"));
 
 pub struct EvaluationFormRendererKrillaImpl;
 
@@ -93,6 +97,35 @@ fn draw(
             height,
             lightness,
         } => fill_rectangle(surface, *x, *y, *width, *height, *lightness),
+        Element::Image {
+            image,
+            x,
+            y,
+            width,
+            height,
+        } => draw_image(surface, *image, *x, *y, *width, *height)?,
+    }
+    Ok(())
+}
+
+fn draw_image(
+    surface: &mut Surface,
+    image: FormImage,
+    x: f32,
+    y: f32,
+    width: f32,
+    height: f32,
+) -> Result<(), EvaluationFormRenderingError> {
+    let png: &'static [u8] = match image {
+        FormImage::CcbLogo => CCB_LOGO,
+    };
+    let picture: Image = Image::from_png(png.to_vec().into(), true)
+        .map_err(|error| unable_to_render(format!("the {image:?} cannot be read: {error}")))?;
+
+    if let Some(size) = Size::from_wh(width, height) {
+        surface.push_transform(&Transform::from_translate(x, y));
+        surface.draw_image(picture, size);
+        surface.pop();
     }
     Ok(())
 }
