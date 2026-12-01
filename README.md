@@ -44,21 +44,15 @@ component app_gui <<Adapters + Infrastructure>>
 component lib_authentication <<Entities + Use Cases + Adapters>>
 component lib_student <<Entities + Use Cases + Adapters>>
 component lib_sam_portal <<Adapters + Infrastructure>>
-component lib_shared_kernel <<Entities>>
 
 ui --> app_gui
 
 app_gui --> lib_authentication
 app_gui --> lib_student
 app_gui --> lib_sam_portal
-app_gui --> lib_shared_kernel
 
 lib_sam_portal --> lib_authentication
 lib_sam_portal --> lib_student
-lib_sam_portal --> lib_shared_kernel
-
-lib_authentication --> lib_shared_kernel
-lib_student --> lib_shared_kernel
 @enduml
 ```
 
@@ -67,12 +61,12 @@ crates/
   lib_authentication/   the authentication context, with the encrypted credential store (cocoon)
   lib_student/          the student context, with the evaluation form PDF (lopdf)
   lib_sam_portal/       SAM gateways for both contexts (reqwest, scraper)
-  lib_shared_kernel/    FailureKind, shared by both contexts
   app_gui/              FRB facade, Rust composition root and the Flutter app
 ```
 
 - Context crates declare gateway ports and never know about HTTP or HTML. They
-  never depend on `lib_sam_portal` or `app_gui`.
+  never depend on `lib_sam_portal`, `app_gui` or each other. Each one owns the
+  `FailureKind` its gateway errors carry.
 - A context crate's public API is its slices (`lib_student::roster::Student`,
   `lib_authentication::login::LoginAndRememberCredentialsUseCase`). `lib_sam_portal`
   exposes only `SamPortal`, its configuration and `error_chain`.
