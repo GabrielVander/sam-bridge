@@ -62,8 +62,8 @@ class SettingsScreen extends StatelessWidget {
 
   String _nameOf(BuildContext context, Language language) => switch (language) {
     SystemLanguage() => context.l10n.systemLanguage,
-    SpecificLanguage(:final locale) => lookupAppLocalizations(
-      locale,
+    SpecificLanguage(:final languageCode) => lookupAppLocalizations(
+      Locale(languageCode),
     ).languageName,
   };
 

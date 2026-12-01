@@ -2,36 +2,53 @@ import 'dart:async';
 
 import 'package:bloc_signals/bloc_signals.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/widgets.dart';
-import 'package:sam_bridge/l10n/app_localizations.dart';
 import 'package:sam_bridge/settings/use_cases/ports/remember_language.dart';
 
-final List<Language> _languages = [
-  const SystemLanguage(),
-  for (final Locale locale in AppLocalizations.supportedLocales)
-    SpecificLanguage(locale),
-];
-
 class SettingsPresenter extends CubitSignal<SettingsState> {
+  final List<Language> _languages;
   final RememberLanguage _rememberLanguage;
 
   SettingsPresenter({
+    required List<String> spokenLanguageCodes,
     String? rememberedLanguage,
-    this._rememberLanguage = _rememberNothing,
-  }) : super(initialState: _stateOf(_languageOf(rememberedLanguage)));
+    RememberLanguage rememberLanguage = _rememberNothing,
+  }) : this._offering(
+         _languagesOf(spokenLanguageCodes),
+         rememberedLanguage: rememberedLanguage,
+         rememberLanguage: rememberLanguage,
+       );
+
+  SettingsPresenter._offering(
+    this._languages, {
+    required String? rememberedLanguage,
+    required this._rememberLanguage,
+  }) : super(
+         initialState: _stateOf(
+           _languages,
+           _languageOf(_languages, rememberedLanguage),
+         ),
+       );
 
   void choose(Language language) {
-    emit(_stateOf(language));
-    unawaited(_rememberLanguage(language.locale?.languageCode));
+    emit(_stateOf(_languages, language));
+    unawaited(_rememberLanguage(language.languageCode));
   }
 
-  static Language _languageOf(String? languageCode) => _languages.firstWhere(
-    (language) => language.locale?.languageCode == languageCode,
-    orElse: () => const SystemLanguage(),
-  );
+  static List<Language> _languagesOf(List<String> spokenLanguageCodes) =>
+      List.unmodifiable([
+        const SystemLanguage(),
+        for (final String languageCode in spokenLanguageCodes)
+          SpecificLanguage(languageCode),
+      ]);
 
-  static SettingsState _stateOf(Language language) =>
-      SettingsState(languages: _languages, selectedLanguage: language);
+  static Language _languageOf(List<Language> languages, String? languageCode) =>
+      languages.firstWhere(
+        (language) => language.languageCode == languageCode,
+        orElse: () => const SystemLanguage(),
+      );
+
+  static SettingsState _stateOf(List<Language> languages, Language language) =>
+      SettingsState(languages: languages, selectedLanguage: language);
 
   static Future<void> _rememberNothing(String? _) async {}
 }
@@ -45,28 +62,28 @@ final class SettingsState {
     required this.selectedLanguage,
   });
 
-  Locale? get appLocale => selectedLanguage.locale;
+  String? get appLanguageCode => selectedLanguage.languageCode;
 }
 
 sealed class Language extends Equatable {
   const Language();
 
-  Locale? get locale;
+  String? get languageCode;
 
   @override
-  List<Object?> get props => [locale];
+  List<Object?> get props => [languageCode];
 }
 
 final class SystemLanguage extends Language {
   const SystemLanguage();
 
   @override
-  Locale? get locale => null;
+  String? get languageCode => null;
 }
 
 final class SpecificLanguage extends Language {
   @override
-  final Locale locale;
+  final String languageCode;
 
-  const SpecificLanguage(this.locale);
+  const SpecificLanguage(this.languageCode);
 }

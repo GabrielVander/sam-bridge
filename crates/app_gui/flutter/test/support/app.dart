@@ -9,6 +9,7 @@ import 'package:sam_bridge/rust/api/lessons.dart';
 import 'package:sam_bridge/rust/api/progress.dart';
 import 'package:sam_bridge/rust/api/roster.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
+import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
 import 'package:sam_bridge/window/window_controls.dart';
 
 import 'evaluation_form.dart';
@@ -55,6 +56,7 @@ Future<SamSiteApp> composeFakeApp({
     lessonsPresenter: lessonsPresenter,
     evaluationFormPresenter: fakeEvaluationFormPresenter(),
     settingsPresenter: SettingsPresenter(
+      spokenLanguageCodes: spokenLanguageCodes,
       rememberedLanguage: rememberedLanguage,
     ),
     windowControls: windowControls,

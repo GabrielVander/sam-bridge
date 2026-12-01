@@ -9,6 +9,7 @@ import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
+import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
 import 'package:sam_bridge/window/window_controls.dart';
 
 class SamSiteApp extends StatefulWidget {
@@ -65,7 +66,7 @@ class _SamSiteAppState extends State<SamSiteApp> {
           onGenerateTitle: (context) => context.l10n.appTitle,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: settings.appLocale,
+          locale: appLocaleOf(settings),
           routerConfig: _router,
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),

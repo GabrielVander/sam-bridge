@@ -15,6 +15,7 @@ import 'package:sam_bridge/rust/api/startup.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
+import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
 import 'package:sam_bridge/window/desktop_window.dart'
     if (dart.library.js_interop) 'package:sam_bridge/window/desktop_window_web.dart';
 import 'package:sam_bridge/window/window_controls.dart';
@@ -45,6 +46,7 @@ Future<void> main() async {
     windowControls: await frameDesktopWindow(),
     preferences: preferences,
     settingsPresenter: SettingsPresenter(
+      spokenLanguageCodes: spokenLanguageCodes,
       rememberedLanguage: preferences.getString(_languageKey),
       rememberLanguage: (languageCode) => languageCode == null
           ? preferences.remove(_languageKey)
@@ -76,7 +78,7 @@ Future<void> _start({
           settingsPresenter: settingsPresenter,
         ),
         windowControls: windowControls,
-        locale: settingsPresenter.stateValue.appLocale,
+        locale: appLocaleOf(settingsPresenter.stateValue),
       ),
     );
 
