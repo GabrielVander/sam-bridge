@@ -59,7 +59,7 @@ impl SamClient for SamClientImpl {
 
         pages::parse_student_lessons_page(status, &response.body).map_err(|error| {
             SamClientError::UnexpectedResponse {
-                context: error.to_string(),
+                context: format!("{error:#}"),
             }
         })
     }
