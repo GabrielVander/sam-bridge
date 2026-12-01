@@ -215,6 +215,34 @@ void main() {
       expect(presenter.isAuthenticated, isFalse);
     });
   });
+
+  group('AuthPresenter.redirectFor', () {
+    test('sends a signed-out user heading for the students to login', () {
+      final presenter = buildPresenter();
+
+      expect(presenter.redirectFor(Destination.students), Destination.login);
+    });
+
+    test('lets a signed-out user reach login and settings', () {
+      final presenter = buildPresenter();
+
+      expect(presenter.redirectFor(Destination.login), isNull);
+      expect(presenter.redirectFor(Destination.settings), isNull);
+    });
+
+    test('sends a signed-in user heading for login to the students', () async {
+      final presenter = await signedInPresenter();
+
+      expect(presenter.redirectFor(Destination.login), Destination.students);
+    });
+
+    test('lets a signed-in user reach the students and settings', () async {
+      final presenter = await signedInPresenter();
+
+      expect(presenter.redirectFor(Destination.students), isNull);
+      expect(presenter.redirectFor(Destination.settings), isNull);
+    });
+  });
 }
 
 AuthPresenter buildPresenter({
@@ -230,4 +258,12 @@ AuthPresenter buildPresenter({
         restoreSessionUseCase ?? () async => noSavedSession(),
     logoutUseCase: logoutUseCase ?? () async => loggedOut(),
   );
+}
+
+Future<AuthPresenter> signedInPresenter() async {
+  final presenter = buildPresenter(
+    restoreSessionUseCase: () async => sessionRestored(),
+  );
+  await presenter.restoreSession();
+  return presenter;
 }

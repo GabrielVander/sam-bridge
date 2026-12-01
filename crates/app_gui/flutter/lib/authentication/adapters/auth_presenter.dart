@@ -85,7 +85,16 @@ class AuthPresenter extends CubitSignal<AuthState> {
   }
 
   bool get isAuthenticated => stateValue.isSignedIn;
+
+  Destination? redirectFor(Destination requested) =>
+      switch ((isAuthenticated, requested)) {
+        (true, Destination.login) => Destination.students,
+        (false, Destination.students) => Destination.login,
+        _ => null,
+      };
 }
+
+enum Destination { login, settings, students }
 
 sealed class AuthState extends Equatable {
   const AuthState();
