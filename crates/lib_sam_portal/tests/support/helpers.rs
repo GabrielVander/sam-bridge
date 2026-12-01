@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use lib_authentication::credential::AuthorizationError;
+use lib_authentication::credential::{self, AuthorizationError};
 use lib_sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
 use lib_shared_kernel::failure_kind::FailureKind;
 use lib_student::lessons::{MusicianProfileGatewayError, StudentLessonsGatewayError};
@@ -44,37 +44,47 @@ pub fn uncached() -> CachePolicy {
 #[must_use]
 pub fn failure_of<T, Error: OperationFailure>(
     result: Result<T, Error>,
-) -> Option<(FailureKind, String)> {
+) -> Option<(Error::Kind, String)> {
     result.err()?.kind_and_details()
 }
 
 pub trait OperationFailure {
-    fn kind_and_details(self) -> Option<(FailureKind, String)>;
+    type Kind;
+
+    fn kind_and_details(self) -> Option<(Self::Kind, String)>;
 }
 
 impl OperationFailure for AuthorizationError {
-    fn kind_and_details(self) -> Option<(FailureKind, String)> {
+    type Kind = credential::FailureKind;
+
+    fn kind_and_details(self) -> Option<(Self::Kind, String)> {
         let Self::UnableToPerformOperation { kind, details } = self;
         Some((kind, details))
     }
 }
 
 impl OperationFailure for StudentGatewayError {
-    fn kind_and_details(self) -> Option<(FailureKind, String)> {
+    type Kind = FailureKind;
+
+    fn kind_and_details(self) -> Option<(Self::Kind, String)> {
         let Self::UnableToPerformOperation { kind, details } = self;
         Some((kind, details))
     }
 }
 
 impl OperationFailure for StudentLessonsGatewayError {
-    fn kind_and_details(self) -> Option<(FailureKind, String)> {
+    type Kind = FailureKind;
+
+    fn kind_and_details(self) -> Option<(Self::Kind, String)> {
         let Self::UnableToPerformOperation { kind, details } = self;
         Some((kind, details))
     }
 }
 
 impl OperationFailure for MusicianProfileGatewayError {
-    fn kind_and_details(self) -> Option<(FailureKind, String)> {
+    type Kind = FailureKind;
+
+    fn kind_and_details(self) -> Option<(Self::Kind, String)> {
         match self {
             Self::UnableToPerformOperation { kind, details } => Some((kind, details)),
             Self::NotFound | Self::NotAMusician => None,

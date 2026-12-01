@@ -1,4 +1,4 @@
-use lib_authentication::credential::AuthorizationError;
+use lib_authentication::credential::{self, AuthorizationError};
 use lib_authentication::logout::LogoutError;
 use lib_authentication::remembered_credentials::SaveCredentialGatewayError;
 use lib_shared_kernel::failure_kind::FailureKind;
@@ -109,7 +109,7 @@ impl ErrorReportDto {
         }
     }
 
-    fn from_failure(kind: FailureKind, details: String) -> Self {
+    fn from_failure(kind: impl Into<ErrorKindDto>, details: String) -> Self {
         Self {
             kind: kind.into(),
             details,
@@ -123,6 +123,15 @@ impl From<FailureKind> for ErrorKindDto {
             FailureKind::Transient => Self::Network,
             FailureKind::Unexpected => Self::UnexpectedResponse,
             FailureKind::SessionExpired => Self::SessionExpired,
+        }
+    }
+}
+
+impl From<credential::FailureKind> for ErrorKindDto {
+    fn from(kind: credential::FailureKind) -> Self {
+        match kind {
+            credential::FailureKind::Transient => Self::Network,
+            credential::FailureKind::Unexpected => Self::UnexpectedResponse,
         }
     }
 }

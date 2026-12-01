@@ -2,7 +2,7 @@ use app_gui::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSes
 use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
 use lib_authentication::credential::AuthorizationError;
 use lib_authentication::credential::AuthorizationResult;
-use lib_shared_kernel::failure_kind::FailureKind;
+use lib_authentication::credential::FailureKind;
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]

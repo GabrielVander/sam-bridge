@@ -1662,7 +1662,6 @@ dependencies = [
  "anyhow",
  "cocoon",
  "getrandom 0.4.3",
- "lib_shared_kernel",
  "pretty_assertions",
  "serde",
  "serde_json",
