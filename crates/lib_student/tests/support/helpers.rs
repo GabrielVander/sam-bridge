@@ -1,5 +1,9 @@
 #![allow(dead_code)]
 
+use std::sync::Arc;
+
+use lib_student::lessons::AssessStudentProgressError;
+use lib_student::lessons::AssessStudentProgressUseCase;
 use lib_student::lessons::Checkpoint;
 use lib_student::lessons::Lesson;
 use lib_student::lessons::MethodBook;
@@ -12,8 +16,30 @@ use lib_student::lessons::Range;
 use lib_student::lessons::StudentLessons;
 use lib_student::lessons::StudentLessonsGateway;
 use lib_student::lessons::StudentLessonsGatewayError;
-use lib_student::musician::StudentId;
+use lib_student::musician::{Instrument, MusicianLevel, StudentId};
 use lib_student::roster::{Student, StudentGateway, StudentGatewayError};
+
+pub fn assessed(
+    level: MusicianLevel,
+    instrument: Instrument,
+    msa: &[Lesson],
+    method: &[Lesson],
+) -> Result<ProgressAssessment, AssessStudentProgressError> {
+    let profile = MusicianProfile {
+        level,
+        instrument: Some(instrument),
+    };
+    let lessons = StudentLessons {
+        msa: msa.to_vec(),
+        method: method.to_vec(),
+    };
+
+    AssessStudentProgressUseCase::new(
+        Arc::new(FakeMusicianProfileGateway::returning(Ok(profile))),
+        Arc::new(FakeStudentLessonsGateway::returning(Ok(lessons))),
+    )
+    .execute(&StudentId::new("500132".to_owned()))
+}
 
 pub struct FakeStudentGateway {
     result: Result<Vec<Student>, StudentGatewayError>,

@@ -1,6 +1,6 @@
 use lib_student::lessons::{
-    InstrumentRequirements, Lesson, MethodBook, ProgressAssessment, ProgressionLevel,
-    TestRequirement, assess,
+    AssessError, AssessStudentProgressError, CheckpointStatus, Lesson, MethodBook,
+    ProgressAssessment, ProgressionLevel, RequirementStatus,
 };
 use lib_student::musician::{Instrument, MusicianLevel};
 use pretty_assertions::assert_eq;
@@ -9,7 +9,7 @@ use pretty_assertions::assert_eq;
 mod support;
 use MethodBook::*;
 use ProgressionLevel::{OfficialService, Officialized, YouthService};
-use support::{checkpoint, method_lesson_in, msa_lesson};
+use support::{assessed, checkpoint, method_lesson_in, msa_lesson};
 
 #[test]
 fn the_youth_meeting_needs_msa_phase_12_and_official_service_phase_16() {
@@ -287,56 +287,12 @@ fn bass_clarinet_thresholds() {
 
 #[test]
 fn saxophone_thresholds() {
-    assert_thresholds(
-        &Instrument::AltoSaxophone,
-        &[
-            (
-                YouthService,
-                &[at(GiampieriSaxophone, "21", "0")],
-                &[at(GiampieriSaxophone, "20", "0")],
-            ),
-            (
-                YouthService,
-                &[at(AmadeuRussoSaxophone, "25", "0")],
-                &[at(AmadeuRussoSaxophone, "24", "0")],
-            ),
-            (
-                OfficialService,
-                &[at(AmadeuRussoSaxophone, "40", "0")],
-                &[at(AmadeuRussoSaxophone, "39", "0")],
-            ),
-            (
-                Officialized,
-                &[at(GiampieriSaxophone, "50", "0")],
-                &[at(GiampieriSaxophone, "49", "0")],
-            ),
-            (
-                Officialized,
-                &[at(AmadeuRussoSaxophone, "55", "0")],
-                &[at(AmadeuRussoSaxophone, "54", "0")],
-            ),
-        ],
-    );
+    assert_saxophone_sheet(&Instrument::AltoSaxophone);
 }
 
 #[test]
 fn trumpet_thresholds() {
-    assert_never_met(&Instrument::Trumpet, YouthService, &[RubankTrumpet]);
-    assert_thresholds(
-        &Instrument::Trumpet,
-        &[
-            (
-                OfficialService,
-                &[at(AmadeuRussoBrass, "30", "0")],
-                &[at(AmadeuRussoBrass, "29", "0")],
-            ),
-            (
-                Officialized,
-                &[at(AmadeuRussoBrass, "41", "0")],
-                &[at(AmadeuRussoBrass, "40", "0")],
-            ),
-        ],
-    );
+    assert_trumpet_sheet(&Instrument::Trumpet);
 }
 
 #[test]
@@ -405,27 +361,19 @@ fn every_saxophone_voice_is_held_to_the_saxophone_sheet() {
         Instrument::StraightSopranoSaxophone,
         Instrument::TenorSaxophone,
     ] {
-        assert_eq!(
-            tests_for(&voice),
-            tests_for(&Instrument::AltoSaxophone),
-            "{voice:?}"
-        );
+        assert_saxophone_sheet(&voice);
     }
 }
 
 #[test]
 fn cornet_and_flugelhorn_are_held_to_the_trumpet_sheet() {
     for relative in [Instrument::Cornet, Instrument::Flugelhorn] {
-        assert_eq!(
-            tests_for(&relative),
-            tests_for(&Instrument::Trumpet),
-            "{relative:?}"
-        );
+        assert_trumpet_sheet(&relative);
     }
 }
 
 #[test]
-fn instruments_without_a_published_sheet_have_no_requirements() {
+fn instruments_without_a_published_sheet_cannot_be_assessed() {
     for instrument in [
         Instrument::AltoClarinet,
         Instrument::EnglishHorn,
@@ -433,29 +381,87 @@ fn instruments_without_a_published_sheet_have_no_requirements() {
         Instrument::Unknown("BANDOLIM".to_owned()),
     ] {
         assert_eq!(
-            InstrumentRequirements::for_instrument(&instrument),
-            None,
+            assessed(MusicianLevel::Candidate, instrument.clone(), &[], &[]),
+            Err(AssessStudentProgressError::Assessment(
+                AssessError::UnpublishedRequirements(instrument.clone())
+            )),
             "{instrument:?}"
         );
     }
 }
 
 #[test]
-fn requirement_for_unpublished_level_is_none() {
-    let requirements: Option<InstrumentRequirements> =
-        InstrumentRequirements::for_instrument(&Instrument::Violin);
+fn the_candidate_level_has_no_requirement_to_meet() {
+    let assessment: ProgressAssessment =
+        assessed(MusicianLevel::Candidate, Instrument::Violin, &[], &[]).unwrap();
 
+    let candidate = checkpoint(&assessment, ProgressionLevel::Candidate).unwrap();
+
+    assert_eq!(candidate.status, CheckpointStatus::Achieved);
     assert_eq!(
-        requirements.and_then(|requirements| requirements
-            .requirement_for(ProgressionLevel::Candidate)
-            .cloned()),
-        None
+        candidate.requirement,
+        RequirementStatus {
+            msa_met: true,
+            method_met: true,
+        }
+    );
+}
+
+fn assert_saxophone_sheet(instrument: &Instrument) {
+    assert_thresholds(
+        instrument,
+        &[
+            (
+                YouthService,
+                &[at(GiampieriSaxophone, "21", "0")],
+                &[at(GiampieriSaxophone, "20", "0")],
+            ),
+            (
+                YouthService,
+                &[at(AmadeuRussoSaxophone, "25", "0")],
+                &[at(AmadeuRussoSaxophone, "24", "0")],
+            ),
+            (
+                OfficialService,
+                &[at(AmadeuRussoSaxophone, "40", "0")],
+                &[at(AmadeuRussoSaxophone, "39", "0")],
+            ),
+            (
+                Officialized,
+                &[at(GiampieriSaxophone, "50", "0")],
+                &[at(GiampieriSaxophone, "49", "0")],
+            ),
+            (
+                Officialized,
+                &[at(AmadeuRussoSaxophone, "55", "0")],
+                &[at(AmadeuRussoSaxophone, "54", "0")],
+            ),
+        ],
+    );
+}
+
+fn assert_trumpet_sheet(instrument: &Instrument) {
+    assert_never_met(instrument, YouthService, &[RubankTrumpet]);
+    assert_thresholds(
+        instrument,
+        &[
+            (
+                OfficialService,
+                &[at(AmadeuRussoBrass, "30", "0")],
+                &[at(AmadeuRussoBrass, "29", "0")],
+            ),
+            (
+                Officialized,
+                &[at(AmadeuRussoBrass, "41", "0")],
+                &[at(AmadeuRussoBrass, "40", "0")],
+            ),
+        ],
     );
 }
 
 fn theory_met(level: ProgressionLevel, phase: &str) -> Option<bool> {
-    let assessment: ProgressAssessment = assess(
-        &MusicianLevel::Candidate,
+    let assessment: ProgressAssessment = assessed(
+        MusicianLevel::Candidate,
         Instrument::Violin,
         &[msa_lesson(phase, phase)],
         &[],
@@ -488,7 +494,7 @@ fn method_met(
     lessons: &[Lesson],
 ) -> Option<bool> {
     let assessment: ProgressAssessment =
-        assess(&MusicianLevel::Candidate, instrument.clone(), &[], lessons).ok()?;
+        assessed(MusicianLevel::Candidate, instrument.clone(), &[], lessons).ok()?;
 
     checkpoint(&assessment, level).map(|checkpoint| checkpoint.requirement.method_met)
 }
@@ -505,8 +511,4 @@ fn assert_never_met(instrument: &Instrument, level: ProgressionLevel, books: &[M
         Some(false),
         "{instrument:?} {level:?} cannot be verified from the lessons"
     );
-}
-
-fn tests_for(instrument: &Instrument) -> Option<Vec<TestRequirement>> {
-    InstrumentRequirements::for_instrument(instrument).map(|requirements| requirements.tests)
 }
