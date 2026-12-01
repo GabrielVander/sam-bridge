@@ -22,16 +22,9 @@ GoRouter buildRouter({
         ? Routes.students
         : Routes.login,
     refreshListenable: PresenterRefreshListenable(authPresenter.stream),
-    redirect: (BuildContext context, GoRouterState state) {
-      final bool loggedIn = authPresenter.isAuthenticated;
-      final bool loggingIn = state.matchedLocation == Routes.login;
-      final bool openToEveryone =
-          loggingIn || state.matchedLocation == Routes.settings;
-
-      if (!loggedIn && !openToEveryone) return Routes.login;
-      if (loggedIn && loggingIn) return Routes.students;
-      return null;
-    },
+    redirect: (BuildContext context, GoRouterState state) => _pathOf(
+      authPresenter.redirectFor(_destinationOf(state.matchedLocation)),
+    ),
     routes: [
       ShellRoute(
         builder: (BuildContext context, GoRouterState state, Widget child) =>
@@ -69,6 +62,19 @@ GoRouter buildRouter({
     ],
   );
 }
+
+Destination _destinationOf(String location) => switch (location) {
+  Routes.login => Destination.login,
+  Routes.settings => Destination.settings,
+  _ => Destination.students,
+};
+
+String? _pathOf(Destination? destination) => switch (destination) {
+  Destination.login => Routes.login,
+  Destination.settings => Routes.settings,
+  Destination.students => Routes.students,
+  null => null,
+};
 
 abstract final class Routes {
   static const String login = '/login';
