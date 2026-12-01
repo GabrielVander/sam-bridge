@@ -199,6 +199,24 @@ struct Measurement {
     met: bool,
 }
 
+impl Measurement {
+    const fn both(first: Self, second: Self) -> Self {
+        Self {
+            percent: first.percent.midpoint(second.percent),
+            met: first.met && second.met,
+        }
+    }
+
+    fn against(recorded: f64, target: u32) -> Self {
+        let target: f64 = f64::from(target);
+
+        Self {
+            percent: percentage(recorded, target),
+            met: recorded >= target,
+        }
+    }
+}
+
 impl MethodComponent {
     fn measure(&self, recorded: &RecordedProgress) -> Option<Measurement> {
         let page = || recorded.highest_page_in(self.book);
@@ -222,24 +240,6 @@ impl MethodComponent {
             | MethodMilestone::ExerciseRange { .. }
             | MethodMilestone::Complete
             | MethodMilestone::Unmeasured => None,
-        }
-    }
-}
-
-impl Measurement {
-    const fn both(first: Self, second: Self) -> Self {
-        Self {
-            percent: first.percent.midpoint(second.percent),
-            met: first.met && second.met,
-        }
-    }
-
-    fn against(recorded: f64, target: u32) -> Self {
-        let target: f64 = f64::from(target);
-
-        Self {
-            percent: percentage(recorded, target),
-            met: recorded >= target,
         }
     }
 }
