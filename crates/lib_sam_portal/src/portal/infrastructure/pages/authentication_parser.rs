@@ -5,13 +5,11 @@ use crate::portal::infrastructure::sam_operations::SamResponse;
 const INVALID_CREDENTIALS_MARKER: &str = "<p>* Oops... O usuário ou senha incorretos!</p>";
 
 pub fn parse_authentication_response(response: &SamResponse) -> AuthResponse {
-    if response.status == StatusCode::OK.as_u16()
-        && response.body.contains(INVALID_CREDENTIALS_MARKER)
-    {
+    if response.status == StatusCode::OK && response.body.contains(INVALID_CREDENTIALS_MARKER) {
         return AuthResponse::InvalidCredentials;
     }
 
-    if response.status == StatusCode::SEE_OTHER.as_u16() {
+    if response.status == StatusCode::SEE_OTHER {
         return AuthResponse::Authenticated;
     }
 

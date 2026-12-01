@@ -107,7 +107,7 @@ impl SamEndpoints {
 }
 
 pub struct SamResponse {
-    pub status: u16,
+    pub status: reqwest::StatusCode,
     pub body: String,
 }
 
@@ -116,7 +116,7 @@ impl SamResponse {
         response: reqwest::blocking::Response,
     ) -> Result<Self, reqwest::Error> {
         Ok(Self {
-            status: response.status().as_u16(),
+            status: response.status(),
             body: response.text()?,
         })
     }

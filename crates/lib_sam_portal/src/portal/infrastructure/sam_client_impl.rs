@@ -41,7 +41,7 @@ impl SamClient for SamClientImpl {
 
         let response: SamResponse = self.operations.students_listing()?;
 
-        pages::parse_students_listing(status_of(&response), &response.body).map_err(|error| {
+        pages::parse_students_listing(response.status, &response.body).map_err(|error| {
             SamClientError::UnexpectedResponse {
                 context: format!("{error:#}"),
             }
@@ -51,13 +51,11 @@ impl SamClient for SamClientImpl {
     fn student_lessons(&self, student_id: &str) -> Result<StudentLessonsPage, SamClientError> {
         let response: SamResponse = self.operations.student_lessons(student_id)?;
 
-        let status: reqwest::StatusCode = status_of(&response);
-
-        if status.is_redirection() {
+        if response.status.is_redirection() {
             return Err(SamClientError::SessionExpired);
         }
 
-        pages::parse_student_lessons_page(status, &response.body).map_err(|error| {
+        pages::parse_student_lessons_page(response.status, &response.body).map_err(|error| {
             SamClientError::UnexpectedResponse {
                 context: format!("{error:#}"),
             }
@@ -74,11 +72,6 @@ impl SamClientImpl {
             DashboardResponse::Unauthenticated => Err(SamClientError::SessionExpired),
         }
     }
-}
-
-fn status_of(response: &SamResponse) -> reqwest::StatusCode {
-    reqwest::StatusCode::from_u16(response.status)
-        .unwrap_or(reqwest::StatusCode::INTERNAL_SERVER_ERROR)
 }
 
 impl From<SamOperationError> for SamClientError {
