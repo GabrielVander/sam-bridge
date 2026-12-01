@@ -1,3 +1,3 @@
-mod application;
+mod use_cases;
 
-pub use application::use_cases::*;
+pub use use_cases::*;

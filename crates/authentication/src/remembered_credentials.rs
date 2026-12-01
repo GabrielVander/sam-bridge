@@ -1,5 +1,5 @@
 mod adapters;
-mod application;
+mod use_cases;
 
 pub use adapters::gateways::*;
-pub use application::{gateways::*, use_cases::*};
+pub use use_cases::*;
