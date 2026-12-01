@@ -26,12 +26,12 @@ while the Flutter side stays a thin presentation layer.
 
 Source dependencies point only inward. Each bounded context is one component: a
 crate holding its use cases and the adapters only it uses, organised as vertical
-slices (`<slice>/{domain,application,adapters}`).
+slices (`<slice>/{entities,use_cases,adapters}`).
 
 | Circle | Holds | Lives in |
 |---|---|---|
-| Domain | Entities, value objects | `<context>/src/<slice>/domain/` |
-| Application | Use cases, gateway ports | `<context>/src/<slice>/application/` |
+| Entities | Entities, value objects, domain services | `<context>/src/<slice>/entities/` |
+| Use Cases | Use cases, gateway ports | `<context>/src/<slice>/use_cases/`, `flutter/lib/<feature>/use_cases/` |
 | Adapters | Gateway implementations, the SAM client port, facade and DTOs, presenters, mappers and view models | `<context>/src/<slice>/adapters/`, `sam_portal/src/<slice>/adapters/`, `sam_portal/src/portal/adapters/`, `gui_application/src/api/`, `flutter/lib/<feature>/adapters/` |
 | Infrastructure | HTTP and HTML (reqwest, scraper), FRB, widgets, the Main components | `sam_portal/src/portal/infrastructure/`, `gui_application/src/infrastructure/`, `gui_application/src/api/startup.rs`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
 
@@ -41,8 +41,8 @@ title SAM Bridge Component Diagram
 
 component "gui_application::flutter" as ui <<Infrastructure + Adapters>>
 component gui_application <<Adapters + Infrastructure>>
-component authentication <<Domain + Application + Adapters>>
-component student <<Domain + Application + Adapters>>
+component authentication <<Entities + Use Cases + Adapters>>
+component student <<Entities + Use Cases + Adapters>>
 component sam_portal <<Adapters + Infrastructure>>
 
 ui --> gui_application
@@ -70,7 +70,7 @@ crates/
 - A context crate's public API is its slices (`student::roster::Student`,
   `authentication::login::LoginAndRememberCredentialsUseCase`). `sam_portal`
   exposes only `SamPortal`, its configuration and `error_chain`.
-- Inside a context crate, `domain/` and `application/` never import from
+- Inside a context crate, `entities/` and `use_cases/` never import from
   `adapters/`.
 - There are two Main components. `src/infrastructure/composition.rs` wires the
   Rust side. Because FRB only scans `src/api/`, the entry Dart calls at startup
@@ -178,7 +178,7 @@ file, below the imports.
   view models (Humble Object). Widgets only render the view model and forward
   user events to the presenter, with no decisions of their own.
 - Each feature folder (`authentication/`, `roster/`, `lessons/`, ...) shows its
-  layers: `application/ports/` (use-case typedefs), `adapters/` (presenters,
+  layers: `use_cases/ports/` (use-case typedefs), `adapters/` (presenters,
   mappers, view models) and `infrastructure/` (screens and widgets).
 - `test/` mirrors the feature and layer folders of `lib/`.
 - Tests keep FRB types inside `test/support/`.
