@@ -9,7 +9,7 @@ use crate::lessons::adapters::gateways::{
     MusicianProfileGatewaySamImpl, StudentLessonsGatewaySamImpl,
 };
 use crate::portal::adapters::sam_client::SamClient;
-use crate::portal::infrastructure::sam_client_cache_decorator::{
+use crate::portal::adapters::sam_client_cache_decorator::{
     CacheTtl, Clock, SamClientCacheDecorator,
 };
 use crate::portal::infrastructure::sam_client_impl::SamClientImpl;
