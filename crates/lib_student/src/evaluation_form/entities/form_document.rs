@@ -13,12 +13,14 @@ pub struct FormPage {
 
 #[derive(Debug, PartialEq, Clone)]
 pub enum Element {
+    /// Text whose pen starts at `x` on its `baseline`, shrunk from `size` if it would be wider than `fit_width`.
     Text {
         text: String,
         typeface: Typeface,
         size: f32,
         x: f32,
         baseline: f32,
+        fit_width: Option<f32>,
     },
 }
 

@@ -49,6 +49,25 @@ fn a_text_twice_the_size_is_drawn_twice_as_tall() {
 }
 
 #[test]
+fn a_text_that_fits_its_width_keeps_its_size() {
+    let free = ink_of(text("NOME", 10.0, 100.0, 200.0));
+    let fitted = ink_of(fitted_text("NOME", 10.0, 200.0));
+
+    assert_eq!(fitted, free);
+}
+
+#[test]
+fn a_text_wider_than_its_width_is_shrunk_just_enough_to_fit() {
+    let width =
+        ink_of(fitted_text("SAXOFONE SOPRANO CURVO", 10.0, 60.0)).map(|ink| ink.right - 100.0);
+
+    assert!(
+        width.is_some_and(|width| (57.0..=60.0).contains(&width)),
+        "{width:?}"
+    );
+}
+
+#[test]
 fn each_typeface_of_the_form_is_drawn_with_its_metric_compatible_font() {
     let clones = [
         (Typeface::Arial, "LiberationSans"),
@@ -130,6 +149,18 @@ fn text(text: &str, size: f32, x: f32, baseline: f32) -> Element {
         size,
         x,
         baseline,
+        fit_width: None,
+    }
+}
+
+fn fitted_text(text: &str, size: f32, fit_width: f32) -> Element {
+    Element::Text {
+        text: text.to_owned(),
+        typeface: Typeface::Arial,
+        size,
+        x: 100.0,
+        baseline: 200.0,
+        fit_width: Some(fit_width),
     }
 }
 
@@ -140,6 +171,7 @@ fn text_in(typeface: Typeface) -> Element {
         size: 10.0,
         x: 20.0,
         baseline: 40.0,
+        fit_width: None,
     }
 }
 

@@ -8,6 +8,7 @@ thiserror = { workspace = true }
 chrono = { workspace = true }
 lopdf = { workspace = true }
 krilla = { workspace = true }
+rustybuzz = { workspace = true }
 
 [dev-dependencies]
 pretty_assertions = { workspace = true }
