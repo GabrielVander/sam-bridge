@@ -181,7 +181,6 @@ fn every_kind_of_listing_failure_is_reported_with_its_kind_and_details() {
         (FailureKind::Transient, ErrorKindDto::Network),
         (FailureKind::Unexpected, ErrorKindDto::UnexpectedResponse),
         (FailureKind::SessionExpired, ErrorKindDto::SessionExpired),
-        (FailureKind::Unclassified, ErrorKindDto::Unknown),
     ] {
         let facade = FakeSam::default()
             .listing(Err(StudentGatewayError::UnableToPerformOperation {

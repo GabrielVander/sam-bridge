@@ -123,7 +123,6 @@ impl From<FailureKind> for ErrorKindDto {
             FailureKind::Transient => Self::Network,
             FailureKind::Unexpected => Self::UnexpectedResponse,
             FailureKind::SessionExpired => Self::SessionExpired,
-            FailureKind::Unclassified => Self::Unknown,
         }
     }
 }

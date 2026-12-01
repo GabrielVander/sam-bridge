@@ -3,5 +3,4 @@ pub enum FailureKind {
     Transient,
     Unexpected,
     SessionExpired,
-    Unclassified,
 }
