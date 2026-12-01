@@ -83,12 +83,6 @@ impl ClearCredentialGateway for FileCredentialStore {
     }
 }
 
-#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize, Zeroize, ZeroizeOnDrop)]
-struct StoredCredential {
-    email: String,
-    password: String,
-}
-
 impl FileCredentialStore {
     fn encrypt_to_file(&self, credential: &StoredCredential) -> anyhow::Result<()> {
         let json: Zeroizing<Vec<u8>> = Zeroizing::new(serde_json::to_vec(credential)?);
@@ -159,6 +153,12 @@ impl FileCredentialStore {
             result => result,
         }
     }
+}
+
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize, Zeroize, ZeroizeOnDrop)]
+struct StoredCredential {
+    email: String,
+    password: String,
 }
 
 #[cfg(unix)]
