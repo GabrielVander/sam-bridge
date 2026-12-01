@@ -44,15 +44,21 @@ component app_gui <<Adapters + Infrastructure>>
 component lib_authentication <<Entities + Use Cases + Adapters>>
 component lib_student <<Entities + Use Cases + Adapters>>
 component lib_sam_portal <<Adapters + Infrastructure>>
+component lib_shared_kernel <<Entities>>
 
 ui --> app_gui
 
 app_gui --> lib_authentication
 app_gui --> lib_student
 app_gui --> lib_sam_portal
+app_gui --> lib_shared_kernel
 
 lib_sam_portal --> lib_authentication
 lib_sam_portal --> lib_student
+lib_sam_portal --> lib_shared_kernel
+
+lib_authentication --> lib_shared_kernel
+lib_student --> lib_shared_kernel
 @enduml
 ```
 
