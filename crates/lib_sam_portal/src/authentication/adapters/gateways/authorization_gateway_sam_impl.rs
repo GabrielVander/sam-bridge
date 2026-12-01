@@ -1,8 +1,9 @@
+use std::sync::Arc;
+
 use lib_authentication::credential::Credential;
 use lib_authentication::login::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
 };
-use std::sync::Arc;
 
 use crate::portal::adapters::diagnostics::{error_chain, failure_kind};
 use crate::portal::adapters::sam_client::{

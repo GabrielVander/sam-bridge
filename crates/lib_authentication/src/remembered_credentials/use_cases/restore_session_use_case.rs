@@ -2,13 +2,11 @@ use std::sync::Arc;
 
 use thiserror::Error;
 
+use crate::credential::Credential;
 use crate::login::{AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway};
-
 use crate::remembered_credentials::{
     ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
 };
-
-use crate::credential::Credential;
 
 #[derive(Clone)]
 pub struct RestoreSessionUseCase {

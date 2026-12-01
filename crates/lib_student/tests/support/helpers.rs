@@ -1,28 +1,17 @@
 #![allow(dead_code)]
 
-use lib_student::lessons::MusicianProfileGateway;
-
-use lib_student::lessons::MusicianProfileGatewayError;
-
-use lib_student::lessons::StudentLessonsGateway;
-
-use lib_student::lessons::StudentLessonsGatewayError;
-
 use lib_student::lessons::Checkpoint;
-
 use lib_student::lessons::Lesson;
-
 use lib_student::lessons::MethodBook;
-
 use lib_student::lessons::MusicianProfile;
-
+use lib_student::lessons::MusicianProfileGateway;
+use lib_student::lessons::MusicianProfileGatewayError;
 use lib_student::lessons::ProgressAssessment;
-
 use lib_student::lessons::ProgressionLevel;
-
 use lib_student::lessons::Range;
-
 use lib_student::lessons::StudentLessons;
+use lib_student::lessons::StudentLessonsGateway;
+use lib_student::lessons::StudentLessonsGatewayError;
 use lib_student::musician::StudentId;
 use lib_student::roster::{Student, StudentGateway, StudentGatewayError};
 

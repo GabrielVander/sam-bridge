@@ -2,14 +2,14 @@ mod form_layout;
 mod page_overlay;
 mod text_drawing;
 
+use form_layout::{form_page_overlay, practical_test_page_overlay};
+use lopdf::Document;
+use page_overlay::overlay_page;
+
 use crate::evaluation_form::{
     EvaluationFormDetails, EvaluationFormDocument, EvaluationFormGateway,
     EvaluationFormGatewayError,
 };
-use lopdf::Document;
-
-use form_layout::{form_page_overlay, practical_test_page_overlay};
-use page_overlay::overlay_page;
 
 const BUNDLED_TEMPLATE: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),

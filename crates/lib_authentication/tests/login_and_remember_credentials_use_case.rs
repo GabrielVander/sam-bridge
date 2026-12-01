@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use lib_authentication::login::AuthorizationError;
 use lib_authentication::login::{LoginAndRememberCredentialsUseCase, LoginError, LoginOutcome};
 use lib_authentication::remembered_credentials::{
@@ -5,7 +7,6 @@ use lib_authentication::remembered_credentials::{
 };
 use lib_shared_kernel::failure_kind::FailureKind;
 use pretty_assertions::assert_eq;
-use std::sync::Arc;
 
 #[path = "support/helpers.rs"]
 mod support;

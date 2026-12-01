@@ -1,7 +1,8 @@
+use std::sync::Arc;
+
 use lib_authentication::logout::{LogoutError, LogoutUseCase};
 use lib_authentication::remembered_credentials::LoadCredentialGateway;
 use pretty_assertions::assert_eq;
-use std::sync::Arc;
 
 #[path = "support/helpers.rs"]
 mod support;

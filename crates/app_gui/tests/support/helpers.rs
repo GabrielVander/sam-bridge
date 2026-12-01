@@ -4,13 +4,12 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use lib_authentication::login::{
-    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
-};
-
 use app_gui::api::{ApplicationFacade, UseCases};
 use lib_authentication::credential::{Credential, Email, Password};
 use lib_authentication::login::LoginAndRememberCredentialsUseCase;
+use lib_authentication::login::{
+    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
+};
 use lib_authentication::logout::LogoutUseCase;
 use lib_authentication::remembered_credentials::{
     ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,

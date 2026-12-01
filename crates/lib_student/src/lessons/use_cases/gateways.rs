@@ -1,8 +1,8 @@
+use lib_shared_kernel::failure_kind::FailureKind;
 use thiserror::Error;
 
 use crate::lessons::{MusicianProfile, StudentLessons};
 use crate::musician::StudentId;
-use lib_shared_kernel::failure_kind::FailureKind;
 
 pub trait StudentLessonsGateway: Send + Sync {
     fn get_all_for_student_with_id(

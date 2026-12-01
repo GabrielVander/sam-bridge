@@ -6,6 +6,7 @@ pub mod progress;
 pub mod roster;
 pub mod startup;
 
+use flutter_rust_bridge::frb;
 use lib_authentication::login::LoginAndRememberCredentialsUseCase;
 use lib_authentication::logout::LogoutUseCase;
 use lib_authentication::remembered_credentials::RestoreSessionUseCase;
@@ -23,7 +24,6 @@ use crate::api::evaluation_form::{
 use crate::api::lessons::{DateDto, RetrieveStudentLessonsOutcomeDto};
 use crate::api::progress::AssessStudentProgressOutcomeDto;
 use crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
-use flutter_rust_bridge::frb;
 
 pub struct ApplicationFacade {
     use_cases: UseCases,

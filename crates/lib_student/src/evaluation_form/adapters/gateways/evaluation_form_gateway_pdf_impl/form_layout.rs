@@ -1,10 +1,10 @@
-use crate::evaluation_form::{Evaluation, EvaluationFormDetails, TestType};
-use crate::musician::Instrument;
 use lopdf::content::{Content, Operation};
 
 use super::text_drawing::{
     BOLD_FONT_RESOURCE_NAME, FONT_RESOURCE_NAME, Field, TextPlacement, draw, draw_text, winansi,
 };
+use crate::evaluation_form::{Evaluation, EvaluationFormDetails, TestType};
+use crate::musician::Instrument;
 
 const CANDIDATE_NAME: Field = Field {
     x: 17.0,

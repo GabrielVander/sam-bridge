@@ -1,6 +1,7 @@
+use std::sync::Arc;
+
 use lib_student::lessons::{MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError};
 use lib_student::musician::StudentId;
-use std::sync::Arc;
 
 use crate::portal::adapters::diagnostics::{error_chain, failure_kind};
 use crate::portal::adapters::musician_vocabulary::{

@@ -1,10 +1,12 @@
+use std::path::{Path, PathBuf};
+
+use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
+
 use crate::credential::{Credential, Email, Password};
 use crate::remembered_credentials::{
     ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
     SaveCredentialGateway, SaveCredentialGatewayError,
 };
-use std::path::{Path, PathBuf};
-use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 const APP_DIRECTORY: &str = "sam_bridge";
 const CREDENTIAL_FILE: &str = "session.enc";

@@ -1,7 +1,7 @@
+use lib_shared_kernel::failure_kind::FailureKind;
 use thiserror::Error;
 
 use crate::roster::Student;
-use lib_shared_kernel::failure_kind::FailureKind;
 
 pub trait StudentGateway: Send + Sync {
     fn get_available_records(&self) -> Result<Vec<Student>, StudentGatewayError>;

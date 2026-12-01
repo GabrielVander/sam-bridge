@@ -7,10 +7,9 @@ use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::{checkpoint, method_lesson_in, msa_lesson};
-
 use MethodBook::*;
 use ProgressionLevel::{OfficialService, Officialized, YouthService};
+use support::{checkpoint, method_lesson_in, msa_lesson};
 
 #[test]
 fn the_youth_meeting_needs_msa_phase_12_and_official_service_phase_16() {

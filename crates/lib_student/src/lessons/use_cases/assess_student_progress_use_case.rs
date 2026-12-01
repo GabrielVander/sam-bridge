@@ -1,11 +1,12 @@
 use std::sync::Arc;
 
+use thiserror::Error;
+
 use crate::lessons::{
     AssessError, MusicianProfileGateway, MusicianProfileGatewayError, ProgressAssessment,
     StudentLessonsGateway, StudentLessonsGatewayError, assess,
 };
 use crate::musician::StudentId;
-use thiserror::Error;
 
 #[derive(Clone)]
 pub struct AssessStudentProgressUseCase {

@@ -1,7 +1,7 @@
+use lib_shared_kernel::failure_kind::FailureKind;
 use thiserror::Error;
 
 use crate::credential::Credential;
-use lib_shared_kernel::failure_kind::FailureKind;
 
 pub trait AuthorizeCredentialGateway: Send + Sync {
     fn authorize(&self, credential: &Credential)

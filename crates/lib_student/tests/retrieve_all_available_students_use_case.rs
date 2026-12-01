@@ -1,11 +1,11 @@
+use std::sync::Arc;
+
 use lib_shared_kernel::failure_kind::FailureKind;
 use lib_student::musician::{Instrument, MusicianLevel, StudentId};
 use lib_student::roster::{
     Location, OrganistLevel, RetrieveAllAvailableStudentsUseCase, Student, StudentGatewayError,
     StudentPosition,
 };
-use std::sync::Arc;
-
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]

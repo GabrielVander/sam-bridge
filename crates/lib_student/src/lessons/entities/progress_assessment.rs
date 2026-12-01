@@ -1,6 +1,7 @@
+use thiserror::Error;
+
 use crate::lessons::ProgressionLevel;
 use crate::musician::Instrument;
-use thiserror::Error;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ProgressAssessment {
