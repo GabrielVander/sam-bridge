@@ -8,9 +8,9 @@ use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 const APP_DIRECTORY: &str = "sam_bridge";
 const CREDENTIAL_FILE: &str = "session.enc";
-const CREDENTIAL_TEMPORARY_FILE: &str = ".session.enc.tmp";
+const CREDENTIAL_TEMPORARY_FILE: &str = ".session.enc.temporary_path";
 const KEY_FILE: &str = "key.bin";
-const KEY_TEMPORARY_FILE: &str = ".key.bin.tmp";
+const KEY_TEMPORARY_FILE: &str = ".key.bin.temporary_path";
 const OWNER_ONLY_DIRECTORY_MODE: u32 = 0o700;
 const OWNER_ONLY_FILE_MODE: u32 = 0o600;
 const KEY_LENGTH_IN_BYTES: usize = 32;
@@ -18,31 +18,31 @@ const KEY_LENGTH_IN_BYTES: usize = 32;
 type EncryptionKey = [u8; KEY_LENGTH_IN_BYTES];
 
 pub struct FileCredentialStore {
-    dir: PathBuf,
+    directory: PathBuf,
     credential_path: PathBuf,
     key_path: PathBuf,
 }
 
 impl FileCredentialStore {
     #[must_use]
-    pub fn under(base: &Path) -> Self {
-        let data_dir: PathBuf = base.join(APP_DIRECTORY);
+    pub fn under(base_directory: &Path) -> Self {
+        let data_directory: PathBuf = base_directory.join(APP_DIRECTORY);
 
         // Best effort: a save reports it if the directory is still missing by then.
-        let _ = std::fs::create_dir_all(&data_dir)
-            .and_then(|()| restrict_permissions(&data_dir, OWNER_ONLY_DIRECTORY_MODE));
+        let _ = std::fs::create_dir_all(&data_directory)
+            .and_then(|()| restrict_permissions(&data_directory, OWNER_ONLY_DIRECTORY_MODE));
 
-        Self::with_dir(&data_dir)
+        Self::in_directory(&data_directory)
     }
 
     #[must_use]
-    pub fn with_dir(dir: &Path) -> Self {
-        let dir: PathBuf = dir.to_path_buf();
+    pub fn in_directory(directory: &Path) -> Self {
+        let directory: PathBuf = directory.to_path_buf();
 
         Self {
-            credential_path: dir.join(CREDENTIAL_FILE),
-            key_path: dir.join(KEY_FILE),
-            dir,
+            credential_path: directory.join(CREDENTIAL_FILE),
+            key_path: directory.join(KEY_FILE),
+            directory,
         }
     }
 }
@@ -119,15 +119,20 @@ impl FileCredentialStore {
         std::fs::read(&self.key_path).ok()?.try_into().ok()
     }
 
-    fn write_private_file(&self, path: &Path, tmp_name: &str, data: &[u8]) -> anyhow::Result<()> {
-        std::fs::create_dir_all(&self.dir)?;
+    fn write_private_file(
+        &self,
+        path: &Path,
+        temporary_name: &str,
+        data: &[u8],
+    ) -> anyhow::Result<()> {
+        std::fs::create_dir_all(&self.directory)?;
 
-        let tmp: PathBuf = self.dir.join(tmp_name);
+        let temporary_path: PathBuf = self.directory.join(temporary_name);
 
-        std::fs::write(&tmp, data)?;
-        restrict_permissions(&tmp, OWNER_ONLY_FILE_MODE)?;
+        std::fs::write(&temporary_path, data)?;
+        restrict_permissions(&temporary_path, OWNER_ONLY_FILE_MODE)?;
 
-        std::fs::rename(&tmp, path)?;
+        std::fs::rename(&temporary_path, path)?;
         restrict_permissions(path, OWNER_ONLY_FILE_MODE)?;
 
         Ok(())

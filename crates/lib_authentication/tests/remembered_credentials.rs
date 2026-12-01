@@ -93,8 +93,8 @@ fn a_tampered_credential_file_loads_nothing() {
 #[test]
 fn a_second_store_pointed_at_the_same_dir_reads_what_the_first_wrote() {
     let dir: tempfile::TempDir = tempfile::tempdir().expect("tempdir");
-    let store1: FileCredentialStore = FileCredentialStore::with_dir(dir.path());
-    let store2: FileCredentialStore = FileCredentialStore::with_dir(dir.path());
+    let store1: FileCredentialStore = FileCredentialStore::in_directory(dir.path());
+    let store2: FileCredentialStore = FileCredentialStore::in_directory(dir.path());
 
     store1.save(&credential()).expect("save via store1");
 
@@ -104,9 +104,9 @@ fn a_second_store_pointed_at_the_same_dir_reads_what_the_first_wrote() {
 #[test]
 fn a_credential_encrypted_under_another_key_loads_nothing() {
     let dir1: tempfile::TempDir = tempfile::tempdir().expect("dir1");
-    let store1: FileCredentialStore = FileCredentialStore::with_dir(dir1.path());
+    let store1: FileCredentialStore = FileCredentialStore::in_directory(dir1.path());
     let dir2: tempfile::TempDir = tempfile::tempdir().expect("dir2");
-    let store2: FileCredentialStore = FileCredentialStore::with_dir(dir2.path());
+    let store2: FileCredentialStore = FileCredentialStore::in_directory(dir2.path());
 
     store1.save(&credential()).expect("save1");
     store2
@@ -356,7 +356,7 @@ fn saved_files_are_readable_by_their_owner_only() {
 
 fn temp_store() -> std::io::Result<(FileCredentialStore, tempfile::TempDir)> {
     let dir: tempfile::TempDir = tempfile::tempdir()?;
-    let store: FileCredentialStore = FileCredentialStore::with_dir(dir.path());
+    let store: FileCredentialStore = FileCredentialStore::in_directory(dir.path());
 
     Ok((store, dir))
 }
