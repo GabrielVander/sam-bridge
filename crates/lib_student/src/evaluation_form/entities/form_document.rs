@@ -25,7 +25,7 @@ pub enum Element {
 }
 
 /// The faces of the original form, which renderers may substitute with metric-compatible ones.
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+#[derive(Debug, PartialEq, Eq, Hash, Clone, Copy)]
 pub enum Typeface {
     Arial,
     ArialBold,
