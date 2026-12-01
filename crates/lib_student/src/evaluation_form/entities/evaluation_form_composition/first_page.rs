@@ -1,13 +1,81 @@
-use super::form_elements::{filled_in, page, text};
-use super::instrument_names::instrument_name;
-use crate::evaluation_form::{Element, EvaluationFormDetails, FormPage, Typeface};
+use std::iter::once;
 
+use super::form_elements::{filled_in, page, picture, rule, text};
+use super::instrument_names::instrument_name;
+use crate::evaluation_form::{
+    Element, Evaluation, EvaluationFormDetails, FormImage, FormPage, TestType, Typeface,
+};
+
+const TITLE: &str = "FICHA DE AVALIAÇÃO DE CANDIDATO A MÚSICO";
+const TITLE_SIZE: f32 = 15.99;
+const TEST_TYPE_SIZE: f32 = 14.09;
+// The gap between the parentheses of a test type only fits an X this small.
+const TEST_TYPE_MARK_SIZE: f32 = 11.0;
+const TEST_TYPE_MARK_X: f32 = 169.0;
 const LABEL_SIZE: f32 = 9.01;
 const VALUE_SIZE: f32 = 10.0;
 const TEST_DATE_FORMAT: &str = "%d/%m/%Y";
+const TEST_TYPE_ROWS: [TestTypeRow; 5] = [
+    TestTypeRow {
+        test_type: TestType::YouthService,
+        label: "(  ) Reunião de Jovens e Menores",
+        x: 163.73,
+        baseline: 74.49,
+    },
+    TestTypeRow {
+        test_type: TestType::OfficialService,
+        label: "(  ) Culto Oficial",
+        x: 163.73,
+        baseline: 99.50,
+    },
+    TestTypeRow {
+        test_type: TestType::Officialization,
+        label: "(  ) Oficialização",
+        x: 163.70,
+        baseline: 123.00,
+    },
+    TestTypeRow {
+        test_type: TestType::Exchange,
+        label: "(  ) Troca",
+        x: 163.76,
+        baseline: 148.31,
+    },
+    TestTypeRow {
+        test_type: TestType::Return,
+        label: "(  ) Retorno",
+        x: 163.73,
+        baseline: 171.52,
+    },
+];
 
 pub fn compose(details: &EvaluationFormDetails) -> FormPage {
-    page(identification(details))
+    page([header(&details.evaluation), identification(details)].concat())
+}
+
+fn header(evaluation: &Evaluation) -> Vec<Element> {
+    let frame: [Element; 10] = [
+        rule((14.02, 22.91), (2.16, 160.28)),
+        rule((14.02, 22.91), (567.78, 2.16)),
+        rule((156.63, 22.91), (2.16, 160.04)),
+        rule((16.18, 22.91), (0.24, 31.00)),
+        rule((579.40, 22.91), (2.16, 160.28)),
+        rule((156.63, 51.26), (425.17, 2.16)),
+        rule((14.02, 180.55), (567.78, 2.16)),
+        rule((14.02, 182.71), (2.64, 0.48)),
+        rule((579.40, 182.71), (2.40, 0.48)),
+        picture(FormImage::CcbLogo, (25.60, 70.19), (123.59, 62.50)),
+    ];
+    let title: Element = text(Typeface::ArialBold, TITLE_SIZE, (171.18, 45.38), TITLE);
+
+    frame
+        .into_iter()
+        .chain([title])
+        .chain(
+            TEST_TYPE_ROWS
+                .iter()
+                .flat_map(|row| row.drawn_for(evaluation)),
+        )
+        .collect()
 }
 
 fn identification(details: &EvaluationFormDetails) -> Vec<Element> {
@@ -34,4 +102,33 @@ fn identification(details: &EvaluationFormDetails) -> Vec<Element> {
 
 fn label(position: (f32, f32), name: &str) -> Element {
     text(Typeface::ArialBold, LABEL_SIZE, position, name)
+}
+
+struct TestTypeRow {
+    test_type: TestType,
+    label: &'static str,
+    x: f32,
+    baseline: f32,
+}
+
+impl TestTypeRow {
+    fn drawn_for(&self, evaluation: &Evaluation) -> Vec<Element> {
+        let label: Element = text(
+            Typeface::ArialBold,
+            TEST_TYPE_SIZE,
+            (self.x, self.baseline),
+            self.label,
+        );
+        let chosen: bool = matches!(evaluation, Evaluation::Test { test_type, .. } if *test_type == self.test_type);
+        let mark: Option<Element> = chosen.then(|| {
+            text(
+                Typeface::Arial,
+                TEST_TYPE_MARK_SIZE,
+                (TEST_TYPE_MARK_X, self.baseline),
+                "X",
+            )
+        });
+
+        once(label).chain(mark).collect()
+    }
 }

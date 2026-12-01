@@ -144,6 +144,34 @@ fn an_msa_conclusion_leaves_out_the_instrument_of_a_musician() {
     assert_eq!(value_under(form.as_ref(), "Instrumento"), None);
 }
 
+#[test]
+fn the_chosen_test_type_and_no_other_is_marked_with_an_x() {
+    let rows = [
+        (TestType::YouthService, "Reunião de Jovens e Menores"),
+        (TestType::OfficialService, "Culto Oficial"),
+        (TestType::Officialization, "Oficialização"),
+        (TestType::Exchange, "Troca"),
+        (TestType::Return, "Retorno"),
+    ];
+
+    for (chosen, _) in rows {
+        let form = composed_for(organist("1"), a_full(chosen));
+        let marked: Vec<&str> = rows
+            .iter()
+            .filter(|(_, row)| written_on_row(form.as_ref(), row).contains(&"X".to_owned()))
+            .map(|(_, row)| *row)
+            .collect();
+
+        assert_eq!(
+            marked,
+            rows.iter()
+                .filter(|(test_type, _)| *test_type == chosen)
+                .map(|(_, row)| *row)
+                .collect::<Vec<&str>>()
+        );
+    }
+}
+
 fn generate_for(
     id: &str,
     students: Result<Vec<Student>, StudentGatewayError>,
@@ -177,18 +205,8 @@ fn use_case(
 
 /// The text written just below a label of the form, if any.
 fn value_under(form: Option<&FormDocument>, label: &str) -> Option<String> {
-    let texts: Vec<(&str, f32, f32)> = form?
-        .pages
-        .iter()
-        .flat_map(|page| &page.elements)
-        .filter_map(|element| match element {
-            Element::Text {
-                text, x, baseline, ..
-            } => Some((text.as_str(), *x, *baseline)),
-            _ => None,
-        })
-        .collect();
-    let (_, label_x, label_baseline) = texts.iter().find(|(text, ..)| *text == label)?;
+    let texts = texts_of(form);
+    let (_, label_x, label_baseline) = texts.iter().find(|(text, ..)| text == label)?;
 
     texts
         .iter()
@@ -196,7 +214,34 @@ fn value_under(form: Option<&FormDocument>, label: &str) -> Option<String> {
             (label_x - 1.0..label_x + VALUE_RIGHT_OF_LABEL).contains(x)
                 && (label_baseline + 1.0..label_baseline + VALUE_BELOW_LABEL).contains(baseline)
         })
-        .map(|(text, ..)| (*text).to_owned())
+        .map(|(text, ..)| text.clone())
+}
+
+/// The texts written on the row of a test type, besides its label.
+fn written_on_row(form: Option<&FormDocument>, row: &str) -> Vec<String> {
+    let texts = texts_of(form);
+    let Some((_, _, row_baseline)) = texts.iter().find(|(text, ..)| text.ends_with(row)) else {
+        return Vec::new();
+    };
+
+    texts
+        .iter()
+        .filter(|(text, _, baseline)| (baseline - row_baseline).abs() < 1.0 && !text.ends_with(row))
+        .map(|(text, ..)| text.clone())
+        .collect()
+}
+
+fn texts_of(form: Option<&FormDocument>) -> Vec<(String, f32, f32)> {
+    form.into_iter()
+        .flat_map(|form| &form.pages)
+        .flat_map(|page| &page.elements)
+        .filter_map(|element| match element {
+            Element::Text {
+                text, x, baseline, ..
+            } => Some((text.clone(), *x, *baseline)),
+            _ => None,
+        })
+        .collect()
 }
 
 const fn test_date() -> CalendarDate {
@@ -211,6 +256,14 @@ fn a_test() -> Evaluation {
     Evaluation::Test {
         test_type: TestType::OfficialService,
         practical_only: true,
+        method_name: "Galli".to_owned(),
+    }
+}
+
+fn a_full(test_type: TestType) -> Evaluation {
+    Evaluation::Test {
+        test_type,
+        practical_only: false,
         method_name: "Galli".to_owned(),
     }
 }
