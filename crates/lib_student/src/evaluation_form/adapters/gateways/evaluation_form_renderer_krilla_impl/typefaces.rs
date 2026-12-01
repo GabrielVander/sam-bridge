@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 
-use krilla::text::Font;
-use rustybuzz::{Face, UnicodeBuffer, shape};
+use krilla::text::{Font, GlyphId, KrillaGlyph};
+use rustybuzz::{Face, Feature, GlyphBuffer, UnicodeBuffer, shape, ttf_parser::Tag};
 
 use crate::evaluation_form::{EvaluationFormRenderingError, Typeface};
 
@@ -101,6 +101,37 @@ impl LoadedTypeface {
             })
     }
 
+    /// The glyphs of a text, positioned in ems as the original form sets them.
+    pub fn glyphs(&self, text: &str) -> Vec<KrillaGlyph> {
+        let shaped: GlyphBuffer = self.shaped(text);
+        let clusters: Vec<usize> = shaped
+            .glyph_infos()
+            .iter()
+            .map(|info| usize::try_from(info.cluster).unwrap_or(text.len()))
+            .chain([text.len()])
+            .collect();
+
+        shaped
+            .glyph_infos()
+            .iter()
+            .zip(shaped.glyph_positions())
+            .zip(clusters.windows(2))
+            .map(|((info, position), cluster)| {
+                let range = cluster.first().copied().unwrap_or_default()
+                    ..cluster.last().copied().unwrap_or_default();
+                KrillaGlyph::new(
+                    GlyphId::new(info.glyph_id),
+                    self.in_ems(position.x_advance),
+                    self.in_ems(position.x_offset),
+                    self.in_ems(position.y_offset),
+                    self.in_ems(position.y_advance),
+                    range,
+                    None,
+                )
+            })
+            .collect()
+    }
+
     pub fn size_fitting(&self, text: &str, size: f32, width: f32) -> f32 {
         let width_at_size: f32 = self.width_in_ems(text) * size;
 
@@ -112,14 +143,24 @@ impl LoadedTypeface {
     }
 
     fn width_in_ems(&self, text: &str) -> f32 {
-        let mut buffer: UnicodeBuffer = UnicodeBuffer::new();
-        buffer.push_str(text);
-
-        shape(&self.face, &[], buffer)
+        self.shaped(text)
             .glyph_positions()
             .iter()
-            .map(|position| f32::from(i16::try_from(position.x_advance).unwrap_or(i16::MAX)))
-            .sum::<f32>()
+            .map(|position| self.in_ems(position.x_advance))
+            .sum()
+    }
+
+    fn shaped(&self, text: &str) -> GlyphBuffer {
+        let mut buffer: UnicodeBuffer = UnicodeBuffer::new();
+        buffer.push_str(text);
+        // The original form was set without kerning.
+        let no_kerning: Feature = Feature::new(Tag::from_bytes(b"kern"), 0, ..);
+
+        shape(&self.face, &[no_kerning], buffer)
+    }
+
+    fn in_ems(&self, units: i32) -> f32 {
+        f32::from(i16::try_from(units).unwrap_or(i16::MAX))
             / f32::from(u16::try_from(self.face.units_per_em()).unwrap_or(u16::MAX))
     }
 }

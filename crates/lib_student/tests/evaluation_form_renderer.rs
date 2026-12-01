@@ -71,6 +71,19 @@ fn a_text_wider_than_its_width_is_shrunk_just_enough_to_fit() {
 }
 
 #[test]
+fn texts_are_set_without_kerning_as_on_the_original_form() {
+    let kernable = ink_of(text("AVAVAVAVAV", 20.0, 100.0, 200.0)).map(|ink| ink.right);
+    let barely_kernable = ink_of(text("AAAAAVVVVV", 20.0, 100.0, 200.0)).map(|ink| ink.right);
+
+    assert!(
+        kernable
+            .zip(barely_kernable)
+            .is_some_and(|(kernable, barely_kernable)| near(kernable, barely_kernable)),
+        "{kernable:?} {barely_kernable:?}"
+    );
+}
+
+#[test]
 fn each_typeface_of_the_form_is_drawn_with_its_metric_compatible_font() {
     let clones = [
         (Typeface::Arial, "LiberationSans"),

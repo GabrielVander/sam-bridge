@@ -8,7 +8,6 @@ use krilla::num::NormalizedF32;
 use krilla::page::PageSettings;
 use krilla::paint::{Fill, FillRule};
 use krilla::surface::Surface;
-use krilla::text::TextDirection;
 pub use typefaces::TypefaceFiles;
 use typefaces::{LoadedTypeface, Typefaces};
 
@@ -146,13 +145,13 @@ impl Artwork {
         let typeface: &LoadedTypeface = self.typefaces.get(typeface)?;
         let size: f32 = fit_width.map_or(size, |width| typeface.size_fitting(text, size, width));
 
-        surface.draw_text(
+        surface.draw_glyphs(
             pen,
+            &typeface.glyphs(text),
             typeface.font.clone(),
-            size,
             text,
+            size,
             false,
-            TextDirection::Auto,
         );
         Ok(())
     }
