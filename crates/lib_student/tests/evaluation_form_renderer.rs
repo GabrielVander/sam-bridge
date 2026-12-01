@@ -89,6 +89,21 @@ fn each_typeface_of_the_form_is_drawn_with_its_metric_compatible_font() {
 }
 
 #[test]
+fn accented_and_non_latin_characters_survive() {
+    let pdf = rendered(&FormDocument {
+        pages: vec![FormPage {
+            elements: vec![text("JOÃO ÇÉ ŁUKASZ", 10.0, 20.0, 40.0)],
+            ..blank_page(A4)
+        }],
+    });
+
+    assert!(
+        pdf.and_then(|pdf| pdf.extract_text(&[1]).ok())
+            .is_some_and(|text| text.contains("JOÃO ÇÉ ŁUKASZ"))
+    );
+}
+
+#[test]
 fn a_page_without_area_is_reported_as_a_render_failure() {
     let result = EvaluationFormRendererKrillaImpl::bundled().render(&FormDocument {
         pages: vec![blank_page((0.0, A4.1))],
