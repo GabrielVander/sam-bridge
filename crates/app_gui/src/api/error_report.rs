@@ -109,19 +109,7 @@ impl ErrorReportDto {
         }
     }
 
-    fn from_failure(kind: impl Into<ErrorKindDto>, details: String) -> Self {
-        Self {
-            kind: kind.into(),
-            details,
-        }
-    }
-}
-
-impl From<lib_authentication::FailureKind> for ErrorKindDto {
-    fn from(kind: lib_authentication::FailureKind) -> Self {
-        match kind {
-            lib_authentication::FailureKind::Transient => Self::Network,
-            lib_authentication::FailureKind::Unexpected => Self::UnexpectedResponse,
-        }
+    const fn from_failure(kind: ErrorKindDto, details: String) -> Self {
+        Self { kind, details }
     }
 }

@@ -5,7 +5,7 @@ mod remembered_credentials;
 
 pub use credential::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, Credential, Email,
-    FailureKind, Password,
+    Password,
 };
 pub use login::{LoginAndRememberCredentialsUseCase, LoginError, LoginOutcome};
 pub use logout::{LogoutError, LogoutUseCase};
