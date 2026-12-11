@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use lib_authentication::{
-    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, Credential, FailureKind,
+    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, Credential,
 };
 
 use crate::portal::adapters::diagnostics::error_chain;
@@ -30,19 +30,16 @@ impl AuthorizeCredentialGateway for AuthorizationGatewaySamImpl {
                 Ok(AuthorizationResult::Unauthorized)
             }
             Err(error @ SamClientError::RequestError { .. }) => {
-                Err(unable_to_authorize(FailureKind::Transient, &error))
+                Err(AuthorizationError::Transient {
+                    details: error_chain(&error),
+                })
             }
             Err(error @ SamClientError::UnexpectedResponse { .. }) => {
-                Err(unable_to_authorize(FailureKind::Unexpected, &error))
+                Err(AuthorizationError::UnexpectedResponse {
+                    details: error_chain(&error),
+                })
             }
         }
-    }
-}
-
-fn unable_to_authorize(kind: FailureKind, error: &SamClientError) -> AuthorizationError {
-    AuthorizationError::UnableToPerformOperation {
-        kind,
-        details: error_chain(error),
     }
 }
 

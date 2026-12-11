@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-use crate::credential::{Credential, FailureKind};
+use crate::credential::Credential;
 
 pub trait AuthorizeCredentialGateway: Send + Sync {
     fn authorize(&self, credential: &Credential)
@@ -16,5 +16,7 @@ pub enum AuthorizationResult {
 #[derive(Error, Debug, Clone, PartialEq, Eq)]
 pub enum AuthorizationError {
     #[error("Unable to perform credential authorization: {details}")]
-    UnableToPerformOperation { kind: FailureKind, details: String },
+    Transient { details: String },
+    #[error("Unable to perform credential authorization: {details}")]
+    UnexpectedResponse { details: String },
 }

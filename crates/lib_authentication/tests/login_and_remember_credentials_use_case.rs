@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use lib_authentication::{
-    AuthorizationError, FailureKind, LoadCredentialGateway, LoginAndRememberCredentialsUseCase,
-    LoginError, LoginOutcome, SaveCredentialGatewayError,
+    AuthorizationError, LoadCredentialGateway, LoginAndRememberCredentialsUseCase, LoginError,
+    LoginOutcome, SaveCredentialGatewayError,
 };
 use pretty_assertions::assert_eq;
 
@@ -61,8 +61,7 @@ fn a_login_whose_credential_cannot_be_saved_is_not_remembered_and_says_why() {
 
 #[test]
 fn a_failed_authorization_is_reported_with_its_kind_and_details() {
-    let error: AuthorizationError = AuthorizationError::UnableToPerformOperation {
-        kind: FailureKind::Transient,
+    let error: AuthorizationError = AuthorizationError::Transient {
         details: "connection refused".to_owned(),
     };
 

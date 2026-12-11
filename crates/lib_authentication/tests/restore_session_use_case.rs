@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use lib_authentication::{
-    AuthorizationError, ClearCredentialGatewayError, FailureKind, LoadCredentialGateway,
-    RestoreSessionError, RestoreSessionOutcome, RestoreSessionUseCase,
+    AuthorizationError, ClearCredentialGatewayError, LoadCredentialGateway, RestoreSessionError,
+    RestoreSessionOutcome, RestoreSessionUseCase,
 };
 use pretty_assertions::assert_eq;
 
@@ -77,8 +77,7 @@ fn a_rejected_credential_that_cannot_be_forgotten_is_reported() {
 #[test]
 fn a_failed_authorization_keeps_the_stored_credential() {
     let store: Arc<InMemoryCredentialStore> = remembering_a_credential();
-    let error: AuthorizationError = AuthorizationError::UnableToPerformOperation {
-        kind: FailureKind::Transient,
+    let error: AuthorizationError = AuthorizationError::Transient {
         details: "connection refused".to_owned(),
     };
 

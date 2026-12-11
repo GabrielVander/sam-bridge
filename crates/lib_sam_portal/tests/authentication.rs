@@ -2,14 +2,14 @@ use std::sync::Arc;
 
 use lib_authentication::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, Credential, Email,
-    FailureKind, Password,
+    Password,
 };
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::{UNREACHABLE_SITE, failure_of, portal_for};
+use support::{Failure, UNREACHABLE_SITE, failure_of, portal_for};
 
 const EMAIL: &str = "someone@example.com";
 const PASSWORD: &str = "hunter2";
@@ -38,7 +38,7 @@ fn an_unexpected_page_fails_the_authorization() {
             .and_then(failure_of)
             .expect("authorization should have failed");
 
-    assert_eq!(kind, FailureKind::Unexpected);
+    assert_eq!(kind, Failure::UnexpectedResponse);
     assert!(
         details.contains("Unexpected authentication response"),
         "got: {details}"
@@ -51,7 +51,7 @@ fn a_server_error_fails_instead_of_rejecting_the_credential() {
         .and_then(failure_of)
         .expect("authorization should have failed");
 
-    assert_eq!(kind, FailureKind::Unexpected);
+    assert_eq!(kind, Failure::UnexpectedResponse);
 }
 
 #[test]
@@ -63,7 +63,7 @@ fn an_unreachable_site_fails_naming_the_operation_but_never_the_credential() {
     let (kind, details) =
         failure_of(gateway.authorize(&credential())).expect("authorization should have failed");
 
-    assert_eq!(kind, FailureKind::Transient);
+    assert_eq!(kind, Failure::Transient);
     assert!(details.contains("authentication"), "got: {details}");
     assert!(!details.contains(PASSWORD), "got: {details}");
     assert!(!details.contains(EMAIL), "got: {details}");

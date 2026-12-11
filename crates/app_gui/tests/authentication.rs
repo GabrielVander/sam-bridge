@@ -1,6 +1,6 @@
 use app_gui::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
 use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
-use lib_authentication::{AuthorizationError, AuthorizationResult, FailureKind};
+use lib_authentication::{AuthorizationError, AuthorizationResult};
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]
@@ -73,8 +73,7 @@ fn a_login_that_cannot_reach_sam_is_reported_with_its_kind_and_details() {
 #[test]
 fn a_login_sam_answers_unexpectedly_is_reported_as_an_unexpected_response() {
     let facade = FakeSam::default()
-        .authorizing(Err(AuthorizationError::UnableToPerformOperation {
-            kind: FailureKind::Unexpected,
+        .authorizing(Err(AuthorizationError::UnexpectedResponse {
             details: "Unexpected authentication response".to_owned(),
         }))
         .build();
@@ -176,8 +175,7 @@ fn a_logout_that_cannot_clear_the_credential_is_a_local_storage_failure_with_its
 }
 
 fn network_failure() -> AuthorizationError {
-    AuthorizationError::UnableToPerformOperation {
-        kind: FailureKind::Transient,
+    AuthorizationError::Transient {
         details: "Request failed for operation 'authentication'".to_owned(),
     }
 }

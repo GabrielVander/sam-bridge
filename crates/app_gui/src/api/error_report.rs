@@ -22,8 +22,11 @@ pub enum ErrorKindDto {
 impl From<AuthorizationError> for ErrorReportDto {
     fn from(error: AuthorizationError) -> Self {
         match error {
-            AuthorizationError::UnableToPerformOperation { kind, details } => {
-                Self::from_failure(kind, details)
+            AuthorizationError::Transient { details } => {
+                Self::from_failure(ErrorKindDto::Network, details)
+            }
+            AuthorizationError::UnexpectedResponse { details } => {
+                Self::from_failure(ErrorKindDto::UnexpectedResponse, details)
             }
         }
     }
