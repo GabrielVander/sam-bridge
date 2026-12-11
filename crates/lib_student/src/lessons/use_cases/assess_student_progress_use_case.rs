@@ -28,23 +28,35 @@ impl AssessStudentProgressUseCase {
     pub fn execute(
         &self,
         student_id: &StudentId,
-    ) -> Result<ProgressAssessment, AssessStudentProgressError> {
-        let profile: MusicianProfile = self.profile_gateway.get_by_id(student_id)?;
+    ) -> Result<ProgressOutcome, AssessStudentProgressError> {
+        let profile: MusicianProfile = match self.profile_gateway.get_by_id(student_id) {
+            Err(MusicianProfileGatewayError::NotAMusician) => {
+                return Ok(ProgressOutcome::NotAMusician);
+            }
+            result => result?,
+        };
         let Some(instrument) = profile.instrument else {
-            return Err(AssessStudentProgressError::NoInstrumentAssigned);
+            return Ok(ProgressOutcome::NoInstrumentAssigned);
         };
 
         let lessons: StudentLessons = self
             .lessons_gateway
             .get_all_for_student_with_id(student_id)?;
 
-        Ok(assess(
-            &profile.level,
-            instrument,
-            &lessons.msa,
-            &lessons.method,
-        )?)
+        match assess(&profile.level, instrument, &lessons.msa, &lessons.method) {
+            Ok(assessment) => Ok(ProgressOutcome::Assessed(assessment)),
+            Err(AssessError::UnknownLevel(raw)) => Ok(ProgressOutcome::UnknownLevel(raw)),
+            Err(error) => Err(error.into()),
+        }
     }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum ProgressOutcome {
+    Assessed(ProgressAssessment),
+    NoInstrumentAssigned,
+    NotAMusician,
+    UnknownLevel(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
@@ -53,8 +65,6 @@ pub enum AssessStudentProgressError {
     Profile(#[from] MusicianProfileGatewayError),
     #[error(transparent)]
     Lessons(#[from] StudentLessonsGatewayError),
-    #[error("student has no instrument assigned yet")]
-    NoInstrumentAssigned,
     #[error(transparent)]
     Assessment(#[from] AssessError),
 }

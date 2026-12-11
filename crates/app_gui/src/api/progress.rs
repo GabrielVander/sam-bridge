@@ -1,4 +1,4 @@
-use lib_student::{AssessStudentProgressError, MusicianProfileGatewayError};
+use lib_student::{AssessStudentProgressError, ProgressOutcome};
 
 use crate::api::error_report::ErrorReportDto;
 
@@ -50,21 +50,15 @@ pub struct RequirementStatusDto {
     pub method_met: bool,
 }
 
-impl From<Result<lib_student::ProgressAssessment, AssessStudentProgressError>>
-    for AssessStudentProgressOutcomeDto
-{
-    fn from(result: Result<lib_student::ProgressAssessment, AssessStudentProgressError>) -> Self {
+impl From<Result<ProgressOutcome, AssessStudentProgressError>> for AssessStudentProgressOutcomeDto {
+    fn from(result: Result<ProgressOutcome, AssessStudentProgressError>) -> Self {
         match result {
-            Ok(assessment) => Self::Success {
+            Ok(ProgressOutcome::Assessed(assessment)) => Self::Success {
                 assessment: assessment.into(),
             },
-            Err(AssessStudentProgressError::NoInstrumentAssigned) => Self::NoInstrumentAssigned,
-            Err(AssessStudentProgressError::Assessment(
-                lib_student::AssessError::UnknownLevel(raw),
-            )) => Self::UnknownLevel { raw_level: raw },
-            Err(AssessStudentProgressError::Profile(MusicianProfileGatewayError::NotAMusician)) => {
-                Self::NotAMusician
-            }
+            Ok(ProgressOutcome::NoInstrumentAssigned) => Self::NoInstrumentAssigned,
+            Ok(ProgressOutcome::UnknownLevel(raw_level)) => Self::UnknownLevel { raw_level },
+            Ok(ProgressOutcome::NotAMusician) => Self::NotAMusician,
             Err(error) => Self::Failure {
                 report: error.into(),
             },

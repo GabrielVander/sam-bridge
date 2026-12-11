@@ -5,8 +5,8 @@ use std::sync::Arc;
 use lib_student::{
     AssessStudentProgressError, AssessStudentProgressUseCase, Checkpoint, Instrument, Lesson,
     MethodBook, MusicianLevel, MusicianProfile, MusicianProfileGateway,
-    MusicianProfileGatewayError, ProgressAssessment, ProgressionLevel, Range, Student,
-    StudentGateway, StudentGatewayError, StudentId, StudentLessons, StudentLessonsGateway,
+    MusicianProfileGatewayError, ProgressAssessment, ProgressOutcome, ProgressionLevel, Range,
+    Student, StudentGateway, StudentGatewayError, StudentId, StudentLessons, StudentLessonsGateway,
     StudentLessonsGatewayError,
 };
 
@@ -16,7 +16,10 @@ pub fn assessment_of(
     msa: &[Lesson],
     method: &[Lesson],
 ) -> Option<ProgressAssessment> {
-    assessed(level, instrument, msa, method).ok()
+    match assessed(level, instrument, msa, method) {
+        Ok(ProgressOutcome::Assessed(assessment)) => Some(assessment),
+        _ => None,
+    }
 }
 
 pub fn assessed(
@@ -24,7 +27,7 @@ pub fn assessed(
     instrument: Instrument,
     msa: &[Lesson],
     method: &[Lesson],
-) -> Result<ProgressAssessment, AssessStudentProgressError> {
+) -> Result<ProgressOutcome, AssessStudentProgressError> {
     let profile = MusicianProfile {
         level,
         instrument: Some(instrument),
