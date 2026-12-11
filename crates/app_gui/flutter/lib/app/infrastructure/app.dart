@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sam_bridge/app/infrastructure/router.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
-import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.dart';
 import 'package:sam_bridge/l10n/app_localizations.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
@@ -17,7 +16,6 @@ class SamSiteApp extends StatefulWidget {
   final AuthPresenter authPresenter;
   final StudentsPresenter studentsPresenter;
   final LessonsPresenter lessonsPresenter;
-  final EvaluationFormPresenter evaluationFormPresenter;
   final SettingsPresenter settingsPresenter;
   final WindowControls? windowControls;
 
@@ -27,7 +25,6 @@ class SamSiteApp extends StatefulWidget {
     required this.authPresenter,
     required this.studentsPresenter,
     required this.lessonsPresenter,
-    required this.evaluationFormPresenter,
     required this.settingsPresenter,
     this.windowControls,
   });
@@ -53,9 +50,6 @@ class _SamSiteAppState extends State<SamSiteApp> {
         ),
         BlocSignalProvider<LessonsPresenter>.value(
           value: widget.lessonsPresenter,
-        ),
-        BlocSignalProvider<EvaluationFormPresenter>.value(
-          value: widget.evaluationFormPresenter,
         ),
         BlocSignalProvider<SettingsPresenter>.value(
           value: widget.settingsPresenter,

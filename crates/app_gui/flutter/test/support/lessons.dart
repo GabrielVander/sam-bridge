@@ -1,14 +1,12 @@
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/infrastructure/student_screen.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 import 'package:sam_bridge/rust/api/lessons.dart';
 import 'package:sam_bridge/rust/api/progress.dart';
 
-import 'evaluation_form.dart';
 import 'localization.dart';
 import 'pending.dart';
 
@@ -155,7 +153,6 @@ Future<void> pumpStudent(
   String? studentName,
   List<RetrieveStudentLessonsOutcomeDto> lessons = const [],
   AssessStudentProgressOutcomeDto? progress,
-  EvaluationFormPresenter? evaluationFormPresenter,
   Locale locale = portuguese,
 }) async {
   await tester.pumpWidget(
@@ -163,30 +160,16 @@ Future<void> pumpStudent(
       studentName: studentName,
       lessons: lessons,
       progress: progress,
-      evaluationFormPresenter: evaluationFormPresenter,
       locale: locale,
     ),
   );
   await tester.pumpAndSettle();
 }
 
-/// The progress indicator of a form being generated never lets `pumpAndSettle` finish.
-Future<void> pumpStudentWhileGenerating(
-  WidgetTester tester,
-  EvaluationFormPresenter evaluationFormPresenter,
-) async {
-  await tester.pumpWidget(
-    _studentApp(evaluationFormPresenter: evaluationFormPresenter),
-  );
-  await tester.pump();
-  await tester.pump();
-}
-
 Widget _studentApp({
   String? studentName,
   List<RetrieveStudentLessonsOutcomeDto> lessons = const [],
   AssessStudentProgressOutcomeDto? progress,
-  EvaluationFormPresenter? evaluationFormPresenter,
   Locale locale = portuguese,
 }) {
   final remainingLessons = [...lessons];
@@ -202,9 +185,6 @@ Widget _studentApp({
           assessStudentProgress: ({required studentId}) async =>
               progress ?? noInstrumentAssigned(),
         ),
-      ),
-      BlocSignalProvider<EvaluationFormPresenter>.value(
-        value: evaluationFormPresenter ?? fakeEvaluationFormPresenter(),
       ),
     ],
     child: localizedApp(

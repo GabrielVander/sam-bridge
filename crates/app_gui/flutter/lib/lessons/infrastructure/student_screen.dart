@@ -3,9 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
 import 'package:sam_bridge/errors/infrastructure/error_message.dart';
-import 'package:sam_bridge/evaluation_form/adapters/evaluation_form_presenter.dart';
-import 'package:sam_bridge/evaluation_form/infrastructure/evaluation_form_button.dart';
-import 'package:sam_bridge/evaluation_form/infrastructure/evaluation_form_listener.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
@@ -31,41 +28,34 @@ final class _StudentScreenState extends State<StudentScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<LessonsPresenter>().load(widget.studentId);
-      context.read<EvaluationFormPresenter>().reset();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return EvaluationFormListener(
-      studentId: widget.studentId,
-      child: Scaffold(
-        body: Column(
-          children: [
-            BackBar(
-              studentName: widget.studentName,
-              trailing: EvaluationFormButton(studentId: widget.studentId),
+    return Scaffold(
+      body: Column(
+        children: [
+          BackBar(studentName: widget.studentName),
+          const Divider(height: 1),
+          Expanded(
+            child: BlocSignalBuilder<LessonsPresenter, LessonsState>(
+              builder: (context, state) => switch (state) {
+                LessonsLoading() => const LoadingIndicator(),
+                LessonsLoaded(:final view, :final progress) => _StudentDetail(
+                  view: view,
+                  progress: progress,
+                ),
+                LessonsFailure(:final report) => ErrorPanel(
+                  report: report,
+                  onRetry: () =>
+                      context.read<LessonsPresenter>().load(widget.studentId),
+                ),
+                LessonsIdle() => const SizedBox.shrink(),
+              },
             ),
-            const Divider(height: 1),
-            Expanded(
-              child: BlocSignalBuilder<LessonsPresenter, LessonsState>(
-                builder: (context, state) => switch (state) {
-                  LessonsLoading() => const LoadingIndicator(),
-                  LessonsLoaded(:final view, :final progress) => _StudentDetail(
-                    view: view,
-                    progress: progress,
-                  ),
-                  LessonsFailure(:final report) => ErrorPanel(
-                    report: report,
-                    onRetry: () =>
-                        context.read<LessonsPresenter>().load(widget.studentId),
-                  ),
-                  LessonsIdle() => const SizedBox.shrink(),
-                },
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

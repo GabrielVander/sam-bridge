@@ -12,7 +12,6 @@ import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
 
-import 'evaluation_form.dart';
 import 'localization.dart';
 import 'roster.dart';
 
@@ -54,7 +53,6 @@ Future<SamSiteApp> composeFakeApp({
     authPresenter: authPresenter,
     studentsPresenter: studentsPresenter,
     lessonsPresenter: lessonsPresenter,
-    evaluationFormPresenter: fakeEvaluationFormPresenter(),
     settingsPresenter: SettingsPresenter(
       spokenLanguageCodes: spokenLanguageCodes,
       rememberedLanguage: rememberedLanguage,

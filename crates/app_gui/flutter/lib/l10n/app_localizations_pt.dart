@@ -247,45 +247,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get back => 'Voltar';
 
   @override
-  String get generateEvaluationForm => 'Gerar ficha de avaliação';
-
-  @override
-  String get evaluationFormSaved => 'Ficha de avaliação salva';
-
-  @override
-  String get evaluationFormGenerate => 'Gerar';
-
-  @override
-  String get evaluationFormMethod => 'Método';
-
-  @override
-  String get evaluationFormTestDate => 'Data do teste';
-
-  @override
-  String get evaluationFormTestType => 'Tipo de teste';
-
-  @override
-  String get evaluationFormPracticalOnly => 'Somente Prática Instrumental';
-
-  @override
-  String get evaluationOptionYouthService => 'Reunião de Jovens e Menores';
-
-  @override
-  String get evaluationOptionOfficialService => 'Culto Oficial';
-
-  @override
-  String get evaluationOptionOfficialization => 'Oficialização';
-
-  @override
-  String get evaluationOptionExchange => 'Troca';
-
-  @override
-  String get evaluationOptionReturning => 'Retorno';
-
-  @override
-  String get evaluationOptionMsaConclusion => 'Conclusão MSA';
-
-  @override
   String get studentList => 'Lista de alunos';
 
   @override
