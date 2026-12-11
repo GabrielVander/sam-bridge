@@ -130,6 +130,11 @@ same keys) and regenerate the committed bindings:
 cd crates/app_gui/flutter && flutter gen-l10n
 ```
 
+The generated bindings are excluded from analysis. Apps register
+`localizationsDelegates` from `l10n.dart`, not the generated list: gen-l10n
+still names the deprecated SDK Material and Cupertino delegates, while the UI
+runs on the `material_ui` package.
+
 To add a language, add `app_<language>.arb`. When the OS language is not
 supported, Flutter falls back to the first entry of the generated
 `supportedLocales`, which gen-l10n sorts alphabetically, so a new language
