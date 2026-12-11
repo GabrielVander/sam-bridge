@@ -42,20 +42,16 @@ pub fn uncached() -> CachePolicy {
 #[must_use]
 pub fn failure_of<T, Error: OperationFailure>(
     result: Result<T, Error>,
-) -> Option<(Error::Kind, String)> {
+) -> Option<(Failure, String)> {
     result.err()?.kind_and_details()
 }
 
 pub trait OperationFailure {
-    type Kind;
-
-    fn kind_and_details(self) -> Option<(Self::Kind, String)>;
+    fn kind_and_details(self) -> Option<(Failure, String)>;
 }
 
 impl OperationFailure for AuthorizationError {
-    type Kind = Failure;
-
-    fn kind_and_details(self) -> Option<(Self::Kind, String)> {
+    fn kind_and_details(self) -> Option<(Failure, String)> {
         Some(match self {
             Self::Transient { details } => (Failure::Transient, details),
             Self::UnexpectedResponse { details } => (Failure::UnexpectedResponse, details),
@@ -64,9 +60,7 @@ impl OperationFailure for AuthorizationError {
 }
 
 impl OperationFailure for StudentGatewayError {
-    type Kind = Failure;
-
-    fn kind_and_details(self) -> Option<(Self::Kind, String)> {
+    fn kind_and_details(self) -> Option<(Failure, String)> {
         Some(match self {
             Self::Transient { details } => (Failure::Transient, details),
             Self::UnexpectedResponse { details } => (Failure::UnexpectedResponse, details),
@@ -76,9 +70,7 @@ impl OperationFailure for StudentGatewayError {
 }
 
 impl OperationFailure for StudentLessonsGatewayError {
-    type Kind = Failure;
-
-    fn kind_and_details(self) -> Option<(Self::Kind, String)> {
+    fn kind_and_details(self) -> Option<(Failure, String)> {
         Some(match self {
             Self::Transient { details } => (Failure::Transient, details),
             Self::UnexpectedResponse { details } => (Failure::UnexpectedResponse, details),
@@ -88,9 +80,7 @@ impl OperationFailure for StudentLessonsGatewayError {
 }
 
 impl OperationFailure for MusicianProfileGatewayError {
-    type Kind = Failure;
-
-    fn kind_and_details(self) -> Option<(Self::Kind, String)> {
+    fn kind_and_details(self) -> Option<(Failure, String)> {
         match self {
             Self::Transient { details } => Some((Failure::Transient, details)),
             Self::UnexpectedResponse { details } => Some((Failure::UnexpectedResponse, details)),
