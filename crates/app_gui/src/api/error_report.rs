@@ -114,16 +114,6 @@ impl ErrorReportDto {
     }
 }
 
-impl From<lib_student::FailureKind> for ErrorKindDto {
-    fn from(kind: lib_student::FailureKind) -> Self {
-        match kind {
-            lib_student::FailureKind::Transient => Self::Network,
-            lib_student::FailureKind::Unexpected => Self::UnexpectedResponse,
-            lib_student::FailureKind::SessionExpired => Self::SessionExpired,
-        }
-    }
-}
-
 impl From<lib_authentication::FailureKind> for ErrorKindDto {
     fn from(kind: lib_authentication::FailureKind) -> Self {
         match kind {

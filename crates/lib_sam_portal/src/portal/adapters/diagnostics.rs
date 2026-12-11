@@ -1,9 +1,5 @@
 use std::error::Error;
 
-use lib_student::FailureKind;
-
-use crate::portal::adapters::sam_client::SamClientError;
-
 const MAX_CHARS: usize = 500;
 const KEPT_CHARS_WHEN_TRUNCATED: usize = 499;
 
@@ -29,14 +25,4 @@ fn truncate(text: String) -> String {
     let mut truncated: String = text.chars().take(KEPT_CHARS_WHEN_TRUNCATED).collect();
     truncated.push('…');
     truncated
-}
-
-impl From<&SamClientError> for FailureKind {
-    fn from(error: &SamClientError) -> Self {
-        match error {
-            SamClientError::RequestError { .. } => Self::Transient,
-            SamClientError::UnexpectedResponse { .. } => Self::Unexpected,
-            SamClientError::SessionExpired => Self::SessionExpired,
-        }
-    }
 }

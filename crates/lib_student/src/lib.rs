@@ -1,9 +1,7 @@
-mod gateway_failure;
 mod lessons;
 mod musician;
 mod roster;
 
-pub use gateway_failure::FailureKind;
 pub use lessons::{
     AssessError, AssessStudentProgressError, AssessStudentProgressUseCase, Checkpoint,
     CheckpointStatus, Clef, Lesson, MethodBook, MusicianProfile, MusicianProfileGateway,
