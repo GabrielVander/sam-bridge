@@ -1,15 +1,15 @@
 use std::sync::Arc;
 
 use lib_student::{
-    FailureKind, Instrument, MusicianLevel, OrganistLevel, Student, StudentGateway,
-    StudentGatewayError, StudentId, StudentPosition,
+    Instrument, MusicianLevel, OrganistLevel, Student, StudentGateway, StudentGatewayError,
+    StudentId, StudentPosition,
 };
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::{UNREACHABLE_SITE, failure_of, listing_of, listing_row, portal_for};
+use support::{Failure, UNREACHABLE_SITE, failure_of, listing_of, listing_row, portal_for};
 
 const EMPTY_LISTING: &str = r#"{"draw":"1","recordsTotal":0,"recordsFiltered":0,"data":[]}"#;
 const LOCATION: &str = "JARDIM PALMARES DO SUL <span class='m-r-10'></span> | <span class='m-r-10'></span> BR-SP-ARARAQUARA-SÃO CARLOS";
@@ -60,7 +60,7 @@ fn an_inaccessible_dashboard_fails_as_an_expired_session() {
             .and_then(failure_of)
             .expect("students retrieval should have failed");
 
-    assert_eq!(kind, FailureKind::SessionExpired);
+    assert_eq!(kind, Failure::SessionExpired);
     assert!(details.contains("Session expired"), "got: {details}");
 }
 
@@ -71,7 +71,7 @@ fn an_unexpected_listing_status_fails_naming_the_status() {
             .and_then(failure_of)
             .expect("students retrieval should have failed");
 
-    assert_eq!(kind, FailureKind::Unexpected);
+    assert_eq!(kind, Failure::UnexpectedResponse);
     assert!(details.contains("500"), "got: {details}");
 }
 
@@ -84,7 +84,7 @@ fn a_listing_that_is_not_json_keeps_the_reason_it_could_not_be_decoded() {
     .and_then(failure_of)
     .expect("students retrieval should have failed");
 
-    assert_eq!(kind, FailureKind::Unexpected);
+    assert_eq!(kind, Failure::UnexpectedResponse);
     assert!(
         details.contains("Unable to decode student listing JSON response"),
         "got: {details}"
@@ -104,7 +104,7 @@ fn a_listing_that_is_not_the_expected_json_fails_to_decode() {
             .and_then(failure_of)
             .expect("students retrieval should have failed");
 
-        assert_eq!(kind, FailureKind::Unexpected, "body {body:?}");
+        assert_eq!(kind, Failure::UnexpectedResponse, "body {body:?}");
         assert!(
             details.contains("Unable to decode student listing JSON response"),
             "body {body:?} got: {details}"
@@ -154,7 +154,7 @@ fn an_unreachable_site_is_a_network_error_naming_the_operation() {
     let (kind, details) =
         failure_of(gateway.get_available_records()).expect("students retrieval should have failed");
 
-    assert_eq!(kind, FailureKind::Transient);
+    assert_eq!(kind, Failure::Transient);
     assert!(details.contains("dashboard"), "got: {details}");
 }
 

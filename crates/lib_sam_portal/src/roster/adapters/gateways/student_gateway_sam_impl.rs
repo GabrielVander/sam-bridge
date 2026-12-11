@@ -1,15 +1,14 @@
 use std::sync::Arc;
 
 use lib_student::{
-    FailureKind, OrganistLevel, Student, StudentGateway, StudentGatewayError, StudentId,
-    StudentPosition,
+    OrganistLevel, Student, StudentGateway, StudentGatewayError, StudentId, StudentPosition,
 };
 
 use crate::portal::adapters::diagnostics::error_chain;
 use crate::portal::adapters::musician_vocabulary::{
     MUSICIAN_ROLE, parse_instrument, parse_musician_level,
 };
-use crate::portal::adapters::sam_client::SamClient;
+use crate::portal::adapters::sam_client::{SamClient, SamClientError};
 use crate::portal::adapters::sam_pages::SamStudent;
 
 pub struct StudentGatewaySamImpl {
@@ -24,14 +23,21 @@ impl StudentGatewaySamImpl {
 
 impl StudentGateway for StudentGatewaySamImpl {
     fn get_available_records(&self) -> Result<Vec<Student>, StudentGatewayError> {
-        let sam_students: Vec<SamStudent> = self.client.students().map_err(|error| {
-            StudentGatewayError::UnableToPerformOperation {
-                kind: FailureKind::from(&error),
-                details: error_chain(&error),
-            }
-        })?;
+        let sam_students: Vec<SamStudent> = self.client.students()?;
 
         Ok(sam_students.into_iter().map(Student::from).collect())
+    }
+}
+
+impl From<SamClientError> for StudentGatewayError {
+    fn from(error: SamClientError) -> Self {
+        let details: String = error_chain(&error);
+
+        match error {
+            SamClientError::RequestError { .. } => Self::Transient { details },
+            SamClientError::UnexpectedResponse { .. } => Self::UnexpectedResponse { details },
+            SamClientError::SessionExpired => Self::SessionExpired { details },
+        }
     }
 }
 

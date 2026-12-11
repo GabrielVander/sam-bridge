@@ -1,6 +1,5 @@
 use thiserror::Error;
 
-use crate::gateway_failure::FailureKind;
 use crate::roster::Student;
 
 pub trait StudentGateway: Send + Sync {
@@ -10,5 +9,9 @@ pub trait StudentGateway: Send + Sync {
 #[derive(Error, Debug, Clone, PartialEq, Eq)]
 pub enum StudentGatewayError {
     #[error("Unable to retrieve student records: {details}")]
-    UnableToPerformOperation { kind: FailureKind, details: String },
+    Transient { details: String },
+    #[error("Unable to retrieve student records: {details}")]
+    UnexpectedResponse { details: String },
+    #[error("Unable to retrieve student records: {details}")]
+    SessionExpired { details: String },
 }

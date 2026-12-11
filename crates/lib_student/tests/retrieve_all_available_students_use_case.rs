@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use lib_student::{
-    FailureKind, Instrument, MusicianLevel, OrganistLevel, RetrieveAllAvailableStudentsUseCase,
-    Student, StudentGatewayError, StudentId, StudentPosition,
+    Instrument, MusicianLevel, OrganistLevel, RetrieveAllAvailableStudentsUseCase, Student,
+    StudentGatewayError, StudentId, StudentPosition,
 };
 use pretty_assertions::assert_eq;
 
@@ -50,8 +50,7 @@ fn every_available_student_is_retrieved() {
 
 #[test]
 fn a_failure_to_retrieve_students_keeps_its_kind_and_details() {
-    let error: StudentGatewayError = StudentGatewayError::UnableToPerformOperation {
-        kind: FailureKind::Unexpected,
+    let error: StudentGatewayError = StudentGatewayError::UnexpectedResponse {
         details: "missing table".to_owned(),
     };
     let gateway: FakeStudentGateway = FakeStudentGateway::returning(Err(error.clone()));

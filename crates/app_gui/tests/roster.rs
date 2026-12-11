@@ -3,7 +3,7 @@ use app_gui::api::roster::{
     InstrumentDto, RetrieveAllAvailableStudentsOutcomeDto, StudentPositionDto, StudentSummaryDto,
 };
 use lib_student::{
-    FailureKind, Instrument, MusicianLevel, OrganistLevel, Student, StudentGatewayError, StudentId,
+    Instrument, MusicianLevel, OrganistLevel, Student, StudentGatewayError, StudentId,
     StudentPosition,
 };
 use pretty_assertions::assert_eq;
@@ -178,17 +178,29 @@ fn an_unknown_position_keeps_what_sam_wrote() {
 
 #[test]
 fn every_kind_of_listing_failure_is_reported_with_its_kind_and_details() {
-    for (kind, expected) in [
-        (FailureKind::Transient, ErrorKindDto::Network),
-        (FailureKind::Unexpected, ErrorKindDto::UnexpectedResponse),
-        (FailureKind::SessionExpired, ErrorKindDto::SessionExpired),
+    const DETAILS: &str = "Unable to decode student listing JSON response";
+
+    for (failure, expected) in [
+        (
+            StudentGatewayError::Transient {
+                details: DETAILS.to_owned(),
+            },
+            ErrorKindDto::Network,
+        ),
+        (
+            StudentGatewayError::UnexpectedResponse {
+                details: DETAILS.to_owned(),
+            },
+            ErrorKindDto::UnexpectedResponse,
+        ),
+        (
+            StudentGatewayError::SessionExpired {
+                details: DETAILS.to_owned(),
+            },
+            ErrorKindDto::SessionExpired,
+        ),
     ] {
-        let facade = FakeSam::default()
-            .listing(Err(StudentGatewayError::UnableToPerformOperation {
-                kind,
-                details: "Unable to decode student listing JSON response".to_owned(),
-            }))
-            .build();
+        let facade = FakeSam::default().listing(Err(failure)).build();
 
         let result = facade.retrieve_all_available_students();
 
@@ -197,7 +209,7 @@ fn every_kind_of_listing_failure_is_reported_with_its_kind_and_details() {
             RetrieveAllAvailableStudentsOutcomeDto::Failure {
                 report: ErrorReportDto {
                     kind: expected,
-                    details: "Unable to decode student listing JSON response".to_owned(),
+                    details: DETAILS.to_owned(),
                 }
             }
         );

@@ -64,11 +64,14 @@ impl OperationFailure for AuthorizationError {
 }
 
 impl OperationFailure for StudentGatewayError {
-    type Kind = FailureKind;
+    type Kind = Failure;
 
     fn kind_and_details(self) -> Option<(Self::Kind, String)> {
-        let Self::UnableToPerformOperation { kind, details } = self;
-        Some((kind, details))
+        Some(match self {
+            Self::Transient { details } => (Failure::Transient, details),
+            Self::UnexpectedResponse { details } => (Failure::UnexpectedResponse, details),
+            Self::SessionExpired { details } => (Failure::SessionExpired, details),
+        })
     }
 }
 
@@ -90,6 +93,13 @@ impl OperationFailure for MusicianProfileGatewayError {
             Self::NotFound | Self::NotAMusician => None,
         }
     }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Failure {
+    Transient,
+    UnexpectedResponse,
+    SessionExpired,
 }
 
 #[must_use]

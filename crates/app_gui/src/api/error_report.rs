@@ -44,8 +44,14 @@ impl From<LogoutError> for ErrorReportDto {
 impl From<StudentGatewayError> for ErrorReportDto {
     fn from(error: StudentGatewayError) -> Self {
         match error {
-            StudentGatewayError::UnableToPerformOperation { kind, details } => {
-                Self::from_failure(kind, details)
+            StudentGatewayError::Transient { details } => {
+                Self::from_failure(ErrorKindDto::Network, details)
+            }
+            StudentGatewayError::UnexpectedResponse { details } => {
+                Self::from_failure(ErrorKindDto::UnexpectedResponse, details)
+            }
+            StudentGatewayError::SessionExpired { details } => {
+                Self::from_failure(ErrorKindDto::SessionExpired, details)
             }
         }
     }
