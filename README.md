@@ -31,9 +31,9 @@ slices (`<slice>/{entities,use_cases,adapters}`).
 | Circle | Holds | Lives in |
 |---|---|---|
 | Entities | Entities, value objects, domain services | `<context>/src/<slice>/entities/` |
-| Use Cases | Use cases, gateway ports | `<context>/src/<slice>/use_cases/`, `flutter/lib/<feature>/use_cases/` |
+| Use Cases | Use cases, gateway ports, the Dart use-case ports and the outcomes they return | `<context>/src/<slice>/use_cases/`, `flutter/lib/<feature>/use_cases/` |
 | Adapters | Gateway implementations, the SAM client port, facade and DTOs, presenters, mappers and view models | `<context>/src/<slice>/adapters/`, `lib_sam_portal/src/<slice>/adapters/`, `lib_sam_portal/src/portal/adapters/`, `app_gui/src/api/`, `flutter/lib/<feature>/adapters/` |
-| Infrastructure | HTTP and HTML (reqwest, scraper), FRB, widgets, the Main components | `lib_sam_portal/src/portal/infrastructure/`, `lib_sam_portal/src/infrastructure/`, `app_gui/src/infrastructure/`, `app_gui/src/api/startup.rs`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
+| Infrastructure | HTTP and HTML (reqwest, scraper), FRB and its Dart bridge adapters, widgets, the Main components | `lib_sam_portal/src/portal/infrastructure/`, `lib_sam_portal/src/infrastructure/`, `app_gui/src/infrastructure/`, `app_gui/src/api/startup.rs`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
 
 ```plantuml
 @startuml
@@ -173,10 +173,14 @@ file, below the imports.
 - `src/api/` is the only module FRB scans.
 - Bridge types take a `Dto` suffix. Enums use struct variants
   (`Success { students }`), never tuple variants.
-- Send enums and `DateDto` across the bridge, never preformatted strings. Dart
-  mappers turn DTOs into semantic view models (enums, `DateTime`). Widgets
-  resolve user-facing text through `context.l10n` and format dates with the
-  current locale.
+- Send enums and `DateDto` across the bridge, never preformatted strings.
+  Widgets resolve user-facing text through `context.l10n` and format dates with
+  the current locale.
+- On the Dart side, FRB types appear only in `flutter/lib/main.dart` and the
+  bridge adapters `flutter/lib/<feature>/infrastructure/rust_*.dart`
+  (with `errors/infrastructure/`). Each adapter wraps facade tear-offs, maps
+  DTOs into the outcomes its use-case ports declare (enums, `DateTime`) and
+  turns a thrown bridge error into the failure outcome, through `callRust`.
 - Errors cross as `ErrorReportDto { kind, details }`. Every error-to-report
   mapping is in `api/error_report.rs`, except the startup one in
   `api/startup.rs`. `details` is the error source chain and
@@ -189,13 +193,17 @@ file, below the imports.
   view models (Humble Object). Widgets only render the view model and forward
   user events to the presenter, with no decisions of their own.
 - Each feature folder (`authentication/`, `roster/`, `lessons/`, ...) shows its
-  layers: `use_cases/ports/` (use-case typedefs), `adapters/` (presenters,
-  mappers, view models) and `infrastructure/` (screens and widgets).
+  layers: `use_cases/ports/` (use-case typedefs, the sealed outcomes they
+  return and the values those carry), `adapters/` (presenters, mappers, view
+  models) and `infrastructure/` (screens, widgets and the Rust bridge adapter).
+- Presenters switch exhaustively over port outcomes and never catch: failures
+  arrive as outcomes.
 - `test/` mirrors the feature and layer folders of `lib/`, but tests go
   through stable boundaries: presenters, screens and design-system widgets.
   Never write a test file for a widget or value private to one screen or
   presenter; test it through its owner, so a refactor breaks no test.
-- Tests keep FRB types inside `test/support/`.
+- FRB types appear only in the bridge adapters' tests
+  (`test/<feature>/infrastructure/rust_*_test.dart`).
 - Tests find widgets by label, tooltip or text, never by position.
 - Timer-based code needs an explicit `pump(Duration)`, because `pumpAndSettle`
   won't advance timers.
