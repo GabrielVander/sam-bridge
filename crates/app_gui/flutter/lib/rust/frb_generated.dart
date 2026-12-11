@@ -6,7 +6,6 @@
 import 'api.dart';
 import 'api/authentication.dart';
 import 'api/error_report.dart';
-import 'api/evaluation_form.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
@@ -74,7 +73,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.14.0-beta.2';
 
   @override
-  int get rustContentHash => 592495751;
+  int get rustContentHash => -633712637;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -90,14 +89,6 @@ abstract class RustLibApi extends BaseApi {
   crateApiApplicationFacadeAssessStudentProgress({
     required ApplicationFacade that,
     required String studentId,
-  });
-
-  Future<GenerateEvaluationFormOutcomeDto>
-  crateApiApplicationFacadeGenerateEvaluationForm({
-    required ApplicationFacade that,
-    required String studentId,
-    required DateDto testDate,
-    required EvaluationDto evaluation,
   });
 
   Future<LoginOutcomeDto> crateApiApplicationFacadeLogin({
@@ -121,12 +112,6 @@ abstract class RustLibApi extends BaseApi {
 
   Future<RetrieveStudentLessonsOutcomeDto>
   crateApiApplicationFacadeRetrieveStudentLessons({
-    required ApplicationFacade that,
-    required String studentId,
-  });
-
-  Future<SuggestEvaluationDefaultsOutcomeDto>
-  crateApiApplicationFacadeSuggestEvaluationDefaults({
     required ApplicationFacade that,
     required String studentId,
   });
@@ -193,49 +178,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<GenerateEvaluationFormOutcomeDto>
-  crateApiApplicationFacadeGenerateEvaluationForm({
-    required ApplicationFacade that,
-    required String studentId,
-    required DateDto testDate,
-    required EvaluationDto evaluation,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
-            that,
-            serializer,
-          );
-          sse_encode_String(studentId, serializer);
-          sse_encode_box_autoadd_date_dto(testDate, serializer);
-          sse_encode_box_autoadd_evaluation_dto(evaluation, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 2,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_generate_evaluation_form_outcome_dto,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiApplicationFacadeGenerateEvaluationFormConstMeta,
-        argValues: [that, studentId, testDate, evaluation],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiApplicationFacadeGenerateEvaluationFormConstMeta =>
-      const TaskConstMeta(
-        debugName: "ApplicationFacade_generate_evaluation_form",
-        argNames: ["that", "studentId", "testDate", "evaluation"],
-      );
-
-  @override
   Future<LoginOutcomeDto> crateApiApplicationFacadeLogin({
     required ApplicationFacade that,
     required String email,
@@ -254,7 +196,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 2,
             port: port_,
           );
         },
@@ -290,7 +232,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 3,
             port: port_,
           );
         },
@@ -326,7 +268,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 4,
             port: port_,
           );
         },
@@ -363,7 +305,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 5,
             port: port_,
           );
         },
@@ -405,7 +347,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 6,
             port: port_,
           );
         },
@@ -427,46 +369,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<SuggestEvaluationDefaultsOutcomeDto>
-  crateApiApplicationFacadeSuggestEvaluationDefaults({
-    required ApplicationFacade that,
-    required String studentId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
-            that,
-            serializer,
-          );
-          sse_encode_String(studentId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 8,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_suggest_evaluation_defaults_outcome_dto,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiApplicationFacadeSuggestEvaluationDefaultsConstMeta,
-        argValues: [that, studentId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta
-  get kCrateApiApplicationFacadeSuggestEvaluationDefaultsConstMeta =>
-      const TaskConstMeta(
-        debugName: "ApplicationFacade_suggest_evaluation_defaults",
-        argNames: ["that", "studentId"],
-      );
-
-  @override
   Future<ApplicationFacade> crateApiStartupBuildMainApplication({
     required String dataDirectory,
   }) {
@@ -478,7 +380,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 7,
             port: port_,
           );
         },
@@ -593,12 +495,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  EvaluationDto dco_decode_box_autoadd_evaluation_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_evaluation_dto(raw);
-  }
-
-  @protected
   InstrumentDto dco_decode_box_autoadd_instrument_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_instrument_dto(raw);
@@ -630,12 +526,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   StudentLessonsDto dco_decode_box_autoadd_student_lessons_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_student_lessons_dto(raw);
-  }
-
-  @protected
-  TestTypeDto dco_decode_box_autoadd_test_type_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_test_type_dto(raw);
   }
 
   @protected
@@ -695,47 +585,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  EvaluationDto dco_decode_evaluation_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = dcoDecodeList(raw);
-    switch (dcoDecodePrimitiveInt(arr[0])) {
-      case 0:
-        return EvaluationDto_Test(
-          testType: dco_decode_test_type_dto(arr[1]),
-          practicalOnly: dco_decode_bool(arr[2]),
-          methodName: dco_decode_String(arr[3]),
-        );
-      case 1:
-        return EvaluationDto_MsaConclusion();
-      default:
-        throw Exception("unreachable");
-    }
-  }
-
-  @protected
   double dco_decode_f_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as double;
-  }
-
-  @protected
-  GenerateEvaluationFormOutcomeDto
-  dco_decode_generate_evaluation_form_outcome_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = dcoDecodeList(raw);
-    switch (dcoDecodePrimitiveInt(arr[0])) {
-      case 0:
-        return GenerateEvaluationFormOutcomeDto_Success(
-          fileName: dco_decode_String(arr[1]),
-          pdfBytes: dco_decode_list_prim_u_8_strict(arr[2]),
-        );
-      case 1:
-        return GenerateEvaluationFormOutcomeDto_Failure(
-          report: dco_decode_box_autoadd_error_report_dto(arr[1]),
-        );
-      default:
-        throw Exception("unreachable");
-    }
   }
 
   @protected
@@ -922,12 +774,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TestTypeDto? dco_decode_opt_box_autoadd_test_type_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_test_type_dto(raw);
-  }
-
-  @protected
   ProgressAssessmentDto dco_decode_progress_assessment_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = dcoDecodeList(raw);
@@ -1085,32 +931,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  SuggestEvaluationDefaultsOutcomeDto
-  dco_decode_suggest_evaluation_defaults_outcome_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = dcoDecodeList(raw);
-    switch (dcoDecodePrimitiveInt(arr[0])) {
-      case 0:
-        return SuggestEvaluationDefaultsOutcomeDto_Success(
-          testType: dco_decode_opt_box_autoadd_test_type_dto(arr[1]),
-          methodName: dco_decode_opt_String(arr[2]),
-        );
-      case 1:
-        return SuggestEvaluationDefaultsOutcomeDto_Failure(
-          report: dco_decode_box_autoadd_error_report_dto(arr[1]),
-        );
-      default:
-        throw Exception("unreachable");
-    }
-  }
-
-  @protected
-  TestTypeDto dco_decode_test_type_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return TestTypeDto.values[dcoDecodePrimitiveInt(raw)];
-  }
-
-  @protected
   int dco_decode_u_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodePrimitiveInt(raw);
@@ -1235,14 +1055,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  EvaluationDto sse_decode_box_autoadd_evaluation_dto(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_evaluation_dto(deserializer));
-  }
-
-  @protected
   InstrumentDto sse_decode_box_autoadd_instrument_dto(
     SseDeserializer deserializer,
   ) {
@@ -1278,14 +1090,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_student_lessons_dto(deserializer));
-  }
-
-  @protected
-  TestTypeDto sse_decode_box_autoadd_test_type_dto(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_test_type_dto(deserializer));
   }
 
   @protected
@@ -1342,55 +1146,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  EvaluationDto sse_decode_evaluation_dto(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var tag_ = sse_decode_i_32(deserializer);
-    switch (tag_) {
-      case 0:
-        var var_testType = sse_decode_test_type_dto(deserializer);
-        var var_practicalOnly = sse_decode_bool(deserializer);
-        var var_methodName = sse_decode_String(deserializer);
-        return EvaluationDto_Test(
-          testType: var_testType,
-          practicalOnly: var_practicalOnly,
-          methodName: var_methodName,
-        );
-      case 1:
-        return EvaluationDto_MsaConclusion();
-      default:
-        throw UnimplementedError('');
-    }
-  }
-
-  @protected
   double sse_decode_f_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getFloat64();
-  }
-
-  @protected
-  GenerateEvaluationFormOutcomeDto
-  sse_decode_generate_evaluation_form_outcome_dto(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var tag_ = sse_decode_i_32(deserializer);
-    switch (tag_) {
-      case 0:
-        var var_fileName = sse_decode_String(deserializer);
-        var var_pdfBytes = sse_decode_list_prim_u_8_strict(deserializer);
-        return GenerateEvaluationFormOutcomeDto_Success(
-          fileName: var_fileName,
-          pdfBytes: var_pdfBytes,
-        );
-      case 1:
-        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
-        return GenerateEvaluationFormOutcomeDto_Failure(report: var_report);
-      default:
-        throw UnimplementedError('');
-    }
   }
 
   @protected
@@ -1637,19 +1395,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TestTypeDto? sse_decode_opt_box_autoadd_test_type_dto(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_test_type_dto(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   ProgressAssessmentDto sse_decode_progress_assessment_dto(
     SseDeserializer deserializer,
   ) {
@@ -1829,39 +1574,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  SuggestEvaluationDefaultsOutcomeDto
-  sse_decode_suggest_evaluation_defaults_outcome_dto(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var tag_ = sse_decode_i_32(deserializer);
-    switch (tag_) {
-      case 0:
-        var var_testType = sse_decode_opt_box_autoadd_test_type_dto(
-          deserializer,
-        );
-        var var_methodName = sse_decode_opt_String(deserializer);
-        return SuggestEvaluationDefaultsOutcomeDto_Success(
-          testType: var_testType,
-          methodName: var_methodName,
-        );
-      case 1:
-        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
-        return SuggestEvaluationDefaultsOutcomeDto_Failure(report: var_report);
-      default:
-        throw UnimplementedError('');
-    }
-  }
-
-  @protected
-  TestTypeDto sse_decode_test_type_dto(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_i_32(deserializer);
-    return TestTypeDto.values[inner];
-  }
-
-  @protected
   int sse_decode_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint32();
@@ -1984,15 +1696,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_box_autoadd_evaluation_dto(
-    EvaluationDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_evaluation_dto(self, serializer);
-  }
-
-  @protected
   void sse_encode_box_autoadd_instrument_dto(
     InstrumentDto self,
     SseSerializer serializer,
@@ -2035,15 +1738,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_student_lessons_dto(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_test_type_dto(
-    TestTypeDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_test_type_dto(self, serializer);
   }
 
   @protected
@@ -2094,47 +1788,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_evaluation_dto(EvaluationDto self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    switch (self) {
-      case EvaluationDto_Test(
-        testType: final testType,
-        practicalOnly: final practicalOnly,
-        methodName: final methodName,
-      ):
-        sse_encode_i_32(0, serializer);
-        sse_encode_test_type_dto(testType, serializer);
-        sse_encode_bool(practicalOnly, serializer);
-        sse_encode_String(methodName, serializer);
-      case EvaluationDto_MsaConclusion():
-        sse_encode_i_32(1, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_f_64(double self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putFloat64(self);
-  }
-
-  @protected
-  void sse_encode_generate_evaluation_form_outcome_dto(
-    GenerateEvaluationFormOutcomeDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    switch (self) {
-      case GenerateEvaluationFormOutcomeDto_Success(
-        fileName: final fileName,
-        pdfBytes: final pdfBytes,
-      ):
-        sse_encode_i_32(0, serializer);
-        sse_encode_String(fileName, serializer);
-        sse_encode_list_prim_u_8_strict(pdfBytes, serializer);
-      case GenerateEvaluationFormOutcomeDto_Failure(report: final report):
-        sse_encode_i_32(1, serializer);
-        sse_encode_box_autoadd_error_report_dto(report, serializer);
-    }
   }
 
   @protected
@@ -2368,19 +2024,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_test_type_dto(
-    TestTypeDto? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_test_type_dto(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_progress_assessment_dto(
     ProgressAssessmentDto self,
     SseSerializer serializer,
@@ -2527,32 +2170,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_suggest_evaluation_defaults_outcome_dto(
-    SuggestEvaluationDefaultsOutcomeDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    switch (self) {
-      case SuggestEvaluationDefaultsOutcomeDto_Success(
-        testType: final testType,
-        methodName: final methodName,
-      ):
-        sse_encode_i_32(0, serializer);
-        sse_encode_opt_box_autoadd_test_type_dto(testType, serializer);
-        sse_encode_opt_String(methodName, serializer);
-      case SuggestEvaluationDefaultsOutcomeDto_Failure(report: final report):
-        sse_encode_i_32(1, serializer);
-        sse_encode_box_autoadd_error_report_dto(report, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_test_type_dto(TestTypeDto self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.index, serializer);
-  }
-
-  @protected
   void sse_encode_u_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint32(self);
@@ -2606,17 +2223,6 @@ class ApplicationFacadeImpl extends RustOpaque implements ApplicationFacade {
     studentId: studentId,
   );
 
-  Future<GenerateEvaluationFormOutcomeDto> generateEvaluationForm({
-    required String studentId,
-    required DateDto testDate,
-    required EvaluationDto evaluation,
-  }) => RustLib.instance.api.crateApiApplicationFacadeGenerateEvaluationForm(
-    that: this,
-    studentId: studentId,
-    testDate: testDate,
-    evaluation: evaluation,
-  );
-
   Future<LoginOutcomeDto> login({
     required String email,
     required String password,
@@ -2639,13 +2245,6 @@ class ApplicationFacadeImpl extends RustOpaque implements ApplicationFacade {
   Future<RetrieveStudentLessonsOutcomeDto> retrieveStudentLessons({
     required String studentId,
   }) => RustLib.instance.api.crateApiApplicationFacadeRetrieveStudentLessons(
-    that: this,
-    studentId: studentId,
-  );
-
-  Future<SuggestEvaluationDefaultsOutcomeDto> suggestEvaluationDefaults({
-    required String studentId,
-  }) => RustLib.instance.api.crateApiApplicationFacadeSuggestEvaluationDefaults(
     that: this,
     studentId: studentId,
   );

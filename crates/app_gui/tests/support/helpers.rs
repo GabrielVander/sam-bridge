@@ -15,10 +15,6 @@ use lib_authentication::remembered_credentials::{
     ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
     RestoreSessionUseCase, SaveCredentialGateway, SaveCredentialGatewayError,
 };
-use lib_student::evaluation_form::{
-    EvaluationFormRenderer, EvaluationFormRenderingError, FormDocument,
-    GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,
-};
 use lib_student::lessons::{
     AssessStudentProgressUseCase, MusicianProfile, MusicianProfileGateway,
     MusicianProfileGatewayError, RetrieveStudentLessonsUseCase, StudentLessons,
@@ -37,8 +33,6 @@ pub struct FakeSam {
     students: Result<Vec<Student>, StudentGatewayError>,
     musician_profile: Result<MusicianProfile, MusicianProfileGatewayError>,
     lessons: Result<StudentLessons, StudentLessonsGatewayError>,
-    rendering: Result<Vec<u8>, EvaluationFormRenderingError>,
-    rendered: Arc<Mutex<Option<FormDocument>>>,
 }
 
 impl Default for FakeSam {
@@ -51,8 +45,6 @@ impl Default for FakeSam {
             students: Ok(Vec::new()),
             musician_profile: Err(MusicianProfileGatewayError::NotFound),
             lessons: Ok(StudentLessons::default()),
-            rendering: Ok(Vec::new()),
-            rendered: Arc::default(),
         }
     }
 }
@@ -118,16 +110,6 @@ impl FakeSam {
     }
 
     #[must_use]
-    pub fn rendering(self, rendering: Result<Vec<u8>, EvaluationFormRenderingError>) -> Self {
-        Self { rendering, ..self }
-    }
-
-    #[must_use]
-    pub fn recording_renders_in(self, rendered: Arc<Mutex<Option<FormDocument>>>) -> Self {
-        Self { rendered, ..self }
-    }
-
-    #[must_use]
     pub fn build(self) -> ApplicationFacade {
         let authorizer: Arc<dyn AuthorizeCredentialGateway> =
             Arc::new(Answering(self.authorization));
@@ -137,7 +119,6 @@ impl FakeSam {
             save_failure: self.save_failure,
         });
         let lessons: Arc<dyn StudentLessonsGateway> = Arc::new(Answering(self.lessons));
-        let students: Arc<dyn StudentGateway> = Arc::new(Answering(self.students));
 
         ApplicationFacade::new(UseCases {
             login_and_remember_credentials: LoginAndRememberCredentialsUseCase::new(
@@ -150,27 +131,19 @@ impl FakeSam {
                 authorizer,
             ),
             logout: LogoutUseCase::new(credential_store),
-            retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(
-                students.clone(),
-            ),
+            retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(Arc::new(
+                Answering(self.students),
+            )),
             retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(lessons.clone()),
             assess_student_progress: AssessStudentProgressUseCase::new(
                 Arc::new(Answering(self.musician_profile)),
-                lessons.clone(),
+                lessons,
             ),
-            generate_evaluation_form: GenerateEvaluationFormUseCase::new(
-                students.clone(),
-                Arc::new(RecordingRenderer {
-                    result: self.rendering,
-                    rendered: self.rendered,
-                }),
-            ),
-            suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase::new(students, lessons),
         })
     }
 }
 
-pub struct Answering<T>(pub T);
+struct Answering<T>(T);
 
 impl AuthorizeCredentialGateway for Answering<Result<AuthorizationResult, AuthorizationError>> {
     fn authorize(&self, _: &Credential) -> Result<AuthorizationResult, AuthorizationError> {
@@ -196,18 +169,6 @@ impl StudentLessonsGateway for Answering<Result<StudentLessons, StudentLessonsGa
         _id: &StudentId,
     ) -> Result<StudentLessons, StudentLessonsGatewayError> {
         self.0.clone()
-    }
-}
-
-pub struct RecordingRenderer {
-    pub result: Result<Vec<u8>, EvaluationFormRenderingError>,
-    pub rendered: Arc<Mutex<Option<FormDocument>>>,
-}
-
-impl EvaluationFormRenderer for RecordingRenderer {
-    fn render(&self, document: &FormDocument) -> Result<Vec<u8>, EvaluationFormRenderingError> {
-        *self.rendered.lock().unwrap_or_else(PoisonError::into_inner) = Some(document.clone());
-        self.result.clone()
     }
 }
 

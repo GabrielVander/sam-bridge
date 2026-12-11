@@ -7,10 +7,6 @@ use lib_authentication::login::LoginAndRememberCredentialsUseCase;
 use lib_authentication::logout::LogoutUseCase;
 use lib_authentication::remembered_credentials::{FileCredentialStore, RestoreSessionUseCase};
 use lib_sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
-use lib_student::evaluation_form::{
-    EvaluationFormRendererKrillaImpl, GenerateEvaluationFormUseCase,
-    SuggestEvaluationDefaultsUseCase,
-};
 use lib_student::lessons::{
     AssessStudentProgressUseCase, MusicianProfileGateway, RetrieveStudentLessonsUseCase,
     StudentLessonsGateway,
@@ -72,8 +68,6 @@ pub fn build_application_with(
         retrieve_all_available_students: student.retrieve_all_available_students,
         retrieve_student_lessons: student.retrieve_student_lessons,
         assess_student_progress: student.assess_student_progress,
-        generate_evaluation_form: student.generate_evaluation_form,
-        suggest_evaluation_defaults: student.suggest_evaluation_defaults,
     }))
 }
 
@@ -124,14 +118,9 @@ fn student_use_cases(sam_portal: &SamPortal) -> StudentUseCases {
     let profiles: Arc<dyn MusicianProfileGateway> = sam_portal.musician_profile_gateway();
 
     StudentUseCases {
-        retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(students.clone()),
+        retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(students),
         retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(lessons.clone()),
-        assess_student_progress: AssessStudentProgressUseCase::new(profiles, lessons.clone()),
-        generate_evaluation_form: GenerateEvaluationFormUseCase::new(
-            students.clone(),
-            Arc::new(EvaluationFormRendererKrillaImpl::bundled()),
-        ),
-        suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase::new(students, lessons),
+        assess_student_progress: AssessStudentProgressUseCase::new(profiles, lessons),
     }
 }
 
@@ -145,8 +134,6 @@ struct StudentUseCases {
     retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase,
     retrieve_student_lessons: RetrieveStudentLessonsUseCase,
     assess_student_progress: AssessStudentProgressUseCase,
-    generate_evaluation_form: GenerateEvaluationFormUseCase,
-    suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase,
 }
 
 pub fn http_client_builder(timeout: Duration) -> reqwest::blocking::ClientBuilder {

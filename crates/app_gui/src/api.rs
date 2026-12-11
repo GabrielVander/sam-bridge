@@ -1,6 +1,5 @@
 pub mod authentication;
 pub mod error_report;
-pub mod evaluation_form;
 pub mod lessons;
 pub mod progress;
 pub mod roster;
@@ -10,18 +9,12 @@ use flutter_rust_bridge::frb;
 use lib_authentication::login::LoginAndRememberCredentialsUseCase;
 use lib_authentication::logout::LogoutUseCase;
 use lib_authentication::remembered_credentials::RestoreSessionUseCase;
-use lib_student::evaluation_form::{
-    GenerateEvaluationFormUseCase, SuggestEvaluationDefaultsUseCase,
-};
 use lib_student::lessons::{AssessStudentProgressUseCase, RetrieveStudentLessonsUseCase};
 use lib_student::musician::StudentId;
 use lib_student::roster::RetrieveAllAvailableStudentsUseCase;
 
 use crate::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
-use crate::api::evaluation_form::{
-    EvaluationDto, GenerateEvaluationFormOutcomeDto, SuggestEvaluationDefaultsOutcomeDto,
-};
-use crate::api::lessons::{DateDto, RetrieveStudentLessonsOutcomeDto};
+use crate::api::lessons::RetrieveStudentLessonsOutcomeDto;
 use crate::api::progress::AssessStudentProgressOutcomeDto;
 use crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
 
@@ -77,34 +70,6 @@ impl ApplicationFacade {
             .execute(&StudentId::new(student_id))
             .into()
     }
-
-    #[must_use]
-    pub fn suggest_evaluation_defaults(
-        &self,
-        student_id: String,
-    ) -> SuggestEvaluationDefaultsOutcomeDto {
-        self.use_cases
-            .suggest_evaluation_defaults
-            .execute(&StudentId::new(student_id))
-            .into()
-    }
-
-    #[must_use]
-    pub fn generate_evaluation_form(
-        &self,
-        student_id: String,
-        test_date: DateDto,
-        evaluation: EvaluationDto,
-    ) -> GenerateEvaluationFormOutcomeDto {
-        self.use_cases
-            .generate_evaluation_form
-            .execute(
-                &StudentId::new(student_id),
-                test_date.into(),
-                evaluation.into(),
-            )
-            .into()
-    }
 }
 
 #[frb(ignore)]
@@ -115,6 +80,4 @@ pub struct UseCases {
     pub retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase,
     pub retrieve_student_lessons: RetrieveStudentLessonsUseCase,
     pub assess_student_progress: AssessStudentProgressUseCase,
-    pub generate_evaluation_form: GenerateEvaluationFormUseCase,
-    pub suggest_evaluation_defaults: SuggestEvaluationDefaultsUseCase,
 }

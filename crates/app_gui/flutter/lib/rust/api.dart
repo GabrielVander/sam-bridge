@@ -5,7 +5,6 @@
 
 import 'api/authentication.dart';
 import 'api/error_report.dart';
-import 'api/evaluation_form.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
@@ -22,12 +21,6 @@ abstract class ApplicationFacade implements RustOpaqueInterface {
     required String studentId,
   });
 
-  Future<GenerateEvaluationFormOutcomeDto> generateEvaluationForm({
-    required String studentId,
-    required DateDto testDate,
-    required EvaluationDto evaluation,
-  });
-
   Future<LoginOutcomeDto> login({
     required String email,
     required String password,
@@ -40,10 +33,6 @@ abstract class ApplicationFacade implements RustOpaqueInterface {
   Future<RetrieveAllAvailableStudentsOutcomeDto> retrieveAllAvailableStudents();
 
   Future<RetrieveStudentLessonsOutcomeDto> retrieveStudentLessons({
-    required String studentId,
-  });
-
-  Future<SuggestEvaluationDefaultsOutcomeDto> suggestEvaluationDefaults({
     required String studentId,
   });
 }

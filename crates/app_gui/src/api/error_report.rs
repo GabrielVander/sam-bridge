@@ -1,7 +1,6 @@
 use lib_authentication::credential::{self, AuthorizationError};
 use lib_authentication::logout::LogoutError;
 use lib_authentication::remembered_credentials::SaveCredentialGatewayError;
-use lib_student::evaluation_form::EvaluationFormError;
 use lib_student::gateway_failure;
 use lib_student::lessons::{
     AssessError, AssessStudentProgressError, MusicianProfileGatewayError,
@@ -83,20 +82,6 @@ impl From<AssessStudentProgressError> for ErrorReportDto {
             | AssessStudentProgressError::Assessment(
                 AssessError::UnknownLevel(_) | AssessError::UnpublishedRequirements(_),
             ) => Self::describing(ErrorKindDto::Unknown, &error),
-        }
-    }
-}
-
-impl From<EvaluationFormError> for ErrorReportDto {
-    fn from(error: EvaluationFormError) -> Self {
-        match error {
-            EvaluationFormError::Students(error) => error.into(),
-            EvaluationFormError::StudentNotFound => {
-                Self::describing(ErrorKindDto::UnexpectedResponse, &error)
-            }
-            EvaluationFormError::InvalidTestDate | EvaluationFormError::Rendering(_) => {
-                Self::describing(ErrorKindDto::Unknown, &error)
-            }
         }
     }
 }

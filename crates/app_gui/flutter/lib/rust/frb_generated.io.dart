@@ -6,7 +6,6 @@
 import 'api.dart';
 import 'api/authentication.dart';
 import 'api/error_report.dart';
-import 'api/evaluation_form.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
@@ -70,9 +69,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ErrorReportDto dco_decode_box_autoadd_error_report_dto(dynamic raw);
 
   @protected
-  EvaluationDto dco_decode_box_autoadd_evaluation_dto(dynamic raw);
-
-  @protected
   InstrumentDto dco_decode_box_autoadd_instrument_dto(dynamic raw);
 
   @protected
@@ -88,9 +84,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   StudentLessonsDto dco_decode_box_autoadd_student_lessons_dto(dynamic raw);
-
-  @protected
-  TestTypeDto dco_decode_box_autoadd_test_type_dto(dynamic raw);
 
   @protected
   CheckpointDto dco_decode_checkpoint_dto(dynamic raw);
@@ -111,14 +104,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ErrorReportDto dco_decode_error_report_dto(dynamic raw);
 
   @protected
-  EvaluationDto dco_decode_evaluation_dto(dynamic raw);
-
-  @protected
   double dco_decode_f_64(dynamic raw);
-
-  @protected
-  GenerateEvaluationFormOutcomeDto
-  dco_decode_generate_evaluation_form_outcome_dto(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -168,9 +154,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RangeDto? dco_decode_opt_box_autoadd_range_dto(dynamic raw);
 
   @protected
-  TestTypeDto? dco_decode_opt_box_autoadd_test_type_dto(dynamic raw);
-
-  @protected
   ProgressAssessmentDto dco_decode_progress_assessment_dto(dynamic raw);
 
   @protected
@@ -201,13 +184,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   StudentSummaryDto dco_decode_student_summary_dto(dynamic raw);
-
-  @protected
-  SuggestEvaluationDefaultsOutcomeDto
-  dco_decode_suggest_evaluation_defaults_outcome_dto(dynamic raw);
-
-  @protected
-  TestTypeDto dco_decode_test_type_dto(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -261,11 +237,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  EvaluationDto sse_decode_box_autoadd_evaluation_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   InstrumentDto sse_decode_box_autoadd_instrument_dto(
     SseDeserializer deserializer,
   );
@@ -285,11 +256,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   StudentLessonsDto sse_decode_box_autoadd_student_lessons_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  TestTypeDto sse_decode_box_autoadd_test_type_dto(
     SseDeserializer deserializer,
   );
 
@@ -314,14 +280,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ErrorReportDto sse_decode_error_report_dto(SseDeserializer deserializer);
 
   @protected
-  EvaluationDto sse_decode_evaluation_dto(SseDeserializer deserializer);
-
-  @protected
   double sse_decode_f_64(SseDeserializer deserializer);
-
-  @protected
-  GenerateEvaluationFormOutcomeDto
-  sse_decode_generate_evaluation_form_outcome_dto(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -377,11 +336,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RangeDto? sse_decode_opt_box_autoadd_range_dto(SseDeserializer deserializer);
 
   @protected
-  TestTypeDto? sse_decode_opt_box_autoadd_test_type_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ProgressAssessmentDto sse_decode_progress_assessment_dto(
     SseDeserializer deserializer,
   );
@@ -428,15 +382,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   StudentSummaryDto sse_decode_student_summary_dto(
     SseDeserializer deserializer,
   );
-
-  @protected
-  SuggestEvaluationDefaultsOutcomeDto
-  sse_decode_suggest_evaluation_defaults_outcome_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  TestTypeDto sse_decode_test_type_dto(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -496,12 +441,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_evaluation_dto(
-    EvaluationDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_instrument_dto(
     InstrumentDto self,
     SseSerializer serializer,
@@ -532,12 +471,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_test_type_dto(
-    TestTypeDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_checkpoint_dto(CheckpointDto self, SseSerializer serializer);
 
   @protected
@@ -562,16 +495,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_evaluation_dto(EvaluationDto self, SseSerializer serializer);
-
-  @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_generate_evaluation_form_outcome_dto(
-    GenerateEvaluationFormOutcomeDto self,
-    SseSerializer serializer,
-  );
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
@@ -652,12 +576,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_test_type_dto(
-    TestTypeDto? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_progress_assessment_dto(
     ProgressAssessmentDto self,
     SseSerializer serializer,
@@ -713,15 +631,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     StudentSummaryDto self,
     SseSerializer serializer,
   );
-
-  @protected
-  void sse_encode_suggest_evaluation_defaults_outcome_dto(
-    SuggestEvaluationDefaultsOutcomeDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_test_type_dto(TestTypeDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_32(int self, SseSerializer serializer);
