@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sam_bridge/l10n/app_localizations.dart';
+import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const Locale portuguese = Locale('pt');
@@ -13,7 +14,7 @@ void setOsLocale(WidgetTester tester, Locale locale) {
 
 MaterialApp localizedApp({required Widget home, Locale locale = portuguese}) =>
     MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: locale,
       home: home,
@@ -23,7 +24,7 @@ MaterialApp localizedRouterApp(
   RouterConfig<Object> router, {
   Locale locale = portuguese,
 }) => MaterialApp.router(
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   locale: locale,
   routerConfig: router,

@@ -4,9 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/localization.dart';
 
 void main() {
-  testWidgets('Material speaks Portuguese in a Portuguese app', (
-    tester,
-  ) async {
+  testWidgets('Material speaks Portuguese in a Portuguese app', (tester) async {
     final material = await materialLocalizationsIn(tester, portuguese);
 
     expect(material.backButtonTooltip, 'Voltar');

@@ -58,7 +58,7 @@ class _SamSiteAppState extends State<SamSiteApp> {
       child: BlocSignalBuilder<SettingsPresenter, SettingsState>(
         builder: (context, settings) => MaterialApp.router(
           onGenerateTitle: (context) => context.l10n.appTitle,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: appLocaleOf(settings),
           routerConfig: _router,
