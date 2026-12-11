@@ -4,28 +4,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/infrastructure/student_screen.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
-import 'package:sam_bridge/rust/api/lessons.dart';
+import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
+import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
 import 'package:sam_bridge/rust/api/progress.dart';
 
 import 'errors.dart';
 import 'localization.dart';
 import 'pending.dart';
 
-LessonDto lesson({
+Lesson lesson({
   String? id,
   (int, int, int)? date,
   (String, String)? phase,
   (String, String)? page,
   (String, String)? lesson,
-  ClefDto? clef,
+  Clef? clef,
   String? description,
   String? instructor,
   String? method,
-}) => LessonDto(
+}) => Lesson(
   id: id,
-  date: date == null
-      ? null
-      : DateDto(year: date.$1, month: date.$2, day: date.$3),
+  date: date == null ? null : DateTime(date.$1, date.$2, date.$3),
   phase: _range(phase),
   page: _range(page),
   lesson: _range(lesson),
@@ -35,7 +34,7 @@ LessonDto lesson({
   method: method,
 );
 
-LessonDto completeLesson({ClefDto clef = Clefs.g}) => lesson(
+Lesson completeLesson({Clef clef = Clef.g}) => lesson(
   id: '1',
   date: (2024, 2, 1),
   phase: ('2', '2'),
@@ -46,24 +45,18 @@ LessonDto completeLesson({ClefDto clef = Clefs.g}) => lesson(
   instructor: 'Maria Souza',
 );
 
-RangeDto? _range((String, String)? range) =>
-    range == null ? null : RangeDto(from: range.$1, to: range.$2);
+Range? _range((String, String)? range) =>
+    range == null ? null : Range(range.$1, range.$2);
 
-abstract final class Clefs {
-  static const g = ClefDto.g;
-  static const c = ClefDto.c;
-  static const f = ClefDto.f;
-}
+StudentLessons studentLessons({
+  List<Lesson> msa = const [],
+  List<Lesson> method = const [],
+}) => StudentLessons(msa: msa, method: method);
 
-StudentLessonsDto studentLessons({
-  List<LessonDto> msa = const [],
-  List<LessonDto> method = const [],
-}) => StudentLessonsDto(msa: msa, method: method);
+Pending<RetrieveStudentLessonsOutcome> pendingLessons() => Pending();
 
-Pending<RetrieveStudentLessonsOutcomeDto> pendingLessons() => Pending();
-
-RetrieveStudentLessonsOutcomeDto lessonsFailed(ErrorReport report) =>
-    RetrieveStudentLessonsOutcomeDto.failure(report: dtoOf(report));
+RetrieveStudentLessonsOutcome lessonsFailed(ErrorReport report) =>
+    RetrieveStudentLessonsFailed(report);
 
 abstract final class Levels {
   static const ProgressionLevelDto candidate = ProgressionLevelDto.candidate;
@@ -125,7 +118,7 @@ AssessStudentProgressOutcomeDto progressFailed(ErrorReport report) =>
 
 Future<void> pumpStudentWithMsa(
   WidgetTester tester,
-  List<LessonDto> msa, {
+  List<Lesson> msa, {
   Locale locale = portuguese,
 }) => pumpStudent(
   tester,
@@ -135,7 +128,7 @@ Future<void> pumpStudentWithMsa(
 
 Future<void> pumpStudentWithMethod(
   WidgetTester tester,
-  List<LessonDto> method,
+  List<Lesson> method,
 ) async {
   await pumpStudent(
     tester,
@@ -152,7 +145,7 @@ Future<void> openMethodTab(WidgetTester tester) async {
 Future<void> pumpStudent(
   WidgetTester tester, {
   String? studentName,
-  List<RetrieveStudentLessonsOutcomeDto> lessons = const [],
+  List<RetrieveStudentLessonsOutcome> lessons = const [],
   AssessStudentProgressOutcomeDto? progress,
   Locale locale = portuguese,
 }) async {
@@ -169,7 +162,7 @@ Future<void> pumpStudent(
 
 Widget _studentApp({
   String? studentName,
-  List<RetrieveStudentLessonsOutcomeDto> lessons = const [],
+  List<RetrieveStudentLessonsOutcome> lessons = const [],
   AssessStudentProgressOutcomeDto? progress,
   Locale locale = portuguese,
 }) {
@@ -195,9 +188,9 @@ Widget _studentApp({
   );
 }
 
-RetrieveStudentLessonsOutcomeDto lessonsRetrieved([
-  StudentLessonsDto lessons = const StudentLessonsDto(msa: [], method: []),
-]) => RetrieveStudentLessonsOutcomeDto.success(lessons: lessons);
+RetrieveStudentLessonsOutcome lessonsRetrieved([
+  StudentLessons lessons = const StudentLessons(),
+]) => LessonsRetrieved(lessons);
 
 AssessStudentProgressOutcomeDto noInstrumentAssigned() =>
     const AssessStudentProgressOutcomeDto.noInstrumentAssigned();

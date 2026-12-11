@@ -69,29 +69,14 @@ void main() {
       },
     );
 
-    test('load() never shows a raw exception as the message when a use case throws', () async {
-      final cubit = _buildCubit(
-        retrieveStudentLessons: ({required studentId}) async =>
-            throw StateError('bridge down'),
-      );
-
-      await cubit.load('500132');
-
-      final state = cubit.stateValue;
-      expect(state, isA<LessonsFailure>());
-      final report = (state as LessonsFailure).report;
-      expect(report.reason, ErrorReason.generic);
-      expect(report.details, contains('bridge down'));
-    });
-
     test(
-      'load() fails with the lessons error when both use cases throw',
+      'load() fails with the lessons error when both use cases fail',
       () async {
         final cubit = _buildCubit(
           retrieveStudentLessons: ({required studentId}) async =>
-              throw StateError('lessons down'),
+              lessonsFailed(networkFailure('lessons down')),
           assessStudentProgress: ({required studentId}) async =>
-              throw StateError('progress down'),
+              progressFailed(networkFailure('progress down')),
         );
 
         await cubit.load('500132');

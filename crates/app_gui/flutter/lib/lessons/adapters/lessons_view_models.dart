@@ -1,3 +1,4 @@
+import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
 class StudentLessonsView {
@@ -37,8 +38,6 @@ class LessonItem {
 }
 
 enum LessonKind { msa, method }
-
-enum Clef { g, c, f }
 
 class ProgressView {
   final List<CheckpointView> checkpoints;

@@ -6,9 +6,9 @@ import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
+import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
-import 'package:sam_bridge/rust/api/lessons.dart';
 import 'package:sam_bridge/rust/api/progress.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
@@ -38,9 +38,7 @@ Future<SamSiteApp> composeFakeApp({
   );
   final LessonsPresenter lessonsPresenter = LessonsPresenter(
     retrieveStudentLessons: ({required studentId}) async =>
-        const RetrieveStudentLessonsOutcomeDto.success(
-          lessons: StudentLessonsDto(msa: [], method: []),
-        ),
+        const LessonsRetrieved(StudentLessons()),
     assessStudentProgress: ({required studentId}) async =>
         const AssessStudentProgressOutcomeDto.noInstrumentAssigned(),
   );

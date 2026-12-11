@@ -6,7 +6,6 @@ import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
 import 'package:sam_bridge/lessons/adapters/progress_mapper.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
-import 'package:sam_bridge/rust/api/lessons.dart';
 import 'package:sam_bridge/rust/api/progress.dart';
 
 class LessonsPresenter extends CubitSignal<LessonsState> {
@@ -27,24 +26,17 @@ class LessonsPresenter extends CubitSignal<LessonsState> {
 
     emit(const LessonsLoading());
     final progressFuture = _assessProgress(studentId);
-    try {
-      final lessonsOutcome = await _retrieveStudentLessons(
-        studentId: studentId,
-      );
 
-      switch (lessonsOutcome) {
-        case RetrieveStudentLessonsOutcomeDto_Success(:final lessons):
-          emitIfLatest(
-            LessonsLoaded(
-              LessonsMapper.toViewModel(lessons),
-              await progressFuture,
-            ),
-          );
-        case RetrieveStudentLessonsOutcomeDto_Failure(:final report):
-          emitIfLatest(LessonsFailure(ErrorReportMapper.toViewModel(report)));
-      }
-    } catch (error) {
-      emitIfLatest(LessonsFailure(ErrorReportMapper.fromThrown(error)));
+    switch (await _retrieveStudentLessons(studentId: studentId)) {
+      case LessonsRetrieved(:final lessons):
+        emitIfLatest(
+          LessonsLoaded(
+            LessonsMapper.toViewModel(lessons),
+            await progressFuture,
+          ),
+        );
+      case RetrieveStudentLessonsFailed(:final report):
+        emitIfLatest(LessonsFailure(report));
     }
   }
 

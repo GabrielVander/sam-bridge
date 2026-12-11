@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
 
 import '../../support/errors.dart';
 import '../../support/lessons.dart';
@@ -35,7 +36,7 @@ void main() {
       expect(find.text('Pág. 38'), findsOneWidget);
     });
 
-    const clefNames = {Clefs.g: 'Sol', Clefs.c: 'Dó', Clefs.f: 'Fá'};
+    const clefNames = {Clef.g: 'Sol', Clef.c: 'Dó', Clef.f: 'Fá'};
 
     for (final MapEntry(key: clef, value: name) in clefNames.entries) {
       testWidgets('names the ${clef.name} clef', (tester) async {
