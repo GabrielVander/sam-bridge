@@ -5,24 +5,17 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use app_gui::api::{ApplicationFacade, UseCases};
-use lib_authentication::credential::{
-    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
+use lib_authentication::{
+    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, ClearCredentialGateway,
+    ClearCredentialGatewayError, Credential, Email, LoadCredentialGateway,
+    LoginAndRememberCredentialsUseCase, LogoutUseCase, Password, RestoreSessionUseCase,
+    SaveCredentialGateway, SaveCredentialGatewayError,
 };
-use lib_authentication::credential::{Credential, Email, Password};
-use lib_authentication::login::LoginAndRememberCredentialsUseCase;
-use lib_authentication::logout::LogoutUseCase;
-use lib_authentication::remembered_credentials::{
-    ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
-    RestoreSessionUseCase, SaveCredentialGateway, SaveCredentialGatewayError,
-};
-use lib_student::lessons::{
+use lib_student::{
     AssessStudentProgressUseCase, MusicianProfile, MusicianProfileGateway,
-    MusicianProfileGatewayError, RetrieveStudentLessonsUseCase, StudentLessons,
-    StudentLessonsGateway, StudentLessonsGatewayError,
-};
-use lib_student::musician::StudentId;
-use lib_student::roster::{
-    RetrieveAllAvailableStudentsUseCase, Student, StudentGateway, StudentGatewayError,
+    MusicianProfileGatewayError, RetrieveAllAvailableStudentsUseCase,
+    RetrieveStudentLessonsUseCase, Student, StudentGateway, StudentGatewayError, StudentId,
+    StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError,
 };
 
 pub struct FakeSam {

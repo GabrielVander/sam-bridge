@@ -1,8 +1,6 @@
 use app_gui::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
 use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
-use lib_authentication::credential::AuthorizationError;
-use lib_authentication::credential::AuthorizationResult;
-use lib_authentication::credential::FailureKind;
+use lib_authentication::{AuthorizationError, AuthorizationResult, FailureKind};
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]

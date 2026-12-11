@@ -6,12 +6,13 @@ pub mod roster;
 pub mod startup;
 
 use flutter_rust_bridge::frb;
-use lib_authentication::login::LoginAndRememberCredentialsUseCase;
-use lib_authentication::logout::LogoutUseCase;
-use lib_authentication::remembered_credentials::RestoreSessionUseCase;
-use lib_student::lessons::{AssessStudentProgressUseCase, RetrieveStudentLessonsUseCase};
-use lib_student::musician::StudentId;
-use lib_student::roster::RetrieveAllAvailableStudentsUseCase;
+use lib_authentication::{
+    LoginAndRememberCredentialsUseCase, LogoutUseCase, RestoreSessionUseCase,
+};
+use lib_student::{
+    AssessStudentProgressUseCase, RetrieveAllAvailableStudentsUseCase,
+    RetrieveStudentLessonsUseCase, StudentId,
+};
 
 use crate::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
 use crate::api::lessons::RetrieveStudentLessonsOutcomeDto;

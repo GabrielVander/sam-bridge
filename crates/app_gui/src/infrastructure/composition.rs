@@ -2,16 +2,15 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use lib_authentication::credential::AuthorizeCredentialGateway;
-use lib_authentication::login::LoginAndRememberCredentialsUseCase;
-use lib_authentication::logout::LogoutUseCase;
-use lib_authentication::remembered_credentials::{FileCredentialStore, RestoreSessionUseCase};
-use lib_sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
-use lib_student::lessons::{
-    AssessStudentProgressUseCase, MusicianProfileGateway, RetrieveStudentLessonsUseCase,
-    StudentLessonsGateway,
+use lib_authentication::{
+    AuthorizeCredentialGateway, FileCredentialStore, LoginAndRememberCredentialsUseCase,
+    LogoutUseCase, RestoreSessionUseCase,
 };
-use lib_student::roster::{RetrieveAllAvailableStudentsUseCase, StudentGateway};
+use lib_sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
+use lib_student::{
+    AssessStudentProgressUseCase, MusicianProfileGateway, RetrieveAllAvailableStudentsUseCase,
+    RetrieveStudentLessonsUseCase, StudentGateway, StudentLessonsGateway,
+};
 
 use crate::api::{ApplicationFacade, UseCases};
 

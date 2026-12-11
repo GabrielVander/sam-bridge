@@ -1,5 +1,6 @@
-use lib_student::musician::{Instrument, MusicianLevel};
-use lib_student::roster::{OrganistLevel, Student, StudentGatewayError, StudentPosition};
+use lib_student::{
+    Instrument, MusicianLevel, OrganistLevel, Student, StudentGatewayError, StudentPosition,
+};
 
 use crate::api::error_report::ErrorReportDto;
 

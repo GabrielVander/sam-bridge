@@ -2,9 +2,10 @@ use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::api::roster::{
     InstrumentDto, RetrieveAllAvailableStudentsOutcomeDto, StudentPositionDto, StudentSummaryDto,
 };
-use lib_student::gateway_failure::FailureKind;
-use lib_student::musician::{Instrument, MusicianLevel, StudentId};
-use lib_student::roster::{OrganistLevel, Student, StudentGatewayError, StudentPosition};
+use lib_student::{
+    FailureKind, Instrument, MusicianLevel, OrganistLevel, Student, StudentGatewayError, StudentId,
+    StudentPosition,
+};
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]

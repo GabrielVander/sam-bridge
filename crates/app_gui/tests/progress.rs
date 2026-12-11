@@ -3,12 +3,10 @@ use app_gui::api::progress::{
     AssessStudentProgressOutcomeDto, CheckpointDto, CheckpointStatusDto, ProgressAssessmentDto,
     ProgressionLevelDto, RequirementStatusDto,
 };
-use lib_student::gateway_failure::FailureKind;
-use lib_student::lessons::{
-    Lesson, MethodBook, MusicianProfile, MusicianProfileGatewayError, Range, StudentLessons,
-    StudentLessonsGatewayError,
+use lib_student::{
+    FailureKind, Instrument, Lesson, MethodBook, MusicianLevel, MusicianProfile,
+    MusicianProfileGatewayError, Range, StudentLessons, StudentLessonsGatewayError,
 };
-use lib_student::musician::{Instrument, MusicianLevel};
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]

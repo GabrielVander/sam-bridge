@@ -1,6 +1,6 @@
-use lib_authentication::login::{LoginError, LoginOutcome};
-use lib_authentication::logout::LogoutError;
-use lib_authentication::remembered_credentials::{RestoreSessionError, RestoreSessionOutcome};
+use lib_authentication::{
+    LoginError, LoginOutcome, LogoutError, RestoreSessionError, RestoreSessionOutcome,
+};
 
 use crate::api::error_report::ErrorReportDto;
 

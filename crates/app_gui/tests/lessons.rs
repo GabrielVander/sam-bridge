@@ -2,8 +2,7 @@ use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::api::lessons::{
     ClefDto, DateDto, LessonDto, RangeDto, RetrieveStudentLessonsOutcomeDto, StudentLessonsDto,
 };
-use lib_student::gateway_failure::FailureKind;
-use lib_student::lessons::{Clef, Lesson, Range, StudentLessons, StudentLessonsGatewayError};
+use lib_student::{Clef, FailureKind, Lesson, Range, StudentLessons, StudentLessonsGatewayError};
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]

@@ -1,5 +1,4 @@
-use lib_student::lessons as student_lessons;
-use lib_student::lessons::{AssessStudentProgressError, MusicianProfileGatewayError};
+use lib_student::{AssessStudentProgressError, MusicianProfileGatewayError};
 
 use crate::api::error_report::ErrorReportDto;
 
@@ -51,19 +50,17 @@ pub struct RequirementStatusDto {
     pub method_met: bool,
 }
 
-impl From<Result<student_lessons::ProgressAssessment, AssessStudentProgressError>>
+impl From<Result<lib_student::ProgressAssessment, AssessStudentProgressError>>
     for AssessStudentProgressOutcomeDto
 {
-    fn from(
-        result: Result<student_lessons::ProgressAssessment, AssessStudentProgressError>,
-    ) -> Self {
+    fn from(result: Result<lib_student::ProgressAssessment, AssessStudentProgressError>) -> Self {
         match result {
             Ok(assessment) => Self::Success {
                 assessment: assessment.into(),
             },
             Err(AssessStudentProgressError::NoInstrumentAssigned) => Self::NoInstrumentAssigned,
             Err(AssessStudentProgressError::Assessment(
-                student_lessons::AssessError::UnknownLevel(raw),
+                lib_student::AssessError::UnknownLevel(raw),
             )) => Self::UnknownLevel { raw_level: raw },
             Err(AssessStudentProgressError::Profile(MusicianProfileGatewayError::NotAMusician)) => {
                 Self::NotAMusician
@@ -75,8 +72,8 @@ impl From<Result<student_lessons::ProgressAssessment, AssessStudentProgressError
     }
 }
 
-impl From<student_lessons::ProgressAssessment> for ProgressAssessmentDto {
-    fn from(assessment: student_lessons::ProgressAssessment) -> Self {
+impl From<lib_student::ProgressAssessment> for ProgressAssessmentDto {
+    fn from(assessment: lib_student::ProgressAssessment) -> Self {
         Self {
             checkpoints: assessment
                 .checkpoints
@@ -92,8 +89,8 @@ impl From<student_lessons::ProgressAssessment> for ProgressAssessmentDto {
     }
 }
 
-impl From<student_lessons::Checkpoint> for CheckpointDto {
-    fn from(checkpoint: student_lessons::Checkpoint) -> Self {
+impl From<lib_student::Checkpoint> for CheckpointDto {
+    fn from(checkpoint: lib_student::Checkpoint) -> Self {
         Self {
             level: checkpoint.level.into(),
             status: checkpoint.status.into(),
@@ -105,24 +102,24 @@ impl From<student_lessons::Checkpoint> for CheckpointDto {
     }
 }
 
-impl From<student_lessons::ProgressionLevel> for ProgressionLevelDto {
-    fn from(level: student_lessons::ProgressionLevel) -> Self {
+impl From<lib_student::ProgressionLevel> for ProgressionLevelDto {
+    fn from(level: lib_student::ProgressionLevel) -> Self {
         match level {
-            student_lessons::ProgressionLevel::Candidate => Self::Candidate,
-            student_lessons::ProgressionLevel::Practice => Self::Practice,
-            student_lessons::ProgressionLevel::YouthService => Self::YouthService,
-            student_lessons::ProgressionLevel::OfficialService => Self::OfficialService,
-            student_lessons::ProgressionLevel::Officialized => Self::Officialized,
+            lib_student::ProgressionLevel::Candidate => Self::Candidate,
+            lib_student::ProgressionLevel::Practice => Self::Practice,
+            lib_student::ProgressionLevel::YouthService => Self::YouthService,
+            lib_student::ProgressionLevel::OfficialService => Self::OfficialService,
+            lib_student::ProgressionLevel::Officialized => Self::Officialized,
         }
     }
 }
 
-impl From<student_lessons::CheckpointStatus> for CheckpointStatusDto {
-    fn from(status: student_lessons::CheckpointStatus) -> Self {
+impl From<lib_student::CheckpointStatus> for CheckpointStatusDto {
+    fn from(status: lib_student::CheckpointStatus) -> Self {
         match status {
-            student_lessons::CheckpointStatus::Achieved => Self::Achieved,
-            student_lessons::CheckpointStatus::ReadyForExam => Self::ReadyForExam,
-            student_lessons::CheckpointStatus::Pending => Self::Pending,
+            lib_student::CheckpointStatus::Achieved => Self::Achieved,
+            lib_student::CheckpointStatus::ReadyForExam => Self::ReadyForExam,
+            lib_student::CheckpointStatus::Pending => Self::Pending,
         }
     }
 }

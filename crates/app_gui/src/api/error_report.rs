@@ -1,12 +1,8 @@
-use lib_authentication::credential::{self, AuthorizationError};
-use lib_authentication::logout::LogoutError;
-use lib_authentication::remembered_credentials::SaveCredentialGatewayError;
-use lib_student::gateway_failure;
-use lib_student::lessons::{
-    AssessError, AssessStudentProgressError, MusicianProfileGatewayError,
+use lib_authentication::{AuthorizationError, LogoutError, SaveCredentialGatewayError};
+use lib_student::{
+    AssessError, AssessStudentProgressError, MusicianProfileGatewayError, StudentGatewayError,
     StudentLessonsGatewayError,
 };
-use lib_student::roster::StudentGatewayError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ErrorReportDto {
@@ -102,21 +98,21 @@ impl ErrorReportDto {
     }
 }
 
-impl From<gateway_failure::FailureKind> for ErrorKindDto {
-    fn from(kind: gateway_failure::FailureKind) -> Self {
+impl From<lib_student::FailureKind> for ErrorKindDto {
+    fn from(kind: lib_student::FailureKind) -> Self {
         match kind {
-            gateway_failure::FailureKind::Transient => Self::Network,
-            gateway_failure::FailureKind::Unexpected => Self::UnexpectedResponse,
-            gateway_failure::FailureKind::SessionExpired => Self::SessionExpired,
+            lib_student::FailureKind::Transient => Self::Network,
+            lib_student::FailureKind::Unexpected => Self::UnexpectedResponse,
+            lib_student::FailureKind::SessionExpired => Self::SessionExpired,
         }
     }
 }
 
-impl From<credential::FailureKind> for ErrorKindDto {
-    fn from(kind: credential::FailureKind) -> Self {
+impl From<lib_authentication::FailureKind> for ErrorKindDto {
+    fn from(kind: lib_authentication::FailureKind) -> Self {
         match kind {
-            credential::FailureKind::Transient => Self::Network,
-            credential::FailureKind::Unexpected => Self::UnexpectedResponse,
+            lib_authentication::FailureKind::Transient => Self::Network,
+            lib_authentication::FailureKind::Unexpected => Self::UnexpectedResponse,
         }
     }
 }
