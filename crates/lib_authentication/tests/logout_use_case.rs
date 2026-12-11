@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
-use lib_authentication::logout::{LogoutError, LogoutUseCase};
-use lib_authentication::remembered_credentials::LoadCredentialGateway;
+use lib_authentication::{LoadCredentialGateway, LogoutError, LogoutUseCase};
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]

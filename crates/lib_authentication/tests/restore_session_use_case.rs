@@ -1,11 +1,7 @@
 use std::sync::Arc;
 
-use lib_authentication::credential::AuthorizationError;
-use lib_authentication::credential::FailureKind;
-use lib_authentication::remembered_credentials::{
-    ClearCredentialGatewayError, LoadCredentialGateway,
-};
-use lib_authentication::remembered_credentials::{
+use lib_authentication::{
+    AuthorizationError, ClearCredentialGatewayError, FailureKind, LoadCredentialGateway,
     RestoreSessionError, RestoreSessionOutcome, RestoreSessionUseCase,
 };
 use pretty_assertions::assert_eq;

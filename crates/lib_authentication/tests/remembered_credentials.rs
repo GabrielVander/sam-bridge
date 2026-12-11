@@ -1,8 +1,6 @@
-use lib_authentication::credential::{Credential, Email, Password};
-use lib_authentication::remembered_credentials::FileCredentialStore;
-use lib_authentication::remembered_credentials::{
-    ClearCredentialGateway, ClearCredentialGatewayError, LoadCredentialGateway,
-    SaveCredentialGateway, SaveCredentialGatewayError,
+use lib_authentication::{
+    ClearCredentialGateway, ClearCredentialGatewayError, Credential, Email, FileCredentialStore,
+    LoadCredentialGateway, Password, SaveCredentialGateway, SaveCredentialGatewayError,
 };
 
 const APP_DIRECTORY: &str = "sam_bridge";
