@@ -5,11 +5,12 @@ import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
 typedef RetrieveStudentLessonsUseCase =
     Future<RetrieveStudentLessonsOutcome> Function({required String studentId});
 
-sealed class RetrieveStudentLessonsOutcome extends Equatable {
+sealed class RetrieveStudentLessonsOutcome {
   const RetrieveStudentLessonsOutcome();
 }
 
-final class LessonsRetrieved extends RetrieveStudentLessonsOutcome {
+final class LessonsRetrieved extends RetrieveStudentLessonsOutcome
+    with Equatable {
   final StudentLessons lessons;
 
   const LessonsRetrieved(this.lessons);
@@ -18,7 +19,8 @@ final class LessonsRetrieved extends RetrieveStudentLessonsOutcome {
   List<Object?> get props => [lessons];
 }
 
-final class RetrieveStudentLessonsFailed extends RetrieveStudentLessonsOutcome {
+final class RetrieveStudentLessonsFailed extends RetrieveStudentLessonsOutcome
+    with Equatable {
   final ErrorReport report;
 
   const RetrieveStudentLessonsFailed(this.report);

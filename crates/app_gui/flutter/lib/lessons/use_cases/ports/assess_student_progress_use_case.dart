@@ -5,14 +5,12 @@ import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 typedef AssessStudentProgressUseCase =
     Future<AssessStudentProgressOutcome> Function({required String studentId});
 
-sealed class AssessStudentProgressOutcome extends Equatable {
+sealed class AssessStudentProgressOutcome {
   const AssessStudentProgressOutcome();
-
-  @override
-  List<Object?> get props => [];
 }
 
-final class ProgressAssessed extends AssessStudentProgressOutcome {
+final class ProgressAssessed extends AssessStudentProgressOutcome
+    with Equatable {
   final ProgressAssessment assessment;
 
   const ProgressAssessed(this.assessment);
@@ -25,7 +23,7 @@ final class NoInstrumentAssigned extends AssessStudentProgressOutcome {
   const NoInstrumentAssigned();
 }
 
-final class UnknownLevel extends AssessStudentProgressOutcome {
+final class UnknownLevel extends AssessStudentProgressOutcome with Equatable {
   final String raw;
 
   const UnknownLevel(this.raw);
@@ -38,7 +36,8 @@ final class NotAMusician extends AssessStudentProgressOutcome {
   const NotAMusician();
 }
 
-final class AssessStudentProgressFailed extends AssessStudentProgressOutcome {
+final class AssessStudentProgressFailed extends AssessStudentProgressOutcome
+    with Equatable {
   final ErrorReport report;
 
   const AssessStudentProgressFailed(this.report);

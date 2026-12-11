@@ -3,11 +3,8 @@ import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 
 typedef RestoreSessionUseCase = Future<RestoreSessionOutcome> Function();
 
-sealed class RestoreSessionOutcome extends Equatable {
+sealed class RestoreSessionOutcome {
   const RestoreSessionOutcome();
-
-  @override
-  List<Object?> get props => [];
 }
 
 final class SessionRestored extends RestoreSessionOutcome {
@@ -18,7 +15,7 @@ final class NoSessionToRestore extends RestoreSessionOutcome {
   const NoSessionToRestore();
 }
 
-final class RestoreSessionFailed extends RestoreSessionOutcome {
+final class RestoreSessionFailed extends RestoreSessionOutcome with Equatable {
   final ErrorReport report;
 
   const RestoreSessionFailed(this.report);

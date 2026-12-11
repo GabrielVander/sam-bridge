@@ -5,11 +5,11 @@ import 'package:sam_bridge/roster/use_cases/ports/student_position.dart';
 
 typedef RetrieveStudentsUseCase = Future<RetrieveStudentsOutcome> Function();
 
-sealed class RetrieveStudentsOutcome extends Equatable {
+sealed class RetrieveStudentsOutcome {
   const RetrieveStudentsOutcome();
 }
 
-final class StudentsRetrieved extends RetrieveStudentsOutcome {
+final class StudentsRetrieved extends RetrieveStudentsOutcome with Equatable {
   final List<StudentSummary> students;
 
   const StudentsRetrieved(this.students);
@@ -18,7 +18,8 @@ final class StudentsRetrieved extends RetrieveStudentsOutcome {
   List<Object?> get props => [students];
 }
 
-final class RetrieveStudentsFailed extends RetrieveStudentsOutcome {
+final class RetrieveStudentsFailed extends RetrieveStudentsOutcome
+    with Equatable {
   final ErrorReport report;
 
   const RetrieveStudentsFailed(this.report);

@@ -6,18 +6,15 @@ typedef LoginUseCase = Future<LoginOutcome> Function({
   required String password,
 });
 
-sealed class LoginOutcome extends Equatable {
+sealed class LoginOutcome {
   const LoginOutcome();
-
-  @override
-  List<Object?> get props => [];
 }
 
 final class LoggedIn extends LoginOutcome {
   const LoggedIn();
 }
 
-final class LoggedInWithoutRemembering extends LoginOutcome {
+final class LoggedInWithoutRemembering extends LoginOutcome with Equatable {
   final ErrorReport report;
 
   const LoggedInWithoutRemembering(this.report);
@@ -30,7 +27,7 @@ final class InvalidEmailOrPassword extends LoginOutcome {
   const InvalidEmailOrPassword();
 }
 
-final class LoginFailed extends LoginOutcome {
+final class LoginFailed extends LoginOutcome with Equatable {
   final ErrorReport report;
 
   const LoginFailed(this.report);
