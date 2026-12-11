@@ -1,5 +1,5 @@
 use lib_student::{
-    AssessError, Checkpoint, CheckpointStatus, Instrument, Lesson, MethodBook, MusicianLevel,
+    Checkpoint, CheckpointStatus, Instrument, Lesson, MethodBook, MusicianLevel,
     ProgressAssessment, ProgressionLevel,
 };
 use pretty_assertions::assert_eq;
@@ -289,13 +289,6 @@ fn overall_progress_adds_the_share_of_the_next_level_already_covered() {
 
     assert_about(assessment.combined_percent, 25.0);
     assert_about(assessment.overall_checkpoint_percent, 25.0);
-}
-
-#[test]
-fn an_unknown_level_explains_itself_with_what_sam_wrote() {
-    let error: AssessError = AssessError::UnknownLevel("EXÓTICO".to_owned());
-
-    assert_eq!(error.to_string(), "unrecognized musician level \"EXÓTICO\"");
 }
 
 #[test]

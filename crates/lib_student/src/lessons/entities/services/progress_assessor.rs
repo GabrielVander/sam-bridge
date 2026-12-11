@@ -3,17 +3,16 @@ use crate::lessons::{
     MethodBook, MethodComponent, MethodMilestone, ProgressAssessment, ProgressionLevel, Range,
     RequirementStatus, TestRequirement,
 };
-use crate::musician::{Instrument, MusicianLevel};
+use crate::musician::Instrument;
 
 const COMPLETE_PERCENT: f64 = 100.0;
 
 pub fn assess(
-    assigned_level: &MusicianLevel,
+    assigned_level: ProgressionLevel,
     instrument: Instrument,
     msa_lessons: &[Lesson],
     method_lessons: &[Lesson],
 ) -> Result<ProgressAssessment, AssessError> {
-    let assigned_level: ProgressionLevel = progression_level_of(assigned_level)?;
     let catalog: InstrumentRequirements = InstrumentRequirements::for_instrument(&instrument)
         .ok_or(AssessError::UnpublishedRequirements(instrument))?;
     let recorded: RecordedProgress = RecordedProgress::from_lessons(msa_lessons, method_lessons);
@@ -34,19 +33,6 @@ pub fn assess(
         overall_checkpoint_percent,
         next_level: next_exam.level,
     })
-}
-
-fn progression_level_of(level: &MusicianLevel) -> Result<ProgressionLevel, AssessError> {
-    match level {
-        MusicianLevel::Candidate => Ok(ProgressionLevel::Candidate),
-        MusicianLevel::Practice => Ok(ProgressionLevel::Practice),
-        MusicianLevel::YouthService | MusicianLevel::YouthServicePractice => {
-            Ok(ProgressionLevel::YouthService)
-        }
-        MusicianLevel::OfficialService => Ok(ProgressionLevel::OfficialService),
-        MusicianLevel::Officialized => Ok(ProgressionLevel::Officialized),
-        MusicianLevel::Unknown(raw) => Err(AssessError::UnknownLevel(raw.clone())),
-    }
 }
 
 struct RecordedProgress<'a> {

@@ -4,8 +4,8 @@ use thiserror::Error;
 
 use crate::lessons::{
     AssessError, MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError,
-    ProgressAssessment, StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError,
-    StudentProfile, assess,
+    ProgressAssessment, ProgressionLevel, StudentLessons, StudentLessonsGateway,
+    StudentLessonsGatewayError, StudentProfile, assess,
 };
 use crate::musician::StudentId;
 
@@ -42,11 +42,17 @@ impl AssessStudentProgressUseCase {
             .lessons_gateway
             .get_all_for_student_with_id(student_id)?;
 
-        match assess(&profile.level, instrument, &lessons.msa, &lessons.method) {
-            Ok(assessment) => Ok(ProgressOutcome::Assessed(assessment)),
-            Err(AssessError::UnknownLevel(raw)) => Ok(ProgressOutcome::UnknownLevel(raw)),
-            Err(error) => Err(error.into()),
-        }
+        let assigned_level: ProgressionLevel = match ProgressionLevel::reached_at(profile.level) {
+            Ok(level) => level,
+            Err(raw) => return Ok(ProgressOutcome::UnknownLevel(raw)),
+        };
+
+        Ok(ProgressOutcome::Assessed(assess(
+            assigned_level,
+            instrument,
+            &lessons.msa,
+            &lessons.method,
+        )?))
     }
 }
 

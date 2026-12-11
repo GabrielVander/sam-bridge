@@ -42,8 +42,6 @@ pub struct RequirementStatus {
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum AssessError {
-    #[error("unrecognized musician level {0:?}")]
-    UnknownLevel(String),
     #[error("no published test requirements for {0:?}")]
     UnpublishedRequirements(Instrument),
 }
