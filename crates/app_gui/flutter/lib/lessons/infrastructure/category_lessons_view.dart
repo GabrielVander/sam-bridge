@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
 
 import 'lesson_card.dart';

@@ -1,5 +1,5 @@
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
 import 'package:sam_bridge/errors/infrastructure/error_message.dart';

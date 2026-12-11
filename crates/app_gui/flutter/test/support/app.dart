@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/app/infrastructure/app.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';

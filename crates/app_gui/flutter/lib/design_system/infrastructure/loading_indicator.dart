@@ -1,5 +1,5 @@
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/design_system/adapters/loading_presenter.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 
