@@ -202,18 +202,25 @@ void main() {
       expect(presenter.isAuthenticated, isFalse);
     });
 
-    test('signOut() still returns to Idle when the use case throws', () async {
-      final presenter = buildPresenter(
-        restoreSessionUseCase: () async => sessionRestored(),
-        logoutUseCase: () async => throw StateError('bridge down'),
-      );
-      await presenter.restoreSession();
+    test(
+      'signOut() signs out reporting a failure when the use case throws',
+      () async {
+        final presenter = buildPresenter(
+          restoreSessionUseCase: () async => sessionRestored(),
+          logoutUseCase: () async => throw StateError('bridge down'),
+        );
+        await presenter.restoreSession();
 
-      await presenter.signOut();
+        await presenter.signOut();
 
-      expect(presenter.stateValue, isA<AuthIdle>());
-      expect(presenter.isAuthenticated, isFalse);
-    });
+        final state = presenter.stateValue;
+        expect(state, isA<AuthFailure>());
+        final report = (state as AuthFailure).report;
+        expect(report.reason, ErrorReason.generic);
+        expect(report.details, contains('bridge down'));
+        expect(presenter.isAuthenticated, isFalse);
+      },
+    );
   });
 
   group('AuthPresenter.redirectFor', () {
