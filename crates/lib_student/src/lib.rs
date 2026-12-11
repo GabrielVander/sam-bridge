@@ -1,7 +1,7 @@
-pub mod gateway_failure;
-pub mod lessons;
-pub mod musician;
-pub mod roster;
+mod gateway_failure;
+mod lessons;
+mod musician;
+mod roster;
 
 pub use gateway_failure::FailureKind;
 pub use lessons::{
