@@ -1,5 +1,5 @@
 import 'package:sam_bridge/l10n/app_localizations.dart';
-import 'package:sam_bridge/roster/adapters/instrument.dart';
+import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
 
 extension InstrumentName on AppLocalizations {
   String reportedInstrumentName(ReportedInstrument instrument) =>

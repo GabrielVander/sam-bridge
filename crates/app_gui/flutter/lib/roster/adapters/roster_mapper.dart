@@ -1,7 +1,7 @@
-import 'package:sam_bridge/musician_level/adapters/level.dart';
-import 'package:sam_bridge/roster/adapters/instrument.dart';
+import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
+import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
 import 'package:sam_bridge/roster/adapters/student_list_item.dart';
-import 'package:sam_bridge/roster/adapters/student_position.dart';
+import 'package:sam_bridge/roster/use_cases/ports/student_position.dart';
 import 'package:sam_bridge/rust/api/roster.dart';
 
 class RosterMapper {

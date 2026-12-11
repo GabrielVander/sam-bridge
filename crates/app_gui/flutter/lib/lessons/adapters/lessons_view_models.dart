@@ -1,4 +1,4 @@
-import 'package:sam_bridge/musician_level/adapters/level.dart';
+import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
 class StudentLessonsView {
   final List<LessonItem> msa;

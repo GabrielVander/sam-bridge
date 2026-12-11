@@ -1,5 +1,5 @@
 import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
-import 'package:sam_bridge/musician_level/adapters/level.dart';
+import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 import 'package:sam_bridge/rust/api/progress.dart';
 
 class ProgressMapper {
