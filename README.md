@@ -59,7 +59,7 @@ lib_sam_portal --> lib_student
 ```
 crates/
   lib_authentication/   the authentication context, with the encrypted credential store (cocoon)
-  lib_student/          the student context, with the evaluation form PDF (lopdf)
+  lib_student/          the student context
   lib_sam_portal/       SAM gateways for both contexts (reqwest, scraper)
   app_gui/              FRB facade, Rust composition root and the Flutter app
 ```
@@ -78,10 +78,7 @@ crates/
   lives in `src/api/startup.rs`. `main.dart` initialises FRB, restores the
   session and builds the widget tree.
 - Code uses the domain's ubiquitous language in English. User-facing text (pt-BR
-  and English) appears only in the ARB files. The exception is the evaluation
-  form, a fixed-language pt-BR document whatever the app language: its
-  instrument names and file name live in the `lib_student` crate's evaluation form
-  adapter.
+  and English) appears only in the ARB files.
 
 ## Development
 
