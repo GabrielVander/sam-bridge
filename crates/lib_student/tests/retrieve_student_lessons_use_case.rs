@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use chrono::NaiveDate;
 use lib_student::{
-    Clef, FailureKind, Lesson, Range, RetrieveStudentLessonsUseCase, StudentId, StudentLessons,
+    Clef, Lesson, Range, RetrieveStudentLessonsUseCase, StudentId, StudentLessons,
     StudentLessonsGatewayError,
 };
 use pretty_assertions::assert_eq;
@@ -41,11 +41,9 @@ fn returns_the_lessons_from_the_gateway() {
 
 #[test]
 fn propagates_gateway_errors_with_their_kind_and_details() {
-    let failure: StudentLessonsGatewayError =
-        StudentLessonsGatewayError::UnableToPerformOperation {
-            kind: FailureKind::Transient,
-            details: "connection refused".to_owned(),
-        };
+    let failure: StudentLessonsGatewayError = StudentLessonsGatewayError::Transient {
+        details: "connection refused".to_owned(),
+    };
 
     let use_case: RetrieveStudentLessonsUseCase = RetrieveStudentLessonsUseCase::new(Arc::new(
         FakeStudentLessonsGateway::returning(Err(failure.clone())),

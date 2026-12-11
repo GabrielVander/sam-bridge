@@ -1,13 +1,13 @@
 use std::sync::Arc;
 
 use lib_student::{
-    Clef, FailureKind, Lesson, Range, StudentId, StudentLessons, StudentLessonsGateway,
+    Clef, Lesson, Range, StudentId, StudentLessons, StudentLessonsGateway,
     StudentLessonsGatewayError,
 };
 
 use crate::lessons::adapters::gateways::method_books::recognize_method_books;
 use crate::portal::adapters::diagnostics::error_chain;
-use crate::portal::adapters::sam_client::SamClient;
+use crate::portal::adapters::sam_client::{SamClient, SamClientError};
 use crate::portal::adapters::sam_pages::{MethodLesson, MsaLesson, StudentLessonsPage};
 
 const SAM_DATE_FORMAT: &str = "%d/%m/%Y";
@@ -29,18 +29,24 @@ impl StudentLessonsGateway for StudentLessonsGatewaySamImpl {
         &self,
         id: &StudentId,
     ) -> Result<StudentLessons, StudentLessonsGatewayError> {
-        let page: StudentLessonsPage =
-            self.client.student_lessons(id.as_str()).map_err(|error| {
-                StudentLessonsGatewayError::UnableToPerformOperation {
-                    kind: FailureKind::from(&error),
-                    details: error_chain(&error),
-                }
-            })?;
+        let page: StudentLessonsPage = self.client.student_lessons(id.as_str())?;
 
         Ok(StudentLessons {
             msa: page.msa.into_iter().map(Lesson::from).collect(),
             method: page.method.into_iter().map(Lesson::from).collect(),
         })
+    }
+}
+
+impl From<SamClientError> for StudentLessonsGatewayError {
+    fn from(error: SamClientError) -> Self {
+        let details: String = error_chain(&error);
+
+        match error {
+            SamClientError::RequestError { .. } => Self::Transient { details },
+            SamClientError::UnexpectedResponse { .. } => Self::UnexpectedResponse { details },
+            SamClientError::SessionExpired => Self::SessionExpired { details },
+        }
     }
 }
 

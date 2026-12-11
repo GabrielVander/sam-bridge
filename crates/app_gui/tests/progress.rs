@@ -224,8 +224,7 @@ fn a_lessons_failure_is_reported_with_its_kind_and_details() {
             MusicianLevel::Candidate,
             Some(Instrument::Violin),
         )))
-        .teaching(Err(StudentLessonsGatewayError::UnableToPerformOperation {
-            kind: FailureKind::Transient,
+        .teaching(Err(StudentLessonsGatewayError::Transient {
             details: "connection refused".to_owned(),
         }))
         .build();

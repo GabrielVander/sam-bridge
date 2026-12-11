@@ -14,7 +14,11 @@ pub trait StudentLessonsGateway: Send + Sync {
 #[derive(Error, Debug, Clone, PartialEq, Eq)]
 pub enum StudentLessonsGatewayError {
     #[error("Unable to retrieve student lessons: {details}")]
-    UnableToPerformOperation { kind: FailureKind, details: String },
+    Transient { details: String },
+    #[error("Unable to retrieve student lessons: {details}")]
+    UnexpectedResponse { details: String },
+    #[error("Unable to retrieve student lessons: {details}")]
+    SessionExpired { details: String },
 }
 
 pub trait MusicianProfileGateway: Send + Sync {

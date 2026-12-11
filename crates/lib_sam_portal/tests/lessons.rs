@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use chrono::NaiveDate;
 use lib_student::{
-    Clef, FailureKind, Lesson, MethodBook, Range, StudentId, StudentLessons, StudentLessonsGateway,
+    Clef, Lesson, MethodBook, Range, StudentId, StudentLessons, StudentLessonsGateway,
     StudentLessonsGatewayError,
 };
 use wiremock::matchers::{method, path};
@@ -12,7 +12,7 @@ const STUDENT_ID: &str = "500132";
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::{UNREACHABLE_SITE, failure_of, portal_for};
+use support::{Failure, UNREACHABLE_SITE, failure_of, portal_for};
 
 #[test]
 fn a_lessons_page_is_read_into_both_kinds_of_lesson() {
@@ -74,7 +74,7 @@ fn an_unexpected_status_fails_naming_the_status() {
         .and_then(failure_of)
         .expect("lessons retrieval should have failed");
 
-    assert_eq!(kind, FailureKind::Unexpected);
+    assert_eq!(kind, Failure::UnexpectedResponse);
     assert!(details.contains("500"), "got: {details}");
 }
 
@@ -84,7 +84,7 @@ fn a_redirect_away_from_the_lessons_page_is_an_expired_session() {
         .and_then(failure_of)
         .expect("lessons retrieval should have failed");
 
-    assert_eq!(kind, FailureKind::SessionExpired);
+    assert_eq!(kind, Failure::SessionExpired);
 }
 
 #[test]
@@ -97,7 +97,7 @@ fn an_unreachable_site_is_a_network_error_naming_the_operation() {
         failure_of(gateway.get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned())))
             .expect("lessons retrieval should have failed");
 
-    assert_eq!(kind, FailureKind::Transient);
+    assert_eq!(kind, Failure::Transient);
     assert!(details.contains("student_lessons"), "got: {details}");
 }
 
@@ -125,7 +125,7 @@ fn a_truncated_response_is_a_network_error_about_decoding() {
         failure_of(gateway.get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned())))
             .expect("lessons retrieval should have failed");
 
-    assert_eq!(kind, FailureKind::Transient);
+    assert_eq!(kind, Failure::Transient);
     assert!(details.contains("decode"), "got: {details}");
 
     server.join().expect("server thread should not panic");

@@ -2,7 +2,7 @@ use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::api::lessons::{
     ClefDto, DateDto, LessonDto, RangeDto, RetrieveStudentLessonsOutcomeDto, StudentLessonsDto,
 };
-use lib_student::{Clef, FailureKind, Lesson, Range, StudentLessons, StudentLessonsGatewayError};
+use lib_student::{Clef, Lesson, Range, StudentLessons, StudentLessonsGatewayError};
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]
@@ -93,25 +93,43 @@ fn every_clef_is_carried() {
 }
 
 #[test]
-fn a_lessons_failure_is_reported_with_its_kind_and_details() {
-    let facade = FakeSam::default()
-        .teaching(Err(StudentLessonsGatewayError::UnableToPerformOperation {
-            kind: FailureKind::Transient,
-            details: "Request failed for operation 'student_lessons'".to_owned(),
-        }))
-        .build();
+fn every_kind_of_lessons_failure_is_reported_with_its_kind_and_details() {
+    const DETAILS: &str = "Request failed for operation 'student_lessons'";
 
-    let result = facade.retrieve_student_lessons("1".to_owned());
+    for (failure, expected) in [
+        (
+            StudentLessonsGatewayError::Transient {
+                details: DETAILS.to_owned(),
+            },
+            ErrorKindDto::Network,
+        ),
+        (
+            StudentLessonsGatewayError::UnexpectedResponse {
+                details: DETAILS.to_owned(),
+            },
+            ErrorKindDto::UnexpectedResponse,
+        ),
+        (
+            StudentLessonsGatewayError::SessionExpired {
+                details: DETAILS.to_owned(),
+            },
+            ErrorKindDto::SessionExpired,
+        ),
+    ] {
+        let facade = FakeSam::default().teaching(Err(failure)).build();
 
-    assert_eq!(
-        result,
-        RetrieveStudentLessonsOutcomeDto::Failure {
-            report: ErrorReportDto {
-                kind: ErrorKindDto::Network,
-                details: "Request failed for operation 'student_lessons'".to_owned(),
+        let result = facade.retrieve_student_lessons("1".to_owned());
+
+        assert_eq!(
+            result,
+            RetrieveStudentLessonsOutcomeDto::Failure {
+                report: ErrorReportDto {
+                    kind: expected,
+                    details: DETAILS.to_owned(),
+                }
             }
-        }
-    );
+        );
+    }
 }
 
 fn lessons_of(lessons: StudentLessons) -> RetrieveStudentLessonsOutcomeDto {

@@ -139,8 +139,7 @@ const fn musician(level: MusicianLevel, instrument: Option<Instrument>) -> Music
 }
 
 fn lessons_failure() -> StudentLessonsGatewayError {
-    StudentLessonsGatewayError::UnableToPerformOperation {
-        kind: FailureKind::Transient,
+    StudentLessonsGatewayError::Transient {
         details: "connection refused".to_owned(),
     }
 }
