@@ -1,11 +1,10 @@
 use std::sync::Arc;
 
 use chrono::NaiveDate;
-use lib_student::gateway_failure::FailureKind;
-use lib_student::lessons::{
-    Clef, Lesson, Range, RetrieveStudentLessonsUseCase, StudentLessons, StudentLessonsGatewayError,
+use lib_student::{
+    Clef, FailureKind, Lesson, Range, RetrieveStudentLessonsUseCase, StudentId, StudentLessons,
+    StudentLessonsGatewayError,
 };
-use lib_student::musician::StudentId;
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]

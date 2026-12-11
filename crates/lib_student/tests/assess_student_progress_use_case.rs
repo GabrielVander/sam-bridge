@@ -1,12 +1,11 @@
 use std::sync::Arc;
 
-use lib_student::gateway_failure::FailureKind;
-use lib_student::lessons::{
+use lib_student::{
     AssessError, AssessStudentProgressError, AssessStudentProgressUseCase, Checkpoint,
-    CheckpointStatus, MethodBook, MusicianProfile, MusicianProfileGatewayError, ProgressAssessment,
-    ProgressionLevel, StudentLessons, StudentLessonsGatewayError,
+    CheckpointStatus, FailureKind, Instrument, MethodBook, MusicianLevel, MusicianProfile,
+    MusicianProfileGatewayError, ProgressAssessment, ProgressionLevel, StudentId, StudentLessons,
+    StudentLessonsGatewayError,
 };
-use lib_student::musician::{Instrument, MusicianLevel, StudentId};
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]

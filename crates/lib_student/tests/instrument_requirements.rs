@@ -1,8 +1,7 @@
-use lib_student::lessons::{
-    AssessError, AssessStudentProgressError, CheckpointStatus, Lesson, MethodBook,
-    ProgressAssessment, ProgressionLevel, RequirementStatus,
+use lib_student::{
+    AssessError, AssessStudentProgressError, CheckpointStatus, Instrument, Lesson, MethodBook,
+    MusicianLevel, ProgressAssessment, ProgressionLevel, RequirementStatus,
 };
-use lib_student::musician::{Instrument, MusicianLevel};
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]

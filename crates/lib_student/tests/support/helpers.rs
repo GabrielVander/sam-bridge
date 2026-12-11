@@ -2,22 +2,13 @@
 
 use std::sync::Arc;
 
-use lib_student::lessons::AssessStudentProgressError;
-use lib_student::lessons::AssessStudentProgressUseCase;
-use lib_student::lessons::Checkpoint;
-use lib_student::lessons::Lesson;
-use lib_student::lessons::MethodBook;
-use lib_student::lessons::MusicianProfile;
-use lib_student::lessons::MusicianProfileGateway;
-use lib_student::lessons::MusicianProfileGatewayError;
-use lib_student::lessons::ProgressAssessment;
-use lib_student::lessons::ProgressionLevel;
-use lib_student::lessons::Range;
-use lib_student::lessons::StudentLessons;
-use lib_student::lessons::StudentLessonsGateway;
-use lib_student::lessons::StudentLessonsGatewayError;
-use lib_student::musician::{Instrument, MusicianLevel, StudentId};
-use lib_student::roster::{Student, StudentGateway, StudentGatewayError};
+use lib_student::{
+    AssessStudentProgressError, AssessStudentProgressUseCase, Checkpoint, Instrument, Lesson,
+    MethodBook, MusicianLevel, MusicianProfile, MusicianProfileGateway,
+    MusicianProfileGatewayError, ProgressAssessment, ProgressionLevel, Range, Student,
+    StudentGateway, StudentGatewayError, StudentId, StudentLessons, StudentLessonsGateway,
+    StudentLessonsGatewayError,
+};
 
 pub fn assessed(
     level: MusicianLevel,

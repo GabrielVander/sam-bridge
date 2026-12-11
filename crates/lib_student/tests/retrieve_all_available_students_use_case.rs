@@ -1,10 +1,8 @@
 use std::sync::Arc;
 
-use lib_student::gateway_failure::FailureKind;
-use lib_student::musician::{Instrument, MusicianLevel, StudentId};
-use lib_student::roster::{
-    OrganistLevel, RetrieveAllAvailableStudentsUseCase, Student, StudentGatewayError,
-    StudentPosition,
+use lib_student::{
+    FailureKind, Instrument, MusicianLevel, OrganistLevel, RetrieveAllAvailableStudentsUseCase,
+    Student, StudentGatewayError, StudentId, StudentPosition,
 };
 use pretty_assertions::assert_eq;
 
