@@ -1,12 +1,9 @@
 import 'package:bloc_signals/bloc_signals.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
-import 'package:sam_bridge/errors/adapters/error_report_mapper.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_mapper.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
-import 'package:sam_bridge/lessons/adapters/progress_mapper.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
-import 'package:sam_bridge/rust/api/progress.dart';
 
 class LessonsPresenter extends CubitSignal<LessonsState> {
   final RetrieveStudentLessonsUseCase _retrieveStudentLessons;
@@ -40,28 +37,15 @@ class LessonsPresenter extends CubitSignal<LessonsState> {
     }
   }
 
-  Future<ProgressStatus> _assessProgress(String studentId) async {
-    try {
-      return _toProgressStatus(
-        await _assessStudentProgress(studentId: studentId),
-      );
-    } catch (error) {
-      return ProgressUnavailable(ErrorReportMapper.fromThrown(error));
-    }
-  }
-
-  ProgressStatus _toProgressStatus(AssessStudentProgressOutcomeDto outcome) =>
-      switch (outcome) {
-        AssessStudentProgressOutcomeDto_Success(:final assessment) =>
-          ProgressAvailable(ProgressMapper.toViewModel(assessment)),
-        AssessStudentProgressOutcomeDto_NoInstrumentAssigned() =>
-          const ProgressNoInstrumentAssigned(),
-        AssessStudentProgressOutcomeDto_UnknownLevel(:final rawLevel) =>
-          ProgressUnknownLevel(rawLevel),
-        AssessStudentProgressOutcomeDto_NotAMusician() =>
-          const ProgressNotAMusician(),
-        AssessStudentProgressOutcomeDto_Failure(:final report) =>
-          ProgressUnavailable(ErrorReportMapper.toViewModel(report)),
+  Future<ProgressStatus> _assessProgress(String studentId) async =>
+      switch (await _assessStudentProgress(studentId: studentId)) {
+        ProgressAssessed(:final assessment) => ProgressAvailable(assessment),
+        NoInstrumentAssigned() => const ProgressNoInstrumentAssigned(),
+        UnknownLevel(:final raw) => ProgressUnknownLevel(raw),
+        NotAMusician() => const ProgressNotAMusician(),
+        AssessStudentProgressFailed(:final report) => ProgressUnavailable(
+          report,
+        ),
       };
 }
 
@@ -93,7 +77,7 @@ sealed class ProgressStatus {
 }
 
 final class ProgressAvailable extends ProgressStatus {
-  final ProgressView view;
+  final ProgressAssessment view;
   const ProgressAvailable(this.view);
 }
 

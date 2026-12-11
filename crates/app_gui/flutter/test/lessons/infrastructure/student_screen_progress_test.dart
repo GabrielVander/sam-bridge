@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
 import '../../support/errors.dart';
 import '../../support/lessons.dart';
@@ -106,11 +107,11 @@ void main() {
         progress: progressAssessed(
           progressAssessment(
             checkpoints: [
-              achievedCheckpoint(Levels.youthService),
-              readyForExamCheckpoint(Levels.officialService),
-              pendingCheckpoint(Levels.officialized),
+              achievedCheckpoint(Level.youthService),
+              readyForExamCheckpoint(Level.officialService),
+              pendingCheckpoint(Level.officialized),
             ],
-            nextLevel: Levels.officialService,
+            nextLevel: Level.officialService,
           ),
         ),
       );
@@ -122,11 +123,11 @@ void main() {
     });
 
     const levelNames = {
-      Levels.candidate: 'Candidato(a)',
-      Levels.practice: 'Ensaio',
-      Levels.youthService: 'Reunião de Jovens e Menores',
-      Levels.officialService: 'Culto Oficial',
-      Levels.officialized: 'Oficialização',
+      Level.candidate: 'Candidato(a)',
+      Level.practice: 'Ensaio',
+      Level.youthService: 'Reunião de Jovens e Menores',
+      Level.officialService: 'Culto Oficial',
+      Level.officialized: 'Oficialização',
     };
 
     for (final MapEntry(key: level, value: name) in levelNames.entries) {
@@ -150,11 +151,11 @@ void main() {
         progress: progressAssessed(
           progressAssessment(
             checkpoints: [
-              achievedCheckpoint(Levels.practice),
-              readyForExamCheckpoint(Levels.officialService),
-              pendingCheckpoint(Levels.officialized),
+              achievedCheckpoint(Level.practice),
+              readyForExamCheckpoint(Level.officialService),
+              pendingCheckpoint(Level.officialized),
             ],
-            nextLevel: Levels.officialService,
+            nextLevel: Level.officialService,
           ),
         ),
       );
@@ -172,10 +173,10 @@ void main() {
         progress: progressAssessed(
           progressAssessment(
             checkpoints: [
-              achievedCheckpoint(Levels.practice),
-              readyForExamCheckpoint(Levels.officialService),
+              achievedCheckpoint(Level.practice),
+              readyForExamCheckpoint(Level.officialService),
             ],
-            nextLevel: Levels.officialService,
+            nextLevel: Level.officialService,
           ),
         ),
       );
@@ -194,11 +195,11 @@ void main() {
         progress: progressAssessed(
           progressAssessment(
             checkpoints: [
-              achievedCheckpoint(Levels.practice),
-              achievedCheckpoint(Levels.officialService),
-              pendingCheckpoint(Levels.officialized),
+              achievedCheckpoint(Level.practice),
+              achievedCheckpoint(Level.officialService),
+              pendingCheckpoint(Level.officialized),
             ],
-            nextLevel: Levels.officialized,
+            nextLevel: Level.officialized,
           ),
         ),
       );
@@ -220,10 +221,10 @@ void main() {
         tester,
         progress: progressAssessed(
           progressAssessment(
-            checkpoints: [achievedCheckpoint(Levels.youthService)],
+            checkpoints: [achievedCheckpoint(Level.youthService)],
             msaRelativePercent: 40,
             methodRelativePercent: 75,
-            nextLevel: Levels.officialService,
+            nextLevel: Level.officialService,
           ),
         ),
       );
@@ -241,8 +242,8 @@ void main() {
         tester,
         progress: progressAssessed(
           progressAssessment(
-            checkpoints: [readyForExamCheckpoint(Levels.youthService)],
-            nextLevel: Levels.officialService,
+            checkpoints: [readyForExamCheckpoint(Level.youthService)],
+            nextLevel: Level.officialService,
           ),
         ),
         locale: const Locale('en'),
@@ -262,7 +263,7 @@ void main() {
         tester,
         progress: progressAssessed(
           progressAssessment(
-            checkpoints: [achievedCheckpoint(Levels.officialized)],
+            checkpoints: [achievedCheckpoint(Level.officialized)],
           ),
         ),
       );

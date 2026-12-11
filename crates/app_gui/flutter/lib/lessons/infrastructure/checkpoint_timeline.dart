@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:sam_bridge/design_system/infrastructure/progress_bar.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
-import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
+import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 import 'package:sam_bridge/musician_level/infrastructure/level_name.dart';
 
 final class CheckpointTimeline extends StatelessWidget {
-  final ProgressView progress;
+  final ProgressAssessment progress;
 
   const CheckpointTimeline({super.key, required this.progress});
 
@@ -39,7 +39,7 @@ final class CheckpointTimeline extends StatelessWidget {
 
 final class _NextExamProgress extends StatelessWidget {
   final Level nextLevel;
-  final ProgressView progress;
+  final ProgressAssessment progress;
 
   const _NextExamProgress({required this.nextLevel, required this.progress});
 
@@ -86,7 +86,7 @@ final class _AllLevelsReached extends StatelessWidget {
 }
 
 final class _Timeline extends StatelessWidget {
-  final List<CheckpointView> checkpoints;
+  final List<Checkpoint> checkpoints;
 
   const _Timeline({required this.checkpoints});
 
@@ -129,7 +129,7 @@ final class _Connector extends StatelessWidget {
 }
 
 final class _CheckpointDot extends StatelessWidget {
-  final CheckpointView checkpoint;
+  final Checkpoint checkpoint;
 
   const _CheckpointDot({required this.checkpoint});
 

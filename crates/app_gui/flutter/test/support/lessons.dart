@@ -6,9 +6,9 @@ import 'package:sam_bridge/lessons/infrastructure/student_screen.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
-import 'package:sam_bridge/rust/api/progress.dart';
+import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
+import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
-import 'errors.dart';
 import 'localization.dart';
 import 'pending.dart';
 
@@ -58,43 +58,26 @@ Pending<RetrieveStudentLessonsOutcome> pendingLessons() => Pending();
 RetrieveStudentLessonsOutcome lessonsFailed(ErrorReport report) =>
     RetrieveStudentLessonsFailed(report);
 
-abstract final class Levels {
-  static const ProgressionLevelDto candidate = ProgressionLevelDto.candidate;
-  static const ProgressionLevelDto practice = ProgressionLevelDto.practice;
-  static const ProgressionLevelDto youthService =
-      ProgressionLevelDto.youthService;
-  static const ProgressionLevelDto officialService =
-      ProgressionLevelDto.officialService;
-  static const ProgressionLevelDto officialized =
-      ProgressionLevelDto.officialized;
-}
+Checkpoint achievedCheckpoint(Level level) =>
+    _checkpoint(level, CheckpointStatus.achieved);
 
-CheckpointDto achievedCheckpoint(ProgressionLevelDto level) =>
-    _checkpoint(level, CheckpointStatusDto.achieved);
+Checkpoint _checkpoint(Level level, CheckpointStatus status) =>
+    Checkpoint(level: level, status: status, msaMet: true, methodMet: true);
 
-CheckpointDto _checkpoint(
-  ProgressionLevelDto level,
-  CheckpointStatusDto status,
-) => CheckpointDto(
-  level: level,
-  status: status,
-  requirement: const RequirementStatusDto(msaMet: true, methodMet: true),
-);
+Checkpoint readyForExamCheckpoint(Level level) =>
+    _checkpoint(level, CheckpointStatus.readyForExam);
 
-CheckpointDto readyForExamCheckpoint(ProgressionLevelDto level) =>
-    _checkpoint(level, CheckpointStatusDto.readyForExam);
+Checkpoint pendingCheckpoint(Level level) =>
+    _checkpoint(level, CheckpointStatus.pending);
 
-CheckpointDto pendingCheckpoint(ProgressionLevelDto level) =>
-    _checkpoint(level, CheckpointStatusDto.pending);
-
-ProgressAssessmentDto progressAssessment({
-  List<CheckpointDto> checkpoints = const [],
+ProgressAssessment progressAssessment({
+  List<Checkpoint> checkpoints = const [],
   double msaRelativePercent = 0,
   double methodRelativePercent = 0,
   double combinedPercent = 0,
   double overallCheckpointPercent = 0,
-  ProgressionLevelDto? nextLevel,
-}) => ProgressAssessmentDto(
+  Level? nextLevel,
+}) => ProgressAssessment(
   checkpoints: checkpoints,
   msaRelativePercent: msaRelativePercent,
   methodRelativePercent: methodRelativePercent,
@@ -103,18 +86,16 @@ ProgressAssessmentDto progressAssessment({
   nextLevel: nextLevel,
 );
 
-AssessStudentProgressOutcomeDto progressAssessed(
-  ProgressAssessmentDto assessment,
-) => AssessStudentProgressOutcomeDto.success(assessment: assessment);
+AssessStudentProgressOutcome progressAssessed(ProgressAssessment assessment) =>
+    ProgressAssessed(assessment);
 
-AssessStudentProgressOutcomeDto levelNotRecognized(String raw) =>
-    AssessStudentProgressOutcomeDto.unknownLevel(rawLevel: raw);
+AssessStudentProgressOutcome levelNotRecognized(String raw) =>
+    UnknownLevel(raw);
 
-AssessStudentProgressOutcomeDto notAMusician() =>
-    const AssessStudentProgressOutcomeDto.notAMusician();
+AssessStudentProgressOutcome notAMusician() => const NotAMusician();
 
-AssessStudentProgressOutcomeDto progressFailed(ErrorReport report) =>
-    AssessStudentProgressOutcomeDto.failure(report: dtoOf(report));
+AssessStudentProgressOutcome progressFailed(ErrorReport report) =>
+    AssessStudentProgressFailed(report);
 
 Future<void> pumpStudentWithMsa(
   WidgetTester tester,
@@ -146,7 +127,7 @@ Future<void> pumpStudent(
   WidgetTester tester, {
   String? studentName,
   List<RetrieveStudentLessonsOutcome> lessons = const [],
-  AssessStudentProgressOutcomeDto? progress,
+  AssessStudentProgressOutcome? progress,
   Locale locale = portuguese,
 }) async {
   await tester.pumpWidget(
@@ -163,7 +144,7 @@ Future<void> pumpStudent(
 Widget _studentApp({
   String? studentName,
   List<RetrieveStudentLessonsOutcome> lessons = const [],
-  AssessStudentProgressOutcomeDto? progress,
+  AssessStudentProgressOutcome? progress,
   Locale locale = portuguese,
 }) {
   final remainingLessons = [...lessons];
@@ -192,5 +173,5 @@ RetrieveStudentLessonsOutcome lessonsRetrieved([
   StudentLessons lessons = const StudentLessons(),
 ]) => LessonsRetrieved(lessons);
 
-AssessStudentProgressOutcomeDto noInstrumentAssigned() =>
-    const AssessStudentProgressOutcomeDto.noInstrumentAssigned();
+AssessStudentProgressOutcome noInstrumentAssigned() =>
+    const NoInstrumentAssigned();

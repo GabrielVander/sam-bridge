@@ -114,7 +114,7 @@ void main() {
             methodRelativePercent: 25,
             combinedPercent: 37.5,
             overallCheckpointPercent: 60,
-            nextLevel: Levels.officialService,
+            nextLevel: Level.officialService,
           ),
         ),
       );
@@ -160,20 +160,6 @@ void main() {
           details: 'Session expired',
         ),
       );
-    });
-
-    test('a thrown progress assessment maps to ProgressUnavailable, without failing the whole screen', () async {
-      final cubit = _buildCubit(
-        assessStudentProgress: ({required studentId}) async =>
-            throw StateError('bridge down'),
-      );
-
-      await cubit.load('500132');
-
-      final loaded = cubit.stateValue as LessonsLoaded;
-      final report = (loaded.progress as ProgressUnavailable).report;
-      expect(report.reason, ErrorReason.generic);
-      expect(report.details, contains('bridge down'));
     });
 
     test('a non-musician maps to ProgressNotAMusician', () async {

@@ -9,6 +9,7 @@ import 'package:sam_bridge/authentication/infrastructure/rust_authentication.dar
 import 'package:sam_bridge/errors/adapters/error_report_mapper.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/infrastructure/rust_lessons.dart';
+import 'package:sam_bridge/lessons/infrastructure/rust_progress.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 import 'package:sam_bridge/roster/infrastructure/rust_roster.dart';
 import 'package:sam_bridge/rust/api.dart';
@@ -127,5 +128,7 @@ LessonsPresenter _lessonsPresenter(ApplicationFacade application) =>
       retrieveStudentLessons: RustLessons(
         retrieveStudentLessons: application.retrieveStudentLessons,
       ).retrieveStudentLessons,
-      assessStudentProgress: application.assessStudentProgress,
+      assessStudentProgress: RustProgress(
+        assessStudentProgress: application.assessStudentProgress,
+      ).assessStudentProgress,
     );

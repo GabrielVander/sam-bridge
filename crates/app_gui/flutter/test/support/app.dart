@@ -6,10 +6,10 @@ import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
+import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
-import 'package:sam_bridge/rust/api/progress.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
@@ -40,7 +40,7 @@ Future<SamSiteApp> composeFakeApp({
     retrieveStudentLessons: ({required studentId}) async =>
         const LessonsRetrieved(StudentLessons()),
     assessStudentProgress: ({required studentId}) async =>
-        const AssessStudentProgressOutcomeDto.noInstrumentAssigned(),
+        const NoInstrumentAssigned(),
   );
 
   await authPresenter.restoreSession();
