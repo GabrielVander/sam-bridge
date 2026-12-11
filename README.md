@@ -65,8 +65,10 @@ crates/
 ```
 
 - Context crates declare gateway ports and never know about HTTP or HTML. They
-  never depend on `lib_sam_portal`, `app_gui` or each other. Each one owns the
-  `FailureKind` its gateway errors carry.
+  never depend on `lib_sam_portal`, `app_gui` or each other. Each gateway error
+  names its failures as explicit variants (`StudentGatewayError::Transient`,
+  `UnexpectedResponse`, `SessionExpired`, each with `details`).
+  `lib_authentication` still carries a `FailureKind` in its `AuthorizationError`.
 - A context crate's slices are private. Its public API is the explicit list of
   names `lib.rs` re-exports (`lib_student::Student`,
   `lib_authentication::LoginAndRememberCredentialsUseCase`), so its internal layout
