@@ -1,14 +1,14 @@
 use std::sync::Arc;
 
 use lib_student::{
-    FailureKind, MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError, StudentId,
+    MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError, StudentId,
 };
 
 use crate::portal::adapters::diagnostics::error_chain;
 use crate::portal::adapters::musician_vocabulary::{
     MUSICIAN_ROLE, parse_instrument, parse_musician_level,
 };
-use crate::portal::adapters::sam_client::SamClient;
+use crate::portal::adapters::sam_client::{SamClient, SamClientError};
 use crate::portal::adapters::sam_pages::SamStudent;
 
 pub struct MusicianProfileGatewaySamImpl {
@@ -23,12 +23,7 @@ impl MusicianProfileGatewaySamImpl {
 
 impl MusicianProfileGateway for MusicianProfileGatewaySamImpl {
     fn get_by_id(&self, id: &StudentId) -> Result<MusicianProfile, MusicianProfileGatewayError> {
-        let sam_students: Vec<SamStudent> = self.client.students().map_err(|error| {
-            MusicianProfileGatewayError::UnableToPerformOperation {
-                kind: FailureKind::from(&error),
-                details: error_chain(&error),
-            }
-        })?;
+        let sam_students: Vec<SamStudent> = self.client.students()?;
 
         let sam_student: SamStudent = sam_students
             .into_iter()
@@ -43,5 +38,17 @@ impl MusicianProfileGateway for MusicianProfileGatewaySamImpl {
             level: parse_musician_level(&sam_student.level),
             instrument: parse_instrument(&sam_student.instrument),
         })
+    }
+}
+
+impl From<SamClientError> for MusicianProfileGatewayError {
+    fn from(error: SamClientError) -> Self {
+        let details: String = error_chain(&error);
+
+        match error {
+            SamClientError::RequestError { .. } => Self::Transient { details },
+            SamClientError::UnexpectedResponse { .. } => Self::UnexpectedResponse { details },
+            SamClientError::SessionExpired => Self::SessionExpired { details },
+        }
     }
 }

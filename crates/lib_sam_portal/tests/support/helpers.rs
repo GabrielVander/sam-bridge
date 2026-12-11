@@ -5,9 +5,7 @@ use std::time::Duration;
 
 use lib_authentication::AuthorizationError;
 use lib_sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
-use lib_student::{
-    FailureKind, MusicianProfileGatewayError, StudentGatewayError, StudentLessonsGatewayError,
-};
+use lib_student::{MusicianProfileGatewayError, StudentGatewayError, StudentLessonsGatewayError};
 
 pub const UNREACHABLE_SITE: &str = "http://127.0.0.1:1";
 
@@ -88,11 +86,13 @@ impl OperationFailure for StudentLessonsGatewayError {
 }
 
 impl OperationFailure for MusicianProfileGatewayError {
-    type Kind = FailureKind;
+    type Kind = Failure;
 
     fn kind_and_details(self) -> Option<(Self::Kind, String)> {
         match self {
-            Self::UnableToPerformOperation { kind, details } => Some((kind, details)),
+            Self::Transient { details } => Some((Failure::Transient, details)),
+            Self::UnexpectedResponse { details } => Some((Failure::UnexpectedResponse, details)),
+            Self::SessionExpired { details } => Some((Failure::SessionExpired, details)),
             Self::NotFound | Self::NotAMusician => None,
         }
     }

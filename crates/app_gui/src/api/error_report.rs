@@ -77,9 +77,15 @@ impl From<AssessStudentProgressError> for ErrorReportDto {
     fn from(error: AssessStudentProgressError) -> Self {
         match error {
             AssessStudentProgressError::Lessons(failure) => failure.into(),
+            AssessStudentProgressError::Profile(MusicianProfileGatewayError::Transient {
+                details,
+            }) => Self::from_failure(ErrorKindDto::Network, details),
             AssessStudentProgressError::Profile(
-                MusicianProfileGatewayError::UnableToPerformOperation { kind, details },
-            ) => Self::from_failure(kind, details),
+                MusicianProfileGatewayError::UnexpectedResponse { details },
+            ) => Self::from_failure(ErrorKindDto::UnexpectedResponse, details),
+            AssessStudentProgressError::Profile(MusicianProfileGatewayError::SessionExpired {
+                details,
+            }) => Self::from_failure(ErrorKindDto::SessionExpired, details),
             AssessStudentProgressError::Profile(MusicianProfileGatewayError::NotFound) => {
                 Self::describing(ErrorKindDto::UnexpectedResponse, &error)
             }

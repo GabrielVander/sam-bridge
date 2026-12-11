@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use lib_student::{
     AssessError, AssessStudentProgressError, AssessStudentProgressUseCase, Checkpoint,
-    CheckpointStatus, FailureKind, Instrument, MethodBook, MusicianLevel, MusicianProfile,
+    CheckpointStatus, Instrument, MethodBook, MusicianLevel, MusicianProfile,
     MusicianProfileGatewayError, ProgressAssessment, ProgressionLevel, StudentId, StudentLessons,
     StudentLessonsGatewayError,
 };
@@ -49,11 +49,9 @@ fn propagates_profile_gateway_errors() {
 
 #[test]
 fn propagates_profile_gateway_failures_with_their_kind_and_details() {
-    let failure: MusicianProfileGatewayError =
-        MusicianProfileGatewayError::UnableToPerformOperation {
-            kind: FailureKind::SessionExpired,
-            details: "Session expired".to_owned(),
-        };
+    let failure: MusicianProfileGatewayError = MusicianProfileGatewayError::SessionExpired {
+        details: "Session expired".to_owned(),
+    };
 
     let result: Result<ProgressAssessment, AssessStudentProgressError> =
         assessment_given(Err(failure.clone()), Ok(StudentLessons::default()));

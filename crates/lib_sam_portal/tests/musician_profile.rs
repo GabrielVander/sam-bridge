@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use lib_student::{
-    FailureKind, Instrument, MusicianLevel, MusicianProfile, MusicianProfileGateway,
+    Instrument, MusicianLevel, MusicianProfile, MusicianProfileGateway,
     MusicianProfileGatewayError, StudentId,
 };
 use wiremock::matchers::{method, path};
@@ -9,7 +9,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 #[path = "support/helpers.rs"]
 mod support;
-use support::{UNREACHABLE_SITE, failure_of, listing_of, listing_row, portal_for};
+use support::{Failure, UNREACHABLE_SITE, failure_of, listing_of, listing_row, portal_for};
 
 #[test]
 fn a_musicians_level_and_instrument_are_read_from_the_listing() {
@@ -91,7 +91,7 @@ fn an_expired_session_is_reported_with_its_kind_and_details() {
         let (kind, details) = failure_of(gateway.get_by_id(&StudentId::new("1".to_owned())))
             .expect("profile retrieval should have failed");
 
-        assert_eq!(kind, FailureKind::SessionExpired);
+        assert_eq!(kind, Failure::SessionExpired);
         assert!(details.contains("Session expired"), "got: {details}");
     });
 }
@@ -120,7 +120,7 @@ fn an_unexpected_listing_status_fails_naming_the_status() {
         let (kind, details) = failure_of(gateway.get_by_id(&StudentId::new("1".to_owned())))
             .expect("profile retrieval should have failed");
 
-        assert_eq!(kind, FailureKind::Unexpected);
+        assert_eq!(kind, Failure::UnexpectedResponse);
         assert!(details.contains("500"), "got: {details}");
     });
 }
@@ -134,7 +134,7 @@ fn an_unreachable_site_is_a_network_error_naming_the_operation() {
     let (kind, details) = failure_of(gateway.get_by_id(&StudentId::new("1".to_owned())))
         .expect("profile retrieval should have failed");
 
-    assert_eq!(kind, FailureKind::Transient);
+    assert_eq!(kind, Failure::Transient);
     assert!(details.contains("dashboard"), "got: {details}");
 }
 

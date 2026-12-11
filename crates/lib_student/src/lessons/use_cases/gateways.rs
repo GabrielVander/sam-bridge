@@ -1,6 +1,5 @@
 use thiserror::Error;
 
-use crate::gateway_failure::FailureKind;
 use crate::lessons::{MusicianProfile, StudentLessons};
 use crate::musician::StudentId;
 
@@ -32,5 +31,9 @@ pub enum MusicianProfileGatewayError {
     #[error("student is not a musician")]
     NotAMusician,
     #[error("Unable to retrieve student profile: {details}")]
-    UnableToPerformOperation { kind: FailureKind, details: String },
+    Transient { details: String },
+    #[error("Unable to retrieve student profile: {details}")]
+    UnexpectedResponse { details: String },
+    #[error("Unable to retrieve student profile: {details}")]
+    SessionExpired { details: String },
 }

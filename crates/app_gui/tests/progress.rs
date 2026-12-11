@@ -4,8 +4,8 @@ use app_gui::api::progress::{
     ProgressionLevelDto, RequirementStatusDto,
 };
 use lib_student::{
-    FailureKind, Instrument, Lesson, MethodBook, MusicianLevel, MusicianProfile,
-    MusicianProfileGatewayError, Range, StudentLessons, StudentLessonsGatewayError,
+    Instrument, Lesson, MethodBook, MusicianLevel, MusicianProfile, MusicianProfileGatewayError,
+    Range, StudentLessons, StudentLessonsGatewayError,
 };
 use pretty_assertions::assert_eq;
 
@@ -200,21 +200,41 @@ fn an_instrument_without_published_requirements_is_an_unknown_failure_with_the_r
 }
 
 #[test]
-fn a_profile_failure_is_reported_with_its_kind_and_details() {
-    let result = assessment_of(Err(MusicianProfileGatewayError::UnableToPerformOperation {
-        kind: FailureKind::SessionExpired,
-        details: "Session expired".to_owned(),
-    }));
+fn every_kind_of_profile_failure_is_reported_with_its_kind_and_details() {
+    const DETAILS: &str = "Session expired";
 
-    assert_eq!(
-        result,
-        AssessStudentProgressOutcomeDto::Failure {
-            report: ErrorReportDto {
-                kind: ErrorKindDto::SessionExpired,
-                details: "Session expired".to_owned(),
+    for (failure, expected) in [
+        (
+            MusicianProfileGatewayError::Transient {
+                details: DETAILS.to_owned(),
+            },
+            ErrorKindDto::Network,
+        ),
+        (
+            MusicianProfileGatewayError::UnexpectedResponse {
+                details: DETAILS.to_owned(),
+            },
+            ErrorKindDto::UnexpectedResponse,
+        ),
+        (
+            MusicianProfileGatewayError::SessionExpired {
+                details: DETAILS.to_owned(),
+            },
+            ErrorKindDto::SessionExpired,
+        ),
+    ] {
+        let result = assessment_of(Err(failure));
+
+        assert_eq!(
+            result,
+            AssessStudentProgressOutcomeDto::Failure {
+                report: ErrorReportDto {
+                    kind: expected,
+                    details: DETAILS.to_owned(),
+                }
             }
-        }
-    );
+        );
+    }
 }
 
 #[test]
