@@ -3,7 +3,7 @@ use std::sync::Arc;
 use lib_student::gateway_failure::FailureKind;
 use lib_student::musician::{Instrument, MusicianLevel, StudentId};
 use lib_student::roster::{
-    Location, OrganistLevel, Student, StudentGateway, StudentGatewayError, StudentPosition,
+    OrganistLevel, Student, StudentGateway, StudentGatewayError, StudentPosition,
 };
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -27,11 +27,7 @@ fn a_listed_student_is_read_with_their_position_and_location() {
             id: StudentId::new("99998".to_owned()),
             name: "PEDRO ÁLVARES CABRAL".to_owned(),
             position: musician(MusicianLevel::Candidate, Some(Instrument::Violin)),
-            location: Location {
-                description: "JARDIM PALMARES DO NORTE | BR-SP-ARARAQUARA-SÃO CARLOS".to_owned(),
-                congregation: "JARDIM PALMARES DO NORTE".to_owned(),
-                municipality: "SÃO CARLOS".to_owned(),
-            },
+            location: "JARDIM PALMARES DO NORTE | BR-SP-ARARAQUARA-SÃO CARLOS".to_owned(),
         }]))
     );
 }
@@ -132,11 +128,7 @@ fn unknown_fields_and_extra_columns_are_ignored() {
             id: StudentId::new("1".to_owned()),
             name: "N".to_owned(),
             position: StudentPosition::Unknown("R".to_owned()),
-            location: Location {
-                description: "L".to_owned(),
-                congregation: "L".to_owned(),
-                municipality: String::new(),
-            },
+            location: "L".to_owned(),
         }]))
     );
 }
@@ -149,11 +141,7 @@ fn missing_trailing_columns_are_read_as_empty() {
             id: StudentId::new("1".to_owned()),
             name: "NAME".to_owned(),
             position: StudentPosition::Unknown(String::new()),
-            location: Location {
-                description: String::new(),
-                congregation: String::new(),
-                municipality: String::new(),
-            },
+            location: String::new(),
         }]))
     );
 }
@@ -344,7 +332,7 @@ fn positions_other_than_musician_ignore_the_instrument_column() {
 #[test]
 fn html_markup_is_stripped_from_the_location() {
     assert_eq!(
-        student_located_at(LOCATION).unwrap().location.description,
+        student_located_at(LOCATION).unwrap().location,
         "JARDIM PALMARES DO SUL | BR-SP-ARARAQUARA-SÃO CARLOS"
     );
 }
@@ -352,38 +340,10 @@ fn html_markup_is_stripped_from_the_location() {
 #[test]
 fn a_location_without_markup_is_unchanged() {
     assert_eq!(
-        student_located_at("SOME PLAIN LOCATION")
-            .unwrap()
-            .location
-            .description,
+        student_located_at("SOME PLAIN LOCATION").unwrap().location,
         "SOME PLAIN LOCATION"
     );
-    assert_eq!(student_located_at("").unwrap().location.description, "");
-}
-
-#[test]
-fn the_location_splits_into_congregation_and_municipality() {
-    let location: Location = student_located_at(LOCATION).unwrap().location;
-
-    assert_eq!(location.congregation, "JARDIM PALMARES DO SUL");
-    assert_eq!(location.municipality, "SÃO CARLOS");
-}
-
-#[test]
-fn a_hyphenated_municipality_stays_whole() {
-    let location: Location = student_located_at("CENTRO | BR-SP-SOROCABA-EMBU-GUAÇU")
-        .unwrap()
-        .location;
-
-    assert_eq!(location.municipality, "EMBU-GUAÇU");
-}
-
-#[test]
-fn a_region_too_short_to_name_a_municipality_leaves_it_blank() {
-    let location: Location = student_located_at("CENTRO | BR-SP").unwrap().location;
-
-    assert_eq!(location.congregation, "CENTRO");
-    assert_eq!(location.municipality, "");
+    assert_eq!(student_located_at("").unwrap().location, "");
 }
 
 fn listing_served(body: &str) -> Option<Result<Vec<Student>, StudentGatewayError>> {

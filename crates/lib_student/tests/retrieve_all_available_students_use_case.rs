@@ -3,7 +3,7 @@ use std::sync::Arc;
 use lib_student::gateway_failure::FailureKind;
 use lib_student::musician::{Instrument, MusicianLevel, StudentId};
 use lib_student::roster::{
-    Location, OrganistLevel, RetrieveAllAvailableStudentsUseCase, Student, StudentGatewayError,
+    OrganistLevel, RetrieveAllAvailableStudentsUseCase, Student, StudentGatewayError,
     StudentPosition,
 };
 use pretty_assertions::assert_eq;
@@ -22,13 +22,13 @@ fn every_available_student_is_retrieved() {
                 level: MusicianLevel::Candidate,
                 instrument: Some(Instrument::Violin),
             },
-            location: location_described_as("Location A"),
+            location: "Location A".to_owned(),
         },
         Student {
             id: StudentId::new("2".to_owned()),
             name: "Student B".to_string(),
             position: StudentPosition::GemSecretary,
-            location: location_described_as("Location B"),
+            location: "Location B".to_owned(),
         },
         Student {
             id: StudentId::new("3".to_owned()),
@@ -36,7 +36,7 @@ fn every_available_student_is_retrieved() {
             position: StudentPosition::Organist {
                 level: OrganistLevel::YouthServiceHalfHour,
             },
-            location: location_described_as("Location A"),
+            location: "Location A".to_owned(),
         },
     ];
 
@@ -64,12 +64,4 @@ fn a_failure_to_retrieve_students_keeps_its_kind_and_details() {
     let result: Result<Vec<Student>, StudentGatewayError> = use_case.execute();
 
     assert_eq!(result, Err(error));
-}
-
-fn location_described_as(description: &str) -> Location {
-    Location {
-        description: description.to_owned(),
-        congregation: description.to_owned(),
-        municipality: String::new(),
-    }
 }

@@ -4,7 +4,7 @@ use app_gui::api::roster::{
 };
 use lib_student::gateway_failure::FailureKind;
 use lib_student::musician::{Instrument, MusicianLevel, StudentId};
-use lib_student::roster::{Location, OrganistLevel, Student, StudentGatewayError, StudentPosition};
+use lib_student::roster::{OrganistLevel, Student, StudentGatewayError, StudentPosition};
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]
@@ -215,11 +215,7 @@ fn student(position: StudentPosition) -> Student {
         id: StudentId::new("1".to_owned()),
         name: "Someone".to_owned(),
         position,
-        location: Location {
-            description: "Somewhere".to_owned(),
-            congregation: "Somewhere".to_owned(),
-            municipality: String::new(),
-        },
+        location: "Somewhere".to_owned(),
     }
 }
 

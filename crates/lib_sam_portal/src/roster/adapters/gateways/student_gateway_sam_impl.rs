@@ -3,7 +3,7 @@ use std::sync::Arc;
 use lib_student::gateway_failure::FailureKind;
 use lib_student::musician::StudentId;
 use lib_student::roster::{
-    Location, OrganistLevel, Student, StudentGateway, StudentGatewayError, StudentPosition,
+    OrganistLevel, Student, StudentGateway, StudentGatewayError, StudentPosition,
 };
 
 use crate::portal::adapters::diagnostics::error_chain;
@@ -12,8 +12,6 @@ use crate::portal::adapters::musician_vocabulary::{
 };
 use crate::portal::adapters::sam_client::SamClient;
 use crate::portal::adapters::sam_pages::SamStudent;
-
-const LOCATION_SEPARATOR: &str = " | ";
 
 pub struct StudentGatewaySamImpl {
     client: Arc<dyn SamClient>,
@@ -45,7 +43,7 @@ impl From<SamStudent> for Student {
             &sam_student.level,
             &sam_student.instrument,
         );
-        let location: Location = parse_location(&sam_student.location);
+        let location: String = clean_location(&sam_student.location);
 
         Self {
             id: StudentId::new(sam_student.id),
@@ -54,26 +52,6 @@ impl From<SamStudent> for Student {
             location,
         }
     }
-}
-
-fn parse_location(raw: &str) -> Location {
-    let description: String = clean_location(raw);
-    let (congregation, municipality): (&str, &str) = description
-        .split_once(LOCATION_SEPARATOR)
-        .map_or((description.as_str(), ""), |(congregation, region)| {
-            (congregation, municipality_of(region))
-        });
-
-    Location {
-        congregation: congregation.to_owned(),
-        municipality: municipality.to_owned(),
-        description,
-    }
-}
-
-// A region reads COUNTRY-STATE-ADMINISTRATION-MUNICIPALITY, and municipalities can hold hyphens.
-fn municipality_of(region: &str) -> &str {
-    region.splitn(4, '-').nth(3).unwrap_or_default()
 }
 
 fn clean_location(raw: &str) -> String {

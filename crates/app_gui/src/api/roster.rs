@@ -86,7 +86,7 @@ impl From<Student> for StudentSummaryDto {
             id: student.id.as_str().to_owned(),
             name: student.name,
             position: student.position.into(),
-            location: student.location.description,
+            location: student.location,
             instrument,
         }
     }
