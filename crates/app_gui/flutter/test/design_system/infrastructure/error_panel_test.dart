@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
-import 'package:sam_bridge/errors/adapters/error_reason.dart';
-import 'package:sam_bridge/errors/adapters/error_report.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 
 import '../../support/clipboard.dart';
 import '../../support/localization.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:sam_bridge/errors/adapters/error_report.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:sam_bridge/errors/infrastructure/error_message.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 

@@ -1,5 +1,5 @@
 import 'package:bloc_signals/bloc_signals.dart';
-import 'package:sam_bridge/errors/adapters/error_report.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:sam_bridge/errors/adapters/error_report_mapper.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_mapper.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';

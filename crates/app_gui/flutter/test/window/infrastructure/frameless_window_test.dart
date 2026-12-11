@@ -1,8 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/app/infrastructure/startup_failure_app.dart';
-import 'package:sam_bridge/errors/adapters/error_reason.dart';
-import 'package:sam_bridge/errors/adapters/error_report.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 
 import '../../support/app.dart';
 import '../../support/localization.dart';
