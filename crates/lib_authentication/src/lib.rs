@@ -1,7 +1,7 @@
-pub mod credential;
-pub mod login;
-pub mod logout;
-pub mod remembered_credentials;
+mod credential;
+mod login;
+mod logout;
+mod remembered_credentials;
 
 pub use credential::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, Credential, Email,
