@@ -6,13 +6,9 @@ edition = "2024"
 [dependencies]
 thiserror = { workspace = true }
 chrono = { workspace = true }
-krilla = { workspace = true }
-rustybuzz = { workspace = true }
 
 [dev-dependencies]
-lopdf = { workspace = true }
 pretty_assertions = { workspace = true }
-hayro = { workspace = true }
 
 [lints]
 workspace = true
