@@ -6,7 +6,7 @@ import 'package:sam_bridge/app/infrastructure/app.dart';
 import 'package:sam_bridge/app/infrastructure/startup_failure_app.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/authentication/infrastructure/rust_authentication.dart';
-import 'package:sam_bridge/errors/adapters/error_report_mapper.dart';
+import 'package:sam_bridge/errors/infrastructure/error_report_mapper.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/infrastructure/rust_lessons.dart';
 import 'package:sam_bridge/lessons/infrastructure/rust_progress.dart';
@@ -70,7 +70,7 @@ Future<void> _start({
   } on ErrorReportDto catch (report) {
     runApp(
       StartupFailureApp(
-        report: ErrorReportMapper.toViewModel(report),
+        report: ErrorReportMapper.fromDto(report),
         onRetry: () => _start(
           dataDirectory: dataDirectory,
           versionDisplay: versionDisplay,

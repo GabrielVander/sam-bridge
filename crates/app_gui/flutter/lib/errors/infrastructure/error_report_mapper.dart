@@ -3,7 +3,7 @@ import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 
 class ErrorReportMapper {
-  static ErrorReport toViewModel(ErrorReportDto dto) =>
+  static ErrorReport fromDto(ErrorReportDto dto) =>
       ErrorReport(reason: _reason(dto.kind), details: dto.details);
 
   static ErrorReport fromThrown(Object error) =>

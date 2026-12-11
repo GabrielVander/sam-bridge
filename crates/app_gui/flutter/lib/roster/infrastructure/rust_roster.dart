@@ -1,4 +1,4 @@
-import 'package:sam_bridge/errors/adapters/error_report_mapper.dart';
+import 'package:sam_bridge/errors/infrastructure/error_report_mapper.dart';
 import 'package:sam_bridge/errors/infrastructure/rust_call.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
@@ -23,7 +23,7 @@ class RustRoster {
     RetrieveAllAvailableStudentsOutcomeDto_Success(:final students) =>
       StudentsRetrieved(students.map(_student).toList()),
     RetrieveAllAvailableStudentsOutcomeDto_Failure(:final report) =>
-      RetrieveStudentsFailed(ErrorReportMapper.toViewModel(report)),
+      RetrieveStudentsFailed(ErrorReportMapper.fromDto(report)),
   };
 
   static StudentSummary _student(StudentSummaryDto dto) => StudentSummary(

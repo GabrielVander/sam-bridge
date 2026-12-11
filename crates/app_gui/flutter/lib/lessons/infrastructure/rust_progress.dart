@@ -1,4 +1,4 @@
-import 'package:sam_bridge/errors/adapters/error_report_mapper.dart';
+import 'package:sam_bridge/errors/infrastructure/error_report_mapper.dart';
 import 'package:sam_bridge/errors/infrastructure/rust_call.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
@@ -30,7 +30,7 @@ class RustProgress {
       UnknownLevel(rawLevel),
     AssessStudentProgressOutcomeDto_NotAMusician() => const NotAMusician(),
     AssessStudentProgressOutcomeDto_Failure(:final report) =>
-      AssessStudentProgressFailed(ErrorReportMapper.toViewModel(report)),
+      AssessStudentProgressFailed(ErrorReportMapper.fromDto(report)),
   };
 
   static ProgressAssessment _assessment(ProgressAssessmentDto dto) =>

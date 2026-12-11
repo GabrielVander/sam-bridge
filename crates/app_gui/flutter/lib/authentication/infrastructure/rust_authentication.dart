@@ -1,7 +1,7 @@
 import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
-import 'package:sam_bridge/errors/adapters/error_report_mapper.dart';
+import 'package:sam_bridge/errors/infrastructure/error_report_mapper.dart';
 import 'package:sam_bridge/errors/infrastructure/rust_call.dart';
 import 'package:sam_bridge/rust/api/authentication.dart';
 
@@ -41,10 +41,10 @@ class RustAuthentication {
   static LoginOutcome _loginOutcome(LoginOutcomeDto dto) => switch (dto) {
     LoginOutcomeDto_Successful() => const LoggedIn(),
     LoginOutcomeDto_SuccessfulWithoutRemembering(:final report) =>
-      LoggedInWithoutRemembering(ErrorReportMapper.toViewModel(report)),
+      LoggedInWithoutRemembering(ErrorReportMapper.fromDto(report)),
     LoginOutcomeDto_InvalidEmailOrPassword() => const InvalidEmailOrPassword(),
     LoginOutcomeDto_Failure(:final report) => LoginFailed(
-      ErrorReportMapper.toViewModel(report),
+      ErrorReportMapper.fromDto(report),
     ),
   };
 
@@ -54,14 +54,14 @@ class RustAuthentication {
     RestoreSessionOutcomeDto_Restored() => const SessionRestored(),
     RestoreSessionOutcomeDto_NotAvailable() => const NoSessionToRestore(),
     RestoreSessionOutcomeDto_Failure(:final report) => RestoreSessionFailed(
-      ErrorReportMapper.toViewModel(report),
+      ErrorReportMapper.fromDto(report),
     ),
   };
 
   static LogoutOutcome _logoutOutcome(LogoutOutcomeDto dto) => switch (dto) {
     LogoutOutcomeDto_Successful() => const LoggedOut(),
     LogoutOutcomeDto_Failure(:final report) => LogoutFailed(
-      ErrorReportMapper.toViewModel(report),
+      ErrorReportMapper.fromDto(report),
     ),
   };
 }
