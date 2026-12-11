@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/infrastructure/student_screen.dart';
-import 'package:sam_bridge/rust/api/error_report.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:sam_bridge/rust/api/lessons.dart';
 import 'package:sam_bridge/rust/api/progress.dart';
 
+import 'errors.dart';
 import 'localization.dart';
 import 'pending.dart';
 
@@ -61,8 +62,8 @@ StudentLessonsDto studentLessons({
 
 Pending<RetrieveStudentLessonsOutcomeDto> pendingLessons() => Pending();
 
-RetrieveStudentLessonsOutcomeDto lessonsFailed(ErrorReportDto report) =>
-    RetrieveStudentLessonsOutcomeDto.failure(report: report);
+RetrieveStudentLessonsOutcomeDto lessonsFailed(ErrorReport report) =>
+    RetrieveStudentLessonsOutcomeDto.failure(report: dtoOf(report));
 
 abstract final class Levels {
   static const ProgressionLevelDto candidate = ProgressionLevelDto.candidate;
@@ -119,8 +120,8 @@ AssessStudentProgressOutcomeDto levelNotRecognized(String raw) =>
 AssessStudentProgressOutcomeDto notAMusician() =>
     const AssessStudentProgressOutcomeDto.notAMusician();
 
-AssessStudentProgressOutcomeDto progressFailed(ErrorReportDto report) =>
-    AssessStudentProgressOutcomeDto.failure(report: report);
+AssessStudentProgressOutcomeDto progressFailed(ErrorReport report) =>
+    AssessStudentProgressOutcomeDto.failure(report: dtoOf(report));
 
 Future<void> pumpStudentWithMsa(
   WidgetTester tester,

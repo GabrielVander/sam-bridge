@@ -1,16 +1,29 @@
+import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 
-ErrorReportDto networkFailure(String details) =>
-    ErrorReportDto(kind: ErrorKindDto.network, details: details);
+ErrorReport networkFailure(String details) =>
+    ErrorReport(reason: ErrorReason.network, details: details);
 
-ErrorReportDto unexpectedResponseFailure(String details) =>
-    ErrorReportDto(kind: ErrorKindDto.unexpectedResponse, details: details);
+ErrorReport unexpectedResponseFailure(String details) =>
+    ErrorReport(reason: ErrorReason.unexpectedResponse, details: details);
 
-ErrorReportDto sessionExpiredFailure(String details) =>
-    ErrorReportDto(kind: ErrorKindDto.sessionExpired, details: details);
+ErrorReport sessionExpiredFailure(String details) =>
+    ErrorReport(reason: ErrorReason.sessionExpired, details: details);
 
-ErrorReportDto localStorageFailure(String details) =>
-    ErrorReportDto(kind: ErrorKindDto.localStorage, details: details);
+ErrorReport localStorageFailure(String details) =>
+    ErrorReport(reason: ErrorReason.localStorage, details: details);
 
-ErrorReportDto unknownFailure(String details) =>
-    ErrorReportDto(kind: ErrorKindDto.unknown, details: details);
+ErrorReport unknownFailure(String details) =>
+    ErrorReport(reason: ErrorReason.generic, details: details);
+
+ErrorReportDto dtoOf(ErrorReport report) => ErrorReportDto(
+  kind: switch (report.reason) {
+    ErrorReason.network => ErrorKindDto.network,
+    ErrorReason.unexpectedResponse => ErrorKindDto.unexpectedResponse,
+    ErrorReason.sessionExpired => ErrorKindDto.sessionExpired,
+    ErrorReason.localStorage => ErrorKindDto.localStorage,
+    ErrorReason.generic => ErrorKindDto.unknown,
+  },
+  details: report.details,
+);

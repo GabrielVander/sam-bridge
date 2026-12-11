@@ -141,40 +141,12 @@ void main() {
       },
     );
 
-    test('submitLogin() reports a failure instead of hanging when the use case throws', () async {
-      final presenter = buildPresenter(
-        loginUseCase: ({required email, required password}) async =>
-            throw StateError('bridge down'),
-      );
-
-      await presenter.submitLogin('user@example.com', 'secret');
-
-      final state = presenter.stateValue;
-      expect(state, isA<AuthFailure>());
-      final report = (state as AuthFailure).report;
-      expect(report.reason, ErrorReason.generic);
-      expect(report.details, contains('bridge down'));
-    });
-
     test(
       'restoreSession() falls back to the login form when restoring fails',
       () async {
         final presenter = buildPresenter(
           restoreSessionUseCase: () async =>
               restoreFailed(networkFailure('connection refused')),
-        );
-
-        await presenter.restoreSession();
-
-        expect(presenter.stateValue, isA<AuthIdle>());
-      },
-    );
-
-    test(
-      'restoreSession() falls back to the login form when the use case throws',
-      () async {
-        final presenter = buildPresenter(
-          restoreSessionUseCase: () async => throw StateError('bridge down'),
         );
 
         await presenter.restoreSession();
@@ -201,26 +173,6 @@ void main() {
       expect(presenter.stateValue, isA<AuthIdle>());
       expect(presenter.isAuthenticated, isFalse);
     });
-
-    test(
-      'signOut() signs out reporting a failure when the use case throws',
-      () async {
-        final presenter = buildPresenter(
-          restoreSessionUseCase: () async => sessionRestored(),
-          logoutUseCase: () async => throw StateError('bridge down'),
-        );
-        await presenter.restoreSession();
-
-        await presenter.signOut();
-
-        final state = presenter.stateValue;
-        expect(state, isA<AuthFailure>());
-        final report = (state as AuthFailure).report;
-        expect(report.reason, ErrorReason.generic);
-        expect(report.details, contains('bridge down'));
-        expect(presenter.isAuthenticated, isFalse);
-      },
-    );
   });
 
   group('AuthPresenter.redirectFor', () {

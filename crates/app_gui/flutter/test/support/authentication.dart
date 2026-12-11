@@ -1,35 +1,31 @@
 import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
-import 'package:sam_bridge/rust/api/authentication.dart';
-import 'package:sam_bridge/rust/api/error_report.dart';
+import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
+import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 
 import 'pending.dart';
 
-LoginOutcomeDto loggedIn() => const LoginOutcomeDto.successful();
+LoginOutcome loggedIn() => const LoggedIn();
 
-LoginOutcomeDto loggedInWithoutRemembering(ErrorReportDto report) =>
-    LoginOutcomeDto.successfulWithoutRemembering(report: report);
+LoginOutcome loggedInWithoutRemembering(ErrorReport report) =>
+    LoggedInWithoutRemembering(report);
 
-LoginOutcomeDto loginRejected() =>
-    const LoginOutcomeDto.invalidEmailOrPassword();
+LoginOutcome loginRejected() => const InvalidEmailOrPassword();
 
-LoginOutcomeDto loginFailed(ErrorReportDto report) =>
-    LoginOutcomeDto.failure(report: report);
+LoginOutcome loginFailed(ErrorReport report) => LoginFailed(report);
 
-RestoreSessionOutcomeDto sessionRestored() =>
-    const RestoreSessionOutcomeDto.restored();
+RestoreSessionOutcome sessionRestored() => const SessionRestored();
 
-RestoreSessionOutcomeDto noSavedSession() =>
-    const RestoreSessionOutcomeDto.notAvailable();
+RestoreSessionOutcome noSavedSession() => const NoSessionToRestore();
 
-RestoreSessionOutcomeDto restoreFailed(ErrorReportDto report) =>
-    RestoreSessionOutcomeDto.failure(report: report);
+RestoreSessionOutcome restoreFailed(ErrorReport report) =>
+    RestoreSessionFailed(report);
 
-Pending<RestoreSessionOutcomeDto> pendingRestore() => Pending();
+Pending<RestoreSessionOutcome> pendingRestore() => Pending();
 
-LogoutOutcomeDto loggedOut() => const LogoutOutcomeDto.successful();
+LogoutOutcome loggedOut() => const LoggedOut();
 
-LogoutOutcomeDto logoutFailed(ErrorReportDto report) =>
-    LogoutOutcomeDto.failure(report: report);
+LogoutOutcome logoutFailed(ErrorReport report) => LogoutFailed(report);
 
-LoginUseCase loginAnswering(LoginOutcomeDto outcome) =>
+LoginUseCase loginAnswering(LoginOutcome outcome) =>
     ({required email, required password}) async => outcome;

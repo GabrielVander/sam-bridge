@@ -5,6 +5,7 @@ import 'package:sam_bridge/app/adapters/version.dart';
 import 'package:sam_bridge/app/infrastructure/app.dart';
 import 'package:sam_bridge/app/infrastructure/startup_failure_app.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
+import 'package:sam_bridge/authentication/infrastructure/rust_authentication.dart';
 import 'package:sam_bridge/errors/adapters/error_report_mapper.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
@@ -82,10 +83,15 @@ Future<void> _start({
     return;
   }
 
+  final RustAuthentication authentication = RustAuthentication(
+    login: application.login,
+    restoreSession: application.restoreSession,
+    logout: application.logout,
+  );
   final AuthPresenter authPresenter = AuthPresenter(
-    loginUseCase: application.login,
-    restoreSessionUseCase: application.restoreSession,
-    logoutUseCase: application.logout,
+    loginUseCase: authentication.login,
+    restoreSessionUseCase: authentication.restoreSession,
+    logoutUseCase: authentication.logout,
   );
 
   await authPresenter.restoreSession();
