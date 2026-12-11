@@ -1,4 +1,4 @@
-use lib_student::musician::{Instrument, MusicianLevel};
+use lib_student::{Instrument, MusicianLevel};
 
 pub const MUSICIAN_ROLE: &str = "MÚSICO";
 

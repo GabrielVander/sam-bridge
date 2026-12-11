@@ -2,16 +2,15 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use lib_authentication::credential::{
-    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway,
+use lib_authentication::{
+    AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, Credential, Email,
+    Password,
 };
-use lib_authentication::credential::{Credential, Email, Password};
 use lib_sam_portal::{CachePolicy, CacheTtl, Clock, SamEndpoints, SamPortal, SamSite};
-use lib_student::lessons::{
-    MusicianProfileGateway, StudentLessonsGateway, StudentLessonsGatewayError,
+use lib_student::{
+    MusicianProfileGateway, StudentGateway, StudentGatewayError, StudentId, StudentLessonsGateway,
+    StudentLessonsGatewayError,
 };
-use lib_student::musician::StudentId;
-use lib_student::roster::{StudentGateway, StudentGatewayError};
 use wiremock::matchers::any;
 use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 

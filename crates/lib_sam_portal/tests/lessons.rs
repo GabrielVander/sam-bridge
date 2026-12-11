@@ -1,12 +1,10 @@
 use std::sync::Arc;
 
 use chrono::NaiveDate;
-use lib_student::gateway_failure::FailureKind;
-use lib_student::lessons::{
-    Clef, Lesson, MethodBook, Range, StudentLessons, StudentLessonsGateway,
+use lib_student::{
+    Clef, FailureKind, Lesson, MethodBook, Range, StudentId, StudentLessons, StudentLessonsGateway,
     StudentLessonsGatewayError,
 };
-use lib_student::musician::StudentId;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

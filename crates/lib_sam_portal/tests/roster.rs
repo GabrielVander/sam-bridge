@@ -1,9 +1,8 @@
 use std::sync::Arc;
 
-use lib_student::gateway_failure::FailureKind;
-use lib_student::musician::{Instrument, MusicianLevel, StudentId};
-use lib_student::roster::{
-    OrganistLevel, Student, StudentGateway, StudentGatewayError, StudentPosition,
+use lib_student::{
+    FailureKind, Instrument, MusicianLevel, OrganistLevel, Student, StudentGateway,
+    StudentGatewayError, StudentId, StudentPosition,
 };
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};

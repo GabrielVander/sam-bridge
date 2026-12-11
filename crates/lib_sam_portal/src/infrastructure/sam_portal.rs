@@ -1,8 +1,7 @@
 use std::sync::Arc;
 
-use lib_authentication::credential::AuthorizeCredentialGateway;
-use lib_student::lessons::{MusicianProfileGateway, StudentLessonsGateway};
-use lib_student::roster::StudentGateway;
+use lib_authentication::AuthorizeCredentialGateway;
+use lib_student::{MusicianProfileGateway, StudentGateway, StudentLessonsGateway};
 
 use crate::authentication::adapters::gateways::AuthorizationGatewaySamImpl;
 use crate::lessons::adapters::gateways::{

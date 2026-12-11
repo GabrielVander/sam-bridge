@@ -3,11 +3,11 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use lib_authentication::credential::{self, AuthorizationError};
+use lib_authentication::AuthorizationError;
 use lib_sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
-use lib_student::gateway_failure::FailureKind;
-use lib_student::lessons::{MusicianProfileGatewayError, StudentLessonsGatewayError};
-use lib_student::roster::StudentGatewayError;
+use lib_student::{
+    FailureKind, MusicianProfileGatewayError, StudentGatewayError, StudentLessonsGatewayError,
+};
 
 pub const UNREACHABLE_SITE: &str = "http://127.0.0.1:1";
 
@@ -55,7 +55,7 @@ pub trait OperationFailure {
 }
 
 impl OperationFailure for AuthorizationError {
-    type Kind = credential::FailureKind;
+    type Kind = lib_authentication::FailureKind;
 
     fn kind_and_details(self) -> Option<(Self::Kind, String)> {
         let Self::UnableToPerformOperation { kind, details } = self;
