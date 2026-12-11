@@ -8,7 +8,7 @@ use pretty_assertions::assert_eq;
 mod support;
 use MethodBook::*;
 use ProgressionLevel::{OfficialService, Officialized, YouthService};
-use support::{assessed, checkpoint, method_lesson_in, msa_lesson};
+use support::{assessed, assessment_of, checkpoint, method_lesson_in, msa_lesson};
 
 #[test]
 fn the_youth_meeting_needs_msa_phase_12_and_official_service_phase_16() {
@@ -392,7 +392,7 @@ fn instruments_without_a_published_sheet_cannot_be_assessed() {
 #[test]
 fn the_candidate_level_has_no_requirement_to_meet() {
     let assessment: ProgressAssessment =
-        assessed(MusicianLevel::Candidate, Instrument::Violin, &[], &[]).unwrap();
+        assessment_of(MusicianLevel::Candidate, Instrument::Violin, &[], &[]).unwrap();
 
     let candidate = checkpoint(&assessment, ProgressionLevel::Candidate).unwrap();
 
@@ -459,13 +459,12 @@ fn assert_trumpet_sheet(instrument: &Instrument) {
 }
 
 fn theory_met(level: ProgressionLevel, phase: &str) -> Option<bool> {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::Candidate,
         Instrument::Violin,
         &[msa_lesson(phase, phase)],
         &[],
-    )
-    .ok()?;
+    )?;
 
     checkpoint(&assessment, level).map(|checkpoint| checkpoint.requirement.msa_met)
 }
@@ -493,7 +492,7 @@ fn method_met(
     lessons: &[Lesson],
 ) -> Option<bool> {
     let assessment: ProgressAssessment =
-        assessed(MusicianLevel::Candidate, instrument.clone(), &[], lessons).ok()?;
+        assessment_of(MusicianLevel::Candidate, instrument.clone(), &[], lessons)?;
 
     checkpoint(&assessment, level).map(|checkpoint| checkpoint.requirement.method_met)
 }

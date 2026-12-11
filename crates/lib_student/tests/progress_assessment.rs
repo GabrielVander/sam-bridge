@@ -1,19 +1,19 @@
 use lib_student::{
-    AssessError, AssessStudentProgressError, Checkpoint, CheckpointStatus, Instrument, Lesson,
-    MethodBook, MusicianLevel, ProgressAssessment, ProgressionLevel,
+    AssessError, Checkpoint, CheckpointStatus, Instrument, Lesson, MethodBook, MusicianLevel,
+    ProgressAssessment, ProgressionLevel,
 };
 use pretty_assertions::assert_eq;
 
 #[path = "support/helpers.rs"]
 mod support;
 use support::{
-    assessed, checkpoint, method_lesson, method_lesson_in, method_phase_lesson, msa_lesson,
+    assessment_of, checkpoint, method_lesson, method_lesson_in, method_phase_lesson, msa_lesson,
 };
 
 #[test]
 fn a_candidate_without_lessons_has_only_the_first_checkpoint() {
     let assessment: ProgressAssessment =
-        assessed(MusicianLevel::Candidate, Instrument::Violin, &[], &[]).unwrap();
+        assessment_of(MusicianLevel::Candidate, Instrument::Violin, &[], &[]).unwrap();
 
     assert_eq!(
         checkpoint(&assessment, ProgressionLevel::Candidate)
@@ -33,7 +33,7 @@ fn a_candidate_without_lessons_has_only_the_first_checkpoint() {
 #[test]
 fn a_candidate_without_lessons_has_made_no_progress_towards_the_next_level() {
     let assessment: ProgressAssessment =
-        assessed(MusicianLevel::Candidate, Instrument::Violin, &[], &[]).unwrap();
+        assessment_of(MusicianLevel::Candidate, Instrument::Violin, &[], &[]).unwrap();
 
     assert_about(assessment.msa_relative_percent, 0.0);
     assert_about(assessment.method_relative_percent, 0.0);
@@ -41,7 +41,7 @@ fn a_candidate_without_lessons_has_made_no_progress_towards_the_next_level() {
 
 #[test]
 fn the_assigned_level_and_every_level_below_it_are_achieved() {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::YouthService,
         Instrument::Violin,
         &[msa_lesson("3", "3")],
@@ -63,7 +63,7 @@ fn the_assigned_level_and_every_level_below_it_are_achieved() {
 
 #[test]
 fn a_musician_rehearsing_at_the_youth_meeting_has_reached_the_youth_meeting() {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::YouthServicePractice,
         Instrument::Violin,
         &[],
@@ -86,7 +86,7 @@ fn a_musician_rehearsing_at_the_youth_meeting_has_reached_the_youth_meeting() {
 #[test]
 fn a_musician_in_practice_has_reached_practice_but_not_the_youth_meeting() {
     let assessment: ProgressAssessment =
-        assessed(MusicianLevel::Practice, Instrument::Violin, &[], &[]).unwrap();
+        assessment_of(MusicianLevel::Practice, Instrument::Violin, &[], &[]).unwrap();
 
     assert_eq!(
         statuses_of(&assessment),
@@ -102,7 +102,7 @@ fn a_musician_in_practice_has_reached_practice_but_not_the_youth_meeting() {
 
 #[test]
 fn meeting_a_higher_levels_requirements_makes_it_ready_for_the_exam() {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::Candidate,
         Instrument::Violin,
         &[msa_lesson("12", "12")],
@@ -123,7 +123,7 @@ fn meeting_a_higher_levels_requirements_makes_it_ready_for_the_exam() {
 
 #[test]
 fn an_achieved_level_is_not_ready_for_the_exam_again() {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::YouthService,
         Instrument::Violin,
         &[msa_lesson("12", "12")],
@@ -152,7 +152,7 @@ fn the_best_alternative_counts_even_when_it_is_not_the_first_listed() {
 
 #[test]
 fn official_service_needs_msa_phase_16() {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::YouthService,
         Instrument::Violin,
         &[msa_lesson("15", "16")],
@@ -173,7 +173,7 @@ fn official_service_needs_msa_phase_16() {
 
 #[test]
 fn officialization_cannot_be_verified_from_the_lessons_alone() {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::OfficialService,
         Instrument::Violin,
         &[msa_lesson("16", "16")],
@@ -197,7 +197,7 @@ fn officialization_cannot_be_verified_from_the_lessons_alone() {
 #[test]
 fn an_officialized_musician_has_completed_the_whole_journey() {
     let assessment: ProgressAssessment =
-        assessed(MusicianLevel::Officialized, Instrument::Violin, &[], &[]).unwrap();
+        assessment_of(MusicianLevel::Officialized, Instrument::Violin, &[], &[]).unwrap();
 
     assert!(assessment.checkpoints.iter().all(Checkpoint::is_achieved));
     assert_eq!(assessment.next_level, None);
@@ -207,7 +207,7 @@ fn an_officialized_musician_has_completed_the_whole_journey() {
 
 #[test]
 fn lessons_without_recorded_progress_contribute_nothing() {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::Candidate,
         Instrument::Violin,
         &[Lesson::default()],
@@ -222,7 +222,7 @@ fn lessons_without_recorded_progress_contribute_nothing() {
 
 #[test]
 fn unreadable_progress_contributes_nothing() {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::Candidate,
         Instrument::Violin,
         &[msa_lesson("abc", "def")],
@@ -235,7 +235,7 @@ fn unreadable_progress_contributes_nothing() {
 
 #[test]
 fn the_furthest_lesson_counts_not_the_latest() {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::Candidate,
         Instrument::Violin,
         &[
@@ -253,7 +253,7 @@ fn the_furthest_lesson_counts_not_the_latest() {
 
 #[test]
 fn a_range_counts_up_to_its_upper_bound() {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::Candidate,
         Instrument::Violin,
         &[msa_lesson("11", "13")],
@@ -266,7 +266,7 @@ fn a_range_counts_up_to_its_upper_bound() {
 
 #[test]
 fn msa_progress_is_the_share_of_the_required_phase_reached() {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::Candidate,
         Instrument::Violin,
         &[msa_lesson("8", "8")],
@@ -279,7 +279,7 @@ fn msa_progress_is_the_share_of_the_required_phase_reached() {
 
 #[test]
 fn overall_progress_adds_the_share_of_the_next_level_already_covered() {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::Candidate,
         Instrument::Violin,
         &[msa_lesson("6", "6")],
@@ -453,7 +453,7 @@ fn a_module_milestone_is_never_met() {
 
 #[test]
 fn an_exercise_range_milestone_is_never_met() {
-    let assessment: ProgressAssessment = assessed(
+    let assessment: ProgressAssessment = assessment_of(
         MusicianLevel::YouthService,
         Instrument::Trumpet,
         &[msa_lesson("16", "16")],
@@ -525,11 +525,8 @@ fn statuses_of(assessment: &ProgressAssessment) -> Vec<(ProgressionLevel, Checkp
         .collect()
 }
 
-fn candidate_on(
-    instrument: Instrument,
-    method: &[Lesson],
-) -> Result<ProgressAssessment, AssessStudentProgressError> {
-    assessed(MusicianLevel::Candidate, instrument, &[], method)
+fn candidate_on(instrument: Instrument, method: &[Lesson]) -> Option<ProgressAssessment> {
+    assessment_of(MusicianLevel::Candidate, instrument, &[], method)
 }
 
 fn meets_youth_service_method(assessment: &ProgressAssessment) -> Option<bool> {

@@ -10,6 +10,15 @@ use lib_student::{
     StudentLessonsGatewayError,
 };
 
+pub fn assessment_of(
+    level: MusicianLevel,
+    instrument: Instrument,
+    msa: &[Lesson],
+    method: &[Lesson],
+) -> Option<ProgressAssessment> {
+    assessed(level, instrument, msa, method).ok()
+}
+
 pub fn assessed(
     level: MusicianLevel,
     instrument: Instrument,
