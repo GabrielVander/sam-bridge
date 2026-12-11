@@ -7,7 +7,7 @@ pub use lessons::{
     CheckpointStatus, Clef, Lesson, MethodBook, MusicianProfile, MusicianProfileGateway,
     MusicianProfileGatewayError, ProgressAssessment, ProgressOutcome, ProgressionLevel, Range,
     RequirementStatus, RetrieveStudentLessonsUseCase, StudentLessons, StudentLessonsGateway,
-    StudentLessonsGatewayError,
+    StudentLessonsGatewayError, StudentProfile,
 };
 pub use musician::{Instrument, MusicianLevel, StudentId};
 pub use roster::{

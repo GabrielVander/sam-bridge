@@ -5,7 +5,7 @@ use app_gui::api::progress::{
 };
 use lib_student::{
     Instrument, Lesson, MethodBook, MusicianLevel, MusicianProfile, MusicianProfileGatewayError,
-    Range, StudentLessons, StudentLessonsGatewayError,
+    Range, StudentLessons, StudentLessonsGatewayError, StudentProfile,
 };
 use pretty_assertions::assert_eq;
 
@@ -161,7 +161,7 @@ fn an_unknown_level_is_reported_with_what_sam_wrote() {
 
 #[test]
 fn a_non_musician_is_reported_without_calling_it_a_failure() {
-    let result = assessment_of(Err(MusicianProfileGatewayError::NotAMusician));
+    let result = assessment_of(Ok(StudentProfile::NotAMusician));
 
     assert_eq!(result, AssessStudentProgressOutcomeDto::NotAMusician);
 }
@@ -262,8 +262,8 @@ fn a_lessons_failure_is_reported_with_its_kind_and_details() {
     );
 }
 
-const fn musician(level: MusicianLevel, instrument: Option<Instrument>) -> MusicianProfile {
-    MusicianProfile { level, instrument }
+const fn musician(level: MusicianLevel, instrument: Option<Instrument>) -> StudentProfile {
+    StudentProfile::Musician(MusicianProfile { level, instrument })
 }
 
 const fn checkpoint(
@@ -282,7 +282,7 @@ const fn checkpoint(
 }
 
 fn assessment_of(
-    musician_profile: Result<MusicianProfile, MusicianProfileGatewayError>,
+    musician_profile: Result<StudentProfile, MusicianProfileGatewayError>,
 ) -> AssessStudentProgressOutcomeDto {
     FakeSam::default()
         .profiling(musician_profile)

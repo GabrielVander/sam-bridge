@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use lib_student::{
-    MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError, StudentId,
+    MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError, StudentId, StudentProfile,
 };
 
 use crate::portal::adapters::diagnostics::error_chain;
@@ -22,7 +22,7 @@ impl MusicianProfileGatewaySamImpl {
 }
 
 impl MusicianProfileGateway for MusicianProfileGatewaySamImpl {
-    fn get_by_id(&self, id: &StudentId) -> Result<MusicianProfile, MusicianProfileGatewayError> {
+    fn get_by_id(&self, id: &StudentId) -> Result<StudentProfile, MusicianProfileGatewayError> {
         let sam_students: Vec<SamStudent> = self.client.students()?;
 
         let sam_student: SamStudent = sam_students
@@ -31,13 +31,13 @@ impl MusicianProfileGateway for MusicianProfileGatewaySamImpl {
             .ok_or(MusicianProfileGatewayError::NotFound)?;
 
         if sam_student.role != MUSICIAN_ROLE {
-            return Err(MusicianProfileGatewayError::NotAMusician);
+            return Ok(StudentProfile::NotAMusician);
         }
 
-        Ok(MusicianProfile {
+        Ok(StudentProfile::Musician(MusicianProfile {
             level: parse_musician_level(&sam_student.level),
             instrument: parse_instrument(&sam_student.instrument),
-        })
+        }))
     }
 }
 

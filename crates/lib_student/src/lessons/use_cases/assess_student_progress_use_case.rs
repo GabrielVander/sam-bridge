@@ -4,7 +4,8 @@ use thiserror::Error;
 
 use crate::lessons::{
     AssessError, MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError,
-    ProgressAssessment, StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError, assess,
+    ProgressAssessment, StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError,
+    StudentProfile, assess,
 };
 use crate::musician::StudentId;
 
@@ -29,11 +30,9 @@ impl AssessStudentProgressUseCase {
         &self,
         student_id: &StudentId,
     ) -> Result<ProgressOutcome, AssessStudentProgressError> {
-        let profile: MusicianProfile = match self.profile_gateway.get_by_id(student_id) {
-            Err(MusicianProfileGatewayError::NotAMusician) => {
-                return Ok(ProgressOutcome::NotAMusician);
-            }
-            result => result?,
+        let profile: MusicianProfile = match self.profile_gateway.get_by_id(student_id)? {
+            StudentProfile::Musician(profile) => profile,
+            StudentProfile::NotAMusician => return Ok(ProgressOutcome::NotAMusician),
         };
         let Some(instrument) = profile.instrument else {
             return Ok(ProgressOutcome::NoInstrumentAssigned);

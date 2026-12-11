@@ -12,10 +12,10 @@ use lib_authentication::{
     SaveCredentialGateway, SaveCredentialGatewayError,
 };
 use lib_student::{
-    AssessStudentProgressUseCase, MusicianProfile, MusicianProfileGateway,
-    MusicianProfileGatewayError, RetrieveAllAvailableStudentsUseCase,
-    RetrieveStudentLessonsUseCase, Student, StudentGateway, StudentGatewayError, StudentId,
-    StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError,
+    AssessStudentProgressUseCase, MusicianProfileGateway, MusicianProfileGatewayError,
+    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase, Student, StudentGateway,
+    StudentGatewayError, StudentId, StudentLessons, StudentLessonsGateway,
+    StudentLessonsGatewayError, StudentProfile,
 };
 
 pub struct FakeSam {
@@ -24,7 +24,7 @@ pub struct FakeSam {
     clear_failure: Option<String>,
     save_failure: Option<String>,
     students: Result<Vec<Student>, StudentGatewayError>,
-    musician_profile: Result<MusicianProfile, MusicianProfileGatewayError>,
+    musician_profile: Result<StudentProfile, MusicianProfileGatewayError>,
     lessons: Result<StudentLessons, StudentLessonsGatewayError>,
 }
 
@@ -89,7 +89,7 @@ impl FakeSam {
     #[must_use]
     pub fn profiling(
         self,
-        musician_profile: Result<MusicianProfile, MusicianProfileGatewayError>,
+        musician_profile: Result<StudentProfile, MusicianProfileGatewayError>,
     ) -> Self {
         Self {
             musician_profile,
@@ -150,8 +150,8 @@ impl StudentGateway for Answering<Result<Vec<Student>, StudentGatewayError>> {
     }
 }
 
-impl MusicianProfileGateway for Answering<Result<MusicianProfile, MusicianProfileGatewayError>> {
-    fn get_by_id(&self, _id: &StudentId) -> Result<MusicianProfile, MusicianProfileGatewayError> {
+impl MusicianProfileGateway for Answering<Result<StudentProfile, MusicianProfileGatewayError>> {
+    fn get_by_id(&self, _id: &StudentId) -> Result<StudentProfile, MusicianProfileGatewayError> {
         self.0.clone()
     }
 }

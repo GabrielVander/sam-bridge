@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use lib_student::{
     Instrument, MusicianLevel, MusicianProfile, MusicianProfileGateway,
-    MusicianProfileGatewayError, StudentId,
+    MusicianProfileGatewayError, StudentId, StudentProfile,
 };
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -20,10 +20,10 @@ fn a_musicians_level_and_instrument_are_read_from_the_listing() {
 
     assert_eq!(
         result,
-        Some(Ok(MusicianProfile {
+        Some(Ok(StudentProfile::Musician(MusicianProfile {
             level: MusicianLevel::YouthService,
             instrument: Some(Instrument::Violin),
-        }))
+        })))
     );
 }
 
@@ -35,8 +35,11 @@ fn an_instrument_yet_to_be_defined_is_none() {
     );
 
     assert_eq!(
-        result.map(|profile| profile.map(|profile| profile.instrument)),
-        Some(Ok(None))
+        result,
+        Some(Ok(StudentProfile::Musician(MusicianProfile {
+            level: MusicianLevel::Candidate,
+            instrument: None,
+        })))
     );
 }
 
@@ -48,8 +51,11 @@ fn a_blank_instrument_column_is_none() {
     );
 
     assert_eq!(
-        result.map(|profile| profile.map(|profile| profile.instrument)),
-        Some(Ok(None))
+        result,
+        Some(Ok(StudentProfile::Musician(MusicianProfile {
+            level: MusicianLevel::Candidate,
+            instrument: None,
+        })))
     );
 }
 
@@ -70,7 +76,7 @@ fn an_organist_is_not_a_musician() {
         "1",
     );
 
-    assert_eq!(result, Some(Err(MusicianProfileGatewayError::NotAMusician)));
+    assert_eq!(result, Some(Ok(StudentProfile::NotAMusician)));
 }
 
 #[test]
@@ -141,12 +147,12 @@ fn an_unreachable_site_is_a_network_error_naming_the_operation() {
 #[test]
 fn every_role_other_than_musician_is_not_a_musician() {
     for role in ["ORGANISTA", "SECRETÁRIO DO GEM", "BATERISTA"] {
-        let result: Option<Result<MusicianProfile, MusicianProfileGatewayError>> =
+        let result: Option<Result<StudentProfile, MusicianProfileGatewayError>> =
             profile_of(role, "RJM", "VIOLINO");
 
         assert_eq!(
             result,
-            Some(Err(MusicianProfileGatewayError::NotAMusician)),
+            Some(Ok(StudentProfile::NotAMusician)),
             "role {role:?}"
         );
     }
@@ -161,15 +167,15 @@ fn every_known_musician_level_is_recognized() {
         ("RJM / ENSAIO", MusicianLevel::YouthServicePractice),
         ("CULTO OFICIAL", MusicianLevel::OfficialService),
     ] {
-        let result: Option<Result<MusicianProfile, MusicianProfileGatewayError>> =
+        let result: Option<Result<StudentProfile, MusicianProfileGatewayError>> =
             profile_of("MÚSICO", raw, "VIOLINO");
 
         assert_eq!(
             result,
-            Some(Ok(MusicianProfile {
+            Some(Ok(StudentProfile::Musician(MusicianProfile {
                 level,
                 instrument: Some(Instrument::Violin),
-            })),
+            }))),
             "level {raw:?}"
         );
     }
@@ -182,12 +188,15 @@ fn instrument_voices_and_relatives_are_read_as_the_instrument_sam_lists() {
         ("FLUGELHORN", Instrument::Flugelhorn),
         ("BANDOLIM", Instrument::Unknown("BANDOLIM".to_owned())),
     ] {
-        let result: Option<Result<MusicianProfile, MusicianProfileGatewayError>> =
+        let result: Option<Result<StudentProfile, MusicianProfileGatewayError>> =
             profile_of("MÚSICO", "RJM", raw);
 
         assert_eq!(
-            result.map(|profile| profile.map(|profile| profile.instrument)),
-            Some(Ok(Some(instrument))),
+            result,
+            Some(Ok(StudentProfile::Musician(MusicianProfile {
+                level: MusicianLevel::YouthService,
+                instrument: Some(instrument),
+            }))),
             "instrument {raw:?}"
         );
     }
@@ -196,7 +205,7 @@ fn instrument_voices_and_relatives_are_read_as_the_instrument_sam_lists() {
 fn profile_served(
     row_json: &str,
     id: &str,
-) -> Option<Result<MusicianProfile, MusicianProfileGatewayError>> {
+) -> Option<Result<StudentProfile, MusicianProfileGatewayError>> {
     smol::block_on(async {
         let mock_server: MockServer = MockServer::start().await;
         mount_listing(&mock_server, row_json).await;
@@ -231,6 +240,6 @@ fn profile_of(
     role: &str,
     level: &str,
     instrument: &str,
-) -> Option<Result<MusicianProfile, MusicianProfileGatewayError>> {
+) -> Option<Result<StudentProfile, MusicianProfileGatewayError>> {
     profile_served(&listing_row(role, level, instrument, "SOMEWHERE"), "99999")
 }

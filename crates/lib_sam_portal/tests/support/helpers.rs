@@ -85,7 +85,7 @@ impl OperationFailure for MusicianProfileGatewayError {
             Self::Transient { details } => Some((Failure::Transient, details)),
             Self::UnexpectedResponse { details } => Some((Failure::UnexpectedResponse, details)),
             Self::SessionExpired { details } => Some((Failure::SessionExpired, details)),
-            Self::NotFound | Self::NotAMusician => None,
+            Self::NotFound => None,
         }
     }
 }

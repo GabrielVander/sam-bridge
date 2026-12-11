@@ -7,7 +7,7 @@ use lib_student::{
     MethodBook, MusicianLevel, MusicianProfile, MusicianProfileGateway,
     MusicianProfileGatewayError, ProgressAssessment, ProgressOutcome, ProgressionLevel, Range,
     Student, StudentGateway, StudentGatewayError, StudentId, StudentLessons, StudentLessonsGateway,
-    StudentLessonsGatewayError,
+    StudentLessonsGatewayError, StudentProfile,
 };
 
 pub fn assessment_of(
@@ -38,7 +38,9 @@ pub fn assessed(
     };
 
     AssessStudentProgressUseCase::new(
-        Arc::new(FakeMusicianProfileGateway::returning(Ok(profile))),
+        Arc::new(FakeMusicianProfileGateway::returning(Ok(
+            StudentProfile::Musician(profile),
+        ))),
         Arc::new(FakeStudentLessonsGateway::returning(Ok(lessons))),
     )
     .execute(&StudentId::new("500132".to_owned()))
@@ -80,17 +82,17 @@ impl StudentLessonsGateway for FakeStudentLessonsGateway {
 }
 
 pub struct FakeMusicianProfileGateway {
-    result: Result<MusicianProfile, MusicianProfileGatewayError>,
+    result: Result<StudentProfile, MusicianProfileGatewayError>,
 }
 
 impl FakeMusicianProfileGateway {
-    pub const fn returning(result: Result<MusicianProfile, MusicianProfileGatewayError>) -> Self {
+    pub const fn returning(result: Result<StudentProfile, MusicianProfileGatewayError>) -> Self {
         Self { result }
     }
 }
 
 impl MusicianProfileGateway for FakeMusicianProfileGateway {
-    fn get_by_id(&self, _id: &StudentId) -> Result<MusicianProfile, MusicianProfileGatewayError> {
+    fn get_by_id(&self, _id: &StudentId) -> Result<StudentProfile, MusicianProfileGatewayError> {
         self.result.clone()
     }
 }

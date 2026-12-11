@@ -4,7 +4,7 @@ use lib_student::{
     AssessError, AssessStudentProgressError, AssessStudentProgressUseCase, Checkpoint,
     CheckpointStatus, Instrument, MethodBook, MusicianLevel, MusicianProfile,
     MusicianProfileGatewayError, ProgressOutcome, ProgressionLevel, StudentId, StudentLessons,
-    StudentLessonsGatewayError,
+    StudentLessonsGatewayError, StudentProfile,
 };
 use pretty_assertions::assert_eq;
 
@@ -63,10 +63,8 @@ fn propagates_profile_gateway_failures_with_their_kind_and_details() {
 
 #[test]
 fn a_student_who_is_not_a_musician_is_an_outcome_not_a_failure() {
-    let result: Result<ProgressOutcome, AssessStudentProgressError> = assessment_given(
-        Err(MusicianProfileGatewayError::NotAMusician),
-        Err(lessons_failure()),
-    );
+    let result: Result<ProgressOutcome, AssessStudentProgressError> =
+        assessment_given(Ok(StudentProfile::NotAMusician), Err(lessons_failure()));
 
     assert_eq!(result, Ok(ProgressOutcome::NotAMusician));
 }
@@ -129,7 +127,7 @@ fn propagates_unpublished_requirements_assessment_errors() {
 }
 
 fn assessment_given(
-    profile: Result<MusicianProfile, MusicianProfileGatewayError>,
+    profile: Result<StudentProfile, MusicianProfileGatewayError>,
     lessons: Result<StudentLessons, StudentLessonsGatewayError>,
 ) -> Result<ProgressOutcome, AssessStudentProgressError> {
     AssessStudentProgressUseCase::new(
@@ -139,8 +137,8 @@ fn assessment_given(
     .execute(&StudentId::new("500132".to_owned()))
 }
 
-const fn musician(level: MusicianLevel, instrument: Option<Instrument>) -> MusicianProfile {
-    MusicianProfile { level, instrument }
+const fn musician(level: MusicianLevel, instrument: Option<Instrument>) -> StudentProfile {
+    StudentProfile::Musician(MusicianProfile { level, instrument })
 }
 
 fn lessons_failure() -> StudentLessonsGatewayError {

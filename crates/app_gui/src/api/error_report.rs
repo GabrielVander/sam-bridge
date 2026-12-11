@@ -92,8 +92,7 @@ impl From<AssessStudentProgressError> for ErrorReportDto {
             AssessStudentProgressError::Profile(MusicianProfileGatewayError::NotFound) => {
                 Self::describing(ErrorKindDto::UnexpectedResponse, &error)
             }
-            AssessStudentProgressError::Profile(MusicianProfileGatewayError::NotAMusician)
-            | AssessStudentProgressError::Assessment(
+            AssessStudentProgressError::Assessment(
                 AssessError::UnknownLevel(_) | AssessError::UnpublishedRequirements(_),
             ) => Self::describing(ErrorKindDto::Unknown, &error),
         }
