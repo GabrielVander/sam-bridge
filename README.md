@@ -42,7 +42,7 @@ title SAM Bridge Component Diagram
 component "app_gui::flutter" as ui <<Infrastructure + Adapters>>
 component app_gui <<Adapters + Infrastructure>>
 component lib_authentication <<Entities + Use Cases + Adapters>>
-component lib_student <<Entities + Use Cases + Adapters>>
+component lib_student <<Entities + Use Cases>>
 component lib_sam_portal <<Adapters + Infrastructure>>
 
 ui --> app_gui
@@ -67,9 +67,15 @@ crates/
 - Context crates declare gateway ports and never know about HTTP or HTML. They
   never depend on `lib_sam_portal`, `app_gui` or each other. Each one owns the
   `FailureKind` its gateway errors carry.
-- A context crate's public API is its slices (`lib_student::roster::Student`,
-  `lib_authentication::login::LoginAndRememberCredentialsUseCase`). `lib_sam_portal`
-  exposes only `SamPortal`, its configuration and `error_chain`.
+- A context crate's slices are private. Its public API is the explicit list of
+  names `lib.rs` re-exports (`lib_student::Student`,
+  `lib_authentication::LoginAndRememberCredentialsUseCase`), so its internal layout
+  can change without breaking callers. `lib_sam_portal` exposes only `SamPortal`,
+  its configuration and `error_chain`.
+- This is package by component (Simon Brown, Clean Architecture ch. 34) combined
+  with ports and adapters for SAM: the gateway ports stay public because
+  `lib_sam_portal` implements them, so both contexts can share one SAM session,
+  HTTP client and HTML parser.
 - Inside a context crate, `entities/` and `use_cases/` never import from
   `adapters/`.
 - A slice holds only the layers it has. Never create an empty layer folder.
