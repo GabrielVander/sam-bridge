@@ -97,6 +97,35 @@ fn an_expired_session_is_reported_with_its_kind_and_details() {
 }
 
 #[test]
+fn an_unexpected_listing_status_fails_naming_the_status() {
+    smol::block_on(async {
+        let mock_server: MockServer = MockServer::start().await;
+
+        Mock::given(method("GET"))
+            .and(path("/painel"))
+            .respond_with(ResponseTemplate::new(200))
+            .mount(&mock_server)
+            .await;
+
+        Mock::given(method("GET"))
+            .and(path("/alunos/listagem"))
+            .respond_with(ResponseTemplate::new(500))
+            .mount(&mock_server)
+            .await;
+
+        let gateway: Arc<dyn MusicianProfileGateway> = portal_for(&mock_server.uri())
+            .map(|portal| portal.musician_profile_gateway())
+            .expect("client should be built");
+
+        let (kind, details) = failure_of(gateway.get_by_id(&StudentId::new("1".to_owned())))
+            .expect("profile retrieval should have failed");
+
+        assert_eq!(kind, FailureKind::Unexpected);
+        assert!(details.contains("500"), "got: {details}");
+    });
+}
+
+#[test]
 fn an_unreachable_site_is_a_network_error_naming_the_operation() {
     let gateway: Arc<dyn MusicianProfileGateway> = portal_for(UNREACHABLE_SITE)
         .map(|portal| portal.musician_profile_gateway())
