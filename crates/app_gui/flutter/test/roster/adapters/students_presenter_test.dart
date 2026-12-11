@@ -87,23 +87,6 @@ void main() {
       },
     );
 
-    test(
-      'load() reports a failure instead of hanging when the use case throws',
-      () async {
-        final cubit = StudentsPresenter(
-          retrieveStudents: () async => throw StateError('bridge down'),
-        );
-
-        await cubit.load();
-
-        final state = cubit.stateValue;
-        expect(state, isA<StudentsFailure>());
-        final report = (state as StudentsFailure).report;
-        expect(report.reason, ErrorReason.generic);
-        expect(report.details, contains('bridge down'));
-      },
-    );
-
     test('an empty roster has no students to list', () async {
       final cubit = presenterAnswering([rosterLoaded([])]);
 

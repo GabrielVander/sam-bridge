@@ -2,13 +2,11 @@ import 'dart:async';
 
 import 'package:bloc_signals/bloc_signals.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
-import 'package:sam_bridge/errors/adapters/error_report_mapper.dart';
 import 'package:sam_bridge/roster/adapters/roster_mapper.dart';
 import 'package:sam_bridge/roster/adapters/student_filter.dart';
 import 'package:sam_bridge/roster/adapters/student_list_item.dart';
 import 'package:sam_bridge/roster/use_cases/ports/remember_locations.dart';
 import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
-import 'package:sam_bridge/rust/api/roster.dart';
 
 const Duration _searchDelay = Duration(milliseconds: 250);
 
@@ -44,17 +42,13 @@ class StudentsPresenter extends CubitSignal<StudentsState> {
 
   Future<void> load() async {
     emit(const StudentsLoading());
-    try {
-      final outcome = await _retrieveStudents();
-      switch (outcome) {
-        case RetrieveAllAvailableStudentsOutcomeDto_Success(:final students):
-          _all = List.unmodifiable(RosterMapper.toViewModels(students));
-          emit(_filteredState());
-        case RetrieveAllAvailableStudentsOutcomeDto_Failure(:final report):
-          emit(StudentsFailure(ErrorReportMapper.toViewModel(report)));
-      }
-    } catch (error) {
-      emit(StudentsFailure(ErrorReportMapper.fromThrown(error)));
+
+    switch (await _retrieveStudents()) {
+      case StudentsRetrieved(:final students):
+        _all = List.unmodifiable(RosterMapper.toViewModels(students));
+        emit(_filteredState());
+      case RetrieveStudentsFailed(:final report):
+        emit(StudentsFailure(report));
     }
   }
 

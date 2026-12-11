@@ -1,4 +1,6 @@
-sealed class ReportedInstrument {
+import 'package:equatable/equatable.dart';
+
+sealed class ReportedInstrument extends Equatable {
   const ReportedInstrument();
 }
 
@@ -6,12 +8,18 @@ final class KnownInstrument extends ReportedInstrument {
   final Instrument instrument;
 
   const KnownInstrument(this.instrument);
+
+  @override
+  List<Object?> get props => [instrument];
 }
 
 final class UnrecognizedInstrument extends ReportedInstrument {
   final String raw;
 
   const UnrecognizedInstrument(this.raw);
+
+  @override
+  List<Object?> get props => [raw];
 }
 
 enum Instrument {

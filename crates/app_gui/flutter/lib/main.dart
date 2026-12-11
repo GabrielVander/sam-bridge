@@ -9,6 +9,7 @@ import 'package:sam_bridge/authentication/infrastructure/rust_authentication.dar
 import 'package:sam_bridge/errors/adapters/error_report_mapper.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
+import 'package:sam_bridge/roster/infrastructure/rust_roster.dart';
 import 'package:sam_bridge/rust/api.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
 import 'package:sam_bridge/rust/api/startup.dart';
@@ -112,7 +113,9 @@ StudentsPresenter _studentsPresenter(
   ApplicationFacade application,
   SharedPreferencesWithCache preferences,
 ) => StudentsPresenter(
-  retrieveStudents: application.retrieveAllAvailableStudents,
+  retrieveStudents: RustRoster(
+    retrieveStudents: application.retrieveAllAvailableStudents,
+  ).retrieveStudents,
   rememberedLocations: {...?preferences.getStringList(_chosenLocationsKey)},
   rememberLocations: (locations) =>
       preferences.setStringList(_chosenLocationsKey, locations.toList()),

@@ -7,9 +7,9 @@ import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
+import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
 import 'package:sam_bridge/rust/api/lessons.dart';
 import 'package:sam_bridge/rust/api/progress.dart';
-import 'package:sam_bridge/rust/api/roster.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
@@ -21,7 +21,7 @@ Future<SamSiteApp> composeFakeApp({
   RestoreSessionOutcome restoreSession = const NoSessionToRestore(),
   LoginOutcome login = const LoggedIn(),
   LogoutOutcome logout = const LoggedOut(),
-  List<StudentSummaryDto>? students,
+  List<StudentSummary>? students,
   String versionDisplay = 'v1.0.0+1',
   String? rememberedLanguage,
   WindowControls? windowControls,
@@ -32,11 +32,9 @@ Future<SamSiteApp> composeFakeApp({
     logoutUseCase: () async => logout,
   );
   final StudentsPresenter studentsPresenter = StudentsPresenter(
-    retrieveStudents: () async =>
-        RetrieveAllAvailableStudentsOutcomeDto.success(
-          students:
-              students ?? [studentSummary(id: '500132', name: 'Jane Doe')],
-        ),
+    retrieveStudents: () async => StudentsRetrieved(
+      students ?? [studentSummary(id: '500132', name: 'Jane Doe')],
+    ),
   );
   final LessonsPresenter lessonsPresenter = LessonsPresenter(
     retrieveStudentLessons: ({required studentId}) async =>
