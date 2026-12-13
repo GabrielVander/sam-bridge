@@ -5,7 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/rust/api.dart';
+import 'package:sam_bridge/rust/infrastructure/application.dart';
 import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 import 'package:sam_bridge/rust/authentication/infrastructure/auth_bridge.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
@@ -55,7 +55,7 @@ void main() {
 Future<AuthBridge> _authentication() async {
   final Directory dataDirectory = await Directory.systemTemp.createTemp();
   addTearDown(() => dataDirectory.delete(recursive: true));
-  final ApplicationFacade application = await buildMainApplication(
+  final Application application = await buildMainApplication(
     dataDirectory: dataDirectory.path,
   );
 

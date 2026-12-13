@@ -9,13 +9,13 @@ use crate::lessons::infrastructure::lessons_bridge::LessonsBridge;
 use crate::roster::adapters::roster_presenter::RosterPresenter;
 use crate::roster::infrastructure::roster_bridge::RosterBridge;
 
-pub struct ApplicationFacade {
+pub struct Application {
     authentication: Arc<AuthPresenter>,
     roster: Arc<RosterPresenter>,
     lessons: Arc<LessonsPresenter>,
 }
 
-impl ApplicationFacade {
+impl Application {
     #[frb(ignore)]
     #[must_use]
     pub fn new(

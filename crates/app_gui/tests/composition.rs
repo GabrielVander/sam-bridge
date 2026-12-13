@@ -2,9 +2,9 @@
 
 use std::time::Duration;
 
-use app_gui::api::ApplicationFacade;
 use app_gui::authentication::adapters::auth_state::AuthState;
 use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
+use app_gui::infrastructure::application::Application;
 use app_gui::infrastructure::composition::{
     Config, REQUEST_TIMEOUT, build_application_with, http_client_builder,
 };
@@ -22,11 +22,11 @@ fn a_login_redirect_is_read_as_success_instead_of_being_followed() {
     let sam = sam_answering([Mock::given(method("POST"))
         .and(path("/autenticar"))
         .respond_with(ResponseTemplate::new(303).insert_header("Location", "/painel"))]);
-    let (facade, _data_directory) = facade_talking_to(&sam, REQUEST_TIMEOUT);
+    let (application, _data_directory) = application_talking_to(&sam, REQUEST_TIMEOUT);
 
-    log_in(&facade);
+    log_in(&application);
 
-    assert_eq!(facade.authentication().state(), signed_in());
+    assert_eq!(application.authentication().state(), signed_in());
 }
 
 #[test]
@@ -46,12 +46,12 @@ fn the_session_cookie_from_login_is_sent_on_later_requests() {
             .and(header("cookie", "session=abc"))
             .respond_with(json_response(EMPTY_LISTING)),
     ]);
-    let (facade, _data_directory) = facade_talking_to(&sam, REQUEST_TIMEOUT);
-    log_in(&facade);
+    let (application, _data_directory) = application_talking_to(&sam, REQUEST_TIMEOUT);
+    log_in(&application);
 
-    facade.roster().load();
+    application.roster().load();
 
-    let state = facade.roster().state();
+    let state = application.roster().state();
     let RosterState::Loaded { listing, .. } = state else {
         panic!("the students should be listed, got {state:?}");
     };
@@ -68,10 +68,10 @@ fn repeated_reads_of_the_students_listing_hit_the_site_once() {
             .and(path("/alunos/listagem"))
             .respond_with(json_response(EMPTY_LISTING)),
     ]);
-    let (facade, _data_directory) = facade_talking_to(&sam, REQUEST_TIMEOUT);
+    let (application, _data_directory) = application_talking_to(&sam, REQUEST_TIMEOUT);
 
-    facade.roster().load();
-    facade.roster().load();
+    application.roster().load();
+    application.roster().load();
 
     let listing_requests = smol::block_on(sam.received_requests())
         .unwrap()
@@ -86,11 +86,11 @@ fn a_sam_slower_than_the_request_timeout_fails_as_a_network_error() {
     let sam = sam_answering([Mock::given(method("POST"))
         .and(path("/autenticar"))
         .respond_with(ResponseTemplate::new(303).set_delay(Duration::from_millis(1500)))]);
-    let (facade, _data_directory) = facade_talking_to(&sam, Duration::from_millis(200));
+    let (application, _data_directory) = application_talking_to(&sam, Duration::from_millis(200));
 
-    log_in(&facade);
+    log_in(&application);
 
-    let state = facade.authentication().state();
+    let state = application.authentication().state();
     let AuthState::Failure { report } = state else {
         panic!("the login should have been abandoned, got {state:?}");
     };
@@ -169,20 +169,20 @@ fn sam_answering<const COUNT: usize>(mocks: [Mock; COUNT]) -> MockServer {
     })
 }
 
-fn facade_talking_to(sam: &MockServer, timeout: Duration) -> (ApplicationFacade, TempDir) {
+fn application_talking_to(sam: &MockServer, timeout: Duration) -> (Application, TempDir) {
     let data_directory = tempfile::tempdir().unwrap();
-    let facade = build_application_with(
+    let application = build_application_with(
         &config_for(&sam.uri()),
         data_directory.path(),
         http_client_builder(timeout),
     )
     .unwrap();
 
-    (facade, data_directory)
+    (application, data_directory)
 }
 
-fn log_in(facade: &ApplicationFacade) {
-    facade
+fn log_in(application: &Application) {
+    application
         .authentication()
         .log_in("user@example.com".to_owned(), "hunter2".to_owned());
 }

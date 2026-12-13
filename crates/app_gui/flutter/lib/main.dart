@@ -9,9 +9,9 @@ import 'package:sam_bridge/app/infrastructure/startup_failure_app.dart';
 import 'package:sam_bridge/authentication/infrastructure/auth_presenter.dart';
 import 'package:sam_bridge/lessons/infrastructure/lessons_presenter.dart';
 import 'package:sam_bridge/roster/infrastructure/roster_presenter.dart';
-import 'package:sam_bridge/rust/api.dart';
 import 'package:sam_bridge/rust/authentication/infrastructure/auth_bridge.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
+import 'package:sam_bridge/rust/infrastructure/application.dart';
 import 'package:sam_bridge/rust/infrastructure/startup.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
@@ -76,9 +76,7 @@ Future<void> _loadBridgeOnce() async {
   if (!RustLib.instance.initialized) await RustLib.init();
 }
 
-Future<AuthPresenter> _restoredAuthPresenter(
-  ApplicationFacade application,
-) async {
+Future<AuthPresenter> _restoredAuthPresenter(Application application) async {
   final AuthBridge authentication = application.authentication();
   await authentication.restoreSession();
 

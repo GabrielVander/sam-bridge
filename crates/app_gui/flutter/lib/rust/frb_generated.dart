@@ -3,7 +3,6 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
-import 'api.dart';
 import 'authentication/adapters/auth_state.dart';
 import 'authentication/infrastructure/auth_bridge.dart';
 
@@ -14,6 +13,7 @@ import 'errors/adapters/error_report.dart';
 import 'frb_generated.dart';
 import 'frb_generated.io.dart'
     if (dart.library.js_interop) 'frb_generated.web.dart';
+import 'infrastructure/application.dart';
 import 'infrastructure/startup.dart';
 import 'lessons/adapters/lessons_state.dart';
 import 'lessons/adapters/progress.dart';
@@ -78,7 +78,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.14.0-beta.2';
 
   @override
-  int get rustContentHash => -1598760450;
+  int get rustContentHash => -1158672391;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -90,16 +90,16 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
-  AuthBridge crateApiApplicationFacadeAuthentication({
-    required ApplicationFacade that,
+  AuthBridge crateInfrastructureApplicationApplicationAuthentication({
+    required Application that,
   });
 
-  LessonsBridge crateApiApplicationFacadeLessons({
-    required ApplicationFacade that,
+  LessonsBridge crateInfrastructureApplicationApplicationLessons({
+    required Application that,
   });
 
-  RosterBridge crateApiApplicationFacadeRoster({
-    required ApplicationFacade that,
+  RosterBridge crateInfrastructureApplicationApplicationRoster({
+    required Application that,
   });
 
   Future<void> crateAuthenticationInfrastructureAuthBridgeAuthBridgeLogIn({
@@ -183,18 +183,17 @@ abstract class RustLibApi extends BaseApi {
     required RosterBridge that,
   });
 
-  Future<ApplicationFacade> crateInfrastructureStartupBuildMainApplication({
+  Future<Application> crateInfrastructureStartupBuildMainApplication({
     required String dataDirectory,
   });
 
   RustArcIncrementStrongCountFnType
-  get rust_arc_increment_strong_count_ApplicationFacade;
+  get rust_arc_increment_strong_count_Application;
 
   RustArcDecrementStrongCountFnType
-  get rust_arc_decrement_strong_count_ApplicationFacade;
+  get rust_arc_decrement_strong_count_Application;
 
-  CrossPlatformFinalizerArg
-  get rust_arc_decrement_strong_count_ApplicationFacadePtr;
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_ApplicationPtr;
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_AuthBridge;
@@ -231,14 +230,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
-  AuthBridge crateApiApplicationFacadeAuthentication({
-    required ApplicationFacade that,
+  AuthBridge crateInfrastructureApplicationApplicationAuthentication({
+    required Application that,
   }) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
             that,
             serializer,
           );
@@ -249,28 +248,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
               sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiApplicationFacadeAuthenticationConstMeta,
+        constMeta:
+            kCrateInfrastructureApplicationApplicationAuthenticationConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiApplicationFacadeAuthenticationConstMeta =>
+  TaskConstMeta
+  get kCrateInfrastructureApplicationApplicationAuthenticationConstMeta =>
       const TaskConstMeta(
-        debugName: "ApplicationFacade_authentication",
+        debugName: "Application_authentication",
         argNames: ["that"],
       );
 
   @override
-  LessonsBridge crateApiApplicationFacadeLessons({
-    required ApplicationFacade that,
+  LessonsBridge crateInfrastructureApplicationApplicationLessons({
+    required Application that,
   }) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
             that,
             serializer,
           );
@@ -281,28 +282,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
               sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiApplicationFacadeLessonsConstMeta,
+        constMeta: kCrateInfrastructureApplicationApplicationLessonsConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiApplicationFacadeLessonsConstMeta =>
-      const TaskConstMeta(
-        debugName: "ApplicationFacade_lessons",
-        argNames: ["that"],
-      );
+  TaskConstMeta
+  get kCrateInfrastructureApplicationApplicationLessonsConstMeta =>
+      const TaskConstMeta(debugName: "Application_lessons", argNames: ["that"]);
 
   @override
-  RosterBridge crateApiApplicationFacadeRoster({
-    required ApplicationFacade that,
+  RosterBridge crateInfrastructureApplicationApplicationRoster({
+    required Application that,
   }) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
             that,
             serializer,
           );
@@ -313,18 +312,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
               sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiApplicationFacadeRosterConstMeta,
+        constMeta: kCrateInfrastructureApplicationApplicationRosterConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiApplicationFacadeRosterConstMeta =>
-      const TaskConstMeta(
-        debugName: "ApplicationFacade_roster",
-        argNames: ["that"],
-      );
+  TaskConstMeta get kCrateInfrastructureApplicationApplicationRosterConstMeta =>
+      const TaskConstMeta(debugName: "Application_roster", argNames: ["that"]);
 
   @override
   Future<void> crateAuthenticationInfrastructureAuthBridgeAuthBridgeLogIn({
@@ -978,7 +974,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<ApplicationFacade> crateInfrastructureStartupBuildMainApplication({
+  Future<Application> crateInfrastructureStartupBuildMainApplication({
     required String dataDirectory,
   }) {
     return handler.executeNormal(
@@ -995,7 +991,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         },
         codec: SseCodec(
           decodeSuccessData:
-              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade,
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication,
           decodeErrorData: sse_decode_error_report_dto,
         ),
         constMeta: kCrateInfrastructureStartupBuildMainApplicationConstMeta,
@@ -1012,12 +1008,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   RustArcIncrementStrongCountFnType
-  get rust_arc_increment_strong_count_ApplicationFacade => wire
-      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade;
+  get rust_arc_increment_strong_count_Application => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication;
 
   RustArcDecrementStrongCountFnType
-  get rust_arc_decrement_strong_count_ApplicationFacade => wire
-      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade;
+  get rust_arc_decrement_strong_count_Application => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication;
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_AuthBridge => wire
@@ -1050,12 +1046,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ApplicationFacade
-  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+  Application
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return ApplicationFacadeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
+    return ApplicationImpl.frbInternalDcoDecode(dcoDecodeList(raw));
   }
 
   @protected
@@ -1086,12 +1082,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ApplicationFacade
-  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+  Application
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return ApplicationFacadeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
+    return ApplicationImpl.frbInternalDcoDecode(dcoDecodeList(raw));
   }
 
   @protected
@@ -1122,12 +1118,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ApplicationFacade
-  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+  Application
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return ApplicationFacadeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
+    return ApplicationImpl.frbInternalDcoDecode(dcoDecodeList(raw));
   }
 
   @protected
@@ -1708,12 +1704,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ApplicationFacade
-  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+  Application
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    return ApplicationFacadeImpl.frbInternalSseDecode(
+    return ApplicationImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -1756,12 +1752,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ApplicationFacade
-  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+  Application
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    return ApplicationFacadeImpl.frbInternalSseDecode(
+    return ApplicationImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -1804,12 +1800,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ApplicationFacade
-  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+  Application
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    return ApplicationFacadeImpl.frbInternalSseDecode(
+    return ApplicationImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -2525,13 +2521,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
-  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
-    ApplicationFacade self,
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
+    Application self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
-      (self as ApplicationFacadeImpl).frbInternalSseEncode(move: true),
+      (self as ApplicationImpl).frbInternalSseEncode(move: true),
       serializer,
     );
   }
@@ -2577,13 +2573,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
-  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
-    ApplicationFacade self,
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
+    Application self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
-      (self as ApplicationFacadeImpl).frbInternalSseEncode(move: false),
+      (self as ApplicationImpl).frbInternalSseEncode(move: false),
       serializer,
     );
   }
@@ -2629,13 +2625,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
-  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
-    ApplicationFacade self,
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
+    Application self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
-      (self as ApplicationFacadeImpl).frbInternalSseEncode(move: null),
+      (self as ApplicationImpl).frbInternalSseEncode(move: null),
       serializer,
     );
   }
@@ -3320,36 +3316,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 }
 
 @sealed
-class ApplicationFacadeImpl extends RustOpaque implements ApplicationFacade {
+class ApplicationImpl extends RustOpaque implements Application {
   // Not to be used by end users
-  ApplicationFacadeImpl.frbInternalDcoDecode(List<dynamic> wire)
+  ApplicationImpl.frbInternalDcoDecode(List<dynamic> wire)
     : super.frbInternalDcoDecode(wire, _kStaticData);
 
   // Not to be used by end users
-  ApplicationFacadeImpl.frbInternalSseDecode(
-    BigInt ptr,
-    int externalSizeOnNative,
-  ) : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+  ApplicationImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
 
   static final _kStaticData = RustArcStaticData(
     rustArcIncrementStrongCount:
-        RustLib.instance.api.rust_arc_increment_strong_count_ApplicationFacade,
+        RustLib.instance.api.rust_arc_increment_strong_count_Application,
     rustArcDecrementStrongCount:
-        RustLib.instance.api.rust_arc_decrement_strong_count_ApplicationFacade,
-    rustArcDecrementStrongCountPtr: RustLib
-        .instance
-        .api
-        .rust_arc_decrement_strong_count_ApplicationFacadePtr,
+        RustLib.instance.api.rust_arc_decrement_strong_count_Application,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_ApplicationPtr,
   );
 
-  AuthBridge authentication() =>
-      RustLib.instance.api.crateApiApplicationFacadeAuthentication(that: this);
+  AuthBridge authentication() => RustLib.instance.api
+      .crateInfrastructureApplicationApplicationAuthentication(that: this);
 
-  LessonsBridge lessons() =>
-      RustLib.instance.api.crateApiApplicationFacadeLessons(that: this);
+  LessonsBridge lessons() => RustLib.instance.api
+      .crateInfrastructureApplicationApplicationLessons(that: this);
 
-  RosterBridge roster() =>
-      RustLib.instance.api.crateApiApplicationFacadeRoster(that: this);
+  RosterBridge roster() => RustLib.instance.api
+      .crateInfrastructureApplicationApplicationRoster(that: this);
 }
 
 @sealed

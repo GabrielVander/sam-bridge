@@ -12,8 +12,8 @@ use lib_student::{
     RetrieveStudentLessonsUseCase, StudentLessonsGateway,
 };
 
-use crate::api::ApplicationFacade;
 use crate::authentication::adapters::auth_presenter::{AuthPresenter, AuthUseCases};
+use crate::infrastructure::application::Application;
 use crate::lessons::adapters::lessons_presenter::{LessonsPresenter, LessonsUseCases};
 use crate::roster::adapters::roster_presenter::RosterPresenter;
 use crate::roster::infrastructure::file_chosen_locations::FileChosenLocations;
@@ -25,7 +25,7 @@ const LESSONS_CACHE_TTL: Duration = Duration::from_secs(60);
 pub fn build_application(
     config: &Config,
     data_directory: &Path,
-) -> Result<ApplicationFacade, StartupError> {
+) -> Result<Application, StartupError> {
     build_application_with(config, data_directory, http_client_builder(REQUEST_TIMEOUT))
 }
 
@@ -55,12 +55,12 @@ pub fn build_application_with(
     config: &Config,
     data_directory: &Path,
     http_client_builder: reqwest::blocking::ClientBuilder,
-) -> Result<ApplicationFacade, StartupError> {
+) -> Result<Application, StartupError> {
     let credential_store: Arc<FileCredentialStore> =
         Arc::new(FileCredentialStore::under(data_directory));
     let sam_portal: SamPortal = build_sam_portal(config, http_client_builder)?;
 
-    Ok(ApplicationFacade::new(
+    Ok(Application::new(
         auth_presenter(credential_store, &sam_portal),
         roster_presenter(data_directory, &sam_portal),
         lessons_presenter(&sam_portal),

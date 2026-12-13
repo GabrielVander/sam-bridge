@@ -3,18 +3,17 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
-import 'authentication/infrastructure/auth_bridge.dart';
-import 'frb_generated.dart';
-import 'lessons/infrastructure/lessons_bridge.dart';
+import '../authentication/infrastructure/auth_bridge.dart';
+import '../frb_generated.dart';
+import '../lessons/infrastructure/lessons_bridge.dart';
+import '../roster/infrastructure/roster_bridge.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-import 'roster/infrastructure/roster_bridge.dart';
-
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `new`
 
-// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ApplicationFacade>>
-abstract class ApplicationFacade implements RustOpaqueInterface {
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Application>>
+abstract class Application implements RustOpaqueInterface {
   AuthBridge authentication();
 
   LessonsBridge lessons();
