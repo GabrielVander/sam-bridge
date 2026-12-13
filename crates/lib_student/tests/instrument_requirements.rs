@@ -134,6 +134,8 @@ fn flute_sheet() {
             (YouthService, &[page(Galli, 41)]),
             (YouthService, &[phase(AlmeidaDiasFlute, 13)]),
             (OfficialService, &[lesson(Pares, 62)]),
+            (OfficialService, &[unverifiable(Galli)]),
+            (OfficialService, &[phase(AlmeidaDiasFlute, 25)]),
             (Officialized, &[unverifiable(Pares)]),
             (Officialized, &[unverifiable(Galli)]),
             (Officialized, &[unverifiable(AlmeidaDiasFlute)]),
