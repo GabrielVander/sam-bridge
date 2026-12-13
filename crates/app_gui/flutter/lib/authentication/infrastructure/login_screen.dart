@@ -2,9 +2,10 @@ import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sam_bridge/app/infrastructure/router.dart';
-import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
+import 'package:sam_bridge/authentication/infrastructure/auth_presenter.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
+import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/errors/infrastructure/error_message.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
@@ -16,8 +17,8 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocSignalListener<AuthPresenter, AuthState>(
       listener: (BuildContext context, AuthState state) {
-        if (state is AuthSuccess) {
-          if (state.notRemembered case final report?) {
+        if (state case AuthState_SignedIn(:final notRemembered)) {
+          if (notRemembered case final report?) {
             _warnNotRemembered(context, report);
           }
           context.go(Routes.students);
@@ -25,16 +26,18 @@ class LoginScreen extends StatelessWidget {
       },
       child: BlocSignalBuilder<AuthPresenter, AuthState>(
         builder: (BuildContext context, AuthState state) => switch (state) {
-          AuthIdle() => const _LoginFormCard(),
-          AuthLoading() => const LoadingIndicator(),
-          AuthSuccess() => const Center(child: Icon(Icons.check_rounded)),
-          AuthMissingFields() => _LoginFormCard(
+          AuthState_SignedOut() => const _LoginFormCard(),
+          AuthState_Loading() => const LoadingIndicator(),
+          AuthState_SignedIn() => const Center(
+            child: Icon(Icons.check_rounded),
+          ),
+          AuthState_MissingFields() => _LoginFormCard(
             errorMessage: context.l10n.loginMissingFields,
           ),
-          AuthUnauthorized() => _LoginFormCard(
+          AuthState_Unauthorized() => _LoginFormCard(
             errorMessage: context.l10n.loginUnauthorized,
           ),
-          AuthFailure(:final report) => _LoginFormCard(
+          AuthState_Failure(:final report) => _LoginFormCard(
             errorMessage: context.l10n.errorMessage(report.kind),
             errorDetails: report.details,
           ),
@@ -135,7 +138,10 @@ final class _LoginFormCardState extends State<_LoginFormCard> {
 
   void _submit(BuildContext context) {
     FocusScope.of(context).unfocus();
-    context.read<AuthPresenter>().submitLogin(_email.text, _password.text);
+    context.read<AuthPresenter>().rust.logIn(
+      email: _email.text,
+      password: _password.text,
+    );
   }
 }
 

@@ -2,10 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 import 'package:sam_bridge/app/infrastructure/main_screen.dart';
-import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
-import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
-import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
 import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 import '../fake_app.dart';
@@ -15,7 +13,7 @@ void main() {
     testWidgets('shows the login form when there is no saved session', (
       tester,
     ) async {
-      await pumpApp(tester, await composeFakeApp());
+      await pumpApp(tester, composeFakeApp());
 
       expect(loginForm, findsOneWidget);
       expect(studentsList, findsNothing);
@@ -24,23 +22,20 @@ void main() {
     testWidgets('goes straight to the students when the session is restored', (
       tester,
     ) async {
-      await pumpApp(
-        tester,
-        await composeFakeApp(restoreSession: const SessionRestored()),
-      );
+      await pumpApp(tester, composeFakeApp(shown: const AuthState.signedIn()));
 
       expect(studentsList, findsOneWidget);
       expect(loginForm, findsNothing);
     });
 
     testWidgets('shows the app name', (tester) async {
-      await pumpApp(tester, await composeFakeApp());
+      await pumpApp(tester, composeFakeApp());
 
       expect(find.text('SAM Bridge'), findsOneWidget);
     });
 
     testWidgets('uses the dark theme', (tester) async {
-      await pumpApp(tester, await composeFakeApp());
+      await pumpApp(tester, composeFakeApp());
 
       final theme = Theme.of(tester.element(find.byType(MainScreen)));
       expect(theme.brightness, Brightness.dark);
@@ -51,7 +46,7 @@ void main() {
     testWidgets('speaks English when the OS is in English', (tester) async {
       await pumpApp(
         tester,
-        await composeFakeApp(),
+        composeFakeApp(),
         osLocale: const Locale('en', 'US'),
       );
 
@@ -63,7 +58,7 @@ void main() {
     ) async {
       await pumpApp(
         tester,
-        await composeFakeApp(),
+        composeFakeApp(),
         osLocale: const Locale('pt', 'PT'),
       );
 
@@ -73,7 +68,7 @@ void main() {
     testWidgets('speaks the language the user chose over the OS one', (
       tester,
     ) async {
-      await pumpApp(tester, await composeFakeApp(rememberedLanguage: 'en'));
+      await pumpApp(tester, composeFakeApp(rememberedLanguage: 'en'));
 
       expect(englishLoginForm, findsOneWidget);
     });
@@ -83,7 +78,7 @@ void main() {
     ) async {
       await pumpApp(
         tester,
-        await composeFakeApp(),
+        composeFakeApp(),
         osLocale: const Locale('fr', 'FR'),
       );
 
@@ -93,7 +88,7 @@ void main() {
 
   group('signing in', () {
     testWidgets('leads to the list of students', (tester) async {
-      await pumpApp(tester, await composeFakeApp());
+      await pumpApp(tester, composeFakeApp());
 
       await signIn(tester);
 
@@ -106,7 +101,7 @@ void main() {
     ) async {
       await pumpApp(
         tester,
-        await composeFakeApp(login: const InvalidEmailOrPassword()),
+        composeFakeApp(afterLogin: const AuthState.unauthorized()),
       );
 
       await signIn(tester);
@@ -120,7 +115,7 @@ void main() {
     testWidgets('signed-out visitors are sent to the login form', (
       tester,
     ) async {
-      await pumpApp(tester, await composeFakeApp());
+      await pumpApp(tester, composeFakeApp());
 
       routerOf(tester).go('/students');
       await tester.pumpAndSettle();
@@ -131,10 +126,7 @@ void main() {
     testWidgets('signed-in users are kept away from the login form', (
       tester,
     ) async {
-      await pumpApp(
-        tester,
-        await composeFakeApp(restoreSession: const SessionRestored()),
-      );
+      await pumpApp(tester, composeFakeApp(shown: const AuthState.signedIn()));
 
       routerOf(tester).go('/login');
       await tester.pumpAndSettle();
@@ -145,10 +137,10 @@ void main() {
 
     testWidgets('a session that ends while the students are shown leads to the '
         'login form', (tester) async {
-      final app = await composeFakeApp(restoreSession: const SessionRestored());
+      final app = composeFakeApp(shown: const AuthState.signedIn());
       await pumpApp(tester, app);
 
-      await app.authPresenter.signOut();
+      await app.authPresenter.rust.signOut();
       await tester.pumpAndSettle();
 
       expect(loginForm, findsOneWidget);
@@ -158,10 +150,7 @@ void main() {
 
   group('signing out', () {
     testWidgets('is not offered in the title bar', (tester) async {
-      await pumpApp(
-        tester,
-        await composeFakeApp(restoreSession: const SessionRestored()),
-      );
+      await pumpApp(tester, composeFakeApp(shown: const AuthState.signedIn()));
 
       expect(find.byTooltip('Sair'), findsNothing);
     });
@@ -171,10 +160,10 @@ void main() {
       (tester) async {
         await pumpApp(
           tester,
-          await composeFakeApp(
-            restoreSession: const SessionRestored(),
-            logout: LogoutFailed(
-              ErrorReportDto(
+          composeFakeApp(
+            shown: const AuthState.signedIn(),
+            afterSignOut: const AuthState.failure(
+              report: ErrorReportDto(
                 kind: ErrorKindDto.localStorage,
                 details:
                     'Unable to remove the credential file: Permission denied',
@@ -204,10 +193,7 @@ void main() {
 
   group('opening a student', () {
     testWidgets('shows their page and can return to the list', (tester) async {
-      await pumpApp(
-        tester,
-        await composeFakeApp(restoreSession: const SessionRestored()),
-      );
+      await pumpApp(tester, composeFakeApp(shown: const AuthState.signedIn()));
 
       await tester.tap(find.text('Jane Doe'));
       await tester.pumpAndSettle();
@@ -227,7 +213,7 @@ void main() {
     tester,
   ) async {
     final unreleased = trackUnreleasedNotifiers();
-    await pumpApp(tester, await composeFakeApp());
+    await pumpApp(tester, composeFakeApp());
 
     await tester.pumpWidget(const SizedBox.shrink());
 

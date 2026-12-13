@@ -1,6 +1,6 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
+import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 
 import '../../app/fake_app.dart';
 
@@ -9,7 +9,7 @@ final Matcher notChosen = isSemantics(isChecked: false);
 
 void main() {
   testWidgets('can be opened before signing in', (tester) async {
-    await pumpApp(tester, await composeFakeApp());
+    await pumpApp(tester, composeFakeApp());
 
     await openSettings(tester);
 
@@ -17,10 +17,7 @@ void main() {
   });
 
   testWidgets('returns to where the user was', (tester) async {
-    await pumpApp(
-      tester,
-      await composeFakeApp(restoreSession: const SessionRestored()),
-    );
+    await pumpApp(tester, composeFakeApp(shown: const AuthState.signedIn()));
     await tester.tap(find.text('Jane Doe'));
     await tester.pumpAndSettle();
 
@@ -33,7 +30,7 @@ void main() {
   });
 
   testWidgets('is not offered again while it is open', (tester) async {
-    await pumpApp(tester, await composeFakeApp());
+    await pumpApp(tester, composeFakeApp());
 
     await openSettings(tester);
 
@@ -43,7 +40,7 @@ void main() {
   testWidgets('offers the system language and every language the app speaks', (
     tester,
   ) async {
-    await pumpApp(tester, await composeFakeApp());
+    await pumpApp(tester, composeFakeApp());
 
     await openSettings(tester);
 
@@ -55,7 +52,7 @@ void main() {
   testWidgets('switches the app to the language the user picks', (
     tester,
   ) async {
-    await pumpApp(tester, await composeFakeApp());
+    await pumpApp(tester, composeFakeApp());
     await openSettings(tester);
 
     await tester.tap(find.text('English'));
@@ -69,7 +66,7 @@ void main() {
     tester,
   ) async {
     final SemanticsHandle semantics = tester.ensureSemantics();
-    await pumpApp(tester, await composeFakeApp());
+    await pumpApp(tester, composeFakeApp());
     await openSettings(tester);
 
     expect(option(tester, 'Idioma do sistema'), chosen);
@@ -86,10 +83,7 @@ void main() {
   testWidgets('is where the user signs out, returning to the login form', (
     tester,
   ) async {
-    await pumpApp(
-      tester,
-      await composeFakeApp(restoreSession: const SessionRestored()),
-    );
+    await pumpApp(tester, composeFakeApp(shown: const AuthState.signedIn()));
     await openSettings(tester);
 
     await tester.tap(find.text('Sair'));
@@ -100,7 +94,7 @@ void main() {
   });
 
   testWidgets('does not offer signing out before signing in', (tester) async {
-    await pumpApp(tester, await composeFakeApp());
+    await pumpApp(tester, composeFakeApp());
 
     await openSettings(tester);
 
@@ -108,7 +102,7 @@ void main() {
   });
 
   testWidgets('is where the app version is shown', (tester) async {
-    await pumpApp(tester, await composeFakeApp(versionDisplay: 'v2.3.4+56'));
+    await pumpApp(tester, composeFakeApp(versionDisplay: 'v2.3.4+56'));
     expect(find.text('v2.3.4+56'), findsNothing);
 
     await openSettings(tester);

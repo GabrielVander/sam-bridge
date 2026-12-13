@@ -5,9 +5,6 @@ import 'dart:io';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/authentication/infrastructure/rust_authentication.dart';
-import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
-import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
 import 'package:sam_bridge/rust/api.dart';
 import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 import 'package:sam_bridge/rust/authentication/infrastructure/auth_bridge.dart';
@@ -24,16 +21,8 @@ void main() {
   );
   tearDownAll(RustLib.dispose);
 
-  test('with nothing remembered there is no session to restore', () async {
-    final authentication = await _rustAuthentication();
-
-    final outcome = await authentication.restoreSession();
-
-    expect(outcome, const NoSessionToRestore());
-  });
-
   test('states Rust emits reach Dart after the one it shows now', () async {
-    final AuthBridge authentication = (await _application()).authentication();
+    final AuthBridge authentication = await _authentication();
     expect(authentication.state(), const AuthState.signedOut());
 
     final states = authentication.states().take(2).toList();
@@ -46,28 +35,29 @@ void main() {
     ]);
   });
 
-  test('logging out succeeds', () async {
-    final authentication = await _rustAuthentication();
+  test('with nothing remembered nobody is signed in', () async {
+    final AuthBridge authentication = await _authentication();
 
-    final outcome = await authentication.logout();
+    await authentication.restoreSession();
 
-    expect(outcome, const LoggedOut());
+    expect(authentication.state(), const AuthState.signedOut());
+  });
+
+  test('signing out succeeds', () async {
+    final AuthBridge authentication = await _authentication();
+
+    await authentication.signOut();
+
+    expect(authentication.state(), const AuthState.signedOut());
   });
 }
 
-Future<RustAuthentication> _rustAuthentication() async {
-  final ApplicationFacade application = await _application();
-
-  return RustAuthentication(
-    login: application.login,
-    restoreSession: application.restoreSession,
-    logout: application.logout,
-  );
-}
-
-Future<ApplicationFacade> _application() async {
+Future<AuthBridge> _authentication() async {
   final Directory dataDirectory = await Directory.systemTemp.createTemp();
   addTearDown(() => dataDirectory.delete(recursive: true));
+  final ApplicationFacade application = await buildMainApplication(
+    dataDirectory: dataDirectory.path,
+  );
 
-  return buildMainApplication(dataDirectory: dataDirectory.path);
+  return application.authentication();
 }

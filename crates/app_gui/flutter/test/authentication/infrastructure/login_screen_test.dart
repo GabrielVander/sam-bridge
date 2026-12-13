@@ -2,19 +2,21 @@ import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
+import 'package:sam_bridge/authentication/infrastructure/auth_presenter.dart';
 import 'package:sam_bridge/authentication/infrastructure/login_screen.dart';
-import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
-import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
-import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
+import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 import '../../design_system/recorded_clipboard.dart';
 import '../../l10n/localized_app.dart';
+import '../fake_auth_bridge.dart';
 
 void main() {
   testWidgets('signing in opens the list of students', (tester) async {
-    final attempts = await pumpLoginForm(tester, login: const LoggedIn());
+    final attempts = await pumpLoginForm(
+      tester,
+      afterLogin: const AuthState.signedIn(),
+    );
 
     await signIn(tester, email: 'user@example.com', password: 'hunter2');
 
@@ -34,7 +36,7 @@ void main() {
   });
 
   testWidgets('asks for both fields when one is missing', (tester) async {
-    await pumpLoginForm(tester);
+    await pumpLoginForm(tester, afterLogin: const AuthState.missingFields());
 
     await signIn(tester, password: '');
 
@@ -63,8 +65,8 @@ void main() {
     const details = "Request failed for operation 'authentication'";
     await pumpLoginForm(
       tester,
-      login: const LoginFailed(
-        ErrorReportDto(kind: ErrorKindDto.network, details: details),
+      afterLogin: const AuthState.failure(
+        report: ErrorReportDto(kind: ErrorKindDto.network, details: details),
       ),
     );
 
@@ -78,15 +80,15 @@ void main() {
   });
 
   group('signing in without being remembered', () {
-    const notRemembered = LoggedInWithoutRemembering(
-      ErrorReportDto(
+    const notRemembered = AuthState.signedIn(
+      notRemembered: ErrorReportDto(
         kind: ErrorKindDto.localStorage,
         details: 'Permission denied',
       ),
     );
 
     testWidgets('opens the students and says so', (tester) async {
-      await pumpLoginForm(tester, login: notRemembered);
+      await pumpLoginForm(tester, afterLogin: notRemembered);
 
       await signIn(tester);
 
@@ -102,7 +104,7 @@ void main() {
 
     testWidgets('lets the user copy the reason', (tester) async {
       final copied = recordClipboard(tester);
-      await pumpLoginForm(tester, login: notRemembered);
+      await pumpLoginForm(tester, afterLogin: notRemembered);
       await signIn(tester);
 
       await tester.tap(find.text('Copiar detalhes'));
@@ -113,20 +115,12 @@ void main() {
   });
 }
 
-/// Returns the email and password of every login sent to SAM.
+/// Returns the email and password of every login sent to Rust.
 Future<List<(String, String)>> pumpLoginForm(
   WidgetTester tester, {
-  LoginOutcome login = const InvalidEmailOrPassword(),
+  AuthState afterLogin = const AuthState.unauthorized(),
 }) async {
-  final attempts = <(String, String)>[];
-  final presenter = AuthPresenter(
-    loginUseCase: ({required email, required password}) async {
-      attempts.add((email, password));
-      return login;
-    },
-    restoreSessionUseCase: () async => const NoSessionToRestore(),
-    logoutUseCase: () async => const LoggedOut(),
-  );
+  final authentication = FakeAuthBridge(afterLogin: afterLogin);
   final router = GoRouter(
     initialLocation: '/login',
     routes: [
@@ -143,11 +137,11 @@ Future<List<(String, String)>> pumpLoginForm(
 
   await tester.pumpWidget(
     BlocSignalProvider<AuthPresenter>.value(
-      value: presenter,
+      value: authPresenterOver(authentication),
       child: localizedRouterApp(router),
     ),
   );
-  return attempts;
+  return authentication.attempts;
 }
 
 Future<void> signIn(

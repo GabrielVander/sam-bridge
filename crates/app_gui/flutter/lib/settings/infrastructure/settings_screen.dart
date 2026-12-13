@@ -1,9 +1,10 @@
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
+import 'package:sam_bridge/authentication/infrastructure/auth_presenter.dart';
 import 'package:sam_bridge/l10n/app_localizations.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
+import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -74,7 +75,7 @@ class SettingsScreen extends StatelessWidget {
                 child: ListTile(
                   leading: const Icon(Icons.logout),
                   title: Text(context.l10n.logOut),
-                  onTap: () => context.read<AuthPresenter>().signOut(),
+                  onTap: () => context.read<AuthPresenter>().rust.signOut(),
                 ),
               )
             : const SizedBox.shrink(),

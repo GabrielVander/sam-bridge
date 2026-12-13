@@ -6,14 +6,14 @@ import 'package:sam_bridge/app/infrastructure/app.dart';
 import 'package:sam_bridge/app/infrastructure/launch.dart';
 import 'package:sam_bridge/app/infrastructure/rust_startup.dart';
 import 'package:sam_bridge/app/infrastructure/startup_failure_app.dart';
-import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
-import 'package:sam_bridge/authentication/infrastructure/rust_authentication.dart';
+import 'package:sam_bridge/authentication/infrastructure/auth_presenter.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/infrastructure/rust_lessons.dart';
 import 'package:sam_bridge/lessons/infrastructure/rust_progress.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 import 'package:sam_bridge/roster/infrastructure/rust_roster.dart';
 import 'package:sam_bridge/rust/api.dart';
+import 'package:sam_bridge/rust/authentication/infrastructure/auth_bridge.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
 import 'package:sam_bridge/rust/infrastructure/startup.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
@@ -83,19 +83,10 @@ Future<void> _loadBridgeOnce() async {
 Future<AuthPresenter> _restoredAuthPresenter(
   ApplicationFacade application,
 ) async {
-  final RustAuthentication authentication = RustAuthentication(
-    login: application.login,
-    restoreSession: application.restoreSession,
-    logout: application.logout,
-  );
-  final AuthPresenter authPresenter = AuthPresenter(
-    loginUseCase: authentication.login,
-    restoreSessionUseCase: authentication.restoreSession,
-    logoutUseCase: authentication.logout,
-  );
-  await authPresenter.restoreSession();
+  final AuthBridge authentication = application.authentication();
+  await authentication.restoreSession();
 
-  return authPresenter;
+  return authPresenterOver(authentication);
 }
 
 StudentsPresenter _studentsPresenter(

@@ -87,7 +87,7 @@ void main() {
 }
 
 Future<void> pumpAppIn(WidgetTester tester, FakeWindow? window) async {
-  await pumpApp(tester, await composeFakeApp(windowControls: window?.controls));
+  await pumpApp(tester, composeFakeApp(windowControls: window?.controls));
 }
 
 final class FakeWindow {
