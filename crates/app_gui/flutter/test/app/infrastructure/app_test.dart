@@ -6,8 +6,7 @@ import 'package:sam_bridge/app/infrastructure/main_screen.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 import '../fake_app.dart';
 
@@ -175,8 +174,8 @@ void main() {
           await composeFakeApp(
             restoreSession: const SessionRestored(),
             logout: LogoutFailed(
-              ErrorReport(
-                reason: ErrorReason.localStorage,
+              ErrorReportDto(
+                kind: ErrorKindDto.localStorage,
                 details:
                     'Unable to remove the credential file: Permission denied',
               ),

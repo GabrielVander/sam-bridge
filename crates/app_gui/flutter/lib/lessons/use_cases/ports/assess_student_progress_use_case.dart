@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
 typedef AssessStudentProgressUseCase =
@@ -38,7 +38,7 @@ final class NotAMusician extends AssessStudentProgressOutcome {
 
 final class AssessStudentProgressFailed extends AssessStudentProgressOutcome
     with Equatable {
-  final ErrorReport report;
+  final ErrorReportDto report;
 
   const AssessStudentProgressFailed(this.report);
 

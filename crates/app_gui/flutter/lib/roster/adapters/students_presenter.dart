@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_signals/bloc_signals.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/roster/adapters/roster_mapper.dart';
 import 'package:sam_bridge/roster/adapters/student_filter.dart';
 import 'package:sam_bridge/roster/adapters/student_list_item.dart';
@@ -150,7 +150,7 @@ final class StudentsLoaded extends StudentsState {
 }
 
 final class StudentsFailure extends StudentsState {
-  final ErrorReport report;
+  final ErrorReportDto report;
   const StudentsFailure(this.report);
 }
 

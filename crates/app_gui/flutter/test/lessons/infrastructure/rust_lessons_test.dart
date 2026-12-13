@@ -1,10 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/lessons/infrastructure/rust_lessons.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
-import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/rust/api/lessons.dart';
 
 void main() {
@@ -100,8 +98,8 @@ void main() {
       expect(
         outcome,
         const RetrieveStudentLessonsFailed(
-          ErrorReport(
-            reason: ErrorReason.network,
+          ErrorReportDto(
+            kind: ErrorKindDto.network,
             details: 'connection refused',
           ),
         ),
@@ -115,7 +113,7 @@ void main() {
       ).retrieveStudentLessons(studentId: '500132');
 
       final report = (outcome as RetrieveStudentLessonsFailed).report;
-      expect(report.reason, ErrorReason.generic);
+      expect(report.kind, ErrorKindDto.unknown);
       expect(report.details, contains('bridge down'));
     });
   });

@@ -7,8 +7,7 @@ import 'package:sam_bridge/authentication/infrastructure/login_screen.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 import '../../design_system/recorded_clipboard.dart';
 import '../../l10n/localized_app.dart';
@@ -65,7 +64,7 @@ void main() {
     await pumpLoginForm(
       tester,
       login: const LoginFailed(
-        ErrorReport(reason: ErrorReason.network, details: details),
+        ErrorReportDto(kind: ErrorKindDto.network, details: details),
       ),
     );
 
@@ -80,8 +79,8 @@ void main() {
 
   group('signing in without being remembered', () {
     const notRemembered = LoggedInWithoutRemembering(
-      ErrorReport(
-        reason: ErrorReason.localStorage,
+      ErrorReportDto(
+        kind: ErrorKindDto.localStorage,
         details: 'Permission denied',
       ),
     );

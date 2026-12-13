@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 typedef LoginUseCase = Future<LoginOutcome> Function({
   required String email,
@@ -15,7 +15,7 @@ final class LoggedIn extends LoginOutcome {
 }
 
 final class LoggedInWithoutRemembering extends LoginOutcome with Equatable {
-  final ErrorReport report;
+  final ErrorReportDto report;
 
   const LoggedInWithoutRemembering(this.report);
 
@@ -28,7 +28,7 @@ final class InvalidEmailOrPassword extends LoginOutcome {
 }
 
 final class LoginFailed extends LoginOutcome with Equatable {
-  final ErrorReport report;
+  final ErrorReportDto report;
 
   const LoginFailed(this.report);
 

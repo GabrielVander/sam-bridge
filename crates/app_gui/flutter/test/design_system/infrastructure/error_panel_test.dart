@@ -1,36 +1,35 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 import '../../l10n/localized_app.dart';
 import '../recorded_clipboard.dart';
 
 const _details = 'Request failed for operation dashboard: connection refused';
 
-const _report = ErrorReport(reason: ErrorReason.network, details: _details);
+const _report = ErrorReportDto(kind: ErrorKindDto.network, details: _details);
 
 void main() {
   group('ErrorPanel', () {
     const messages = {
-      ErrorReason.network:
+      ErrorKindDto.network:
           'Não foi possível conectar ao SAM. '
           'Verifique sua conexão com a internet e tente novamente.',
-      ErrorReason.unexpectedResponse:
+      ErrorKindDto.unexpectedResponse:
           'O SAM respondeu de forma inesperada. '
           'Tente novamente em instantes.',
-      ErrorReason.sessionExpired: 'Sua sessão expirou. Entre novamente.',
-      ErrorReason.localStorage:
+      ErrorKindDto.sessionExpired: 'Sua sessão expirou. Entre novamente.',
+      ErrorKindDto.localStorage:
           'Não foi possível acessar os dados salvos neste dispositivo.',
-      ErrorReason.generic: 'Algo deu errado. Tente novamente.',
+      ErrorKindDto.unknown: 'Algo deu errado. Tente novamente.',
     };
 
     for (final MapEntry(key: reason, value: message) in messages.entries) {
       testWidgets('explains a ${reason.name} failure', (tester) async {
         await pumpPanel(
           tester,
-          report: ErrorReport(reason: reason, details: _details),
+          report: ErrorReportDto(kind: reason, details: _details),
         );
 
         expect(find.text(message), findsOneWidget);
@@ -94,7 +93,7 @@ void main() {
     testWidgets('shows no expander when there are no details', (tester) async {
       await pumpPanel(
         tester,
-        report: const ErrorReport(reason: ErrorReason.generic, details: ''),
+        report: const ErrorReportDto(kind: ErrorKindDto.unknown, details: ''),
       );
 
       expect(find.text('Algo deu errado. Tente novamente.'), findsOneWidget);
@@ -105,7 +104,7 @@ void main() {
 
 Future<void> pumpPanel(
   WidgetTester tester, {
-  ErrorReport report = _report,
+  ErrorReportDto report = _report,
   VoidCallback? onRetry,
   Locale locale = portuguese,
 }) => pumpInApp(

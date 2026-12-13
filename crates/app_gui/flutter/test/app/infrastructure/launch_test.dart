@@ -2,8 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/app/infrastructure/launch.dart';
 import 'package:sam_bridge/app/use_cases/ports/start_application.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 import '../../l10n/localized_app.dart';
 
@@ -22,7 +21,7 @@ void main() {
   testWidgets('a failed start shows why', (tester) async {
     await launch<String>(
       startApplication: () async => const StartupFailed(
-        ErrorReport(reason: ErrorReason.generic, details: 'out of bounds'),
+        ErrorReportDto(kind: ErrorKindDto.unknown, details: 'out of bounds'),
       ),
       appOver: _appNaming,
       failureOver: _failureNaming,
@@ -37,7 +36,7 @@ void main() {
   ) async {
     final List<StartupOutcome<String>> outcomes = [
       const StartupFailed(
-        ErrorReport(reason: ErrorReason.generic, details: 'out of bounds'),
+        ErrorReportDto(kind: ErrorKindDto.unknown, details: 'out of bounds'),
       ),
       const ApplicationStarted('the application'),
     ];
@@ -58,6 +57,7 @@ void main() {
 Future<Widget> _appNaming(String application) async =>
     localizedApp(home: Text(application));
 
-Widget _failureNaming(ErrorReport report, VoidCallback retry) => localizedApp(
-  home: TextButton(onPressed: retry, child: Text(report.details)),
-);
+Widget _failureNaming(ErrorReportDto report, VoidCallback retry) =>
+    localizedApp(
+      home: TextButton(onPressed: retry, child: Text(report.details)),
+    );

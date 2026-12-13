@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
@@ -62,8 +61,8 @@ void main() {
       await pumpStudent(
         tester,
         progress: AssessStudentProgressFailed(
-          ErrorReport(
-            reason: ErrorReason.sessionExpired,
+          ErrorReportDto(
+            kind: ErrorKindDto.sessionExpired,
             details: 'Session expired',
           ),
         ),
@@ -84,8 +83,8 @@ void main() {
       await pumpStudent(
         tester,
         progress: AssessStudentProgressFailed(
-          ErrorReport(
-            reason: ErrorReason.sessionExpired,
+          ErrorReportDto(
+            kind: ErrorKindDto.sessionExpired,
             details: 'Session expired',
           ),
         ),

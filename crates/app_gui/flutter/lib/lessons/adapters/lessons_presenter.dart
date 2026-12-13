@@ -1,5 +1,5 @@
 import 'package:bloc_signals/bloc_signals.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_mapper.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
@@ -68,7 +68,7 @@ final class LessonsLoaded extends LessonsState {
 }
 
 final class LessonsFailure extends LessonsState {
-  final ErrorReport report;
+  final ErrorReportDto report;
   const LessonsFailure(this.report);
 }
 
@@ -95,6 +95,6 @@ final class ProgressNotAMusician extends ProgressStatus {
 }
 
 final class ProgressUnavailable extends ProgressStatus {
-  final ErrorReport report;
+  final ErrorReportDto report;
   const ProgressUnavailable(this.report);
 }

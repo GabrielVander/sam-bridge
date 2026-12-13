@@ -1,4 +1,3 @@
-import 'package:sam_bridge/errors/infrastructure/error_report_mapper.dart';
 import 'package:sam_bridge/errors/infrastructure/rust_call.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
@@ -31,7 +30,7 @@ class RustLessons {
         ),
       ),
     RetrieveStudentLessonsOutcomeDto_Failure(:final report) =>
-      RetrieveStudentLessonsFailed(ErrorReportMapper.fromDto(report)),
+      RetrieveStudentLessonsFailed(report),
   };
 
   static Lesson _lesson(LessonDto dto) => Lesson(

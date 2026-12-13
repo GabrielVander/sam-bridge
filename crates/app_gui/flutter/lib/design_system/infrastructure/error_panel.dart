@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/errors/infrastructure/error_message.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 
 class ErrorPanel extends StatelessWidget {
-  final ErrorReport report;
+  final ErrorReportDto report;
   final VoidCallback onRetry;
 
   const ErrorPanel({super.key, required this.report, required this.onRetry});
@@ -27,7 +27,7 @@ class ErrorPanel extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                context.l10n.errorMessage(report.reason),
+                context.l10n.errorMessage(report.kind),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),

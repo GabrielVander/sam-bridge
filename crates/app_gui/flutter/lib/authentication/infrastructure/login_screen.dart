@@ -5,7 +5,7 @@ import 'package:sam_bridge/app/infrastructure/router.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/errors/infrastructure/error_message.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 
@@ -35,7 +35,7 @@ class LoginScreen extends StatelessWidget {
             errorMessage: context.l10n.loginUnauthorized,
           ),
           AuthFailure(:final report) => _LoginFormCard(
-            errorMessage: context.l10n.errorMessage(report.reason),
+            errorMessage: context.l10n.errorMessage(report.kind),
             errorDetails: report.details,
           ),
         },
@@ -44,7 +44,7 @@ class LoginScreen extends StatelessWidget {
   }
 }
 
-void _warnNotRemembered(BuildContext context, ErrorReport report) {
+void _warnNotRemembered(BuildContext context, ErrorReportDto report) {
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
   final String confirmation = context.l10n.detailsCopied;
 

@@ -1,12 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 import 'package:sam_bridge/roster/infrastructure/rust_roster.dart';
 import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
 import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
 import 'package:sam_bridge/roster/use_cases/ports/student_position.dart';
-import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/rust/api/roster.dart';
 
 void main() {
@@ -148,8 +146,8 @@ void main() {
       expect(
         outcome,
         const RetrieveStudentsFailed(
-          ErrorReport(
-            reason: ErrorReason.sessionExpired,
+          ErrorReportDto(
+            kind: ErrorKindDto.sessionExpired,
             details: 'Session expired',
           ),
         ),
@@ -162,7 +160,7 @@ void main() {
       ).retrieveStudents();
 
       final report = (outcome as RetrieveStudentsFailed).report;
-      expect(report.reason, ErrorReason.generic);
+      expect(report.kind, ErrorKindDto.unknown);
       expect(report.details, contains('bridge down'));
     });
   });

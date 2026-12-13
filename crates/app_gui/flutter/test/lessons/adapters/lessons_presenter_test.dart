@@ -1,15 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
-const _report = ErrorReport(
-  reason: ErrorReason.network,
+const _report = ErrorReportDto(
+  kind: ErrorKindDto.network,
   details: 'connection refused',
 );
 
@@ -77,8 +76,8 @@ void main() {
     });
 
     test('says why when it fails, whatever became of the progress', () async {
-      const progressReport = ErrorReport(
-        reason: ErrorReason.generic,
+      const progressReport = ErrorReportDto(
+        kind: ErrorKindDto.unknown,
         details: 'progress down',
       );
       final presenter = presenterWith(

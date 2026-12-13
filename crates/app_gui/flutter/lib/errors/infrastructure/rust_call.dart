@@ -1,13 +1,17 @@
-import 'package:sam_bridge/errors/infrastructure/error_report_mapper.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 Future<T> callRust<T>(
   Future<T> Function() call, {
-  required T Function(ErrorReport report) whenThrown,
+  required T Function(ErrorReportDto report) whenThrown,
 }) async {
   try {
     return await call();
   } catch (error) {
-    return whenThrown(ErrorReportMapper.fromThrown(error));
+    return whenThrown(_reportOf(error));
   }
 }
+
+ErrorReportDto _reportOf(Object error) => switch (error) {
+  final ErrorReportDto reported => reported,
+  _ => ErrorReportDto(kind: ErrorKindDto.unknown, details: error.toString()),
+};

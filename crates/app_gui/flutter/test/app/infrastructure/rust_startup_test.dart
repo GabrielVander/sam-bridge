@@ -2,8 +2,6 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/app/infrastructure/rust_startup.dart';
 import 'package:sam_bridge/app/use_cases/ports/start_application.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 void main() {
@@ -32,8 +30,8 @@ void main() {
     expect(
       outcome,
       const StartupFailed<String>(
-        ErrorReport(
-          reason: ErrorReason.localStorage,
+        ErrorReportDto(
+          kind: ErrorKindDto.localStorage,
           details: 'Permission denied',
         ),
       ),
@@ -51,8 +49,8 @@ void main() {
     expect(
       outcome,
       const StartupFailed<String>(
-        ErrorReport(
-          reason: ErrorReason.generic,
+        ErrorReportDto(
+          kind: ErrorKindDto.unknown,
           details: 'PanicException(out of bounds)',
         ),
       ),
@@ -72,8 +70,8 @@ void main() {
       expect(
         outcome,
         const StartupFailed<String>(
-          ErrorReport(
-            reason: ErrorReason.generic,
+          ErrorReportDto(
+            kind: ErrorKindDto.unknown,
             details: 'Invalid argument(s): no libapp_gui.so',
           ),
         ),

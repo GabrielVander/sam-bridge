@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 typedef StartApplication<Application> =
     Future<StartupOutcome<Application>> Function();
@@ -19,7 +19,7 @@ final class ApplicationStarted<Application>
 }
 
 final class StartupFailed<Application> extends StartupOutcome<Application> {
-  final ErrorReport report;
+  final ErrorReportDto report;
 
   const StartupFailed(this.report);
 

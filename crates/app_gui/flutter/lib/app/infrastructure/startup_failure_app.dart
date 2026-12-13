@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/app/infrastructure/app.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/l10n/app_localizations.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
 import 'package:sam_bridge/window/infrastructure/window_title_bar.dart';
 
 class StartupFailureApp extends StatelessWidget {
-  final ErrorReport report;
+  final ErrorReportDto report;
   final VoidCallback onRetry;
   final WindowControls? windowControls;
   final Locale? locale;

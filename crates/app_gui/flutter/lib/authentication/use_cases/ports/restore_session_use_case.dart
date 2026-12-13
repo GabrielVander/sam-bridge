@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 typedef RestoreSessionUseCase = Future<RestoreSessionOutcome> Function();
 
@@ -16,7 +16,7 @@ final class NoSessionToRestore extends RestoreSessionOutcome {
 }
 
 final class RestoreSessionFailed extends RestoreSessionOutcome with Equatable {
-  final ErrorReport report;
+  final ErrorReportDto report;
 
   const RestoreSessionFailed(this.report);
 

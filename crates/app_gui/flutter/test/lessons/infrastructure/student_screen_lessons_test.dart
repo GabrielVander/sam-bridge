@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
 
@@ -149,7 +148,7 @@ void main() {
         tester,
         lessons: [
           RetrieveStudentLessonsFailed(
-            ErrorReport(reason: ErrorReason.generic, details: 'boom'),
+            ErrorReportDto(kind: ErrorKindDto.unknown, details: 'boom'),
           ),
         ],
       );
@@ -164,8 +163,8 @@ void main() {
         tester,
         lessons: [
           RetrieveStudentLessonsFailed(
-            ErrorReport(
-              reason: ErrorReason.network,
+            ErrorReportDto(
+              kind: ErrorKindDto.network,
               details: 'connection refused',
             ),
           ),

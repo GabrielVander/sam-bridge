@@ -1,8 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/app/infrastructure/startup_failure_app.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
 
 import '../../app/fake_app.dart';
@@ -64,7 +63,7 @@ void main() {
       setOsLocale(tester, brazilianPortuguese);
       await tester.pumpWidget(
         StartupFailureApp(
-          report: const ErrorReport(reason: ErrorReason.generic, details: ''),
+          report: const ErrorReportDto(kind: ErrorKindDto.unknown, details: ''),
           onRetry: () {},
           windowControls: window.controls,
         ),

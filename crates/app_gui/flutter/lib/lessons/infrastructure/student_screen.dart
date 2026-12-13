@@ -103,7 +103,7 @@ final class _ProgressSection extends StatelessWidget {
       ProgressUnavailable(:final report) => _ProgressNotice(
         icon: Icons.info_outline,
         message: context.l10n.progressUnavailable(
-          context.l10n.errorMessage(report.reason),
+          context.l10n.errorMessage(report.kind),
         ),
         details: report.details,
       ),

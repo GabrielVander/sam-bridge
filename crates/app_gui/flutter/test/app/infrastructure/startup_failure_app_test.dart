@@ -1,14 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/app/infrastructure/startup_failure_app.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 import '../../l10n/localized_app.dart';
 
 void main() {
-  const ErrorReport report = ErrorReport(
-    reason: ErrorReason.localStorage,
+  const ErrorReportDto report = ErrorReportDto(
+    kind: ErrorKindDto.localStorage,
     details: 'Unable to set up the credential storage: no data directory',
   );
 

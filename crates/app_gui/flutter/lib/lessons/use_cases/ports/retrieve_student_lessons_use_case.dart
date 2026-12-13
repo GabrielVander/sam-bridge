@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
 
 typedef RetrieveStudentLessonsUseCase =
@@ -21,7 +21,7 @@ final class LessonsRetrieved extends RetrieveStudentLessonsOutcome
 
 final class RetrieveStudentLessonsFailed extends RetrieveStudentLessonsOutcome
     with Equatable {
-  final ErrorReport report;
+  final ErrorReportDto report;
 
   const RetrieveStudentLessonsFailed(this.report);
 

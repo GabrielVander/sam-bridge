@@ -3,10 +3,8 @@ import 'package:sam_bridge/authentication/infrastructure/rust_authentication.dar
 import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
-import 'package:sam_bridge/rust/api/authentication.dart';
 import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
+import 'package:sam_bridge/rust/api/authentication.dart';
 
 const _details = "Request failed for operation 'authentication'";
 
@@ -45,8 +43,8 @@ void main() {
       expect(
         outcome,
         const LoggedInWithoutRemembering(
-          ErrorReport(
-            reason: ErrorReason.localStorage,
+          ErrorReportDto(
+            kind: ErrorKindDto.localStorage,
             details: 'Permission denied',
           ),
         ),
@@ -71,33 +69,9 @@ void main() {
       expect(
         outcome,
         const LoginFailed(
-          ErrorReport(reason: ErrorReason.network, details: _details),
+          ErrorReportDto(kind: ErrorKindDto.network, details: _details),
         ),
       );
-    });
-
-    test('every error kind becomes its reason', () async {
-      const Map<ErrorKindDto, ErrorReason> reasons = {
-        ErrorKindDto.network: ErrorReason.network,
-        ErrorKindDto.unexpectedResponse: ErrorReason.unexpectedResponse,
-        ErrorKindDto.sessionExpired: ErrorReason.sessionExpired,
-        ErrorKindDto.localStorage: ErrorReason.localStorage,
-        ErrorKindDto.unknown: ErrorReason.generic,
-      };
-
-      for (final MapEntry(key: kind, value: reason) in reasons.entries) {
-        final outcome = await loginAnswering(
-          LoginOutcomeDto.failure(
-            report: ErrorReportDto(kind: kind, details: _details),
-          ),
-        );
-
-        expect(
-          outcome,
-          LoginFailed(ErrorReport(reason: reason, details: _details)),
-          reason: '$kind',
-        );
-      }
     });
 
     test('a thrown error is a generic failure naming the error', () async {
@@ -109,7 +83,7 @@ void main() {
       final outcome = await authentication.login(email: 'e', password: 'p');
 
       final report = (outcome as LoginFailed).report;
-      expect(report.reason, ErrorReason.generic);
+      expect(report.kind, ErrorKindDto.unknown);
       expect(report.details, contains('bridge down'));
     });
   });
@@ -144,7 +118,7 @@ void main() {
       expect(
         outcome,
         const RestoreSessionFailed(
-          ErrorReport(reason: ErrorReason.sessionExpired, details: _details),
+          ErrorReportDto(kind: ErrorKindDto.sessionExpired, details: _details),
         ),
       );
     });
@@ -155,8 +129,8 @@ void main() {
       ).restoreSession();
 
       expect(
-        (outcome as RestoreSessionFailed).report.reason,
-        ErrorReason.generic,
+        (outcome as RestoreSessionFailed).report.kind,
+        ErrorKindDto.unknown,
       );
     });
   });
@@ -181,8 +155,8 @@ void main() {
       expect(
         outcome,
         const LogoutFailed(
-          ErrorReport(
-            reason: ErrorReason.localStorage,
+          ErrorReportDto(
+            kind: ErrorKindDto.localStorage,
             details: 'Permission denied',
           ),
         ),
@@ -194,7 +168,7 @@ void main() {
         logout: () async => throw StateError('bridge down'),
       ).logout();
 
-      expect((outcome as LogoutFailed).report.reason, ErrorReason.generic);
+      expect((outcome as LogoutFailed).report.kind, ErrorKindDto.unknown);
     });
   });
 }

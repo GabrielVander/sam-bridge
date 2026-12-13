@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 class AuthPresenter extends CubitSignal<AuthState> {
   final LoginUseCase _loginUseCase;
@@ -88,7 +88,7 @@ final class AuthLoading extends AuthState {
 }
 
 final class AuthSuccess extends AuthState {
-  final ErrorReport? notRemembered;
+  final ErrorReportDto? notRemembered;
 
   const AuthSuccess({this.notRemembered});
 
@@ -108,7 +108,7 @@ final class AuthUnauthorized extends AuthState {
 }
 
 final class AuthFailure extends AuthState {
-  final ErrorReport report;
+  final ErrorReportDto report;
 
   const AuthFailure(this.report);
 

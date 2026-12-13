@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
 import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
@@ -199,8 +198,8 @@ void main() {
       tester,
       presenterAnswering([
         RetrieveStudentsFailed(
-          ErrorReport(
-            reason: ErrorReason.network,
+          ErrorReportDto(
+            kind: ErrorKindDto.network,
             details: 'connection refused',
           ),
         ),

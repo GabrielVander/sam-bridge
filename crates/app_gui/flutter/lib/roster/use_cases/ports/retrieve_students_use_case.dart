@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
 import 'package:sam_bridge/roster/use_cases/ports/student_position.dart';
 
@@ -20,7 +20,7 @@ final class StudentsRetrieved extends RetrieveStudentsOutcome with Equatable {
 
 final class RetrieveStudentsFailed extends RetrieveStudentsOutcome
     with Equatable {
-  final ErrorReport report;
+  final ErrorReportDto report;
 
   const RetrieveStudentsFailed(this.report);
 
