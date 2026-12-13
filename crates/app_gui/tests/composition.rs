@@ -1,4 +1,4 @@
-#![allow(clippy::unwrap_used)]
+#![allow(clippy::panic, clippy::unwrap_used)]
 
 use std::time::Duration;
 
@@ -8,6 +8,7 @@ use app_gui::infrastructure::application::Application;
 use app_gui::infrastructure::composition::{
     Config, REQUEST_TIMEOUT, build_application_with, http_client_builder,
 };
+use app_gui::lessons::adapters::lessons_state::LessonsState;
 use app_gui::roster::adapters::roster_state::{RosterListingDto, RosterState};
 use lib_sam_portal::{SamEndpoints, SamSite};
 use pretty_assertions::assert_eq;
@@ -108,23 +109,89 @@ fn credentials_remembered_at_login_are_restored_from_the_same_data_directory() {
         .and(path("/autenticar"))
         .respond_with(ResponseTemplate::new(303))]);
     let data_dir = tempfile::tempdir().unwrap();
-    let first_run = build_application_with(
-        &config_for(&sam.uri()),
-        data_dir.path(),
-        http_client_builder(REQUEST_TIMEOUT),
-    )
-    .unwrap();
+    log_in(&run_over(&sam, &data_dir, REQUEST_TIMEOUT));
+
+    let next_run = run_over(&sam, &data_dir, REQUEST_TIMEOUT);
+    next_run.authentication().restore_session();
+
+    assert_eq!(next_run.authentication().state(), signed_in());
+}
+
+#[test]
+fn signing_out_leaves_nothing_for_the_next_run_to_restore() {
+    let sam = sam_answering([Mock::given(method("POST"))
+        .and(path("/autenticar"))
+        .respond_with(ResponseTemplate::new(303))]);
+    let data_dir = tempfile::tempdir().unwrap();
+    let first_run = run_over(&sam, &data_dir, REQUEST_TIMEOUT);
     log_in(&first_run);
 
-    let second_run = build_application_with(
-        &config_for(&sam.uri()),
-        data_dir.path(),
-        http_client_builder(REQUEST_TIMEOUT),
-    )
-    .unwrap();
+    first_run.authentication().sign_out();
+    assert_eq!(first_run.authentication().state(), AuthState::SignedOut);
 
-    second_run.authentication().restore_session();
-    assert_eq!(second_run.authentication().state(), signed_in());
+    let next_run = run_over(&sam, &data_dir, REQUEST_TIMEOUT);
+    next_run.authentication().restore_session();
+    assert_eq!(next_run.authentication().state(), AuthState::SignedOut);
+}
+
+#[test]
+fn the_search_and_the_locations_filter_the_students_sam_lists() {
+    let sam = sam_listing_ana_in_centro_and_beto_in_jardim();
+    let (application, _data_directory) = application_talking_to(&sam, REQUEST_TIMEOUT);
+    let roster = application.roster();
+    roster.open();
+
+    roster.search("ana");
+    assert_eq!(roster.searched_name(), "ana");
+    assert_eq!(listed_names(&application), ["ANA"]);
+
+    roster.clear_search();
+    roster.choose_locations(vec!["CENTRO".to_owned(), "JARDIM".to_owned()]);
+    roster.remove_location("CENTRO");
+    assert_eq!(listed_names(&application), ["BETO"]);
+
+    roster.search("beto");
+    roster.clear_search();
+    assert_eq!(listed_names(&application), ["BETO"]);
+
+    roster.clear_filters();
+    assert_eq!(listed_names(&application), ["ANA", "BETO"]);
+}
+
+#[test]
+fn locations_chosen_in_one_run_still_filter_the_next() {
+    let sam = sam_listing_ana_in_centro_and_beto_in_jardim();
+    let data_dir = tempfile::tempdir().unwrap();
+    let first_run = run_over(&sam, &data_dir, REQUEST_TIMEOUT);
+    first_run.roster().open();
+    first_run
+        .roster()
+        .choose_locations(vec!["JARDIM".to_owned()]);
+
+    let next_run = run_over(&sam, &data_dir, REQUEST_TIMEOUT);
+    next_run.roster().open();
+
+    assert_eq!(listed_names(&next_run), ["BETO"]);
+}
+
+#[test]
+fn the_lessons_are_asked_for_the_opened_student() {
+    let sam = sam_answering([]);
+    let (application, _data_directory) = application_talking_to(&sam, REQUEST_TIMEOUT);
+
+    application.lessons().load("500132".to_owned());
+
+    let requests = smol::block_on(sam.received_requests()).unwrap();
+    assert!(
+        requests
+            .iter()
+            .any(|request| request.url.path() == "/licoes/index/500132")
+    );
+    let state = application.lessons().state();
+    assert!(
+        matches!(state, LessonsState::Failure { .. }),
+        "got {state:?}"
+    );
 }
 
 #[test]
@@ -169,22 +236,52 @@ fn sam_answering<const COUNT: usize>(mocks: [Mock; COUNT]) -> MockServer {
     })
 }
 
+fn sam_listing_ana_in_centro_and_beto_in_jardim() -> MockServer {
+    sam_answering([
+        Mock::given(method("GET"))
+            .and(path("/painel"))
+            .respond_with(ResponseTemplate::new(200)),
+        Mock::given(method("GET"))
+            .and(path("/alunos/listagem"))
+            .respond_with(json_response(
+                r#"{"data":[["1","ANA","CENTRO"],["2","BETO","JARDIM"]]}"#,
+            )),
+    ])
+}
+
 fn application_talking_to(sam: &MockServer, timeout: Duration) -> (Application, TempDir) {
     let data_directory = tempfile::tempdir().unwrap();
-    let application = build_application_with(
+    let application = run_over(sam, &data_directory, timeout);
+
+    (application, data_directory)
+}
+
+fn run_over(sam: &MockServer, data_directory: &TempDir, timeout: Duration) -> Application {
+    build_application_with(
         &config_for(&sam.uri()),
         data_directory.path(),
         http_client_builder(timeout),
     )
-    .unwrap();
-
-    (application, data_directory)
+    .unwrap()
 }
 
 fn log_in(application: &Application) {
     application
         .authentication()
         .log_in("user@example.com".to_owned(), "hunter2".to_owned());
+}
+
+fn listed_names(application: &Application) -> Vec<String> {
+    let state = application.roster().state();
+    let RosterState::Loaded {
+        listing: RosterListingDto::Matches { students },
+        ..
+    } = state
+    else {
+        panic!("some students should be listed, got {state:?}");
+    };
+
+    students.into_iter().map(|student| student.name).collect()
 }
 
 const fn signed_in() -> AuthState {
