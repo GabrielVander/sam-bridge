@@ -258,7 +258,10 @@ fn trumpet_cornet_and_flugelhorn_share_one_sheet() {
                 (YouthService, &[unverifiable(RubankTrumpet)]),
                 (OfficialService, &[unverifiable(Getchel2)]),
                 (OfficialService, &[page(AmadeuRussoBrass, 30)]),
+                (OfficialService, &[phase(AlmeidaDiasTrumpet, 25)]),
+                (Officialized, &[unverifiable(Getchel2)]),
                 (Officialized, &[page(AmadeuRussoBrass, 41)]),
+                (Officialized, &[unverifiable(AlmeidaDiasTrumpet)]),
             ],
         );
     }
