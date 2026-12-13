@@ -311,14 +311,27 @@ fn assert_sheet(instrument: &Instrument, rows: &[(ProgressionLevel, &[Milestone]
                 method_met(instrument, *level, reached)
             });
         } else {
-            assert!(
-                !method_met(instrument, *level, milestones),
-                "{instrument:?} {level:?} cannot be verified by {milestones:?}"
-            );
+            assert_never_met(instrument, *level, milestones);
             assert_needs_every_milestone(milestones, |reached| {
-                method_progress_is_full(instrument, *level, reached)
+                method_progress(instrument, *level, reached) >= 100.0
             });
         }
+    }
+}
+
+fn assert_never_met(instrument: &Instrument, level: ProgressionLevel, milestones: &[Milestone]) {
+    assert!(
+        !method_met(instrument, level, milestones),
+        "{instrument:?} {level:?} cannot be verified by {milestones:?}"
+    );
+    for milestone in milestones
+        .iter()
+        .filter(|milestone| !milestone.is_verifiable())
+    {
+        assert!(
+            method_progress(instrument, level, &[*milestone]) <= 0.0,
+            "{instrument:?} {level:?} should gain nothing from {milestone:?}"
+        );
     }
 }
 
@@ -350,12 +363,8 @@ fn method_met(instrument: &Instrument, level: ProgressionLevel, reached: &[Miles
     requirement_for(level, &assessment).method_met
 }
 
-fn method_progress_is_full(
-    instrument: &Instrument,
-    level: ProgressionLevel,
-    reached: &[Milestone],
-) -> bool {
-    assess_before(level, instrument, reached).method_relative_percent >= 100.0
+fn method_progress(instrument: &Instrument, level: ProgressionLevel, reached: &[Milestone]) -> f64 {
+    assess_before(level, instrument, reached).method_relative_percent
 }
 
 fn assess_before(
