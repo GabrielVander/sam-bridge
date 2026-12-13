@@ -98,7 +98,7 @@ Common commands (from the repository root unless noted):
 cargo fmt --all
 cargo test --workspace
 cargo clippy --workspace --all-targets
-cargo llvm-cov nextest --workspace --summary-only --ignore-filename-regex 'frb_generated\.rs|/tests/support/'
+cargo llvm-cov nextest --workspace --summary-only --ignore-filename-regex 'frb_generated\.rs'
 
 # Flutter (inside crates/app_gui/flutter)
 flutter pub get
@@ -153,6 +153,19 @@ precedes its variants, a trait its implementations and a widget its `State`. A
 type keeps its `impl` blocks next to it. Named constants stay at the top of the
 file, below the imports.
 
+### Tests
+
+Tests are the low-level documentation of the code, in both stacks.
+
+- A test reads build, operate, check, is named after the rule it documents and
+  states only the values that matter to that rule.
+- Each rule is documented in full at the innermost boundary that owns it. Outer
+  tests keep one example that proves the wiring.
+- The Testing API (Clean Architecture ch. 28) of the Rust side is
+  `build_application_with`, which composes the real application against a fake
+  SAM, and `UseCases`, which puts an `ApplicationFacade` over fake use cases.
+- There is no `support` folder or file. A helper lives in the test that uses it.
+
 ### Rust
 
 - Follow the Rust API Guidelines, Clippy, `rustfmt` and the 2018+ module layout
@@ -163,13 +176,14 @@ file, below the imports.
   API. Never widen that API for a test: reach entities and domain services
   through the use case that owns them.
   SAM HTTP is faked with wiremock.
-- Shared test helpers live in each crate's `tests/support/helpers.rs`, loaded
-  with `#[path = "support/helpers.rs"] mod support;`. A top-level
-  `tests/support.rs` would compile as its own test binary.
+- Test files are self-contained: tests first, then their own helpers and fakes.
 - Clippy is strict: pedantic and nursery, and it denies
-  unwrap/expect/panic/indexing/`as`/arithmetic side effects outside tests. Shared
-  test helpers that are not `#[test]` fns return `Option` or `Result` instead of
-  panicking.
+  unwrap/expect/panic/indexing/`as`/arithmetic side effects outside tests. So that
+  helpers return plain values, a test file may start with
+  `#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]`, naming
+  only the lints it needs.
+- `exploring_the_sam_site.rs` holds the learning tests that pin how the real SAM
+  behaves. They are ignored by default; the file says how to run them.
 - Rust is an exact stable version pinned in `rust-toolchain.toml` and
   `crates/app_gui/rust-toolchain.toml`. Keep the two in sync.
 
@@ -209,7 +223,10 @@ file, below the imports.
   presenter; test it through its owner, so a refactor breaks no test.
 - FRB types appear only in the bridge adapters' tests
   (`test/<feature>/infrastructure/rust_*_test.dart`).
-- Tests find widgets by label, tooltip or text, never by position.
+- A helper that several tests share lives in its feature's test folder, named
+  after what it offers (`app/fake_app.dart`, `roster/roster_screen.dart`).
+- Tests find widgets by label, tooltip or text, never by position. Where an icon
+  is the only signal, one named finder holds it (`achievedMark`).
 - Timer-based code needs an explicit `pump(Duration)`, because `pumpAndSettle`
   won't advance timers.
 
