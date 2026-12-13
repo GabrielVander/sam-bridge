@@ -33,8 +33,8 @@ slices (`<slice>/{entities,use_cases,adapters}`).
 |---|---|---|
 | Entities | Entities, value objects, domain services | `<context>/src/<slice>/entities/` |
 | Use Cases | Use cases, gateway ports, the ports the Dart-only features declare | `<context>/src/<slice>/use_cases/`, `flutter/lib/<feature>/use_cases/` |
-| Adapters | Gateway implementations, the SAM client port, presenters, their states and DTOs | `<context>/src/<slice>/adapters/`, `lib_sam_portal/src/<slice>/adapters/`, `lib_sam_portal/src/portal/adapters/`, `app_gui/src/<feature>/adapters/`, `flutter/lib/<feature>/adapters/` |
-| Infrastructure | HTTP and HTML (reqwest, scraper), files, the FRB bridges, widgets, the Main components | `lib_sam_portal/src/portal/infrastructure/`, `lib_sam_portal/src/infrastructure/`, `app_gui/src/<feature>/infrastructure/`, `app_gui/src/infrastructure/`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
+| Adapters | Gateway implementations, the SAM client port, presenters, their states and DTOs | `<context>/src/<slice>/adapters/`, `lib_sam_portal/src/<slice>/adapters/`, `lib_sam_portal/src/site/adapters/`, `app_gui/src/<feature>/adapters/`, `flutter/lib/<feature>/adapters/` |
+| Infrastructure | HTTP and HTML (reqwest, scraper), files, the FRB bridges, widgets, the Main components | `lib_sam_portal/src/site/infrastructure/`, `lib_sam_portal/src/portal/infrastructure/`, `app_gui/src/<feature>/infrastructure/`, `app_gui/src/app/infrastructure/`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
 
 ```plantuml
 @startuml
@@ -83,6 +83,10 @@ crates/
 - Inside a context crate, `entities/` and `use_cases/` never import from
   `adapters/`.
 - A slice holds only the layers it has. Never create an empty layer folder.
+- A layer folder never stands directly under `src/` or `lib/`. Code that wires
+  every slice has a slice of its own: `app` in `app_gui` and in Flutter, and
+  `portal` in `lib_sam_portal`, which composes the gateways over `site`, the
+  client of the SAM website.
 - The login, roster and lessons screens follow the Humble Object pattern, with
   the bridge between presenter and view:
 
@@ -90,9 +94,9 @@ crates/
   widget ──event──> <feature>/infrastructure/*_bridge.rs ──> presenter ──> use case
   widget <──state── RustPresenter <──stream── StateStream <─────┘
   ```
-- There are two Main components. `src/infrastructure/composition.rs` wires the
-  Rust side into an `Application`, and `src/infrastructure/startup.rs` is the
-  entry Dart calls at startup. `main.dart` wires the Dart side and decides nothing: `RustStartup`
+- There are two Main components. `src/app/infrastructure/composition.rs` wires
+  the Rust side into an `Application`, and `src/app/infrastructure/startup.rs` is
+  the entry Dart calls at startup. `main.dart` wires the Dart side and decides nothing: `RustStartup`
   turns every startup failure into an outcome, and `launch` shows the app or the
   failure screen.
 - Code uses the domain's ubiquitous language in English. User-facing text (pt-BR
@@ -218,7 +222,7 @@ Tests are the low-level documentation of the code, in both stacks.
   `DateDto`. Widgets resolve them through `context.l10n` and the current locale.
 - Errors cross as `ErrorReportDto { kind, details }`. Every error-to-report
   mapping is in `errors/adapters/error_report.rs`, except the startup one in
-  `infrastructure/startup.rs`. `details` is the error source chain and
+  `app/infrastructure/startup.rs`. `details` is the error source chain and
   must never contain credentials.
 
 ### Flutter
