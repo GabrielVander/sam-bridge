@@ -4,8 +4,8 @@ import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 
-import '../../support/clipboard.dart';
-import '../../support/localization.dart';
+import '../recorded_clipboard.dart';
+import '../../l10n/localized_app.dart';
 
 const _details = 'Request failed for operation dashboard: connection refused';
 

@@ -12,6 +12,17 @@ void setOsLocale(WidgetTester tester, Locale locale) {
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 }
 
+Future<void> pumpInApp(
+  WidgetTester tester,
+  Widget child, {
+  Locale locale = portuguese,
+}) => tester.pumpWidget(
+  localizedApp(
+    locale: locale,
+    home: Scaffold(body: child),
+  ),
+);
+
 MaterialApp localizedApp({required Widget home, Locale locale = portuguese}) =>
     MaterialApp(
       localizationsDelegates: localizationsDelegates,

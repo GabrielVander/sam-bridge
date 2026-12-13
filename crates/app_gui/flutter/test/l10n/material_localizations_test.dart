@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/localization.dart';
+import 'localized_app.dart';
 
 void main() {
   testWidgets('Material speaks Portuguese in a Portuguese app', (tester) async {

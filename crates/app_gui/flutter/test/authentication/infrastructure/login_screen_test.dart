@@ -10,8 +10,8 @@ import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
 import 'package:sam_bridge/authentication/infrastructure/login_screen.dart';
 
-import '../../support/clipboard.dart';
-import '../../support/localization.dart';
+import '../../design_system/recorded_clipboard.dart';
+import '../../l10n/localized_app.dart';
 
 const _details = "Request failed for operation 'authentication'";
 

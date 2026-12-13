@@ -9,7 +9,7 @@ import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 
-import '../../support/roster.dart';
+import '../roster_screen.dart';
 
 void main() {
   group('StudentsPresenter', () {

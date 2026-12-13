@@ -8,7 +8,7 @@ import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_
 import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
-import 'localization.dart';
+import '../l10n/localized_app.dart';
 
 Lesson lesson({
   String? id,

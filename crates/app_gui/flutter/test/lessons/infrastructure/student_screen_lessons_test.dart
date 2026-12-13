@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
 
-import '../../support/lessons.dart';
+import '../student_page.dart';
 
 void main() {
   group('StudentScreen lessons', () {

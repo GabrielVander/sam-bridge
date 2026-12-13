@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/lessons.dart';
+import '../student_page.dart';
 
 void main() {
   group('StudentScreen header', () {

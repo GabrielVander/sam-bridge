@@ -14,8 +14,8 @@ import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
 
-import 'localization.dart';
-import 'roster.dart';
+import '../l10n/localized_app.dart';
+import '../roster/roster_screen.dart';
 
 Future<SamSiteApp> composeFakeApp({
   RestoreSessionOutcome restoreSession = const NoSessionToRestore(),

@@ -8,7 +8,7 @@ import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_c
 import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
-import '../../support/lessons.dart';
+import '../student_page.dart';
 
 void main() {
   group('LessonsCubitSignal', () {

@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/app/infrastructure/startup_failure_app.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/window/adapters/window_controls.dart';
 
-import '../../support/app.dart';
-import '../../support/localization.dart';
-import '../../support/window.dart';
+import '../../app/fake_app.dart';
+import '../../l10n/localized_app.dart';
 
 void main() {
   group('a window without the platform frame', () {
@@ -93,4 +93,15 @@ Future<void> pumpAppIn(WidgetTester tester, FakeWindow? window) async {
     await composeFakeApp(windowControls: window?.controls),
   );
   await tester.pumpAndSettle();
+}
+
+final class FakeWindow {
+  final List<String> requests = [];
+
+  late final WindowControls controls = WindowControls(
+    minimize: () async => requests.add('minimize'),
+    toggleMaximize: () async => requests.add('toggle maximize'),
+    close: () async => requests.add('close'),
+    startDragging: () async => requests.add('start dragging'),
+  );
 }

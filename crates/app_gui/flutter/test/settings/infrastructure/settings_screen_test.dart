@@ -2,7 +2,7 @@ import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_ca
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/app.dart';
+import '../../app/fake_app.dart';
 
 final Matcher chosen = isSemantics(isChecked: true);
 final Matcher notChosen = isSemantics(isChecked: false);

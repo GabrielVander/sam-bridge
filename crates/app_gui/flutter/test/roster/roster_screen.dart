@@ -9,7 +9,7 @@ import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
 import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
 import 'package:sam_bridge/roster/use_cases/ports/student_position.dart';
 
-import 'localization.dart';
+import '../l10n/localized_app.dart';
 
 StudentSummary studentSummary({
   String id = '1',

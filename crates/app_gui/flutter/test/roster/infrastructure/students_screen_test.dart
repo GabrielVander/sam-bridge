@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/roster.dart';
+import '../roster_screen.dart';
 
 void main() {
   group('StudentsScreen row', () {
