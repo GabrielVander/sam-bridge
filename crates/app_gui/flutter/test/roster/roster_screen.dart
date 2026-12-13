@@ -25,19 +25,15 @@ StudentSummary studentSummary({
   instrument: instrument,
 );
 
-Future<StudentsPresenter> pumpRoster(
+Future<void> pumpRoster(
   WidgetTester tester,
   List<StudentSummary> students, {
   Locale locale = portuguese,
-}) async {
-  final StudentsPresenter presenter = presenterAnswering([
-    StudentsRetrieved(students),
-  ]);
-
-  await pumpStudents(tester, presenter, locale: locale);
-
-  return presenter;
-}
+}) => pumpStudents(
+  tester,
+  presenterAnswering([StudentsRetrieved(students)]),
+  locale: locale,
+);
 
 StudentsPresenter presenterAnswering(List<RetrieveStudentsOutcome> outcomes) {
   final List<RetrieveStudentsOutcome> remaining = [...outcomes];

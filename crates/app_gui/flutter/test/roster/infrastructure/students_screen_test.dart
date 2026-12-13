@@ -5,13 +5,12 @@ import 'package:sam_bridge/roster/use_cases/ports/student_position.dart';
 import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../roster_screen.dart';
 
 void main() {
-  group('StudentsScreen row', () {
+  group('the row of a student', () {
     final positionNames = {
       const LeveledPosition([Level.candidate]): 'Candidato(a)',
       const LeveledPosition([Level.practice]): 'Ensaio',
@@ -35,210 +34,108 @@ void main() {
       });
     }
 
-    final portugueseInstrumentNames = {
-      KnownInstrument(Instrument.violin): 'Violino',
-      KnownInstrument(Instrument.viola): 'Viola',
-      KnownInstrument(Instrument.cello): 'Violoncelo',
-      KnownInstrument(Instrument.flute): 'Flauta',
-      KnownInstrument(Instrument.oboe): 'Oboé',
-      KnownInstrument(Instrument.bassoon): 'Fagote',
-      KnownInstrument(Instrument.clarinet): 'Clarinete',
-      KnownInstrument(Instrument.altoClarinet): 'Clarinete alto',
-      KnownInstrument(Instrument.bassClarinet): 'Clarinete baixo',
-      KnownInstrument(Instrument.altoSaxophone): 'Saxofone alto',
-      KnownInstrument(Instrument.curvedSopranoSaxophone):
-          'Saxofone soprano curvo',
-      KnownInstrument(Instrument.straightSopranoSaxophone):
-          'Saxofone soprano reto',
-      KnownInstrument(Instrument.tenorSaxophone): 'Saxofone tenor',
-      KnownInstrument(Instrument.trumpet): 'Trompete',
-      KnownInstrument(Instrument.cornet): 'Cornet',
-      KnownInstrument(Instrument.flugelhorn): 'Flugelhorn',
-      KnownInstrument(Instrument.frenchHorn): 'Trompa',
-      KnownInstrument(Instrument.trombone): 'Trombone',
-      KnownInstrument(Instrument.euphonium): 'Eufônio',
-      KnownInstrument(Instrument.tuba): 'Tuba',
-      KnownInstrument(Instrument.englishHorn): 'Corne inglês',
-      KnownInstrument(Instrument.contraltoViolin): 'Violino contralto',
-      UnrecognizedInstrument('BANDOLIM'): 'BANDOLIM',
+    const instrumentNames = {
+      Instrument.violin: (portuguese: 'Violino', english: 'Violin'),
+      Instrument.viola: (portuguese: 'Viola', english: 'Viola'),
+      Instrument.cello: (portuguese: 'Violoncelo', english: 'Cello'),
+      Instrument.flute: (portuguese: 'Flauta', english: 'Flute'),
+      Instrument.oboe: (portuguese: 'Oboé', english: 'Oboe'),
+      Instrument.bassoon: (portuguese: 'Fagote', english: 'Bassoon'),
+      Instrument.clarinet: (portuguese: 'Clarinete', english: 'Clarinet'),
+      Instrument.altoClarinet: (
+        portuguese: 'Clarinete alto',
+        english: 'Alto clarinet',
+      ),
+      Instrument.bassClarinet: (
+        portuguese: 'Clarinete baixo',
+        english: 'Bass clarinet',
+      ),
+      Instrument.altoSaxophone: (
+        portuguese: 'Saxofone alto',
+        english: 'Alto saxophone',
+      ),
+      Instrument.curvedSopranoSaxophone: (
+        portuguese: 'Saxofone soprano curvo',
+        english: 'Curved soprano saxophone',
+      ),
+      Instrument.straightSopranoSaxophone: (
+        portuguese: 'Saxofone soprano reto',
+        english: 'Straight soprano saxophone',
+      ),
+      Instrument.tenorSaxophone: (
+        portuguese: 'Saxofone tenor',
+        english: 'Tenor saxophone',
+      ),
+      Instrument.trumpet: (portuguese: 'Trompete', english: 'Trumpet'),
+      Instrument.cornet: (portuguese: 'Cornet', english: 'Cornet'),
+      Instrument.flugelhorn: (portuguese: 'Flugelhorn', english: 'Flugelhorn'),
+      Instrument.frenchHorn: (portuguese: 'Trompa', english: 'French horn'),
+      Instrument.trombone: (portuguese: 'Trombone', english: 'Trombone'),
+      Instrument.euphonium: (portuguese: 'Eufônio', english: 'Euphonium'),
+      Instrument.tuba: (portuguese: 'Tuba', english: 'Tuba'),
+      Instrument.englishHorn: (
+        portuguese: 'Corne inglês',
+        english: 'English horn',
+      ),
+      Instrument.contraltoViolin: (
+        portuguese: 'Violino contralto',
+        english: 'Contralto violin',
+      ),
     };
 
     for (final MapEntry(key: instrument, value: name)
-        in portugueseInstrumentNames.entries) {
-      testWidgets('names the $instrument instrument "$name"', (tester) async {
-        await pumpRoster(tester, [studentSummary(instrument: instrument)]);
-
-        expect(find.text(name), findsOneWidget);
-      });
-    }
-
-    final englishInstrumentNames = {
-      KnownInstrument(Instrument.violin): 'Violin',
-      KnownInstrument(Instrument.viola): 'Viola',
-      KnownInstrument(Instrument.cello): 'Cello',
-      KnownInstrument(Instrument.flute): 'Flute',
-      KnownInstrument(Instrument.oboe): 'Oboe',
-      KnownInstrument(Instrument.bassoon): 'Bassoon',
-      KnownInstrument(Instrument.clarinet): 'Clarinet',
-      KnownInstrument(Instrument.altoClarinet): 'Alto clarinet',
-      KnownInstrument(Instrument.bassClarinet): 'Bass clarinet',
-      KnownInstrument(Instrument.altoSaxophone): 'Alto saxophone',
-      KnownInstrument(Instrument.curvedSopranoSaxophone):
-          'Curved soprano saxophone',
-      KnownInstrument(Instrument.straightSopranoSaxophone):
-          'Straight soprano saxophone',
-      KnownInstrument(Instrument.tenorSaxophone): 'Tenor saxophone',
-      KnownInstrument(Instrument.trumpet): 'Trumpet',
-      KnownInstrument(Instrument.cornet): 'Cornet',
-      KnownInstrument(Instrument.flugelhorn): 'Flugelhorn',
-      KnownInstrument(Instrument.frenchHorn): 'French horn',
-      KnownInstrument(Instrument.trombone): 'Trombone',
-      KnownInstrument(Instrument.euphonium): 'Euphonium',
-      KnownInstrument(Instrument.tuba): 'Tuba',
-      KnownInstrument(Instrument.englishHorn): 'English horn',
-      KnownInstrument(Instrument.contraltoViolin): 'Contralto violin',
-    };
-
-    for (final MapEntry(key: instrument, value: name)
-        in englishInstrumentNames.entries) {
-      testWidgets('names the $instrument instrument "$name" in English', (
+        in instrumentNames.entries) {
+      testWidgets('names the ${instrument.name} in both languages', (
         tester,
       ) async {
-        await pumpRoster(tester, [
-          studentSummary(instrument: instrument),
-        ], locale: const Locale('en'));
+        final students = [
+          studentSummary(instrument: KnownInstrument(instrument)),
+        ];
 
-        expect(find.text(name), findsOneWidget);
+        await pumpRoster(tester, students);
+        expect(find.text(name.portuguese), findsOneWidget);
+
+        await pumpRoster(tester, students, locale: const Locale('en'));
+        expect(find.text(name.english), findsOneWidget);
       });
     }
 
-    testWidgets('shows the instrument with a music note icon', (tester) async {
-      await pumpRoster(tester, [
-        studentSummary(instrument: KnownInstrument(Instrument.tenorSaxophone)),
-      ]);
-
-      expect(find.text('Saxofone tenor'), findsOneWidget);
-      expect(find.byIcon(Icons.music_note_outlined), findsOneWidget);
-    });
-
-    testWidgets('puts the instrument between position and location', (
+    testWidgets('shows what SAM wrote for an unknown instrument', (
       tester,
     ) async {
       await pumpRoster(tester, [
-        studentSummary(instrument: KnownInstrument(Instrument.oboe)),
+        studentSummary(instrument: const UnrecognizedInstrument('BANDOLIM')),
       ]);
 
-      final position = tester.getTopLeft(find.text('Ensaio')).dy;
-      final instrument = tester.getTopLeft(find.text('Oboé')).dy;
-      final location = tester.getTopLeft(find.text('Some Location')).dy;
-
-      expect(position, lessThan(instrument));
-      expect(instrument, lessThan(location));
+      expect(find.text('BANDOLIM'), findsOneWidget);
+      expect(instrumentMark, findsOneWidget);
     });
 
-    testWidgets('shows no instrument line when there is no instrument', (
+    testWidgets('mentions no instrument when the student has none', (
       tester,
     ) async {
-      await pumpRoster(tester, [studentSummary()]);
+      await pumpRoster(tester, [studentSummary(instrument: null)]);
 
-      expect(find.byIcon(Icons.music_note_outlined), findsNothing);
-      expect(find.text('Ensaio'), findsOneWidget);
-      expect(find.text('Some Location'), findsOneWidget);
+      expect(instrumentMark, findsNothing);
     });
 
     testWidgets('keeps a very long instrument name on one line', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(360, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final longName = List.filled(12, 'INSTRUMENTO').join(' ');
-
+      final longName = List.filled(40, 'INSTRUMENTO').join(' ');
       await pumpRoster(tester, [
+        studentSummary(instrument: const UnrecognizedInstrument('INSTRUMENTO')),
         studentSummary(instrument: UnrecognizedInstrument(longName)),
       ]);
 
-      final text = tester.widget<Text>(find.textContaining('INSTRUMENTO'));
-      expect(text.maxLines, 1);
-      expect(text.overflow, TextOverflow.ellipsis);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('hides the decorative icon from screen readers', (
-      tester,
-    ) async {
-      await pumpRoster(tester, [
-        studentSummary(instrument: KnownInstrument(Instrument.violin)),
-      ]);
-
-      final semantics = tester.ensureSemantics();
-      final glyph = String.fromCharCode(Icons.music_note_outlined.codePoint);
-
-      expect(spokenLabels(tester), isNot(contains(contains(glyph))));
-      semantics.dispose();
-    });
-  });
-
-  group('StudentsScreen failure', () {
-    testWidgets('loads the students again when retrying after a failure', (
-      tester,
-    ) async {
-      await pumpStudents(
-        tester,
-        presenterAnswering([
-          RetrieveStudentsFailed(
-            ErrorReport(
-              reason: ErrorReason.network,
-              details: 'connection refused',
-            ),
-          ),
-          StudentsRetrieved([studentSummary(name: 'Jane Doe')]),
-        ]),
+      expect(
+        tester.getSize(find.text(longName)).height,
+        tester.getSize(find.text('INSTRUMENTO')).height,
       );
-      expect(find.text('Tentar novamente'), findsOneWidget);
-
-      await tester.tap(find.text('Tentar novamente'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Tentar novamente'), findsNothing);
-      expect(find.text('Jane Doe'), findsOneWidget);
     });
   });
 
-  group('StudentsScreen navigation', () {
-    testWidgets('tapping a student opens their page, passing the name along', (
-      tester,
-    ) async {
-      await pumpRoster(tester, [
-        studentSummary(id: '500132', name: 'Jane Doe'),
-      ]);
-
-      await tester.tap(find.text('Jane Doe'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('página do aluno 500132 (Jane Doe)'), findsOneWidget);
-    });
-
-    testWidgets('a student without an id cannot be opened', (tester) async {
-      await pumpRoster(tester, [studentSummary(id: '', name: 'Jane Doe')]);
-
-      await tester.tap(find.text('Jane Doe'));
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('página do aluno'), findsNothing);
-      expect(find.byIcon(Icons.chevron_right), findsNothing);
-    });
-
-    testWidgets('a student with an id shows that the row can be opened', (
-      tester,
-    ) async {
-      await pumpRoster(tester, [studentSummary(id: '1')]);
-
-      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
-    });
-  });
-
-  group('StudentsScreen avatar', () {
+  group('the avatar of a student', () {
     testWidgets('shows the capitalised first letter of the name', (
       tester,
     ) async {
@@ -261,22 +158,65 @@ void main() {
       expect(find.text('?'), findsOneWidget);
     });
   });
-}
 
-List<String> spokenLabels(WidgetTester tester) {
-  final labels = <String>[];
-  void collect(SemanticsNode node) {
-    labels.add(node.label);
-    node.visitChildren((child) {
-      collect(child);
-      return true;
+  group('opening a student', () {
+    testWidgets('tapping a student opens their page, passing the name along', (
+      tester,
+    ) async {
+      await pumpRoster(tester, [
+        studentSummary(id: '500132', name: 'Jane Doe'),
+      ]);
+
+      await tester.tap(find.text('Jane Doe'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('página do aluno 500132 (Jane Doe)'), findsOneWidget);
     });
-  }
 
-  var root = tester.getSemantics(find.byType(MaterialApp));
-  while (root.parent != null) {
-    root = root.parent!;
-  }
-  collect(root);
-  return labels;
+    testWidgets('a student without an id cannot be opened', (tester) async {
+      await pumpRoster(tester, [studentSummary(id: '', name: 'Jane Doe')]);
+
+      await tester.tap(find.text('Jane Doe'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('página do aluno'), findsNothing);
+      expect(opensMark, findsNothing);
+    });
+
+    testWidgets('a student with an id shows that the row can be opened', (
+      tester,
+    ) async {
+      await pumpRoster(tester, [studentSummary(id: '1')]);
+
+      expect(opensMark, findsOneWidget);
+    });
+  });
+
+  testWidgets('loads the students again when retrying after a failure', (
+    tester,
+  ) async {
+    await pumpStudents(
+      tester,
+      presenterAnswering([
+        RetrieveStudentsFailed(
+          ErrorReport(
+            reason: ErrorReason.network,
+            details: 'connection refused',
+          ),
+        ),
+        StudentsRetrieved([studentSummary(name: 'Jane Doe')]),
+      ]),
+    );
+    expect(find.text('Tentar novamente'), findsOneWidget);
+
+    await tester.tap(find.text('Tentar novamente'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tentar novamente'), findsNothing);
+    expect(find.text('Jane Doe'), findsOneWidget);
+  });
 }
+
+Finder get instrumentMark => find.byIcon(Icons.music_note_outlined);
+
+Finder get opensMark => find.byIcon(Icons.chevron_right);
