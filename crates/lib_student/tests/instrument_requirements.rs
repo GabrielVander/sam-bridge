@@ -271,13 +271,31 @@ fn trumpet_cornet_and_flugelhorn_share_one_sheet() {
 fn french_horn_sheet() {
     assert_sheet(
         &Instrument::FrenchHorn,
-        &[(
-            YouthService,
-            &[
-                unverifiable(RubankElementaryHorn),
-                lesson(AlmeidaDiasHorn, 73),
-            ],
-        )],
+        &[
+            (
+                YouthService,
+                &[
+                    unverifiable(RubankElementaryHorn),
+                    lesson(AlmeidaDiasHorn, 73),
+                ],
+            ),
+            (
+                OfficialService,
+                &[
+                    unverifiable(RubankElementaryHorn),
+                    unverifiable(RubankIntermediateHorn),
+                    lesson(AlmeidaDiasHorn, 105),
+                ],
+            ),
+            (
+                Officialized,
+                &[
+                    unverifiable(RubankElementaryHorn),
+                    unverifiable(RubankIntermediateHorn),
+                    unverifiable(AlmeidaDiasHorn),
+                ],
+            ),
+        ],
     );
 }
 
