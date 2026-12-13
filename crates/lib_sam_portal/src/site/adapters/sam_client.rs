@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-use crate::portal::adapters::sam_pages::{SamStudent, StudentLessonsPage};
+use crate::site::adapters::sam_pages::{SamStudent, StudentLessonsPage};
 
 pub trait SamClient: Send + Sync {
     fn login(&self, credentials: &SamCredentials) -> Result<LoginOutcome, SamClientError>;

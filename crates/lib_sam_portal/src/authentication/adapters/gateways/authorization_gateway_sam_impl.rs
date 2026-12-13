@@ -4,10 +4,8 @@ use lib_authentication::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, Credential,
 };
 
-use crate::portal::adapters::diagnostics::error_chain;
-use crate::portal::adapters::sam_client::{
-    LoginOutcome, SamClient, SamClientError, SamCredentials,
-};
+use crate::site::adapters::diagnostics::error_chain;
+use crate::site::adapters::sam_client::{LoginOutcome, SamClient, SamClientError, SamCredentials};
 
 pub struct AuthorizationGatewaySamImpl {
     client: Arc<dyn SamClient>,

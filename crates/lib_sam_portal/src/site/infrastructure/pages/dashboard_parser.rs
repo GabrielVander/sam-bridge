@@ -1,6 +1,6 @@
 use reqwest::StatusCode;
 
-use crate::portal::infrastructure::sam_operations::SamResponse;
+use crate::site::infrastructure::sam_operations::SamResponse;
 
 pub fn parse_dashboard_response(response: &SamResponse) -> DashboardResponse {
     if response.status != StatusCode::OK {

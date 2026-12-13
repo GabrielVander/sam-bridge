@@ -1,10 +1,10 @@
 mod authentication;
 mod infrastructure;
 mod lessons;
-mod portal;
 mod roster;
+mod site;
 
 pub use infrastructure::sam_portal::{CachePolicy, SamPortal, SamSite};
-pub use portal::adapters::diagnostics::error_chain;
-pub use portal::adapters::sam_client_cache_decorator::{CacheTtl, Clock, SystemClock};
-pub use portal::infrastructure::sam_operations::SamEndpoints;
+pub use site::adapters::diagnostics::error_chain;
+pub use site::adapters::sam_client_cache_decorator::{CacheTtl, Clock, SystemClock};
+pub use site::infrastructure::sam_operations::SamEndpoints;

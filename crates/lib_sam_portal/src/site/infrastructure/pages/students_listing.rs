@@ -1,7 +1,7 @@
 use reqwest::StatusCode;
 
-use crate::portal::adapters::sam_pages::SamStudent;
-use crate::portal::infrastructure::pages::PageError;
+use crate::site::adapters::sam_pages::SamStudent;
+use crate::site::infrastructure::pages::PageError;
 
 pub fn parse_students_listing(
     response_status: StatusCode,

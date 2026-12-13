@@ -13,7 +13,7 @@ use reqwest::StatusCode;
 pub use students_listing::*;
 use thiserror::Error;
 
-use crate::portal::adapters::sam_pages::StudentLessonsPage;
+use crate::site::adapters::sam_pages::StudentLessonsPage;
 
 pub fn parse_student_lessons_page(
     response_status: StatusCode,

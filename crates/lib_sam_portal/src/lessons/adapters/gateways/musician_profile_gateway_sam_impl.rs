@@ -4,12 +4,12 @@ use lib_student::{
     MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError, StudentId, StudentProfile,
 };
 
-use crate::portal::adapters::diagnostics::error_chain;
-use crate::portal::adapters::musician_vocabulary::{
+use crate::site::adapters::diagnostics::error_chain;
+use crate::site::adapters::musician_vocabulary::{
     MUSICIAN_ROLE, parse_instrument, parse_musician_level,
 };
-use crate::portal::adapters::sam_client::{SamClient, SamClientError};
-use crate::portal::adapters::sam_pages::SamStudent;
+use crate::site::adapters::sam_client::{SamClient, SamClientError};
+use crate::site::adapters::sam_pages::SamStudent;
 
 pub struct MusicianProfileGatewaySamImpl {
     client: Arc<dyn SamClient>,

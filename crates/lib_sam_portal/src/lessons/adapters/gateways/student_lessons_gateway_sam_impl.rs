@@ -6,9 +6,9 @@ use lib_student::{
 };
 
 use crate::lessons::adapters::gateways::method_books::recognize_method_books;
-use crate::portal::adapters::diagnostics::error_chain;
-use crate::portal::adapters::sam_client::{SamClient, SamClientError};
-use crate::portal::adapters::sam_pages::{MethodLesson, MsaLesson, StudentLessonsPage};
+use crate::site::adapters::diagnostics::error_chain;
+use crate::site::adapters::sam_client::{SamClient, SamClientError};
+use crate::site::adapters::sam_pages::{MethodLesson, MsaLesson, StudentLessonsPage};
 
 const SAM_DATE_FORMAT: &str = "%d/%m/%Y";
 const RANGE_SEPARATOR: &str = " - ";

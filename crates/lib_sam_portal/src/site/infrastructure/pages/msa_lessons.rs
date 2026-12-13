@@ -1,7 +1,7 @@
 use std::vec::IntoIter;
 
-use crate::portal::adapters::sam_pages::MsaLesson;
-use crate::portal::infrastructure::pages::dom::{
+use crate::site::adapters::sam_pages::MsaLesson;
+use crate::site::infrastructure::pages::dom::{
     descendants_with_tag, find_descendant, find_descendant_with_id, optional_cell, row_id,
     table_rows,
 };

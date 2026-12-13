@@ -1,14 +1,10 @@
-use crate::portal::adapters::sam_client::{
-    LoginOutcome, SamClient, SamClientError, SamCredentials,
-};
-use crate::portal::adapters::sam_pages::{SamStudent, StudentLessonsPage};
-use crate::portal::infrastructure::pages::{
+use crate::site::adapters::sam_client::{LoginOutcome, SamClient, SamClientError, SamCredentials};
+use crate::site::adapters::sam_pages::{SamStudent, StudentLessonsPage};
+use crate::site::infrastructure::pages::{
     self, AuthResponse, DashboardResponse, PageError, parse_authentication_response,
     parse_dashboard_response,
 };
-use crate::portal::infrastructure::sam_operations::{
-    SamOperationError, SamOperations, SamResponse,
-};
+use crate::site::infrastructure::sam_operations::{SamOperationError, SamOperations, SamResponse};
 
 #[derive(Debug, Clone)]
 pub struct SamClientImpl {
