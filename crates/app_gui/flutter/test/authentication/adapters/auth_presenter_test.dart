@@ -8,206 +8,146 @@ import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_ca
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 
-void main() {
-  group('AuthPresenter', () {
-    test('starts idle', () {
-      final presenter = buildPresenter();
+const _report = ErrorReport(
+  reason: ErrorReason.localStorage,
+  details: 'Permission denied',
+);
 
-      expect(presenter.stateValue, isA<AuthIdle>());
+void main() {
+  test('nobody is signed in at first', () {
+    final presenter = presenterWith();
+
+    expect(presenter.stateValue, const AuthIdle());
+    expect(presenter.isAuthenticated, isFalse);
+  });
+
+  group('restoring the session', () {
+    test('is loading until SAM answers', () async {
+      final answer = Completer<RestoreSessionOutcome>();
+      final presenter = presenterWith(restoreSession: () => answer.future);
+
+      final restoring = presenter.restoreSession();
+      expect(presenter.stateValue, const AuthLoading());
+
+      answer.complete(const SessionRestored());
+      await restoring;
+      expect(presenter.stateValue, const AuthSuccess());
+    });
+
+    test('signs the user in when it is restored', () async {
+      final presenter = presenterWith(
+        restoreSession: () async => const SessionRestored(),
+      );
+
+      await presenter.restoreSession();
+
+      expect(presenter.isAuthenticated, isTrue);
+    });
+
+    test('leaves the user signed out when there is none to restore', () async {
+      final presenter = presenterWith(
+        restoreSession: () async => const NoSessionToRestore(),
+      );
+
+      await presenter.restoreSession();
+
+      expect(presenter.stateValue, const AuthIdle());
     });
 
     test(
-      'restoreSession() transitions Idle -> Loading -> Success when restored',
+      'leaves the user signed out, without an error, when it fails',
       () async {
-        final restore = Completer<RestoreSessionOutcome>();
-        final presenter = buildPresenter(
-          restoreSessionUseCase: () => restore.future,
-        );
-
-        final restoreFuture = presenter.restoreSession();
-        expect(presenter.stateValue, isA<AuthLoading>());
-
-        restore.complete(const SessionRestored());
-        await restoreFuture;
-
-        expect(presenter.stateValue, isA<AuthSuccess>());
-        expect(presenter.isAuthenticated, isTrue);
-      },
-    );
-
-    test(
-      'restoreSession() transitions Loading -> Idle when not available',
-      () async {
-        final presenter = buildPresenter(
-          restoreSessionUseCase: () async => const NoSessionToRestore(),
+        final presenter = presenterWith(
+          restoreSession: () async => const RestoreSessionFailed(_report),
         );
 
         await presenter.restoreSession();
 
-        expect(presenter.stateValue, isA<AuthIdle>());
-        expect(presenter.isAuthenticated, isFalse);
+        expect(presenter.stateValue, const AuthIdle());
       },
     );
+  });
 
-    test(
-      'submitLogin() reports missing fields without calling the use case',
-      () async {
-        var called = false;
-        final presenter = buildPresenter(
-          loginUseCase: ({required email, required password}) async {
-            called = true;
-            return const LoggedIn();
-          },
+  group('signing in', () {
+    test('needs both an email and a password', () async {
+      final presenter = presenterWith(
+        login: ({required email, required password}) async =>
+            fail('nothing should be sent to SAM'),
+      );
+
+      for (final (email, password) in [
+        ('', ''),
+        ('user@example.com', ''),
+        ('', 'secret'),
+      ]) {
+        await presenter.submitLogin(email, password);
+
+        expect(presenter.stateValue, const AuthMissingFields());
+      }
+    });
+
+    test('shows how SAM answered', () async {
+      for (final (outcome, state) in [
+        (const LoggedIn(), const AuthSuccess()),
+        (
+          const LoggedInWithoutRemembering(_report),
+          const AuthSuccess(notRemembered: _report),
+        ),
+        (const InvalidEmailOrPassword(), const AuthUnauthorized()),
+        (const LoginFailed(_report), const AuthFailure(_report)),
+      ]) {
+        final presenter = presenterWith(
+          login: ({required email, required password}) async => outcome,
         );
 
-        await presenter.submitLogin('', '');
+        await presenter.submitLogin('user@example.com', 'secret');
 
-        expect(presenter.stateValue, isA<AuthMissingFields>());
-        expect(called, isFalse);
-      },
-    );
+        expect(presenter.stateValue, state, reason: '$outcome');
+      }
+    });
 
-    test('submitLogin() transitions to Success on successful login', () async {
-      final presenter = buildPresenter(
-        loginUseCase: ({required email, required password}) async =>
-            const LoggedIn(),
+    test('works even when the login could not be remembered', () async {
+      final presenter = presenterWith(
+        login: ({required email, required password}) async =>
+            const LoggedInWithoutRemembering(_report),
       );
 
       await presenter.submitLogin('user@example.com', 'secret');
 
-      expect(presenter.stateValue, isA<AuthSuccess>());
-    });
-
-    test(
-      'submitLogin() succeeds but says why a login could not be remembered',
-      () async {
-        final presenter = buildPresenter(
-          loginUseCase: ({required email, required password}) async =>
-              LoggedInWithoutRemembering(
-                ErrorReport(
-                  reason: ErrorReason.localStorage,
-                  details: 'Permission denied',
-                ),
-              ),
-        );
-
-        await presenter.submitLogin('user@example.com', 'secret');
-
-        expect(
-          presenter.stateValue,
-          const AuthSuccess(
-            notRemembered: ErrorReport(
-              reason: ErrorReason.localStorage,
-              details: 'Permission denied',
-            ),
-          ),
-        );
-        expect(presenter.isAuthenticated, isTrue);
-      },
-    );
-
-    test(
-      'submitLogin() transitions to Unauthorized on invalid credentials',
-      () async {
-        final presenter = buildPresenter(
-          loginUseCase: ({required email, required password}) async =>
-              const InvalidEmailOrPassword(),
-        );
-
-        await presenter.submitLogin('user@example.com', 'wrong');
-
-        expect(presenter.stateValue, isA<AuthUnauthorized>());
-      },
-    );
-
-    test(
-      'submitLogin() transitions to Failure carrying the mapped error report',
-      () async {
-        final presenter = buildPresenter(
-          loginUseCase: ({required email, required password}) async =>
-              LoginFailed(
-                ErrorReport(
-                  reason: ErrorReason.network,
-                  details: "Request failed for operation 'authentication'",
-                ),
-              ),
-        );
-
-        await presenter.submitLogin('user@example.com', 'secret');
-
-        final state = presenter.stateValue;
-        expect(state, isA<AuthFailure>());
-        expect(
-          (state as AuthFailure).report,
-          const ErrorReport(
-            reason: ErrorReason.network,
-            details: "Request failed for operation 'authentication'",
-          ),
-        );
-      },
-    );
-
-    test(
-      'restoreSession() falls back to the login form when restoring fails',
-      () async {
-        final presenter = buildPresenter(
-          restoreSessionUseCase: () async => RestoreSessionFailed(
-            ErrorReport(
-              reason: ErrorReason.network,
-              details: 'connection refused',
-            ),
-          ),
-        );
-
-        await presenter.restoreSession();
-
-        expect(presenter.stateValue, isA<AuthIdle>());
-      },
-    );
-
-    test('signOut() clears the session and returns to Idle', () async {
-      var called = false;
-      final presenter = buildPresenter(
-        restoreSessionUseCase: () async => const SessionRestored(),
-        logoutUseCase: () async {
-          called = true;
-          return const LoggedOut();
-        },
-      );
-      await presenter.restoreSession();
       expect(presenter.isAuthenticated, isTrue);
-
-      await presenter.signOut();
-
-      expect(called, isTrue);
-      expect(presenter.stateValue, isA<AuthIdle>());
-      expect(presenter.isAuthenticated, isFalse);
-    });
-
-    test('a logout that fails says why', () async {
-      const report = ErrorReport(
-        reason: ErrorReason.localStorage,
-        details: 'Permission denied',
-      );
-      final presenter = buildPresenter(
-        logoutUseCase: () async => const LogoutFailed(report),
-      );
-
-      await presenter.signOut();
-
-      expect(presenter.stateValue, const AuthFailure(report));
     });
   });
 
-  group('AuthPresenter.redirectFor', () {
+  group('signing out', () {
+    test('ends the session', () async {
+      final presenter = await signedInPresenter();
+
+      await presenter.signOut();
+
+      expect(presenter.stateValue, const AuthIdle());
+      expect(presenter.isAuthenticated, isFalse);
+    });
+
+    test('says why when it fails', () async {
+      final presenter = await signedInPresenter(
+        logout: () async => const LogoutFailed(_report),
+      );
+
+      await presenter.signOut();
+
+      expect(presenter.stateValue, const AuthFailure(_report));
+    });
+  });
+
+  group('access control', () {
     test('sends a signed-out user heading for the students to login', () {
-      final presenter = buildPresenter();
+      final presenter = presenterWith();
 
       expect(presenter.redirectFor(Destination.students), Destination.login);
     });
 
     test('lets a signed-out user reach login and settings', () {
-      final presenter = buildPresenter();
+      final presenter = presenterWith();
 
       expect(presenter.redirectFor(Destination.login), isNull);
       expect(presenter.redirectFor(Destination.settings), isNull);
@@ -228,25 +168,33 @@ void main() {
   });
 }
 
-AuthPresenter buildPresenter({
-  LoginUseCase? loginUseCase,
-  RestoreSessionUseCase? restoreSessionUseCase,
-  LogoutUseCase? logoutUseCase,
-}) {
-  return AuthPresenter(
-    loginUseCase:
-        loginUseCase ??
-        ({required email, required password}) async => const LoggedIn(),
-    restoreSessionUseCase:
-        restoreSessionUseCase ?? () async => const NoSessionToRestore(),
-    logoutUseCase: logoutUseCase ?? () async => const LoggedOut(),
-  );
-}
-
-Future<AuthPresenter> signedInPresenter() async {
-  final presenter = buildPresenter(
-    restoreSessionUseCase: () async => const SessionRestored(),
+Future<AuthPresenter> signedInPresenter({
+  LogoutUseCase logout = _logOut,
+}) async {
+  final presenter = presenterWith(
+    restoreSession: () async => const SessionRestored(),
+    logout: logout,
   );
   await presenter.restoreSession();
   return presenter;
 }
+
+AuthPresenter presenterWith({
+  LoginUseCase login = _logIn,
+  RestoreSessionUseCase restoreSession = _findNoSession,
+  LogoutUseCase logout = _logOut,
+}) => AuthPresenter(
+  loginUseCase: login,
+  restoreSessionUseCase: restoreSession,
+  logoutUseCase: logout,
+);
+
+Future<LoginOutcome> _logIn({
+  required String email,
+  required String password,
+}) async => const LoggedIn();
+
+Future<RestoreSessionOutcome> _findNoSession() async =>
+    const NoSessionToRestore();
+
+Future<LogoutOutcome> _logOut() async => const LoggedOut();
