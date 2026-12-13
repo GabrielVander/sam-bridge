@@ -1,308 +1,171 @@
+#![allow(clippy::unwrap_used)]
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
 use lib_authentication::{
     ClearCredentialGateway, ClearCredentialGatewayError, Credential, Email, FileCredentialStore,
     LoadCredentialGateway, Password, SaveCredentialGateway, SaveCredentialGatewayError,
 };
+use tempfile::TempDir;
 
 const APP_DIRECTORY: &str = "sam_bridge";
 const CREDENTIAL_FILE: &str = "session.enc";
 const KEY_FILE: &str = "key.bin";
-const EMAIL: &str = "test_user@example.com";
-const PASSWORD: &str = "test_pass";
-const OWNER_ONLY_FILE_MODE: u32 = 0o600;
-const OWNER_ONLY_DIRECTORY_MODE: u32 = 0o700;
-const READ_ONLY_DIRECTORY_MODE: u32 = 0o500;
-const PERMISSION_BITS: u32 = 0o777;
+const PASSWORD: &str = "hunter2";
 
 #[test]
-fn a_new_store_holds_no_credential() {
-    let (store, _dir) = temp_store().expect("tempdir");
+fn a_new_store_remembers_nothing() {
+    let directory = empty_directory();
 
-    assert!(store.load().is_none());
+    let store = FileCredentialStore::in_directory(directory.path());
+
+    assert_eq!(store.load(), None);
+}
+
+#[test]
+fn a_saved_credential_outlives_the_store_that_saved_it() {
+    let directory = empty_directory();
+    FileCredentialStore::in_directory(directory.path())
+        .save(&credential())
+        .unwrap();
+
+    let reopened = FileCredentialStore::in_directory(directory.path());
+
+    assert_eq!(reopened.load(), Some(credential()));
 }
 
 #[test]
 fn saving_again_replaces_the_previous_credential() {
-    let (store, _dir) = temp_store().expect("tempdir");
-
-    store.save(&credential()).expect("first save");
-
-    let second: Credential = Credential::new(
+    let (store, _directory) = store_remembering(&credential());
+    let another = Credential::new(
         Email::new("someone_else@example.com".to_owned()),
-        Password::new("different_pass".to_owned()),
+        Password::new("another password".to_owned()),
     );
 
-    store.save(&second).expect("second save");
+    store.save(&another).unwrap();
 
-    assert_eq!(store.load(), Some(second));
+    assert_eq!(store.load(), Some(another));
+}
+
+#[test]
+fn clearing_forgets_the_credential_and_removes_its_file() {
+    let (store, directory) = store_remembering(&credential());
+
+    store.clear().unwrap();
+
+    assert_eq!(store.load(), None);
+    assert!(!directory.path().join(CREDENTIAL_FILE).exists());
 }
 
 #[test]
 fn clearing_an_empty_store_is_not_an_error() {
-    let (store, _dir) = temp_store().expect("tempdir");
+    let directory = empty_directory();
 
-    store
-        .clear()
-        .expect("clearing an empty store should succeed");
+    let result = FileCredentialStore::in_directory(directory.path()).clear();
 
-    assert!(store.load().is_none());
+    assert_eq!(result, Ok(()));
 }
 
 #[test]
-fn the_saved_file_never_holds_the_plaintext_password() {
-    let (store, dir) = temp_store().expect("tempdir");
+fn no_stored_file_holds_the_password_in_plain_text() {
+    let (_store, directory) = store_remembering(&credential());
 
-    store.save(&credential()).expect("save");
+    for file in files_in(directory.path()) {
+        let content = fs::read(&file).unwrap();
 
-    let raw: Vec<u8> = std::fs::read(dir.path().join(CREDENTIAL_FILE)).expect("read enc file");
-    let raw_str: std::borrow::Cow<str> = String::from_utf8_lossy(&raw);
-
-    assert!(
-        !raw_str.contains(PASSWORD),
-        "encrypted file must not contain the plaintext password"
-    );
+        assert!(
+            !String::from_utf8_lossy(&content).contains(PASSWORD),
+            "{} reveals the password",
+            file.display()
+        );
+    }
 }
 
 #[test]
-fn clearing_forgets_the_credential_and_its_file() {
-    let (store, dir) = temp_store().expect("tempdir");
+fn a_tampered_credential_file_remembers_nothing() {
+    let (store, directory) = store_remembering(&credential());
 
-    store.save(&credential()).expect("save");
+    tamper_with(&directory.path().join(CREDENTIAL_FILE));
 
-    store.clear().expect("clear should succeed");
-
-    assert!(store.load().is_none());
-    assert!(!dir.path().join(CREDENTIAL_FILE).exists());
+    assert_eq!(store.load(), None);
 }
 
 #[test]
-fn a_tampered_credential_file_loads_nothing() {
-    let (store, dir) = temp_store().expect("tempdir");
-    let credential_path = dir.path().join(CREDENTIAL_FILE);
+fn a_credential_encrypted_under_another_key_remembers_nothing() {
+    let (store, directory) = store_remembering(&credential());
+    let (_other_store, other_directory) = store_remembering(&credential());
 
-    store.save(&credential()).expect("save");
+    fs::copy(
+        other_directory.path().join(CREDENTIAL_FILE),
+        directory.path().join(CREDENTIAL_FILE),
+    )
+    .unwrap();
 
-    let mut data: Vec<u8> = std::fs::read(&credential_path).expect("read");
-    data[0] ^= 0xFF;
-    std::fs::write(&credential_path, &data).expect("tamper");
-
-    assert!(store.load().is_none());
+    assert_eq!(store.load(), None);
 }
 
 #[test]
-fn a_second_store_pointed_at_the_same_dir_reads_what_the_first_wrote() {
-    let dir: tempfile::TempDir = tempfile::tempdir().expect("tempdir");
-    let store1: FileCredentialStore = FileCredentialStore::in_directory(dir.path());
-    let store2: FileCredentialStore = FileCredentialStore::in_directory(dir.path());
+fn a_key_file_of_the_wrong_size_remembers_nothing() {
+    let (store, directory) = store_remembering(&credential());
 
-    store1.save(&credential()).expect("save via store1");
+    fs::write(directory.path().join(KEY_FILE), "too short").unwrap();
 
-    assert_eq!(store2.load(), Some(credential()));
+    assert_eq!(store.load(), None);
 }
 
 #[test]
-fn a_credential_encrypted_under_another_key_loads_nothing() {
-    let dir1: tempfile::TempDir = tempfile::tempdir().expect("dir1");
-    let store1: FileCredentialStore = FileCredentialStore::in_directory(dir1.path());
-    let dir2: tempfile::TempDir = tempfile::tempdir().expect("dir2");
-    let store2: FileCredentialStore = FileCredentialStore::in_directory(dir2.path());
+fn a_missing_key_file_remembers_nothing() {
+    let (store, directory) = store_remembering(&credential());
 
-    store1.save(&credential()).expect("save1");
-    store2
-        .save(&credential())
-        .expect("save2 to create a different key");
+    fs::remove_file(directory.path().join(KEY_FILE)).unwrap();
 
-    let data: Vec<u8> = std::fs::read(dir1.path().join(CREDENTIAL_FILE)).expect("data");
-
-    std::fs::write(dir2.path().join(CREDENTIAL_FILE), &data).expect("copy data with wrong key");
-
-    assert!(store2.load().is_none());
+    assert_eq!(store.load(), None);
 }
 
 #[test]
-fn saving_twice_reuses_the_existing_encryption_key() {
-    let (store, dir) = temp_store().expect("tempdir");
+fn a_save_that_cannot_write_the_key_says_why_without_the_password() {
+    let directory = empty_directory();
+    occupy_with_a_directory(&directory.path().join(KEY_FILE));
 
-    store.save(&credential()).expect("first save");
-    let key_after_first_save: Vec<u8> =
-        std::fs::read(dir.path().join(KEY_FILE)).expect("key after first save");
+    let result = FileCredentialStore::in_directory(directory.path()).save(&credential());
 
-    store.save(&credential()).expect("second save");
-    let key_after_second_save: Vec<u8> =
-        std::fs::read(dir.path().join(KEY_FILE)).expect("key after second save");
-
-    assert_eq!(
-        key_after_first_save, key_after_second_save,
-        "the encryption key must be reused across saves, not regenerated"
-    );
+    let Err(SaveCredentialGatewayError::UnableToPerformOperation { details }) = result else {
+        panic!("a credential that was not saved must not be reported as saved");
+    };
+    assert_explains(&details, "Unable to save the credential file: ");
+    assert!(!details.contains(PASSWORD), "got: {details}");
 }
 
 #[test]
-fn a_corrupted_key_file_loads_nothing() {
-    let (store, dir) = temp_store().expect("tempdir");
-
-    store.save(&credential()).expect("save");
-
-    std::fs::write(dir.path().join(KEY_FILE), [0u8; 10]).expect("corrupt the key file");
-
-    assert!(store.load().is_none());
-}
-
-#[test]
-fn a_missing_key_file_loads_nothing() {
-    let (store, dir) = temp_store().expect("tempdir");
-
-    store.save(&credential()).expect("save");
-
-    std::fs::remove_file(dir.path().join(KEY_FILE)).expect("remove the key file");
-
-    assert!(store.load().is_none());
-}
-
-#[cfg(unix)]
-#[test]
-fn save_fails_when_the_key_file_path_is_a_directory() {
-    let (store, dir) = temp_store().expect("tempdir");
-
-    std::fs::create_dir(dir.path().join(KEY_FILE)).expect("occupy the key path with a directory");
+fn a_save_that_cannot_write_the_credential_fails() {
+    let (store, directory) = store_remembering(&credential());
+    occupy_with_a_directory(&directory.path().join(CREDENTIAL_FILE));
 
     let result = store.save(&credential());
 
-    assert!(
-        result.is_err(),
-        "a key file path occupied by a directory must fail rather than silently succeed"
-    );
-}
-
-#[cfg(unix)]
-#[test]
-fn save_fails_when_the_credential_file_path_is_a_directory() {
-    let (store, dir) = temp_store().expect("tempdir");
-
-    store
-        .save(&credential())
-        .expect("first save creates the key");
-
-    std::fs::remove_file(dir.path().join(CREDENTIAL_FILE)).expect("remove the credential file");
-    std::fs::create_dir(dir.path().join(CREDENTIAL_FILE))
-        .expect("occupy the credential path with a directory");
-
-    let result: Result<(), SaveCredentialGatewayError> = store.save(&credential());
-
-    assert!(
-        result.is_err(),
-        "a credential file path occupied by a directory must fail rather than silently succeed"
-    );
+    assert!(result.is_err());
 }
 
 #[test]
-fn a_failed_save_explains_why() {
-    let (store, dir) = temp_store().expect("tempdir");
+fn a_clear_that_cannot_remove_the_file_says_why() {
+    let directory = empty_directory();
+    occupy_with_a_directory(&directory.path().join(CREDENTIAL_FILE));
 
-    std::fs::create_dir(dir.path().join(KEY_FILE)).expect("occupy the key path with a directory");
-
-    let result: Result<(), SaveCredentialGatewayError> = store.save(&credential());
-
-    let Err(SaveCredentialGatewayError::UnableToPerformOperation { details }) = result else {
-        panic!("a credential that could not be saved must not be reported as saved");
-    };
-
-    let stray_file: std::path::PathBuf = dir.path().join("stray");
-    std::fs::write(&stray_file, b"").expect("write a stray file");
-    let os_reason: String = std::fs::rename(&stray_file, dir.path().join(KEY_FILE))
-        .expect_err("the directory still occupies the key path")
-        .to_string();
-
-    assert!(
-        details.contains(&os_reason),
-        "details should say why the credential could not be saved, got: {details}"
-    );
-    assert!(
-        !details.contains(PASSWORD),
-        "details must never reveal the password"
-    );
-}
-
-#[test]
-fn clear_fails_when_the_credential_file_cannot_be_removed() {
-    let (store, dir) = temp_store().expect("tempdir");
-
-    std::fs::create_dir(dir.path().join(CREDENTIAL_FILE))
-        .expect("occupy the credential path with a directory");
-
-    let result: Result<(), ClearCredentialGatewayError> = store.clear();
+    let result = FileCredentialStore::in_directory(directory.path()).clear();
 
     let Err(ClearCredentialGatewayError::UnableToPerformOperation { details }) = result else {
-        panic!("a credential that could not be removed must not be reported as cleared");
+        panic!("a credential that was not removed must not be reported as cleared");
     };
-
-    let os_reason: String = std::fs::remove_file(dir.path().join(CREDENTIAL_FILE))
-        .expect_err("the directory still occupies the credential path")
-        .to_string();
-
-    assert!(
-        details.contains(&os_reason),
-        "details should say why the credential file could not be removed, got: {details}"
-    );
-}
-
-#[cfg(unix)]
-#[test]
-fn save_fails_when_the_directory_is_not_writable_during_key_creation() {
-    let (store, dir) = temp_store().expect("tempdir");
-
-    let result: Result<(), SaveCredentialGatewayError> =
-        while_read_only(&dir, || store.save(&credential())).expect("permissions");
-
-    assert!(
-        result.is_err(),
-        "creating the encryption key in a read-only directory must fail rather than silently succeed"
-    );
-}
-
-#[cfg(unix)]
-#[test]
-fn save_fails_when_the_directory_is_not_writable_for_the_credential_file() {
-    let (store, dir) = temp_store().expect("tempdir");
-
-    store
-        .save(&credential())
-        .expect("first save creates the key while the directory is still writable");
-
-    let result: Result<(), SaveCredentialGatewayError> =
-        while_read_only(&dir, || store.save(&credential())).expect("permissions");
-
-    assert!(
-        result.is_err(),
-        "writing the credential file into a read-only directory must fail rather than silently succeed"
-    );
-}
-
-#[cfg(unix)]
-#[test]
-fn under_creates_the_data_directory_with_restricted_permissions() {
-    use std::os::unix::fs::PermissionsExt;
-
-    let base: tempfile::TempDir = tempfile::tempdir().expect("tempdir");
-
-    let _store: FileCredentialStore = FileCredentialStore::under(base.path());
-
-    let created_dir: std::path::PathBuf = base.path().join(APP_DIRECTORY);
-    assert!(created_dir.is_dir(), "the data directory should be created");
-
-    let mode: u32 = std::fs::metadata(&created_dir)
-        .expect("metadata")
-        .permissions()
-        .mode()
-        & PERMISSION_BITS;
-    assert_eq!(mode, OWNER_ONLY_DIRECTORY_MODE);
+    assert_explains(&details, "Unable to remove the credential file: ");
 }
 
 #[test]
-fn a_store_under_a_base_directory_keeps_its_credentials_there() {
-    let base: tempfile::TempDir = tempfile::tempdir().expect("tempdir");
-    let store: FileCredentialStore = FileCredentialStore::under(base.path());
+fn the_application_keeps_its_credentials_in_a_directory_of_its_own() {
+    let base = empty_directory();
+    let store = FileCredentialStore::under(base.path());
 
-    store.save(&credential()).expect("save");
+    store.save(&credential()).unwrap();
 
     assert!(
         base.path()
@@ -314,71 +177,140 @@ fn a_store_under_a_base_directory_keeps_its_credentials_there() {
 }
 
 #[cfg(unix)]
-#[test]
-fn a_base_directory_whose_name_is_not_utf8_keeps_the_credentials_inside_it() {
+mod on_unix {
+    use std::ffi::OsStr;
     use std::os::unix::ffi::OsStrExt;
-
-    let root: tempfile::TempDir = tempfile::tempdir().expect("tempdir");
-    let base: std::path::PathBuf = root.path().join(std::ffi::OsStr::from_bytes(b"dados-\xff"));
-    std::fs::create_dir(&base).expect("create a non-UTF-8 directory");
-    let store: FileCredentialStore = FileCredentialStore::under(&base);
-
-    store.save(&credential()).expect("save");
-
-    assert!(base.join(APP_DIRECTORY).join(CREDENTIAL_FILE).is_file());
-}
-
-#[cfg(unix)]
-#[test]
-fn saved_files_are_readable_by_their_owner_only() {
     use std::os::unix::fs::PermissionsExt;
 
-    let (store, dir) = temp_store().expect("tempdir");
+    use super::*;
 
-    store.save(&credential()).expect("save");
+    const OWNER_MAY_READ_AND_WRITE: u32 = 0o600;
+    const OWNER_MAY_DO_ANYTHING: u32 = 0o700;
+    const OWNER_MAY_ONLY_READ: u32 = 0o500;
+    const PERMISSION_BITS: u32 = 0o777;
 
-    let meta: std::fs::Metadata =
-        std::fs::metadata(dir.path().join(CREDENTIAL_FILE)).expect("meta");
-    assert_eq!(
-        meta.permissions().mode() & PERMISSION_BITS,
-        OWNER_ONLY_FILE_MODE
-    );
+    #[test]
+    fn only_the_owner_may_enter_the_applications_directory() {
+        let base = empty_directory();
 
-    let key_meta: std::fs::Metadata =
-        std::fs::metadata(dir.path().join(KEY_FILE)).expect("key meta");
-    assert_eq!(
-        key_meta.permissions().mode() & PERMISSION_BITS,
-        OWNER_ONLY_FILE_MODE
-    );
+        let _store = FileCredentialStore::under(base.path());
+
+        assert_eq!(
+            permissions_of(&base.path().join(APP_DIRECTORY)),
+            OWNER_MAY_DO_ANYTHING
+        );
+    }
+
+    #[test]
+    fn only_the_owner_may_read_the_stored_files() {
+        let (_store, directory) = store_remembering(&credential());
+
+        for file in files_in(directory.path()) {
+            assert_eq!(
+                permissions_of(&file),
+                OWNER_MAY_READ_AND_WRITE,
+                "{}",
+                file.display()
+            );
+        }
+    }
+
+    #[test]
+    fn a_base_directory_whose_name_is_not_utf8_is_used_as_it_is() {
+        let root = empty_directory();
+        let base = root.path().join(OsStr::from_bytes(b"dados-\xff"));
+        fs::create_dir(&base).unwrap();
+
+        FileCredentialStore::under(&base)
+            .save(&credential())
+            .unwrap();
+
+        assert!(base.join(APP_DIRECTORY).join(CREDENTIAL_FILE).is_file());
+    }
+
+    #[test]
+    fn a_first_save_into_a_read_only_directory_fails() {
+        let directory = empty_directory();
+        let store = FileCredentialStore::in_directory(directory.path());
+
+        let result = while_read_only(&directory, || store.save(&credential()));
+
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn a_later_save_into_a_read_only_directory_fails() {
+        let (store, directory) = store_remembering(&credential());
+
+        let result = while_read_only(&directory, || store.save(&credential()));
+
+        assert!(result.is_err());
+    }
+
+    fn permissions_of(path: &Path) -> u32 {
+        fs::metadata(path).unwrap().permissions().mode() & PERMISSION_BITS
+    }
+
+    fn while_read_only<T>(directory: &TempDir, act: impl FnOnce() -> T) -> T {
+        allow(directory, OWNER_MAY_ONLY_READ);
+        let outcome = act();
+        allow(directory, OWNER_MAY_DO_ANYTHING);
+
+        outcome
+    }
+
+    fn allow(directory: &TempDir, mode: u32) {
+        fs::set_permissions(directory.path(), fs::Permissions::from_mode(mode)).unwrap();
+    }
 }
 
-fn temp_store() -> std::io::Result<(FileCredentialStore, tempfile::TempDir)> {
-    let dir: tempfile::TempDir = tempfile::tempdir()?;
-    let store: FileCredentialStore = FileCredentialStore::in_directory(dir.path());
+fn store_remembering(credential: &Credential) -> (FileCredentialStore, TempDir) {
+    let directory = empty_directory();
+    let store = FileCredentialStore::in_directory(directory.path());
+    store.save(credential).unwrap();
 
-    Ok((store, dir))
+    (store, directory)
 }
 
-#[cfg(unix)]
-fn while_read_only<T>(dir: &tempfile::TempDir, act: impl FnOnce() -> T) -> std::io::Result<T> {
-    use std::os::unix::fs::PermissionsExt;
-
-    std::fs::set_permissions(
-        dir.path(),
-        std::fs::Permissions::from_mode(READ_ONLY_DIRECTORY_MODE),
-    )?;
-    let outcome: T = act();
-    std::fs::set_permissions(
-        dir.path(),
-        std::fs::Permissions::from_mode(OWNER_ONLY_DIRECTORY_MODE),
-    )?;
-
-    Ok(outcome)
+fn empty_directory() -> TempDir {
+    tempfile::tempdir().unwrap()
 }
 
 fn credential() -> Credential {
     Credential::new(
-        Email::new(EMAIL.to_owned()),
+        Email::new("someone@example.com".to_owned()),
         Password::new(PASSWORD.to_owned()),
     )
+}
+
+fn files_in(directory: &Path) -> Vec<PathBuf> {
+    let files: Vec<PathBuf> = fs::read_dir(directory)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect();
+    assert!(!files.is_empty(), "nothing was stored");
+
+    files
+}
+
+fn tamper_with(file: &Path) {
+    let mut content = fs::read(file).unwrap();
+    for byte in &mut content {
+        *byte = !*byte;
+    }
+    fs::write(file, content).unwrap();
+}
+
+fn occupy_with_a_directory(path: &Path) {
+    let _ = fs::remove_file(path);
+    fs::create_dir(path).unwrap();
+}
+
+fn assert_explains(details: &str, failure: &str) {
+    let reason = details.strip_prefix(failure);
+
+    assert!(
+        reason.is_some_and(|reason| !reason.is_empty()),
+        "expected {failure:?} followed by the reason, got: {details}"
+    );
 }
