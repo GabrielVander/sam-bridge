@@ -57,6 +57,10 @@ fn violin_sheet() {
             (YouthService, &[page(BrittenViolin1, 40)]),
             (
                 OfficialService,
+                &[unverifiable(Laoureux1), page(Laoureux3, 15)],
+            ),
+            (
+                OfficialService,
                 &[page_and_lesson(Ccb, 67, 162), lesson(HansSitt1, 14)],
             ),
             (OfficialService, &[page(BrittenViolin1, 55)]),
