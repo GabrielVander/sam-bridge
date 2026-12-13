@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used)]
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
@@ -14,203 +16,173 @@ use lib_student::{
 use wiremock::matchers::any;
 use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
 
-#[path = "support/helpers.rs"]
-mod support;
-use support::portal_with;
-
 const STUDENTS_TTL: Duration = Duration::from_secs(300);
 const LESSONS_TTL: Duration = Duration::from_secs(60);
 
 #[test]
 fn the_student_and_musician_profile_gateways_share_a_single_listing_fetch() {
-    smol::block_on(async {
-        let sam: Sam = Sam::start().await.expect("SAM should start");
-        sam.site.lists(&["1"]);
+    let sam = Sam::start();
+    sam.site.lists(&["1"]);
 
-        sam.listed_ids().expect("listing should succeed");
-        sam.profiles
-            .get_by_id(&StudentId::new("1".to_owned()))
-            .expect("profile should be found");
-        sam.listed_ids().expect("listing should succeed");
+    sam.listed_ids().unwrap();
+    sam.profiles
+        .get_by_id(&StudentId::new("1".to_owned()))
+        .unwrap();
+    sam.listed_ids().unwrap();
 
-        assert_eq!(sam.requests_to("/alunos/listagem").await, 1);
-        assert_eq!(sam.requests_to("/painel").await, 1);
-    });
+    assert_eq!(sam.requests_to("/alunos/listagem"), 1);
+    assert_eq!(sam.requests_to("/painel"), 1);
 }
 
 #[test]
 fn students_are_served_from_the_cache_within_their_ttl() {
-    smol::block_on(async {
-        let sam: Sam = Sam::start().await.expect("SAM should start");
-        sam.site.lists(&["1"]);
+    let sam = Sam::start();
+    sam.site.lists(&["1"]);
 
-        sam.listed_ids().expect("listing should succeed");
-        sam.site.lists(&["1", "2"]);
-        sam.clock
-            .advance(STUDENTS_TTL.saturating_sub(Duration::from_secs(1)));
+    sam.listed_ids().unwrap();
+    sam.site.lists(&["1", "2"]);
+    sam.clock
+        .advance(STUDENTS_TTL.saturating_sub(Duration::from_secs(1)));
 
-        assert_eq!(sam.listed_ids(), Ok(ids(&["1"])));
-    });
+    assert_eq!(sam.listed_ids(), Ok(ids(&["1"])));
 }
 
 #[test]
 fn students_are_fetched_again_once_their_ttl_elapses() {
-    smol::block_on(async {
-        let sam: Sam = Sam::start().await.expect("SAM should start");
-        sam.site.lists(&["1"]);
+    let sam = Sam::start();
+    sam.site.lists(&["1"]);
 
-        sam.listed_ids().expect("listing should succeed");
-        sam.site.lists(&["1", "2"]);
-        sam.clock.advance(STUDENTS_TTL);
+    sam.listed_ids().unwrap();
+    sam.site.lists(&["1", "2"]);
+    sam.clock.advance(STUDENTS_TTL);
 
-        assert_eq!(sam.listed_ids(), Ok(ids(&["1", "2"])));
-    });
+    assert_eq!(sam.listed_ids(), Ok(ids(&["1", "2"])));
 }
 
 #[test]
 fn a_failed_students_fetch_is_not_cached() {
-    smol::block_on(async {
-        let sam: Sam = Sam::start().await.expect("SAM should start");
-        sam.site.lists(&["1"]);
-        sam.site.goes_down();
+    let sam = Sam::start();
+    sam.site.lists(&["1"]);
+    sam.site.goes_down();
 
-        assert!(sam.listed_ids().is_err());
-        sam.site.recovers();
+    assert!(sam.listed_ids().is_err());
+    sam.site.recovers();
 
-        assert_eq!(sam.listed_ids(), Ok(ids(&["1"])));
-    });
+    assert_eq!(sam.listed_ids(), Ok(ids(&["1"])));
 }
 
 #[test]
 fn a_failed_refresh_reports_the_failure_instead_of_stale_students() {
-    smol::block_on(async {
-        let sam: Sam = Sam::start().await.expect("SAM should start");
-        sam.site.lists(&["1"]);
+    let sam = Sam::start();
+    sam.site.lists(&["1"]);
 
-        sam.listed_ids().expect("listing should succeed");
-        sam.site.goes_down();
-        sam.clock.advance(STUDENTS_TTL);
+    sam.listed_ids().unwrap();
+    sam.site.goes_down();
+    sam.clock.advance(STUDENTS_TTL);
 
-        assert!(sam.listed_ids().is_err());
-    });
+    assert!(sam.listed_ids().is_err());
 }
 
 #[test]
 fn lessons_are_cached_per_student() {
-    smol::block_on(async {
-        let sam: Sam = Sam::start().await.expect("SAM should start");
-        sam.site.records_lesson("A", "a1");
-        sam.site.records_lesson("B", "b1");
+    let sam = Sam::start();
+    sam.site.records_lesson("A", "a1");
+    sam.site.records_lesson("B", "b1");
 
-        sam.lesson_ids("A").expect("lessons should be retrieved");
-        sam.lesson_ids("B").expect("lessons should be retrieved");
-        sam.site.records_lesson("A", "a2");
-        sam.site.records_lesson("B", "b2");
+    sam.lesson_ids("A").unwrap();
+    sam.lesson_ids("B").unwrap();
+    sam.site.records_lesson("A", "a2");
+    sam.site.records_lesson("B", "b2");
 
-        assert_eq!(sam.lesson_ids("A"), Ok(ids(&["a1"])));
-        assert_eq!(sam.lesson_ids("B"), Ok(ids(&["b1"])));
-    });
+    assert_eq!(sam.lesson_ids("A"), Ok(ids(&["a1"])));
+    assert_eq!(sam.lesson_ids("B"), Ok(ids(&["b1"])));
 }
 
 #[test]
 fn lessons_are_fetched_again_once_their_ttl_elapses() {
-    smol::block_on(async {
-        let sam: Sam = Sam::start().await.expect("SAM should start");
-        sam.site.records_lesson("A", "a1");
+    let sam = Sam::start();
+    sam.site.records_lesson("A", "a1");
 
-        sam.lesson_ids("A").expect("lessons should be retrieved");
-        sam.site.records_lesson("A", "a2");
-        sam.clock.advance(LESSONS_TTL);
+    sam.lesson_ids("A").unwrap();
+    sam.site.records_lesson("A", "a2");
+    sam.clock.advance(LESSONS_TTL);
 
-        assert_eq!(sam.lesson_ids("A"), Ok(ids(&["a2"])));
-    });
+    assert_eq!(sam.lesson_ids("A"), Ok(ids(&["a2"])));
 }
 
 #[test]
 fn a_failed_lessons_fetch_is_not_cached() {
-    smol::block_on(async {
-        let sam: Sam = Sam::start().await.expect("SAM should start");
-        sam.site.records_lesson("A", "a1");
-        sam.site.goes_down();
+    let sam = Sam::start();
+    sam.site.records_lesson("A", "a1");
+    sam.site.goes_down();
 
-        assert!(sam.lesson_ids("A").is_err());
-        sam.site.recovers();
+    assert!(sam.lesson_ids("A").is_err());
+    sam.site.recovers();
 
-        assert_eq!(sam.lesson_ids("A"), Ok(ids(&["a1"])));
-    });
+    assert_eq!(sam.lesson_ids("A"), Ok(ids(&["a1"])));
 }
 
 #[test]
 fn students_and_lessons_expire_independently() {
-    smol::block_on(async {
-        let sam: Sam = Sam::start().await.expect("SAM should start");
-        sam.site.lists(&["1"]);
-        sam.site.records_lesson("A", "a1");
+    let sam = Sam::start();
+    sam.site.lists(&["1"]);
+    sam.site.records_lesson("A", "a1");
 
-        sam.listed_ids().expect("listing should succeed");
-        sam.lesson_ids("A").expect("lessons should be retrieved");
-        sam.site.lists(&["1", "2"]);
-        sam.site.records_lesson("A", "a2");
-        sam.clock.advance(LESSONS_TTL);
+    sam.listed_ids().unwrap();
+    sam.lesson_ids("A").unwrap();
+    sam.site.lists(&["1", "2"]);
+    sam.site.records_lesson("A", "a2");
+    sam.clock.advance(LESSONS_TTL);
 
-        assert_eq!(sam.lesson_ids("A"), Ok(ids(&["a2"])));
-        assert_eq!(sam.listed_ids(), Ok(ids(&["1"])));
-    });
+    assert_eq!(sam.lesson_ids("A"), Ok(ids(&["a2"])));
+    assert_eq!(sam.listed_ids(), Ok(ids(&["1"])));
 }
 
 #[test]
 fn every_authorization_asks_the_site() {
-    smol::block_on(async {
-        let sam: Sam = Sam::start().await.expect("SAM should start");
+    let sam = Sam::start();
 
-        assert_eq!(sam.log_in(), Ok(AuthorizationResult::Authorized));
-        sam.site.rejects_logins();
+    assert_eq!(sam.log_in(), Ok(AuthorizationResult::Authorized));
+    sam.site.rejects_logins();
 
-        assert_eq!(sam.log_in(), Ok(AuthorizationResult::Unauthorized));
-    });
+    assert_eq!(sam.log_in(), Ok(AuthorizationResult::Unauthorized));
 }
 
 #[test]
 fn an_authorization_failure_reaches_the_caller() {
-    smol::block_on(async {
-        let sam: Sam = Sam::start().await.expect("SAM should start");
-        sam.site.goes_down();
+    let sam = Sam::start();
+    sam.site.goes_down();
 
-        assert!(sam.log_in().is_err());
-    });
+    assert!(sam.log_in().is_err());
 }
 
 #[test]
 fn logging_in_discards_everything_cached_for_the_previous_session() {
-    smol::block_on(async {
-        let sam: Sam = Sam::start().await.expect("SAM should start");
-        sam.site.lists(&["1"]);
-        sam.site.records_lesson("A", "a1");
+    let sam = Sam::start();
+    sam.site.lists(&["1"]);
+    sam.site.records_lesson("A", "a1");
 
-        sam.listed_ids().expect("listing should succeed");
-        sam.lesson_ids("A").expect("lessons should be retrieved");
-        sam.site.lists(&["2"]);
-        sam.site.records_lesson("A", "a2");
-        sam.log_in().expect("authorization should succeed");
+    sam.listed_ids().unwrap();
+    sam.lesson_ids("A").unwrap();
+    sam.site.lists(&["2"]);
+    sam.site.records_lesson("A", "a2");
+    sam.log_in().unwrap();
 
-        assert_eq!(sam.listed_ids(), Ok(ids(&["2"])));
-        assert_eq!(sam.lesson_ids("A"), Ok(ids(&["a2"])));
-    });
+    assert_eq!(sam.listed_ids(), Ok(ids(&["2"])));
+    assert_eq!(sam.lesson_ids("A"), Ok(ids(&["a2"])));
 }
 
 #[test]
 fn a_rejected_login_also_discards_the_cache() {
-    smol::block_on(async {
-        let sam: Sam = Sam::start().await.expect("SAM should start");
-        sam.site.lists(&["1"]);
+    let sam = Sam::start();
+    sam.site.lists(&["1"]);
 
-        sam.listed_ids().expect("listing should succeed");
-        sam.site.lists(&["2"]);
-        sam.site.rejects_logins();
-        sam.log_in().expect("authorization should be answered");
+    sam.listed_ids().unwrap();
+    sam.site.lists(&["2"]);
+    sam.site.rejects_logins();
+    sam.log_in().unwrap();
 
-        assert_eq!(sam.listed_ids(), Ok(ids(&["2"])));
-    });
+    assert_eq!(sam.listed_ids(), Ok(ids(&["2"])));
 }
 
 struct Sam {
@@ -224,30 +196,13 @@ struct Sam {
 }
 
 impl Sam {
-    async fn start() -> Result<Self, reqwest::Error> {
-        let server: MockServer = MockServer::start().await;
-        let site: FakeSite = FakeSite::default();
-        Mock::given(any())
-            .respond_with(site.clone())
-            .mount(&server)
-            .await;
+    fn start() -> Self {
+        let site = FakeSite::default();
+        let server = serving(&site);
+        let clock = Arc::new(FakeClock::new());
+        let portal = portal_at(&server.uri(), clock.clone());
 
-        let clock: Arc<FakeClock> = Arc::new(FakeClock::new());
-        let portal: SamPortal = portal_with(
-            &SamSite {
-                base_url: server.uri(),
-                endpoints: SamEndpoints::portal(),
-            },
-            CachePolicy {
-                ttl: CacheTtl {
-                    students: STUDENTS_TTL,
-                    lessons: LESSONS_TTL,
-                },
-                clock: clock.clone(),
-            },
-        )?;
-
-        Ok(Self {
+        Self {
             server,
             site,
             clock,
@@ -255,7 +210,7 @@ impl Sam {
             profiles: portal.musician_profile_gateway(),
             lessons: portal.student_lessons_gateway(),
             authorization: portal.authorization_gateway(),
-        })
+        }
     }
 
     fn listed_ids(&self) -> Result<Vec<String>, StudentGatewayError> {
@@ -284,15 +239,45 @@ impl Sam {
         ))
     }
 
-    async fn requests_to(&self, request_path: &str) -> usize {
-        self.server
-            .received_requests()
-            .await
-            .unwrap_or_default()
+    fn requests_to(&self, request_path: &str) -> usize {
+        smol::block_on(self.server.received_requests())
+            .unwrap()
             .iter()
             .filter(|request| request.url.path() == request_path)
             .count()
     }
+}
+
+fn serving(site: &FakeSite) -> MockServer {
+    smol::block_on(async {
+        let server = MockServer::start().await;
+        Mock::given(any())
+            .respond_with(site.clone())
+            .mount(&server)
+            .await;
+
+        server
+    })
+}
+
+fn portal_at(base_url: &str, clock: Arc<FakeClock>) -> SamPortal {
+    let site = SamSite {
+        base_url: base_url.to_owned(),
+        endpoints: SamEndpoints::portal(),
+    };
+    let http_client = reqwest::blocking::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap();
+    let cache = CachePolicy {
+        ttl: CacheTtl {
+            students: STUDENTS_TTL,
+            lessons: LESSONS_TTL,
+        },
+        clock,
+    };
+
+    SamPortal::new(&site, http_client, cache)
 }
 
 #[derive(Clone, Default)]
