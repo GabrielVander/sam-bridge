@@ -137,34 +137,6 @@ void main() {
       expect(presenter.stateValue, const AuthFailure(_report));
     });
   });
-
-  group('access control', () {
-    test('sends a signed-out user heading for the students to login', () {
-      final presenter = presenterWith();
-
-      expect(presenter.redirectFor(Destination.students), Destination.login);
-    });
-
-    test('lets a signed-out user reach login and settings', () {
-      final presenter = presenterWith();
-
-      expect(presenter.redirectFor(Destination.login), isNull);
-      expect(presenter.redirectFor(Destination.settings), isNull);
-    });
-
-    test('sends a signed-in user heading for login to the students', () async {
-      final presenter = await signedInPresenter();
-
-      expect(presenter.redirectFor(Destination.login), Destination.students);
-    });
-
-    test('lets a signed-in user reach the students and settings', () async {
-      final presenter = await signedInPresenter();
-
-      expect(presenter.redirectFor(Destination.students), isNull);
-      expect(presenter.redirectFor(Destination.settings), isNull);
-    });
-  });
 }
 
 Future<AuthPresenter> signedInPresenter({

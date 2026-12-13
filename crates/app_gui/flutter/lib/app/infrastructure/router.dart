@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sam_bridge/app/adapters/route_guard.dart';
 import 'package:sam_bridge/app/infrastructure/main_screen.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/authentication/infrastructure/login_screen.dart';
@@ -19,7 +20,10 @@ GoRouter buildRouter({
         ? Routes.students
         : Routes.login,
     redirect: (BuildContext context, GoRouterState state) => _pathOf(
-      authPresenter.redirectFor(_destinationOf(state.matchedLocation)),
+      redirectFor(
+        _destinationOf(state.matchedLocation),
+        isSignedIn: authPresenter.isAuthenticated,
+      ),
     ),
     routes: [
       ShellRoute(
