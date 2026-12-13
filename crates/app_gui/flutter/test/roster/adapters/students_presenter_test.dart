@@ -1,466 +1,312 @@
-import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
-import 'package:sam_bridge/roster/use_cases/ports/student_position.dart';
-import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
-
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
+import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
 
 import '../roster_screen.dart';
 
+final _ana = studentSummary(name: 'Ana', location: 'Centro');
+final _beto = studentSummary(name: 'Beto', location: 'Jardim');
+final _anaFromJardim = studentSummary(name: 'Ana Lima', location: 'Jardim');
+
 void main() {
-  group('StudentsPresenter', () {
-    test('starts idle', () {
-      final cubit = StudentsPresenter(
-        retrieveStudents: () async => StudentsRetrieved([]),
+  group('loading the students', () {
+    test('waits until the roster is opened', () {
+      final presenter = presenterAnswering([]);
+
+      expect(presenter.stateValue, isA<StudentsIdle>());
+    });
+
+    test('is in progress until SAM answers', () async {
+      final answer = Completer<RetrieveStudentsOutcome>();
+      final presenter = StudentsPresenter(
+        retrieveStudents: () => answer.future,
       );
 
-      expect(cubit.stateValue, isA<StudentsIdle>());
+      final opening = presenter.open();
+      expect(presenter.stateValue, isA<StudentsLoading>());
+
+      answer.complete(StudentsRetrieved([_ana, _beto]));
+      await opening;
+      expect(listedNames(presenter), ['Ana', 'Beto']);
     });
 
-    test('load() transitions Idle -> Loading -> Loaded on success', () async {
-      final roster = Completer<RetrieveStudentsOutcome>();
-      final cubit = StudentsPresenter(retrieveStudents: () => roster.future);
+    test('happens only the first time the roster is opened', () async {
+      final presenter = presenterAnswering([
+        StudentsRetrieved([_ana]),
+        StudentsRetrieved([_beto]),
+      ]);
 
-      final loadFuture = cubit.load();
-      expect(cubit.stateValue, isA<StudentsLoading>());
+      await presenter.open();
+      await presenter.open();
 
-      roster.complete(
-        StudentsRetrieved([
-          studentSummary(
-            id: '1',
-            name: 'Ana',
-            position: const LeveledPosition([Level.candidate]),
-            location: 'Loc A',
-          ),
-          studentSummary(
-            id: '2',
-            name: 'Beto',
-            position: const LeveledPosition([Level.youthService]),
-            location: 'Loc B',
-          ),
-        ]),
+      expect(listedNames(presenter), ['Ana']);
+    });
+
+    test('says why when it fails', () async {
+      const report = ErrorReport(
+        reason: ErrorReason.unexpectedResponse,
+        details: 'missing table',
       );
-      await loadFuture;
-
-      expect(listedIds(cubit), ['1', '2']);
-    });
-
-    test('opening the roster loads it the first time', () async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([studentSummary(id: '1')]),
+      final presenter = presenterAnswering([
+        const RetrieveStudentsFailed(report),
       ]);
 
-      await cubit.open();
+      await presenter.open();
 
-      expect(listedIds(cubit), ['1']);
-    });
-
-    test('opening the roster again keeps what is already loaded', () async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([studentSummary(id: '1')]),
-      ]);
-      await cubit.open();
-
-      await cubit.open();
-
-      expect(listedIds(cubit), ['1']);
-    });
-
-    test(
-      'load() transitions Loading -> Failure carrying the mapped error report',
-      () async {
-        final cubit = StudentsPresenter(
-          retrieveStudents: () async => RetrieveStudentsFailed(
-            ErrorReport(
-              reason: ErrorReason.unexpectedResponse,
-              details: 'missing table',
-            ),
-          ),
-        );
-
-        await cubit.load();
-
-        final state = cubit.stateValue;
-        expect(state, isA<StudentsFailure>());
-        expect(
-          (state as StudentsFailure).report,
-          const ErrorReport(
-            reason: ErrorReason.unexpectedResponse,
-            details: 'missing table',
-          ),
-        );
-      },
-    );
-
-    test('an empty roster has no students to list', () async {
-      final cubit = presenterAnswering([StudentsRetrieved([])]);
-
-      await cubit.load();
-
-      expect((cubit.stateValue as StudentsLoaded).listing, isA<NoStudents>());
-    });
-
-    test('filters that match nobody leave no matches to list', () async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([studentSummary(name: 'Ana')]),
-      ]);
-
-      await cubit.load();
-      cubit.filter(nameQuery: 'zzzz');
-
-      expect((cubit.stateValue as StudentsLoaded).listing, isA<NoMatches>());
-    });
-
-    test('lists the students that match the filters', () async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([
-          studentSummary(id: '1', name: 'Ana'),
-          studentSummary(id: '2', name: 'Beto'),
-        ]),
-      ]);
-
-      await cubit.load();
-      cubit.filter(nameQuery: 'Beto');
-
-      expect(listedIds(cubit), ['2']);
-    });
-
-    test('is filtering only while a name or a location is set', () async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([studentSummary(location: 'Loc A')]),
-      ]);
-      bool isFiltering() => (cubit.stateValue as StudentsLoaded).isFiltering;
-
-      await cubit.load();
-      expect(isFiltering(), isFalse);
-
-      cubit.filter(nameQuery: 'Ana');
-      expect(isFiltering(), isTrue);
-
-      cubit.filter(nameQuery: '', selectedLocations: {'Loc A'});
-      expect(isFiltering(), isTrue);
-    });
-
-    test('can clear the search only while a name is searched', () async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([studentSummary()]),
-      ]);
-      bool canClearSearch() =>
-          (cubit.stateValue as StudentsLoaded).canClearSearch;
-
-      await cubit.load();
-      expect(canClearSearch(), isFalse);
-
-      cubit.filter(nameQuery: 'Ana');
-      expect(canClearSearch(), isTrue);
-    });
-
-    test('summarises the location filter by how many are chosen', () async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([
-          studentSummary(id: '1', location: 'Loc A'),
-          studentSummary(id: '2', location: 'Loc B'),
-        ]),
-      ]);
-      LocationFilterSummary summary() =>
-          (cubit.stateValue as StudentsLoaded).locationFilter;
-
-      await cubit.load();
-      expect(summary(), isA<AnyLocation>());
-
-      cubit.filter(selectedLocations: {'Loc A', 'Loc B'});
       expect(
-        summary(),
-        isA<ChosenLocations>().having((chosen) => chosen.count, 'count', 2),
+        presenter.stateValue,
+        isA<StudentsFailure>().having((state) => state.report, 'why', report),
       );
     });
 
-    test('shows the chosen locations only while there are some', () async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([studentSummary(location: 'Loc A')]),
-      ]);
-      bool shows() =>
-          (cubit.stateValue as StudentsLoaded).showsSelectedLocations;
+    test('may find no students at all', () async {
+      final presenter = await openedWith([]);
 
-      await cubit.load();
-      expect(shows(), isFalse);
+      expect(loaded(presenter).listing, isA<NoStudents>());
+    });
+  });
 
-      cubit.filter(selectedLocations: {'Loc A'});
-      expect(shows(), isTrue);
+  group('searching by name', () {
+    test('ignores accents, case and surrounding spaces', () async {
+      final presenter = await openedWith(named(['João Silva', 'Maria Souza']));
+
+      presenter.filter(nameQuery: '  JOAO ');
+
+      expect(listedNames(presenter), ['João Silva']);
     });
 
-    test('no matches name the search and the chosen locations', () async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([studentSummary(name: 'Ana', location: 'Loc A')]),
-      ]);
+    test('tolerates small typos', () async {
+      final presenter = await openedWith(named(['João Silva', 'Maria Souza']));
 
-      await cubit.load();
-      cubit.filter(nameQuery: 'zzzz', selectedLocations: {'Loc A'});
+      presenter.filter(nameQuery: 'mria');
 
-      final listing = (cubit.stateValue as StudentsLoaded).listing as NoMatches;
-      expect(listing.searchedName, 'zzzz');
-      expect(listing.chosenLocations, ['Loc A']);
-    });
-
-    test('filter() narrows students by selected locations', () async {
-      final cubit = StudentsPresenter(
-        retrieveStudents: () async => StudentsRetrieved([
-          studentSummary(
-            id: '1',
-            name: 'Ana',
-            position: const LeveledPosition([Level.candidate]),
-            location: 'Loc A',
-          ),
-          studentSummary(
-            id: '2',
-            name: 'Beto',
-            position: const LeveledPosition([Level.candidate]),
-            location: 'Loc B',
-          ),
-        ]),
-      );
-
-      await cubit.load();
-      cubit.filter(selectedLocations: {'Loc B'});
-
-      expect(listedIds(cubit), ['2']);
-    });
-
-    test('finds names ignoring accents, case and surrounding spaces', () async {
-      final cubit = await _loadedWith(['João Silva', 'Maria Souza']);
-
-      cubit.filter(nameQuery: '  JOAO ');
-
-      expect(listedIds(cubit), ['João Silva']);
-    });
-
-    test('tolerates small typos in the name', () async {
-      final cubit = await _loadedWith(['João Silva', 'Maria Souza']);
-
-      cubit.filter(nameQuery: 'mria');
-
-      expect(listedIds(cubit), contains('Maria Souza'));
+      expect(listedNames(presenter), contains('Maria Souza'));
     });
 
     test('finds a word far into a long name', () async {
       const longName =
           'Maria Aparecida da Conceição dos Santos Oliveira Pereira';
-      final cubit = await _loadedWith([longName, 'Pedro Santos']);
+      final presenter = await openedWith(named([longName, 'Pedro Santos']));
 
-      cubit.filter(nameQuery: 'pereira');
+      presenter.filter(nameQuery: 'pereira');
 
-      expect(listedIds(cubit), [longName]);
+      expect(listedNames(presenter), [longName]);
     });
 
-    test('combines the name and the locations', () async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([
-          studentSummary(id: '1', name: 'Maria', location: 'Centro'),
-          studentSummary(id: '2', name: 'Pedro', location: 'Jardim'),
-          studentSummary(id: '3', name: 'Maria', location: 'Jardim'),
-        ]),
-      ]);
-      await cubit.load();
+    test('can be cleared only while there is a search', () async {
+      final presenter = await openedWith([_ana]);
+      expect(loaded(presenter).canClearSearch, isFalse);
 
-      cubit.filter(nameQuery: 'maria', selectedLocations: {'Jardim'});
+      presenter.filter(nameQuery: 'Ana');
+      expect(loaded(presenter).canClearSearch, isTrue);
 
-      expect(listedIds(cubit), ['3']);
+      presenter.clearSearch();
+      expect(loaded(presenter).canClearSearch, isFalse);
     });
 
-    test('choosing locations keeps the name being searched', () async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([
-          studentSummary(id: '1', name: 'Maria', location: 'Centro'),
-          studentSummary(id: '2', name: 'Pedro', location: 'Centro'),
-        ]),
-      ]);
-      await cubit.load();
-      cubit.filter(nameQuery: 'maria');
+    // testWidgets only for their fake clock: no widget is involved.
+    testWidgets('waits for a pause in typing', (tester) async {
+      final presenter = await openedWith([_ana, _beto]);
 
-      cubit.filter(selectedLocations: {'Centro'});
+      presenter.search('b');
+      await tester.pump(const Duration(milliseconds: 249));
+      presenter.search('beto');
+      await tester.pump(const Duration(milliseconds: 249));
+      expect(listedNames(presenter), ['Ana', 'Beto']);
 
-      expect(cubit.nameQuery, 'maria');
-      expect(listedIds(cubit), ['1']);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(listedNames(presenter), ['Beto']);
     });
 
+    testWidgets('is dropped when cleared before it applies', (tester) async {
+      final presenter = await openedWith([_ana, _beto]);
+
+      presenter.search('beto');
+      presenter.clearSearch();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(listedNames(presenter), ['Ana', 'Beto']);
+    });
+
+    testWidgets('is dropped when the presenter closes before it applies', (
+      tester,
+    ) async {
+      final presenter = await openedWith([_ana]);
+
+      presenter.search('beto');
+      await presenter.close();
+
+      // A search still waiting here would fail the test when it ends.
+    });
+  });
+
+  group('filtering by location', () {
     test('offers each named location once, in alphabetical order', () async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([
-          studentSummary(id: '1', location: 'Vila Nova'),
-          studentSummary(id: '2', location: 'Centro'),
-          studentSummary(id: '3', location: 'Jardim'),
-          studentSummary(id: '4', location: 'Centro'),
-          studentSummary(id: '5', location: ''),
-        ]),
+      final presenter = await openedWith([
+        for (final location in ['Vila Nova', 'Centro', 'Jardim', 'Centro', ''])
+          studentSummary(location: location),
       ]);
 
-      await cubit.load();
-
-      expect((cubit.stateValue as StudentsLoaded).availableLocations, [
+      expect(loaded(presenter).availableLocations, [
         'Centro',
         'Jardim',
         'Vila Nova',
       ]);
     });
 
-    // testWidgets only for its fake clock: no widget is involved.
-    testWidgets('closing drops a search still waiting to apply', (
-      tester,
-    ) async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([studentSummary()]),
-      ]);
-      await cubit.load();
+    test('lists only the students of the chosen locations', () async {
+      final presenter = await openedWith([_ana, _beto]);
 
-      cubit.search('Ana');
-      await cubit.close();
-      await tester.pump(const Duration(seconds: 1));
+      presenter.filter(selectedLocations: {'Jardim'});
+
+      expect(listedNames(presenter), ['Beto']);
     });
 
-    test('remembers the name being searched', () async {
-      final cubit = presenterAnswering([StudentsRetrieved([])]);
-      expect(cubit.nameQuery, '');
+    test('keeps the name being searched', () async {
+      final presenter = await openedWith([_ana, _beto, _anaFromJardim]);
 
-      await cubit.load();
-      cubit.filter(nameQuery: 'Ana');
+      presenter.filter(nameQuery: 'ana');
+      presenter.filter(selectedLocations: {'Jardim'});
 
-      expect(cubit.nameQuery, 'Ana');
+      expect(presenter.nameQuery, 'ana');
+      expect(listedNames(presenter), ['Ana Lima']);
     });
 
-    test('removing a location keeps the other selected ones', () async {
-      final cubit = presenterAnswering([
-        StudentsRetrieved([
-          studentSummary(id: '1', location: 'Loc A'),
-          studentSummary(id: '2', location: 'Loc B'),
-        ]),
-      ]);
+    test('removing a location keeps the other chosen ones', () async {
+      final presenter = await openedWith([_ana, _beto]);
+      presenter.filter(selectedLocations: {'Centro', 'Jardim'});
 
-      await cubit.load();
-      cubit.filter(selectedLocations: {'Loc A', 'Loc B'});
-      cubit.removeLocation('Loc A');
+      presenter.removeLocation('Centro');
 
-      expect((cubit.stateValue as StudentsLoaded).selectedLocations, {'Loc B'});
-      expect(listedIds(cubit), ['2']);
+      expect(loaded(presenter).selectedLocations, {'Jardim'});
+      expect(listedNames(presenter), ['Beto']);
     });
 
-    test('filters by the locations remembered from before', () async {
-      final cubit = StudentsPresenter(
-        retrieveStudents: () async => StudentsRetrieved([
-          studentSummary(id: '1', location: 'Loc A'),
-          studentSummary(id: '2', location: 'Loc B'),
-        ]),
-        rememberedLocations: {'Loc B'},
+    test('is summarised by how many locations are chosen', () async {
+      final presenter = await openedWith([_ana, _beto]);
+      expect(loaded(presenter).locationFilter, isA<AnyLocation>());
+      expect(loaded(presenter).showsSelectedLocations, isFalse);
+
+      presenter.filter(selectedLocations: {'Centro', 'Jardim'});
+
+      expect(
+        loaded(presenter).locationFilter,
+        isA<ChosenLocations>().having((chosen) => chosen.count, 'count', 2),
+      );
+      expect(loaded(presenter).showsSelectedLocations, isTrue);
+    });
+  });
+
+  group('when nobody matches', () {
+    test('names the search and the chosen locations', () async {
+      final presenter = await openedWith([_ana]);
+
+      presenter.filter(nameQuery: 'zzzz', selectedLocations: {'Centro'});
+
+      final nobody = loaded(presenter).listing as NoMatches;
+      expect(nobody.searchedName, 'zzzz');
+      expect(nobody.chosenLocations, ['Centro']);
+    });
+
+    test('leaves out the filters that are not set', () async {
+      final presenter = await openedWith([_ana]);
+
+      presenter.filter(nameQuery: 'zzzz');
+      expect((loaded(presenter).listing as NoMatches).chosenLocations, isNull);
+
+      presenter.filter(nameQuery: '', selectedLocations: {'Jardim'});
+      expect((loaded(presenter).listing as NoMatches).searchedName, isNull);
+    });
+  });
+
+  group('clearing the filters', () {
+    test('is possible while a name or a location is set', () async {
+      final presenter = await openedWith([_ana]);
+      expect(loaded(presenter).isFiltering, isFalse);
+
+      presenter.filter(nameQuery: 'Ana');
+      expect(loaded(presenter).isFiltering, isTrue);
+
+      presenter.filter(nameQuery: '', selectedLocations: {'Centro'});
+      expect(loaded(presenter).isFiltering, isTrue);
+    });
+
+    test('lists everyone again', () async {
+      final presenter = await openedWith([_ana, _beto]);
+      presenter.filter(nameQuery: 'ana', selectedLocations: {'Centro'});
+
+      presenter.clearFilters();
+
+      expect(loaded(presenter).nameQuery, '');
+      expect(loaded(presenter).selectedLocations, isEmpty);
+      expect(listedNames(presenter), ['Ana', 'Beto']);
+    });
+  });
+
+  group('remembering the chosen locations', () {
+    test('starts with the ones remembered from before', () async {
+      final presenter = await openedWith(
+        [_ana, _beto],
+        rememberedLocations: {'Jardim'},
       );
 
-      await cubit.load();
-
-      expect((cubit.stateValue as StudentsLoaded).selectedLocations, {'Loc B'});
-      expect(listedIds(cubit), ['2']);
+      expect(loaded(presenter).selectedLocations, {'Jardim'});
+      expect(listedNames(presenter), ['Beto']);
     });
 
-    test('remembers the chosen locations', () async {
-      final List<Set<String>> remembered = [];
-      final cubit = StudentsPresenter(
-        retrieveStudents: () async =>
-            StudentsRetrieved([studentSummary(location: 'Loc A')]),
-        rememberLocations: (locations) async => remembered.add(locations),
-      );
+    test('follows every change to them', () async {
+      final remembered = <Set<String>>[];
+      final presenter = await openedWith([_ana, _beto], remembered: remembered);
 
-      await cubit.load();
-      cubit.filter(selectedLocations: {'Loc A'});
+      presenter.filter(selectedLocations: {'Centro', 'Jardim'});
+      presenter.removeLocation('Centro');
+      presenter.clearFilters();
 
       expect(remembered, [
-        {'Loc A'},
+        {'Centro', 'Jardim'},
+        {'Jardim'},
+        <String>{},
       ]);
     });
 
-    test('removing a location remembers the other chosen ones', () async {
-      final List<Set<String>> remembered = [];
-      final cubit = StudentsPresenter(
-        retrieveStudents: () async => StudentsRetrieved([
-          studentSummary(id: '1', location: 'Loc A'),
-          studentSummary(id: '2', location: 'Loc B'),
-        ]),
-        rememberedLocations: {'Loc A', 'Loc B'},
-        rememberLocations: (locations) async => remembered.add(locations),
-      );
+    test('ignores searches by name', () async {
+      final remembered = <Set<String>>[];
+      final presenter = await openedWith([_ana], remembered: remembered);
 
-      await cubit.load();
-      cubit.removeLocation('Loc A');
-
-      expect(remembered, [
-        {'Loc B'},
-      ]);
-    });
-
-    test('searching a name leaves the remembered locations alone', () async {
-      final List<Set<String>> remembered = [];
-      final cubit = StudentsPresenter(
-        retrieveStudents: () async => StudentsRetrieved([studentSummary()]),
-        rememberLocations: (locations) async => remembered.add(locations),
-      );
-
-      await cubit.load();
-      cubit.filter(nameQuery: 'Ana');
+      presenter.filter(nameQuery: 'Ana');
 
       expect(remembered, isEmpty);
-    });
-
-    test('clearing the filters forgets the chosen locations', () async {
-      final List<Set<String>> remembered = [];
-      final cubit = StudentsPresenter(
-        retrieveStudents: () async =>
-            StudentsRetrieved([studentSummary(location: 'Loc A')]),
-        rememberedLocations: {'Loc A'},
-        rememberLocations: (locations) async => remembered.add(locations),
-      );
-
-      await cubit.load();
-      cubit.clearFilters();
-
-      expect(remembered, [<String>{}]);
-    });
-
-    test('clearFilters() resets query and locations', () async {
-      final cubit = StudentsPresenter(
-        retrieveStudents: () async => StudentsRetrieved([
-          studentSummary(
-            id: '1',
-            name: 'Ana',
-            position: const LeveledPosition([Level.candidate]),
-            location: 'Loc A',
-          ),
-        ]),
-      );
-
-      await cubit.load();
-      cubit.filter(nameQuery: 'nobody-matches-this');
-      cubit.clearFilters();
-
-      final loaded = cubit.stateValue as StudentsLoaded;
-      expect(loaded.nameQuery, '');
-      expect(loaded.selectedLocations, isEmpty);
-      expect(listedIds(cubit), ['1']);
     });
   });
 }
 
-List<String> listedIds(StudentsPresenter presenter) =>
-    switch ((presenter.stateValue as StudentsLoaded).listing) {
-      Matches(:final students) => students.map((s) => s.id).toList(),
-      _ => [],
-    };
-
-Future<StudentsPresenter> _loadedWith(List<String> names) async {
-  final cubit = presenterAnswering([
-    StudentsRetrieved([
-      for (final name in names) studentSummary(id: name, name: name),
-    ]),
-  ]);
-  await cubit.load();
-  return cubit;
+/// Each choice of locations the presenter asks to remember joins [remembered].
+Future<StudentsPresenter> openedWith(
+  List<StudentSummary> students, {
+  Set<String> rememberedLocations = const {},
+  List<Set<String>>? remembered,
+}) async {
+  final presenter = StudentsPresenter(
+    retrieveStudents: () async => StudentsRetrieved(students),
+    rememberedLocations: rememberedLocations,
+    rememberLocations: (locations) async => remembered?.add(locations),
+  );
+  await presenter.open();
+  return presenter;
 }
+
+List<StudentSummary> named(List<String> names) => [
+  for (final name in names) studentSummary(name: name),
+];
+
+List<String> listedNames(StudentsPresenter presenter) => [
+  for (final student in (loaded(presenter).listing as Matches).students)
+    student.name,
+];
+
+StudentsLoaded loaded(StudentsPresenter presenter) =>
+    presenter.stateValue as StudentsLoaded;

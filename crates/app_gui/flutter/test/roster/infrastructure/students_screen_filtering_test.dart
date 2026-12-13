@@ -22,17 +22,6 @@ void main() {
       expect(find.text('Carla Dias'), findsNothing);
     });
 
-    testWidgets('waits for a pause in typing before filtering', (tester) async {
-      await pumpRoster(tester, _everyone);
-
-      await tester.enterText(_searchField, 'bruno');
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('Ana Lima'), findsOneWidget);
-
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Ana Lima'), findsNothing);
-    });
-
     testWidgets('offers a clear button only while there is a search', (
       tester,
     ) async {
@@ -47,23 +36,7 @@ void main() {
 
       expect(_clearSearch, findsNothing);
       expect(find.text('Ana Lima'), findsOneWidget);
-      expect(tester.widget<TextField>(_searchField).controller?.text, isEmpty);
-    });
-
-    testWidgets('clearing drops a search that was still waiting to apply', (
-      tester,
-    ) async {
-      await pumpRoster(tester, _everyone);
-      await search(tester, 'ana');
-
-      await tester.enterText(_searchField, 'bruno');
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(_clearSearch);
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Ana Lima'), findsOneWidget);
-      expect(find.text('Bruno Costa'), findsOneWidget);
+      expect(searchedText(tester), isEmpty);
     });
 
     testWidgets('says when nothing matches and offers to clear the filters', (
@@ -80,7 +53,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Ana Lima'), findsOneWidget);
-      expect(tester.widget<TextField>(_searchField).controller?.text, isEmpty);
+      expect(searchedText(tester), isEmpty);
     });
 
     testWidgets('remembers the search when the screen is shown again', (
@@ -92,26 +65,12 @@ void main() {
 
       await pumpStudents(tester, presenter);
 
-      expect(tester.widget<TextField>(_searchField).controller?.text, 'bruno');
+      expect(searchedText(tester), 'bruno');
       expect(find.text('Ana Lima'), findsNothing);
     });
   });
 
   group('filtering by location', () {
-    testWidgets('offers every location once, in alphabetical order', (
-      tester,
-    ) async {
-      await pumpRoster(tester, [_bruno, _carla, _ana]);
-
-      await openLocationPicker(tester);
-
-      final alfa = inDialog(find.text('Alfa'));
-      final beta = inDialog(find.text('Beta'));
-      expect(alfa, findsOneWidget);
-      expect(beta, findsOneWidget);
-      expect(tester.getTopLeft(alfa).dy, lessThan(tester.getTopLeft(beta).dy));
-    });
-
     testWidgets('applying a selection shows only those locations', (
       tester,
     ) async {
@@ -122,7 +81,7 @@ void main() {
       expect(find.text('Ana Lima'), findsOneWidget);
       expect(find.text('Carla Dias'), findsOneWidget);
       expect(find.text('Bruno Costa'), findsNothing);
-      expect(find.widgetWithText(InputChip, 'Alfa'), findsOneWidget);
+      expect(locationChip('Alfa'), findsOneWidget);
     });
 
     testWidgets('the button counts the selected locations', (tester) async {
@@ -153,7 +112,7 @@ void main() {
       await pumpRoster(tester, _everyone);
 
       await openLocationPicker(tester);
-      await tester.tap(find.widgetWithText(CheckboxListTile, 'Alfa'));
+      await tester.tap(locationOption('Alfa'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancelar'));
       await tester.pumpAndSettle();
@@ -161,23 +120,6 @@ void main() {
       expect(_dialog, findsNothing);
       expect(find.text('Bruno Costa'), findsOneWidget);
       expect(find.text('Filtrar por local'), findsOneWidget);
-    });
-
-    testWidgets('unticking a location removes it from the selection', (
-      tester,
-    ) async {
-      await pumpRoster(tester, _everyone);
-
-      await openLocationPicker(tester);
-      await tester.tap(find.widgetWithText(CheckboxListTile, 'Alfa'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(CheckboxListTile, 'Alfa'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Aplicar'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Bruno Costa'), findsOneWidget);
-      expect(find.widgetWithText(InputChip, 'Alfa'), findsNothing);
     });
 
     testWidgets('clearing inside the picker unticks everything', (
@@ -192,7 +134,7 @@ void main() {
       await tester.tap(find.text('Aplicar'));
       await tester.pumpAndSettle();
 
-      expect(find.widgetWithText(InputChip, 'Alfa'), findsNothing);
+      expect(locationChip('Alfa'), findsNothing);
       expect(find.text('Bruno Costa'), findsOneWidget);
     });
 
@@ -202,14 +144,14 @@ void main() {
 
       await tester.tap(
         find.descendant(
-          of: find.widgetWithText(InputChip, 'Alfa'),
+          of: locationChip('Alfa'),
           matching: find.byTooltip('Excluir'),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.widgetWithText(InputChip, 'Alfa'), findsNothing);
-      expect(find.widgetWithText(InputChip, 'Beta'), findsOneWidget);
+      expect(locationChip('Alfa'), findsNothing);
+      expect(locationChip('Beta'), findsOneWidget);
       expect(find.text('Bruno Costa'), findsOneWidget);
       expect(find.text('Ana Lima'), findsNothing);
     });
@@ -235,10 +177,10 @@ void main() {
       await tester.tap(find.text('Limpar'));
       await tester.pumpAndSettle();
 
-      expect(find.widgetWithText(InputChip, 'Alfa'), findsNothing);
+      expect(locationChip('Alfa'), findsNothing);
       expect(find.text('Filtrar por local'), findsOneWidget);
       expect(find.text('Bruno Costa'), findsOneWidget);
-      expect(tester.widget<TextField>(_searchField).controller?.text, isEmpty);
+      expect(searchedText(tester), isEmpty);
     });
 
     testWidgets('is not offered while nothing is filtered', (tester) async {
@@ -294,6 +236,9 @@ Future<void> search(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+String? searchedText(WidgetTester tester) =>
+    tester.widget<TextField>(_searchField).controller?.text;
+
 Finder get _clearSearch => find.byTooltip('Limpar busca');
 
 Finder get _searchField => find.widgetWithText(TextField, 'Buscar por nome…');
@@ -315,9 +260,15 @@ Future<void> pickLocations(
 }) async {
   await openLocationPicker(tester);
   for (final location in locations) {
-    await tester.tap(find.widgetWithText(CheckboxListTile, location));
+    await tester.tap(locationOption(location));
     await tester.pumpAndSettle();
   }
   await tester.tap(find.text(apply));
   await tester.pumpAndSettle();
 }
+
+Finder locationOption(String location) =>
+    find.widgetWithText(CheckboxListTile, location);
+
+Finder locationChip(String location) =>
+    find.widgetWithText(InputChip, location);
