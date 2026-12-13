@@ -173,6 +173,20 @@ void main() {
       expect(presenter.stateValue, isA<AuthIdle>());
       expect(presenter.isAuthenticated, isFalse);
     });
+
+    test('a logout that fails says why', () async {
+      const report = ErrorReport(
+        reason: ErrorReason.localStorage,
+        details: 'Permission denied',
+      );
+      final presenter = buildPresenter(
+        logoutUseCase: () async => const LogoutFailed(report),
+      );
+
+      await presenter.signOut();
+
+      expect(presenter.stateValue, const AuthFailure(report));
+    });
   });
 
   group('AuthPresenter.redirectFor', () {

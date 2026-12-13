@@ -145,6 +145,18 @@ void main() {
       expect(find.text('Entre com seu usuário SAM'), findsNothing);
       expect(find.text('Jane Doe'), findsOneWidget);
     });
+
+    testWidgets('a session that ends while the students are shown leads to the '
+        'login form', (tester) async {
+      final app = await composeFakeApp(restoreSession: sessionRestored());
+      await pumpApp(tester, app);
+
+      await app.authPresenter.signOut();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Entre com seu usuário SAM'), findsOneWidget);
+      expect(find.text('Jane Doe'), findsNothing);
+    });
   });
 
   group('signing out', () {
