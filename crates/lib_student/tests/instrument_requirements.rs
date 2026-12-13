@@ -148,6 +148,7 @@ fn oboe_sheet() {
     assert_sheet(
         &Instrument::Oboe,
         &[
+            (YouthService, &[unverifiable(RubankOboe1)]),
             (YouthService, &[page(GiampieriOboe, 21)]),
             (OfficialService, &[page(RubankOboe2, 16)]),
             (OfficialService, &[page(GiampieriOboe, 30)]),
