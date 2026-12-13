@@ -3,7 +3,7 @@
 # Report-only: always exits 0. Needs cargo-llvm-cov, cargo-nextest and flutter on PATH.
 #
 # Exclusions:
-# - Rust: generated FRB code and each crate's tests/support/ helpers.
+# - Rust: generated FRB code.
 # - Flutter: generated code (lib/rust/**, lib/l10n/app_localizations*.dart, *.freezed.dart, *.g.dart)
 #   and lib/main.dart.
 set -euo pipefail
@@ -34,7 +34,7 @@ echo "== Flutter"
 
 echo "== Rust"
 cargo llvm-cov nextest --workspace \
-  --ignore-filename-regex 'frb_generated\.rs|/tests/support/' \
+  --ignore-filename-regex 'frb_generated\.rs' \
   --lcov --output-path "$rust_lcov" \
   --status-level=fail --final-status-level=fail >/dev/null
 
