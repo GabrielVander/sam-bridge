@@ -2,7 +2,6 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use app_gui::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
 use app_gui::api::lessons::{
     ClefDto, DateDto, LessonDto, RangeDto, RetrieveStudentLessonsOutcomeDto, StudentLessonsDto,
 };
@@ -14,11 +13,12 @@ use app_gui::api::roster::{
     InstrumentDto, RetrieveAllAvailableStudentsOutcomeDto, StudentPositionDto, StudentSummaryDto,
 };
 use app_gui::api::{ApplicationFacade, UseCases};
+use app_gui::authentication::adapters::auth_presenter::AuthUseCases;
 use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
 use lib_authentication::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, ClearCredentialGateway,
-    ClearCredentialGatewayError, Credential, Email, LoadCredentialGateway,
-    LoginAndRememberCredentialsUseCase, LogoutUseCase, Password, RestoreSessionUseCase,
+    ClearCredentialGatewayError, Credential, LoadCredentialGateway,
+    LoginAndRememberCredentialsUseCase, LogoutUseCase, RestoreSessionUseCase,
     SaveCredentialGateway, SaveCredentialGatewayError,
 };
 use lib_student::{
@@ -30,145 +30,8 @@ use lib_student::{
 };
 use pretty_assertions::assert_eq;
 
-const EMAIL: &str = "someone@example.com";
-const PASSWORD: &str = "hunter2";
 const STUDENT_ID: &str = "1";
 const REASON: &str = "what went wrong";
-
-#[test]
-fn an_authorized_login_is_successful() {
-    assert_eq!(log_in(FakeSam::default()), LoginOutcomeDto::Successful);
-}
-
-#[test]
-fn a_login_sam_rejects_is_an_invalid_email_or_password() {
-    let result = log_in(FakeSam {
-        authorization: Ok(AuthorizationResult::Unauthorized),
-        ..FakeSam::default()
-    });
-
-    assert_eq!(result, LoginOutcomeDto::InvalidEmailOrPassword);
-}
-
-#[test]
-fn a_login_that_cannot_be_remembered_is_successful_with_a_local_storage_report() {
-    let result = log_in(FakeSam {
-        fails_to_save: true,
-        ..FakeSam::default()
-    });
-
-    assert_eq!(
-        result,
-        LoginOutcomeDto::SuccessfulWithoutRemembering {
-            report: ErrorReportDto {
-                kind: ErrorKindDto::LocalStorage,
-                details: format!("Unable to perform credential storage operation: {REASON}"),
-            }
-        }
-    );
-}
-
-#[test]
-fn every_kind_of_login_failure_is_reported_with_its_reason() {
-    for (failure, kind) in authorization_failures() {
-        let result = log_in(FakeSam {
-            authorization: Err(failure),
-            ..FakeSam::default()
-        });
-
-        assert_eq!(
-            result,
-            LoginOutcomeDto::Failure {
-                report: report(kind)
-            }
-        );
-    }
-}
-
-#[test]
-fn a_remembered_credential_restores_the_session() {
-    let result = restore_session(FakeSam {
-        remembered: remembered_credential(),
-        ..FakeSam::default()
-    });
-
-    assert_eq!(result, RestoreSessionOutcomeDto::Restored);
-}
-
-#[test]
-fn without_a_remembered_credential_no_session_is_available() {
-    let result = restore_session(FakeSam::default());
-
-    assert_eq!(result, RestoreSessionOutcomeDto::NotAvailable);
-}
-
-#[test]
-fn a_rejected_credential_leaves_no_session_available_whether_or_not_it_can_be_cleared() {
-    for fails_to_clear in [false, true] {
-        let result = restore_session(FakeSam {
-            remembered: remembered_credential(),
-            authorization: Ok(AuthorizationResult::Unauthorized),
-            fails_to_clear,
-            ..FakeSam::default()
-        });
-
-        assert_eq!(result, RestoreSessionOutcomeDto::NotAvailable);
-    }
-}
-
-#[test]
-fn every_kind_of_restore_failure_is_reported_with_its_reason() {
-    for (failure, kind) in authorization_failures() {
-        let result = restore_session(FakeSam {
-            remembered: remembered_credential(),
-            authorization: Err(failure),
-            ..FakeSam::default()
-        });
-
-        assert_eq!(
-            result,
-            RestoreSessionOutcomeDto::Failure {
-                report: report(kind)
-            }
-        );
-    }
-}
-
-#[test]
-fn after_logging_out_no_session_is_available() {
-    let facade = facade_over(FakeSam {
-        remembered: remembered_credential(),
-        ..FakeSam::default()
-    });
-
-    let result = facade.logout();
-
-    assert_eq!(result, LogoutOutcomeDto::Successful);
-    assert_eq!(
-        facade.restore_session(),
-        RestoreSessionOutcomeDto::NotAvailable
-    );
-}
-
-#[test]
-fn a_logout_that_cannot_clear_the_credential_is_a_local_storage_failure() {
-    let facade = facade_over(FakeSam {
-        fails_to_clear: true,
-        ..FakeSam::default()
-    });
-
-    let result = facade.logout();
-
-    assert_eq!(
-        result,
-        LogoutOutcomeDto::Failure {
-            report: ErrorReportDto {
-                kind: ErrorKindDto::LocalStorage,
-                details: format!("Unable to clear credentials: {REASON}"),
-            }
-        }
-    );
-}
 
 #[test]
 fn a_student_is_summarized_with_everything_the_roster_shows() {
@@ -658,14 +521,6 @@ fn an_assessment_without_lessons_is_reported_with_the_reason() {
     }
 }
 
-fn log_in(sam: FakeSam) -> LoginOutcomeDto {
-    facade_over(sam).login(EMAIL.to_owned(), PASSWORD.to_owned())
-}
-
-fn restore_session(sam: FakeSam) -> RestoreSessionOutcomeDto {
-    facade_over(sam).restore_session()
-}
-
 fn listed_instruments(positions: Vec<StudentPosition>) -> Vec<Option<InstrumentDto>> {
     summaries_of(positions)
         .into_iter()
@@ -763,21 +618,6 @@ fn youth_service_method() -> Lesson {
     }
 }
 
-fn authorization_failures() -> [(AuthorizationError, ErrorKindDto); 2] {
-    let details = || REASON.to_owned();
-
-    [
-        (
-            AuthorizationError::Transient { details: details() },
-            ErrorKindDto::Network,
-        ),
-        (
-            AuthorizationError::UnexpectedResponse { details: details() },
-            ErrorKindDto::UnexpectedResponse,
-        ),
-    ]
-}
-
 fn lessons_failures() -> [(StudentLessonsGatewayError, ErrorKindDto); 3] {
     let details = || REASON.to_owned();
 
@@ -804,27 +644,26 @@ fn report(kind: ErrorKindDto) -> ErrorReportDto {
     }
 }
 
-fn remembered_credential() -> Mutex<Option<Credential>> {
-    Mutex::new(Some(Credential::new(
-        Email::new(EMAIL.to_owned()),
-        Password::new(PASSWORD.to_owned()),
-    )))
-}
-
 fn facade_over(sam: FakeSam) -> ApplicationFacade {
     let sam = Arc::new(sam);
 
-    ApplicationFacade::new(UseCases {
+    let authentication = AuthUseCases {
         login_and_remember_credentials: LoginAndRememberCredentialsUseCase::new(
             sam.clone(),
             sam.clone(),
         ),
         restore_session: RestoreSessionUseCase::new(sam.clone(), sam.clone(), sam.clone()),
         logout: LogoutUseCase::new(sam.clone()),
-        retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(sam.clone()),
-        retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(sam.clone()),
-        assess_student_progress: AssessStudentProgressUseCase::new(sam.clone(), sam),
-    })
+    };
+
+    ApplicationFacade::new(
+        authentication,
+        UseCases {
+            retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(sam.clone()),
+            retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(sam.clone()),
+            assess_student_progress: AssessStudentProgressUseCase::new(sam.clone(), sam),
+        },
+    )
 }
 
 /// The site and the credential store behind the facade. By default SAM authorizes everyone
@@ -832,8 +671,6 @@ fn facade_over(sam: FakeSam) -> ApplicationFacade {
 struct FakeSam {
     authorization: Result<AuthorizationResult, AuthorizationError>,
     remembered: Mutex<Option<Credential>>,
-    fails_to_save: bool,
-    fails_to_clear: bool,
     students: Result<Vec<Student>, StudentGatewayError>,
     profile: Result<StudentProfile, MusicianProfileGatewayError>,
     lessons: Result<StudentLessons, StudentLessonsGatewayError>,
@@ -844,8 +681,6 @@ impl Default for FakeSam {
         Self {
             authorization: Ok(AuthorizationResult::Authorized),
             remembered: Mutex::default(),
-            fails_to_save: false,
-            fails_to_clear: false,
             students: Ok(Vec::new()),
             profile: Err(MusicianProfileGatewayError::NotFound),
             lessons: Ok(StudentLessons::default()),
@@ -869,11 +704,6 @@ impl AuthorizeCredentialGateway for FakeSam {
 
 impl SaveCredentialGateway for FakeSam {
     fn save(&self, credential: &Credential) -> Result<(), SaveCredentialGatewayError> {
-        if self.fails_to_save {
-            return Err(SaveCredentialGatewayError::UnableToPerformOperation {
-                details: REASON.to_owned(),
-            });
-        }
         *self.remembered() = Some(credential.clone());
         Ok(())
     }
@@ -887,11 +717,6 @@ impl LoadCredentialGateway for FakeSam {
 
 impl ClearCredentialGateway for FakeSam {
     fn clear(&self) -> Result<(), ClearCredentialGatewayError> {
-        if self.fails_to_clear {
-            return Err(ClearCredentialGatewayError::UnableToPerformOperation {
-                details: REASON.to_owned(),
-            });
-        }
         *self.remembered() = None;
         Ok(())
     }

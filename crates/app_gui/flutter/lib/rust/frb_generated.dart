@@ -4,7 +4,6 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api.dart';
-import 'api/authentication.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
@@ -75,7 +74,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.14.0-beta.2';
 
   @override
-  int get rustContentHash => -979678502;
+  int get rustContentHash => -54106122;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -94,20 +93,6 @@ abstract class RustLibApi extends BaseApi {
   });
 
   AuthBridge crateApiApplicationFacadeAuthentication({
-    required ApplicationFacade that,
-  });
-
-  Future<LoginOutcomeDto> crateApiApplicationFacadeLogin({
-    required ApplicationFacade that,
-    required String email,
-    required String password,
-  });
-
-  Future<LogoutOutcomeDto> crateApiApplicationFacadeLogout({
-    required ApplicationFacade that,
-  });
-
-  Future<RestoreSessionOutcomeDto> crateApiApplicationFacadeRestoreSession({
     required ApplicationFacade that,
   });
 
@@ -248,118 +233,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<LoginOutcomeDto> crateApiApplicationFacadeLogin({
-    required ApplicationFacade that,
-    required String email,
-    required String password,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
-            that,
-            serializer,
-          );
-          sse_encode_String(email, serializer);
-          sse_encode_String(password, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 3,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_login_outcome_dto,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiApplicationFacadeLoginConstMeta,
-        argValues: [that, email, password],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiApplicationFacadeLoginConstMeta =>
-      const TaskConstMeta(
-        debugName: "ApplicationFacade_login",
-        argNames: ["that", "email", "password"],
-      );
-
-  @override
-  Future<LogoutOutcomeDto> crateApiApplicationFacadeLogout({
-    required ApplicationFacade that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 4,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_logout_outcome_dto,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiApplicationFacadeLogoutConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiApplicationFacadeLogoutConstMeta =>
-      const TaskConstMeta(
-        debugName: "ApplicationFacade_logout",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<RestoreSessionOutcomeDto> crateApiApplicationFacadeRestoreSession({
-    required ApplicationFacade that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 5,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_restore_session_outcome_dto,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiApplicationFacadeRestoreSessionConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiApplicationFacadeRestoreSessionConstMeta =>
-      const TaskConstMeta(
-        debugName: "ApplicationFacade_restore_session",
-        argNames: ["that"],
-      );
-
-  @override
   Future<RetrieveAllAvailableStudentsOutcomeDto>
   crateApiApplicationFacadeRetrieveAllAvailableStudents({
     required ApplicationFacade that,
@@ -375,7 +248,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 3,
             port: port_,
           );
         },
@@ -417,7 +290,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 4,
             port: port_,
           );
         },
@@ -457,7 +330,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 5,
             port: port_,
           );
         },
@@ -496,7 +369,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 6,
             port: port_,
           );
         },
@@ -534,7 +407,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 7,
             port: port_,
           );
         },
@@ -566,7 +439,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_auth_state,
@@ -603,7 +476,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 12,
+              funcId: 9,
               port: port_,
             );
           },
@@ -640,7 +513,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 10,
             port: port_,
           );
         },
@@ -1022,44 +895,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  LoginOutcomeDto dco_decode_login_outcome_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = dcoDecodeList(raw);
-    switch (dcoDecodePrimitiveInt(arr[0])) {
-      case 0:
-        return LoginOutcomeDto_Successful();
-      case 1:
-        return LoginOutcomeDto_SuccessfulWithoutRemembering(
-          report: dco_decode_box_autoadd_error_report_dto(arr[1]),
-        );
-      case 2:
-        return LoginOutcomeDto_InvalidEmailOrPassword();
-      case 3:
-        return LoginOutcomeDto_Failure(
-          report: dco_decode_box_autoadd_error_report_dto(arr[1]),
-        );
-      default:
-        throw Exception("unreachable");
-    }
-  }
-
-  @protected
-  LogoutOutcomeDto dco_decode_logout_outcome_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = dcoDecodeList(raw);
-    switch (dcoDecodePrimitiveInt(arr[0])) {
-      case 0:
-        return LogoutOutcomeDto_Successful();
-      case 1:
-        return LogoutOutcomeDto_Failure(
-          report: dco_decode_box_autoadd_error_report_dto(arr[1]),
-        );
-      default:
-        throw Exception("unreachable");
-    }
-  }
-
-  @protected
   String? dco_decode_opt_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_String(raw);
@@ -1135,24 +970,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       from: dco_decode_String(arr[0]),
       to: dco_decode_String(arr[1]),
     );
-  }
-
-  @protected
-  RestoreSessionOutcomeDto dco_decode_restore_session_outcome_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = dcoDecodeList(raw);
-    switch (dcoDecodePrimitiveInt(arr[0])) {
-      case 0:
-        return RestoreSessionOutcomeDto_Restored();
-      case 1:
-        return RestoreSessionOutcomeDto_NotAvailable();
-      case 2:
-        return RestoreSessionOutcomeDto_Failure(
-          report: dco_decode_box_autoadd_error_report_dto(arr[1]),
-        );
-      default:
-        throw Exception("unreachable");
-    }
   }
 
   @protected
@@ -1673,43 +1490,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  LoginOutcomeDto sse_decode_login_outcome_dto(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var tag_ = sse_decode_i_32(deserializer);
-    switch (tag_) {
-      case 0:
-        return LoginOutcomeDto_Successful();
-      case 1:
-        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
-        return LoginOutcomeDto_SuccessfulWithoutRemembering(report: var_report);
-      case 2:
-        return LoginOutcomeDto_InvalidEmailOrPassword();
-      case 3:
-        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
-        return LoginOutcomeDto_Failure(report: var_report);
-      default:
-        throw UnimplementedError('');
-    }
-  }
-
-  @protected
-  LogoutOutcomeDto sse_decode_logout_outcome_dto(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var tag_ = sse_decode_i_32(deserializer);
-    switch (tag_) {
-      case 0:
-        return LogoutOutcomeDto_Successful();
-      case 1:
-        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
-        return LogoutOutcomeDto_Failure(report: var_report);
-      default:
-        throw UnimplementedError('');
-    }
-  }
-
-  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -1826,26 +1606,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_from = sse_decode_String(deserializer);
     var var_to = sse_decode_String(deserializer);
     return RangeDto(from: var_from, to: var_to);
-  }
-
-  @protected
-  RestoreSessionOutcomeDto sse_decode_restore_session_outcome_dto(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var tag_ = sse_decode_i_32(deserializer);
-    switch (tag_) {
-      case 0:
-        return RestoreSessionOutcomeDto_Restored();
-      case 1:
-        return RestoreSessionOutcomeDto_NotAvailable();
-      case 2:
-        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
-        return RestoreSessionOutcomeDto_Failure(report: var_report);
-      default:
-        throw UnimplementedError('');
-    }
   }
 
   @protected
@@ -2383,41 +2143,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_login_outcome_dto(
-    LoginOutcomeDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    switch (self) {
-      case LoginOutcomeDto_Successful():
-        sse_encode_i_32(0, serializer);
-      case LoginOutcomeDto_SuccessfulWithoutRemembering(report: final report):
-        sse_encode_i_32(1, serializer);
-        sse_encode_box_autoadd_error_report_dto(report, serializer);
-      case LoginOutcomeDto_InvalidEmailOrPassword():
-        sse_encode_i_32(2, serializer);
-      case LoginOutcomeDto_Failure(report: final report):
-        sse_encode_i_32(3, serializer);
-        sse_encode_box_autoadd_error_report_dto(report, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_logout_outcome_dto(
-    LogoutOutcomeDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    switch (self) {
-      case LogoutOutcomeDto_Successful():
-        sse_encode_i_32(0, serializer);
-      case LogoutOutcomeDto_Failure(report: final report):
-        sse_encode_i_32(1, serializer);
-        sse_encode_box_autoadd_error_report_dto(report, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -2534,23 +2259,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.from, serializer);
     sse_encode_String(self.to, serializer);
-  }
-
-  @protected
-  void sse_encode_restore_session_outcome_dto(
-    RestoreSessionOutcomeDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    switch (self) {
-      case RestoreSessionOutcomeDto_Restored():
-        sse_encode_i_32(0, serializer);
-      case RestoreSessionOutcomeDto_NotAvailable():
-        sse_encode_i_32(1, serializer);
-      case RestoreSessionOutcomeDto_Failure(report: final report):
-        sse_encode_i_32(2, serializer);
-        sse_encode_box_autoadd_error_report_dto(report, serializer);
-    }
   }
 
   @protected
@@ -2701,21 +2409,6 @@ class ApplicationFacadeImpl extends RustOpaque implements ApplicationFacade {
 
   AuthBridge authentication() =>
       RustLib.instance.api.crateApiApplicationFacadeAuthentication(that: this);
-
-  Future<LoginOutcomeDto> login({
-    required String email,
-    required String password,
-  }) => RustLib.instance.api.crateApiApplicationFacadeLogin(
-    that: this,
-    email: email,
-    password: password,
-  );
-
-  Future<LogoutOutcomeDto> logout() =>
-      RustLib.instance.api.crateApiApplicationFacadeLogout(that: this);
-
-  Future<RestoreSessionOutcomeDto> restoreSession() =>
-      RustLib.instance.api.crateApiApplicationFacadeRestoreSession(that: this);
 
   Future<RetrieveAllAvailableStudentsOutcomeDto>
   retrieveAllAvailableStudents() => RustLib.instance.api

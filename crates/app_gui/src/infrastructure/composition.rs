@@ -13,6 +13,7 @@ use lib_student::{
 };
 
 use crate::api::{ApplicationFacade, UseCases};
+use crate::authentication::adapters::auth_presenter::AuthUseCases;
 
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 const STUDENTS_CACHE_TTL: Duration = Duration::from_secs(300);
@@ -56,18 +57,10 @@ pub fn build_application_with(
         Arc::new(FileCredentialStore::under(data_directory));
     let sam_portal: SamPortal = build_sam_portal(config, http_client_builder)?;
 
-    let authentication: AuthenticationUseCases =
-        authentication_use_cases(credential_store, &sam_portal);
-    let student: StudentUseCases = student_use_cases(&sam_portal);
-
-    Ok(ApplicationFacade::new(UseCases {
-        login_and_remember_credentials: authentication.login_and_remember_credentials,
-        restore_session: authentication.restore_session,
-        logout: authentication.logout,
-        retrieve_all_available_students: student.retrieve_all_available_students,
-        retrieve_student_lessons: student.retrieve_student_lessons,
-        assess_student_progress: student.assess_student_progress,
-    }))
+    Ok(ApplicationFacade::new(
+        authentication_use_cases(credential_store, &sam_portal),
+        student_use_cases(&sam_portal),
+    ))
 }
 
 fn build_sam_portal(
@@ -94,10 +87,10 @@ fn build_sam_portal(
 fn authentication_use_cases(
     credential_store: Arc<FileCredentialStore>,
     sam_portal: &SamPortal,
-) -> AuthenticationUseCases {
+) -> AuthUseCases {
     let authorization: Arc<dyn AuthorizeCredentialGateway> = sam_portal.authorization_gateway();
 
-    AuthenticationUseCases {
+    AuthUseCases {
         login_and_remember_credentials: LoginAndRememberCredentialsUseCase::new(
             authorization.clone(),
             credential_store.clone(),
@@ -111,28 +104,16 @@ fn authentication_use_cases(
     }
 }
 
-fn student_use_cases(sam_portal: &SamPortal) -> StudentUseCases {
+fn student_use_cases(sam_portal: &SamPortal) -> UseCases {
     let students: Arc<dyn StudentGateway> = sam_portal.student_gateway();
     let lessons: Arc<dyn StudentLessonsGateway> = sam_portal.student_lessons_gateway();
     let profiles: Arc<dyn MusicianProfileGateway> = sam_portal.musician_profile_gateway();
 
-    StudentUseCases {
+    UseCases {
         retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(students),
         retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(lessons.clone()),
         assess_student_progress: AssessStudentProgressUseCase::new(profiles, lessons),
     }
-}
-
-struct AuthenticationUseCases {
-    login_and_remember_credentials: LoginAndRememberCredentialsUseCase,
-    restore_session: RestoreSessionUseCase,
-    logout: LogoutUseCase,
-}
-
-struct StudentUseCases {
-    retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase,
-    retrieve_student_lessons: RetrieveStudentLessonsUseCase,
-    assess_student_progress: AssessStudentProgressUseCase,
 }
 
 pub fn http_client_builder(timeout: Duration) -> reqwest::blocking::ClientBuilder {

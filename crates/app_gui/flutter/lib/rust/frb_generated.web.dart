@@ -7,7 +7,6 @@
 // ignore_for_file: argument_type_not_assignable
 
 import 'api.dart';
-import 'api/authentication.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
@@ -160,12 +159,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<StudentSummaryDto> dco_decode_list_student_summary_dto(dynamic raw);
 
   @protected
-  LoginOutcomeDto dco_decode_login_outcome_dto(dynamic raw);
-
-  @protected
-  LogoutOutcomeDto dco_decode_logout_outcome_dto(dynamic raw);
-
-  @protected
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
@@ -196,9 +189,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RangeDto dco_decode_range_dto(dynamic raw);
-
-  @protected
-  RestoreSessionOutcomeDto dco_decode_restore_session_outcome_dto(dynamic raw);
 
   @protected
   RetrieveAllAvailableStudentsOutcomeDto
@@ -366,12 +356,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  LoginOutcomeDto sse_decode_login_outcome_dto(SseDeserializer deserializer);
-
-  @protected
-  LogoutOutcomeDto sse_decode_logout_outcome_dto(SseDeserializer deserializer);
-
-  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
@@ -410,11 +394,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RangeDto sse_decode_range_dto(SseDeserializer deserializer);
-
-  @protected
-  RestoreSessionOutcomeDto sse_decode_restore_session_outcome_dto(
-    SseDeserializer deserializer,
-  );
 
   @protected
   RetrieveAllAvailableStudentsOutcomeDto
@@ -625,18 +604,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_login_outcome_dto(
-    LoginOutcomeDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_logout_outcome_dto(
-    LogoutOutcomeDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
@@ -689,12 +656,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_range_dto(RangeDto self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_restore_session_outcome_dto(
-    RestoreSessionOutcomeDto self,
-    SseSerializer serializer,
-  );
 
   @protected
   void sse_encode_retrieve_all_available_students_outcome_dto(

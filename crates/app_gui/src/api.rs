@@ -1,4 +1,3 @@
-pub mod authentication;
 pub mod lessons;
 pub mod progress;
 pub mod roster;
@@ -6,15 +5,11 @@ pub mod roster;
 use std::sync::Arc;
 
 use flutter_rust_bridge::frb;
-use lib_authentication::{
-    LoginAndRememberCredentialsUseCase, LogoutUseCase, RestoreSessionUseCase,
-};
 use lib_student::{
     AssessStudentProgressUseCase, RetrieveAllAvailableStudentsUseCase,
     RetrieveStudentLessonsUseCase, StudentId,
 };
 
-use crate::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
 use crate::api::lessons::RetrieveStudentLessonsOutcomeDto;
 use crate::api::progress::AssessStudentProgressOutcomeDto;
 use crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
@@ -29,13 +24,9 @@ pub struct ApplicationFacade {
 impl ApplicationFacade {
     #[frb(ignore)]
     #[must_use]
-    pub fn new(use_cases: UseCases) -> Self {
+    pub fn new(authentication: AuthUseCases, use_cases: UseCases) -> Self {
         Self {
-            authentication: Arc::new(AuthPresenter::new(AuthUseCases {
-                login_and_remember_credentials: use_cases.login_and_remember_credentials.clone(),
-                restore_session: use_cases.restore_session.clone(),
-                logout: use_cases.logout.clone(),
-            })),
+            authentication: Arc::new(AuthPresenter::new(authentication)),
             use_cases,
         }
     }
@@ -44,24 +35,6 @@ impl ApplicationFacade {
     #[must_use]
     pub fn authentication(&self) -> AuthBridge {
         AuthBridge::over(self.authentication.clone())
-    }
-
-    #[must_use]
-    pub fn login(&self, email: String, password: String) -> LoginOutcomeDto {
-        self.use_cases
-            .login_and_remember_credentials
-            .execute(email, password)
-            .into()
-    }
-
-    #[must_use]
-    pub fn restore_session(&self) -> RestoreSessionOutcomeDto {
-        self.use_cases.restore_session.execute().into()
-    }
-
-    #[must_use]
-    pub fn logout(&self) -> LogoutOutcomeDto {
-        self.use_cases.logout.execute().into()
     }
 
     #[must_use]
@@ -91,9 +64,6 @@ impl ApplicationFacade {
 
 #[frb(ignore)]
 pub struct UseCases {
-    pub login_and_remember_credentials: LoginAndRememberCredentialsUseCase,
-    pub restore_session: RestoreSessionUseCase,
-    pub logout: LogoutUseCase,
     pub retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase,
     pub retrieve_student_lessons: RetrieveStudentLessonsUseCase,
     pub assess_student_progress: AssessStudentProgressUseCase,

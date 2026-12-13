@@ -3,7 +3,6 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
-import 'api/authentication.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
@@ -23,15 +22,6 @@ abstract class ApplicationFacade implements RustOpaqueInterface {
   });
 
   AuthBridge authentication();
-
-  Future<LoginOutcomeDto> login({
-    required String email,
-    required String password,
-  });
-
-  Future<LogoutOutcomeDto> logout();
-
-  Future<RestoreSessionOutcomeDto> restoreSession();
 
   Future<RetrieveAllAvailableStudentsOutcomeDto> retrieveAllAvailableStudents();
 

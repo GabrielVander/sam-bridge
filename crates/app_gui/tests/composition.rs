@@ -3,8 +3,8 @@
 use std::time::Duration;
 
 use app_gui::api::ApplicationFacade;
-use app_gui::api::authentication::{LoginOutcomeDto, RestoreSessionOutcomeDto};
 use app_gui::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
+use app_gui::authentication::adapters::auth_state::AuthState;
 use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::infrastructure::composition::{
     Config, REQUEST_TIMEOUT, build_application_with, http_client_builder,
@@ -24,9 +24,9 @@ fn a_login_redirect_is_read_as_success_instead_of_being_followed() {
         .respond_with(ResponseTemplate::new(303).insert_header("Location", "/painel"))]);
     let (facade, _data_directory) = facade_talking_to(&sam, REQUEST_TIMEOUT);
 
-    let result = facade.login("user@example.com".to_owned(), "hunter2".to_owned());
+    log_in(&facade);
 
-    assert_eq!(result, LoginOutcomeDto::Successful);
+    assert_eq!(facade.authentication().state(), signed_in());
 }
 
 #[test]
@@ -47,10 +47,7 @@ fn the_session_cookie_from_login_is_sent_on_later_requests() {
             .respond_with(json_response(EMPTY_LISTING)),
     ]);
     let (facade, _data_directory) = facade_talking_to(&sam, REQUEST_TIMEOUT);
-    assert_eq!(
-        facade.login("user@example.com".to_owned(), "hunter2".to_owned()),
-        LoginOutcomeDto::Successful
-    );
+    log_in(&facade);
 
     let result = facade.retrieve_all_available_students();
 
@@ -92,10 +89,11 @@ fn a_sam_slower_than_the_request_timeout_fails_as_a_network_error() {
         .respond_with(ResponseTemplate::new(303).set_delay(Duration::from_millis(1500)))]);
     let (facade, _data_directory) = facade_talking_to(&sam, Duration::from_millis(200));
 
-    let result = facade.login("user@example.com".to_owned(), "hunter2".to_owned());
+    log_in(&facade);
 
-    let LoginOutcomeDto::Failure { report } = result else {
-        panic!("the login should have been abandoned, got {result:?}");
+    let state = facade.authentication().state();
+    let AuthState::Failure { report } = state else {
+        panic!("the login should have been abandoned, got {state:?}");
     };
     assert_eq!(report.kind, ErrorKindDto::Network);
     assert!(
@@ -117,10 +115,7 @@ fn credentials_remembered_at_login_are_restored_from_the_same_data_directory() {
         http_client_builder(REQUEST_TIMEOUT),
     )
     .unwrap();
-    assert_eq!(
-        first_run.login("user@example.com".to_owned(), "hunter2".to_owned()),
-        LoginOutcomeDto::Successful
-    );
+    log_in(&first_run);
 
     let second_run = build_application_with(
         &config_for(&sam.uri()),
@@ -129,10 +124,8 @@ fn credentials_remembered_at_login_are_restored_from_the_same_data_directory() {
     )
     .unwrap();
 
-    assert_eq!(
-        second_run.restore_session(),
-        RestoreSessionOutcomeDto::Restored
-    );
+    second_run.authentication().restore_session();
+    assert_eq!(second_run.authentication().state(), signed_in());
 }
 
 #[test]
@@ -187,6 +180,18 @@ fn facade_talking_to(sam: &MockServer, timeout: Duration) -> (ApplicationFacade,
     .unwrap();
 
     (facade, data_directory)
+}
+
+fn log_in(facade: &ApplicationFacade) {
+    facade
+        .authentication()
+        .log_in("user@example.com".to_owned(), "hunter2".to_owned());
+}
+
+const fn signed_in() -> AuthState {
+    AuthState::SignedIn {
+        not_remembered: None,
+    }
 }
 
 fn config_for(base_url: &str) -> Config {

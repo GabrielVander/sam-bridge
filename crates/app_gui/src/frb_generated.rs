@@ -41,7 +41,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.14.0-beta.2";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -979678502;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -54106122;
 
 // Section: executor
 
@@ -148,162 +148,6 @@ fn wire__crate__api__ApplicationFacade_authentication_impl(
                 ))?;
                 std::result::Result::Ok(output_ok)
             })())
-        },
-    )
-}
-fn wire__crate__api__ApplicationFacade_login_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "ApplicationFacade_login",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ApplicationFacade>,
-            >>::sse_decode(&mut deserializer);
-            let api_email = <String>::sse_decode(&mut deserializer);
-            let api_password = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = Ok::<_, ()>(crate::api::ApplicationFacade::login(
-                        &*api_that_guard,
-                        api_email,
-                        api_password,
-                    ))?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__crate__api__ApplicationFacade_logout_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "ApplicationFacade_logout",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ApplicationFacade>,
-            >>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok =
-                        Ok::<_, ()>(crate::api::ApplicationFacade::logout(&*api_that_guard))?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__crate__api__ApplicationFacade_restore_session_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "ApplicationFacade_restore_session",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ApplicationFacade>,
-            >>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = Ok::<_, ()>(crate::api::ApplicationFacade::restore_session(
-                        &*api_that_guard,
-                    ))?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
         },
     )
 }
@@ -1109,64 +953,6 @@ impl SseDecode for Vec<crate::api::roster::StudentSummaryDto> {
     }
 }
 
-impl SseDecode for crate::api::authentication::LoginOutcomeDto {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut tag_ = <i32>::sse_decode(deserializer);
-        match tag_ {
-            0 => {
-                return crate::api::authentication::LoginOutcomeDto::Successful;
-            }
-            1 => {
-                let mut var_report =
-                    <crate::errors::adapters::error_report::ErrorReportDto>::sse_decode(
-                        deserializer,
-                    );
-                return crate::api::authentication::LoginOutcomeDto::SuccessfulWithoutRemembering {
-                    report: var_report,
-                };
-            }
-            2 => {
-                return crate::api::authentication::LoginOutcomeDto::InvalidEmailOrPassword;
-            }
-            3 => {
-                let mut var_report =
-                    <crate::errors::adapters::error_report::ErrorReportDto>::sse_decode(
-                        deserializer,
-                    );
-                return crate::api::authentication::LoginOutcomeDto::Failure { report: var_report };
-            }
-            _ => {
-                unimplemented!("");
-            }
-        }
-    }
-}
-
-impl SseDecode for crate::api::authentication::LogoutOutcomeDto {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut tag_ = <i32>::sse_decode(deserializer);
-        match tag_ {
-            0 => {
-                return crate::api::authentication::LogoutOutcomeDto::Successful;
-            }
-            1 => {
-                let mut var_report =
-                    <crate::errors::adapters::error_report::ErrorReportDto>::sse_decode(
-                        deserializer,
-                    );
-                return crate::api::authentication::LogoutOutcomeDto::Failure {
-                    report: var_report,
-                };
-            }
-            _ => {
-                unimplemented!("");
-            }
-        }
-    }
-}
-
 impl SseDecode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1292,33 +1078,6 @@ impl SseDecode for crate::api::lessons::RangeDto {
             from: var_from,
             to: var_to,
         };
-    }
-}
-
-impl SseDecode for crate::api::authentication::RestoreSessionOutcomeDto {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut tag_ = <i32>::sse_decode(deserializer);
-        match tag_ {
-            0 => {
-                return crate::api::authentication::RestoreSessionOutcomeDto::Restored;
-            }
-            1 => {
-                return crate::api::authentication::RestoreSessionOutcomeDto::NotAvailable;
-            }
-            2 => {
-                let mut var_report =
-                    <crate::errors::adapters::error_report::ErrorReportDto>::sse_decode(
-                        deserializer,
-                    );
-                return crate::api::authentication::RestoreSessionOutcomeDto::Failure {
-                    report: var_report,
-                };
-            }
-            _ => {
-                unimplemented!("");
-            }
-        }
     }
 }
 
@@ -1492,16 +1251,13 @@ fn pde_ffi_dispatcher_primary_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
                         1 => wire__crate__api__ApplicationFacade_assess_student_progress_impl(port, ptr, rust_vec_len, data_len),
-3 => wire__crate__api__ApplicationFacade_login_impl(port, ptr, rust_vec_len, data_len),
-4 => wire__crate__api__ApplicationFacade_logout_impl(port, ptr, rust_vec_len, data_len),
-5 => wire__crate__api__ApplicationFacade_restore_session_impl(port, ptr, rust_vec_len, data_len),
-6 => wire__crate__api__ApplicationFacade_retrieve_all_available_students_impl(port, ptr, rust_vec_len, data_len),
-7 => wire__crate__api__ApplicationFacade_retrieve_student_lessons_impl(port, ptr, rust_vec_len, data_len),
-8 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_log_in_impl(port, ptr, rust_vec_len, data_len),
-9 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_restore_session_impl(port, ptr, rust_vec_len, data_len),
-10 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_sign_out_impl(port, ptr, rust_vec_len, data_len),
-12 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_states_impl(port, ptr, rust_vec_len, data_len),
-13 => wire__crate__infrastructure__startup__build_main_application_impl(port, ptr, rust_vec_len, data_len),
+3 => wire__crate__api__ApplicationFacade_retrieve_all_available_students_impl(port, ptr, rust_vec_len, data_len),
+4 => wire__crate__api__ApplicationFacade_retrieve_student_lessons_impl(port, ptr, rust_vec_len, data_len),
+5 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_log_in_impl(port, ptr, rust_vec_len, data_len),
+6 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_restore_session_impl(port, ptr, rust_vec_len, data_len),
+7 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_sign_out_impl(port, ptr, rust_vec_len, data_len),
+9 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_states_impl(port, ptr, rust_vec_len, data_len),
+10 => wire__crate__infrastructure__startup__build_main_application_impl(port, ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -1515,7 +1271,7 @@ fn pde_ffi_dispatcher_sync_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
         2 => wire__crate__api__ApplicationFacade_authentication_impl(ptr, rust_vec_len, data_len),
-        11 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_state_impl(
+        8 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_state_impl(
             ptr,
             rust_vec_len,
             data_len,
@@ -1836,62 +1592,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::lessons::LessonDto>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::authentication::LoginOutcomeDto {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        match self {
-            crate::api::authentication::LoginOutcomeDto::Successful => [0.into_dart()].into_dart(),
-            crate::api::authentication::LoginOutcomeDto::SuccessfulWithoutRemembering {
-                report,
-            } => [1.into_dart(), report.into_into_dart().into_dart()].into_dart(),
-            crate::api::authentication::LoginOutcomeDto::InvalidEmailOrPassword => {
-                [2.into_dart()].into_dart()
-            }
-            crate::api::authentication::LoginOutcomeDto::Failure { report } => {
-                [3.into_dart(), report.into_into_dart().into_dart()].into_dart()
-            }
-            _ => {
-                unimplemented!("");
-            }
-        }
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::authentication::LoginOutcomeDto
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::authentication::LoginOutcomeDto>
-    for crate::api::authentication::LoginOutcomeDto
-{
-    fn into_into_dart(self) -> crate::api::authentication::LoginOutcomeDto {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::authentication::LogoutOutcomeDto {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        match self {
-            crate::api::authentication::LogoutOutcomeDto::Successful => [0.into_dart()].into_dart(),
-            crate::api::authentication::LogoutOutcomeDto::Failure { report } => {
-                [1.into_dart(), report.into_into_dart().into_dart()].into_dart()
-            }
-            _ => {
-                unimplemented!("");
-            }
-        }
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::authentication::LogoutOutcomeDto
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::authentication::LogoutOutcomeDto>
-    for crate::api::authentication::LogoutOutcomeDto
-{
-    fn into_into_dart(self) -> crate::api::authentication::LogoutOutcomeDto {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::progress::ProgressAssessmentDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -1953,36 +1653,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::lessons::RangeDto>
     for crate::api::lessons::RangeDto
 {
     fn into_into_dart(self) -> crate::api::lessons::RangeDto {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::authentication::RestoreSessionOutcomeDto {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        match self {
-            crate::api::authentication::RestoreSessionOutcomeDto::Restored => {
-                [0.into_dart()].into_dart()
-            }
-            crate::api::authentication::RestoreSessionOutcomeDto::NotAvailable => {
-                [1.into_dart()].into_dart()
-            }
-            crate::api::authentication::RestoreSessionOutcomeDto::Failure { report } => {
-                [2.into_dart(), report.into_into_dart().into_dart()].into_dart()
-            }
-            _ => {
-                unimplemented!("");
-            }
-        }
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::authentication::RestoreSessionOutcomeDto
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::authentication::RestoreSessionOutcomeDto>
-    for crate::api::authentication::RestoreSessionOutcomeDto
-{
-    fn into_into_dart(self) -> crate::api::authentication::RestoreSessionOutcomeDto {
         self
     }
 }
@@ -2479,57 +2149,6 @@ impl SseEncode for Vec<crate::api::roster::StudentSummaryDto> {
     }
 }
 
-impl SseEncode for crate::api::authentication::LoginOutcomeDto {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        match self {
-            crate::api::authentication::LoginOutcomeDto::Successful => {
-                <i32>::sse_encode(0, serializer);
-            }
-            crate::api::authentication::LoginOutcomeDto::SuccessfulWithoutRemembering {
-                report,
-            } => {
-                <i32>::sse_encode(1, serializer);
-                <crate::errors::adapters::error_report::ErrorReportDto>::sse_encode(
-                    report, serializer,
-                );
-            }
-            crate::api::authentication::LoginOutcomeDto::InvalidEmailOrPassword => {
-                <i32>::sse_encode(2, serializer);
-            }
-            crate::api::authentication::LoginOutcomeDto::Failure { report } => {
-                <i32>::sse_encode(3, serializer);
-                <crate::errors::adapters::error_report::ErrorReportDto>::sse_encode(
-                    report, serializer,
-                );
-            }
-            _ => {
-                unimplemented!("");
-            }
-        }
-    }
-}
-
-impl SseEncode for crate::api::authentication::LogoutOutcomeDto {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        match self {
-            crate::api::authentication::LogoutOutcomeDto::Successful => {
-                <i32>::sse_encode(0, serializer);
-            }
-            crate::api::authentication::LogoutOutcomeDto::Failure { report } => {
-                <i32>::sse_encode(1, serializer);
-                <crate::errors::adapters::error_report::ErrorReportDto>::sse_encode(
-                    report, serializer,
-                );
-            }
-            _ => {
-                unimplemented!("");
-            }
-        }
-    }
-}
-
 impl SseEncode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2637,29 +2256,6 @@ impl SseEncode for crate::api::lessons::RangeDto {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.from, serializer);
         <String>::sse_encode(self.to, serializer);
-    }
-}
-
-impl SseEncode for crate::api::authentication::RestoreSessionOutcomeDto {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        match self {
-            crate::api::authentication::RestoreSessionOutcomeDto::Restored => {
-                <i32>::sse_encode(0, serializer);
-            }
-            crate::api::authentication::RestoreSessionOutcomeDto::NotAvailable => {
-                <i32>::sse_encode(1, serializer);
-            }
-            crate::api::authentication::RestoreSessionOutcomeDto::Failure { report } => {
-                <i32>::sse_encode(2, serializer);
-                <crate::errors::adapters::error_report::ErrorReportDto>::sse_encode(
-                    report, serializer,
-                );
-            }
-            _ => {
-                unimplemented!("");
-            }
-        }
     }
 }
 

@@ -50,13 +50,19 @@ fn without_a_session_to_restore_the_user_stays_signed_out_and_sees_no_error() {
         authorize: Box::new(|| Ok(AuthorizationResult::Unauthorized)),
         ..FakeSam::default()
     };
+    let rejected_but_kept = FakeSam {
+        remembered: remembered_credential(),
+        authorize: Box::new(|| Ok(AuthorizationResult::Unauthorized)),
+        fails_to_clear: true,
+        ..FakeSam::default()
+    };
     let unreachable = FakeSam {
         remembered: remembered_credential(),
         authorize: Box::new(|| Err(network_failure())),
         ..FakeSam::default()
     };
 
-    for sam in [nobody_remembered, rejected, unreachable] {
+    for sam in [nobody_remembered, rejected, rejected_but_kept, unreachable] {
         let presenter = presenter_over(sam);
 
         presenter.restore_session();
