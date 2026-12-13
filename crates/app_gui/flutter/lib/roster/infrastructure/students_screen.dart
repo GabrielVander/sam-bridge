@@ -134,7 +134,11 @@ final class _SearchField extends StatelessWidget {
           prefixIcon: const Icon(Icons.search),
           hintText: context.l10n.rosterSearchHint,
           suffixIcon: canClear
-              ? IconButton(icon: const Icon(Icons.clear), onPressed: onCleared)
+              ? IconButton(
+                  tooltip: context.l10n.rosterClearSearch,
+                  icon: const Icon(Icons.clear),
+                  onPressed: onCleared,
+                )
               : null,
         ),
         textInputAction: TextInputAction.search,

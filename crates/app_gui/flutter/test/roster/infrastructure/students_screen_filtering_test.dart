@@ -36,15 +36,15 @@ void main() {
       tester,
     ) async {
       await pumpRoster(tester, _everyone);
-      expect(find.byIcon(Icons.clear), findsNothing);
+      expect(_clearSearch, findsNothing);
 
       await search(tester, 'bruno');
-      expect(find.byIcon(Icons.clear), findsOneWidget);
+      expect(_clearSearch, findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.clear));
+      await tester.tap(_clearSearch);
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.clear), findsNothing);
+      expect(_clearSearch, findsNothing);
       expect(find.text('Ana Lima'), findsOneWidget);
       expect(tester.widget<TextField>(_searchField).controller?.text, isEmpty);
     });
@@ -57,7 +57,7 @@ void main() {
 
       await tester.enterText(_searchField, 'bruno');
       await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(find.byIcon(Icons.clear));
+      await tester.tap(_clearSearch);
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
 
@@ -292,6 +292,8 @@ Future<void> search(WidgetTester tester, String text) async {
   await tester.pump(const Duration(seconds: 1));
   await tester.pumpAndSettle();
 }
+
+Finder get _clearSearch => find.byTooltip('Limpar busca');
 
 Finder get _searchField => find.widgetWithText(TextField, 'Buscar por nome…');
 

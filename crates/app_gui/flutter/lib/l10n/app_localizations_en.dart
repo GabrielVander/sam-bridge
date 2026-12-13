@@ -191,6 +191,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rosterSearchHint => 'Search by name…';
 
   @override
+  String get rosterClearSearch => 'Clear search';
+
+  @override
   String rosterSelectedLocations(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

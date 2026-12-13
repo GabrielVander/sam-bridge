@@ -58,6 +58,7 @@
   "clear": "Clear",
   "apply": "Apply",
   "rosterSearchHint": "Search by name…",
+  "rosterClearSearch": "Clear search",
   "rosterSelectedLocations": "{count, plural, =1{1 location} other{{count} locations}}",
   "rosterNoStudents": "No students available.",
   "rosterNoResultsFor": "No results for \"{query}\"",

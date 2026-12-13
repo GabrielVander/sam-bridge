@@ -446,6 +446,12 @@ abstract class AppLocalizations {
   /// **'Buscar por nome…'**
   String get rosterSearchHint;
 
+  /// No description provided for @rosterClearSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar busca'**
+  String get rosterClearSearch;
+
   /// No description provided for @rosterSelectedLocations.
   ///
   /// In pt, this message translates to:
