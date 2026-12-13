@@ -17,11 +17,14 @@ import 'package:sam_bridge/window/adapters/window_controls.dart';
 import '../l10n/localized_app.dart';
 import '../roster/roster_screen.dart';
 
+Finder get loginForm => find.text('Entre com seu usuário SAM');
+
+Finder get studentsList => find.text('Jane Doe');
+
 Future<SamSiteApp> composeFakeApp({
   RestoreSessionOutcome restoreSession = const NoSessionToRestore(),
   LoginOutcome login = const LoggedIn(),
   LogoutOutcome logout = const LoggedOut(),
-  List<StudentSummary>? students,
   String versionDisplay = 'v1.0.0+1',
   String? rememberedLanguage,
   WindowControls? windowControls,
@@ -32,9 +35,8 @@ Future<SamSiteApp> composeFakeApp({
     logoutUseCase: () async => logout,
   );
   final StudentsPresenter studentsPresenter = StudentsPresenter(
-    retrieveStudents: () async => StudentsRetrieved(
-      students ?? [studentSummary(id: '500132', name: 'Jane Doe')],
-    ),
+    retrieveStudents: () async =>
+        StudentsRetrieved([studentSummary(id: '500132', name: 'Jane Doe')]),
   );
   final LessonsPresenter lessonsPresenter = LessonsPresenter(
     retrieveStudentLessons: ({required studentId}) async =>
@@ -56,6 +58,11 @@ Future<SamSiteApp> composeFakeApp({
     ),
     windowControls: windowControls,
   );
+}
+
+Future<void> openSettings(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Configurações'));
+  await tester.pumpAndSettle();
 }
 
 Future<void> pumpApp(

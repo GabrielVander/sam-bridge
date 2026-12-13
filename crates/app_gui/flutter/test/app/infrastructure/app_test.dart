@@ -18,8 +18,8 @@ void main() {
     ) async {
       await pumpApp(tester, await composeFakeApp());
 
-      expect(find.text('Entre com seu usuário SAM'), findsOneWidget);
-      expect(find.text('Jane Doe'), findsNothing);
+      expect(loginForm, findsOneWidget);
+      expect(studentsList, findsNothing);
     });
 
     testWidgets('goes straight to the students when the session is restored', (
@@ -30,8 +30,8 @@ void main() {
         await composeFakeApp(restoreSession: const SessionRestored()),
       );
 
-      expect(find.text('Jane Doe'), findsOneWidget);
-      expect(find.text('Entre com seu usuário SAM'), findsNothing);
+      expect(studentsList, findsOneWidget);
+      expect(loginForm, findsNothing);
     });
 
     testWidgets('shows the app name', (tester) async {
@@ -49,14 +49,6 @@ void main() {
   });
 
   group('language', () {
-    testWidgets('speaks Portuguese when the OS is in Brazilian Portuguese', (
-      tester,
-    ) async {
-      await pumpApp(tester, await composeFakeApp());
-
-      expect(find.text('Entre com seu usuário SAM'), findsOneWidget);
-    });
-
     testWidgets('speaks English when the OS is in English', (tester) async {
       await pumpApp(
         tester,
@@ -64,7 +56,7 @@ void main() {
         osLocale: const Locale('en', 'US'),
       );
 
-      expect(find.text('Sign in with your SAM account'), findsOneWidget);
+      expect(englishLoginForm, findsOneWidget);
     });
 
     testWidgets('speaks Portuguese for any Portuguese-speaking OS', (
@@ -76,7 +68,7 @@ void main() {
         osLocale: const Locale('pt', 'PT'),
       );
 
-      expect(find.text('Entre com seu usuário SAM'), findsOneWidget);
+      expect(loginForm, findsOneWidget);
     });
 
     testWidgets('speaks the language the user chose over the OS one', (
@@ -84,7 +76,7 @@ void main() {
     ) async {
       await pumpApp(tester, await composeFakeApp(rememberedLanguage: 'en'));
 
-      expect(find.text('Sign in with your SAM account'), findsOneWidget);
+      expect(englishLoginForm, findsOneWidget);
     });
 
     testWidgets('falls back to English for a language it does not speak', (
@@ -96,7 +88,7 @@ void main() {
         osLocale: const Locale('fr', 'FR'),
       );
 
-      expect(find.text('Sign in with your SAM account'), findsOneWidget);
+      expect(englishLoginForm, findsOneWidget);
     });
   });
 
@@ -106,8 +98,8 @@ void main() {
 
       await signIn(tester);
 
-      expect(find.text('Jane Doe'), findsOneWidget);
-      expect(find.text('Entre com seu usuário SAM'), findsNothing);
+      expect(studentsList, findsOneWidget);
+      expect(loginForm, findsNothing);
     });
 
     testWidgets('stays on the form when the credentials are rejected', (
@@ -121,7 +113,7 @@ void main() {
       await signIn(tester);
 
       expect(find.text('Usuário ou senha inválido(a)'), findsOneWidget);
-      expect(find.text('Jane Doe'), findsNothing);
+      expect(studentsList, findsNothing);
     });
   });
 
@@ -134,7 +126,7 @@ void main() {
       routerOf(tester).go('/students');
       await tester.pumpAndSettle();
 
-      expect(find.text('Entre com seu usuário SAM'), findsOneWidget);
+      expect(loginForm, findsOneWidget);
     });
 
     testWidgets('signed-in users are kept away from the login form', (
@@ -148,8 +140,8 @@ void main() {
       routerOf(tester).go('/login');
       await tester.pumpAndSettle();
 
-      expect(find.text('Entre com seu usuário SAM'), findsNothing);
-      expect(find.text('Jane Doe'), findsOneWidget);
+      expect(loginForm, findsNothing);
+      expect(studentsList, findsOneWidget);
     });
 
     testWidgets('a session that ends while the students are shown leads to the '
@@ -160,8 +152,8 @@ void main() {
       await app.authPresenter.signOut();
       await tester.pumpAndSettle();
 
-      expect(find.text('Entre com seu usuário SAM'), findsOneWidget);
-      expect(find.text('Jane Doe'), findsNothing);
+      expect(loginForm, findsOneWidget);
+      expect(studentsList, findsNothing);
     });
   });
 
@@ -196,7 +188,7 @@ void main() {
         await tester.tap(find.text('Detalhes técnicos'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Entre com seu usuário SAM'), findsOneWidget);
+        expect(loginForm, findsOneWidget);
         expect(
           find.text(
             'Não foi possível acessar os dados salvos neste dispositivo.',
@@ -259,6 +251,8 @@ Set<ChangeNotifier> trackUnreleasedNotifiers() {
   return unreleased;
 }
 
+Finder get englishLoginForm => find.text('Sign in with your SAM account');
+
 Future<void> signIn(WidgetTester tester) async {
   await tester.enterText(_emailField, 'user@example.com');
   await tester.enterText(_passwordField, 'hunter2');
@@ -273,8 +267,7 @@ GoRouter routerOf(WidgetTester tester) =>
     GoRouter.of(tester.element(find.byType(MainScreen)));
 
 Future<void> signOut(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Configurações'));
-  await tester.pumpAndSettle();
+  await openSettings(tester);
   await tester.tap(find.text('Sair'));
   await tester.pumpAndSettle();
 }

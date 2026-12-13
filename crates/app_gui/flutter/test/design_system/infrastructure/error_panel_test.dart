@@ -108,13 +108,8 @@ Future<void> pumpPanel(
   ErrorReport report = _report,
   VoidCallback? onRetry,
   Locale locale = portuguese,
-}) async {
-  await tester.pumpWidget(
-    localizedApp(
-      locale: locale,
-      home: Scaffold(
-        body: ErrorPanel(report: report, onRetry: onRetry ?? () {}),
-      ),
-    ),
-  );
-}
+}) => pumpInApp(
+  tester,
+  ErrorPanel(report: report, onRetry: onRetry ?? () {}),
+  locale: locale,
+);

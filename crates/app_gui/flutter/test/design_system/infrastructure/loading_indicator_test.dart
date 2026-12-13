@@ -46,6 +46,5 @@ void main() {
   });
 }
 
-Future<void> pumpIndicator(WidgetTester tester) => tester.pumpWidget(
-  localizedApp(home: const Scaffold(body: LoadingIndicator())),
-);
+Future<void> pumpIndicator(WidgetTester tester) =>
+    pumpInApp(tester, const LoadingIndicator());

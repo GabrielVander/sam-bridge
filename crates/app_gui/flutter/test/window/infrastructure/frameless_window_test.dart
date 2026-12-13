@@ -88,11 +88,7 @@ void main() {
 }
 
 Future<void> pumpAppIn(WidgetTester tester, FakeWindow? window) async {
-  setOsLocale(tester, brazilianPortuguese);
-  await tester.pumpWidget(
-    await composeFakeApp(windowControls: window?.controls),
-  );
-  await tester.pumpAndSettle();
+  await pumpApp(tester, await composeFakeApp(windowControls: window?.controls));
 }
 
 final class FakeWindow {

@@ -95,7 +95,7 @@ void main() {
     await tester.tap(find.text('Sair'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Entre com seu usuário SAM'), findsOneWidget);
+    expect(loginForm, findsOneWidget);
     expect(find.text('Idioma'), findsNothing);
   });
 
@@ -116,11 +116,6 @@ void main() {
     expect(find.text('Versão'), findsOneWidget);
     expect(find.text('v2.3.4+56'), findsOneWidget);
   });
-}
-
-Future<void> openSettings(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Configurações'));
-  await tester.pumpAndSettle();
 }
 
 SemanticsNode option(WidgetTester tester, String language) =>
