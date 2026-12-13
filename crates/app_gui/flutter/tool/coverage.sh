@@ -7,9 +7,8 @@
 #
 # Excluded on purpose:
 # - lib/rust/**, *.freezed.dart, *.g.dart: generated.
-# - lib/main.dart: the native bootstrap (loads the compiled Rust library and asks
-#   the platform for package info). It needs a real device and holds no logic;
-#   everything it hands to composeApp is tested through lib/app.dart.
+# - lib/main.dart: the wiring of the real platform and Rust library. It needs a real
+#   device and holds no logic; what it wires is tested through its own boundaries.
 #
 # Usage: tool/coverage.sh [--fail-under PERCENT]
 # With --fail-under the script exits non-zero when total line coverage is lower.
