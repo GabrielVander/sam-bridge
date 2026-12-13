@@ -1,120 +1,87 @@
+#![allow(clippy::unwrap_used)]
+
+use std::sync::Arc;
+use std::time::Duration;
+
 use lib_authentication::{Credential, Email, Password};
-use lib_sam_portal::{SamEndpoints, SamPortal, SamSite};
+use lib_sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
 use lib_student::StudentId;
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-#[path = "support/helpers.rs"]
-mod support;
-use support::{portal_with, uncached};
-
-const EXPECTED_PATHS: [&str; 4] = [
-    "/autenticar",
-    "/painel",
-    "/alunos/listagem",
-    "/licoes/index/500132",
-];
-
 #[test]
-fn endpoints_given_without_a_leading_slash_are_requested_under_the_base_url() {
-    smol::block_on(async {
-        let mock_server: MockServer = sam_answering_every_request().await;
-        let portal: SamPortal = build_portal(
-            &mock_server.uri(),
-            ["autenticar", "painel", "alunos/listagem", "licoes/index"],
-        )
-        .expect("HTTP client should be built");
+fn one_slash_joins_the_base_url_and_an_endpoint_however_they_are_written() {
+    for (base_url_ending, endpoint_beginning) in [("", ""), ("", "/"), ("/", ""), ("/", "/")] {
+        let sam = sam_answering_every_request();
+        let site = SamSite {
+            base_url: format!("{}{base_url_ending}", sam.uri()),
+            endpoints: SamEndpoints {
+                authentication: format!("{endpoint_beginning}autenticar"),
+                dashboard: format!("{endpoint_beginning}painel"),
+                students_listing: format!("{endpoint_beginning}alunos/listagem"),
+                student_lessons: format!("{endpoint_beginning}licoes/index"),
+            },
+        };
 
-        let paths: Vec<String> = paths_requested_by_every_operation(&portal, &mock_server)
-            .await
-            .expect("requests should have been recorded");
+        perform_every_operation(&site);
 
-        assert_eq!(paths, EXPECTED_PATHS);
-    });
-}
-
-#[test]
-fn a_leading_slash_on_an_endpoint_does_not_double_the_slash_after_the_base_url() {
-    smol::block_on(async {
-        let mock_server: MockServer = sam_answering_every_request().await;
-        let portal: SamPortal = build_portal(
-            &mock_server.uri(),
+        assert_eq!(
+            paths_requested(&sam),
             [
                 "/autenticar",
                 "/painel",
                 "/alunos/listagem",
-                "/licoes/index",
+                "/licoes/index/500132",
             ],
-        )
-        .expect("HTTP client should be built");
-
-        let paths: Vec<String> = paths_requested_by_every_operation(&portal, &mock_server)
-            .await
-            .expect("requests should have been recorded");
-
-        assert_eq!(paths, EXPECTED_PATHS);
-    });
+            "base URL ending in {base_url_ending:?}, endpoints beginning with {endpoint_beginning:?}"
+        );
+    }
 }
 
-#[test]
-fn a_trailing_slash_on_the_base_url_does_not_double_the_slash_before_an_endpoint() {
+fn sam_answering_every_request() -> MockServer {
     smol::block_on(async {
-        let mock_server: MockServer = sam_answering_every_request().await;
-        let portal: SamPortal = build_portal(
-            &format!("{}/", mock_server.uri()),
-            ["/autenticar", "painel", "/alunos/listagem", "licoes/index"],
-        )
-        .expect("HTTP client should be built");
+        let server = MockServer::start().await;
+        Mock::given(wiremock::matchers::any())
+            .respond_with(ResponseTemplate::new(200))
+            .mount(&server)
+            .await;
 
-        let paths: Vec<String> = paths_requested_by_every_operation(&portal, &mock_server)
-            .await
-            .expect("requests should have been recorded");
-
-        assert_eq!(paths, EXPECTED_PATHS);
-    });
+        server
+    })
 }
 
-async fn sam_answering_every_request() -> MockServer {
-    let mock_server: MockServer = MockServer::start().await;
-    Mock::given(wiremock::matchers::any())
-        .respond_with(ResponseTemplate::new(200))
-        .mount(&mock_server)
-        .await;
+fn perform_every_operation(site: &SamSite) {
+    let portal = portal_for(site);
 
-    mock_server
-}
-
-fn build_portal(base_url: &str, endpoints: [&str; 4]) -> Result<SamPortal, reqwest::Error> {
-    let [authentication, dashboard, students_listing, student_lessons] = endpoints;
-    let site: SamSite = SamSite {
-        base_url: base_url.to_owned(),
-        endpoints: SamEndpoints {
-            authentication: authentication.to_owned(),
-            dashboard: dashboard.to_owned(),
-            students_listing: students_listing.to_owned(),
-            student_lessons: student_lessons.to_owned(),
-        },
-    };
-
-    portal_with(&site, uncached())
-}
-
-async fn paths_requested_by_every_operation(
-    portal: &SamPortal,
-    mock_server: &MockServer,
-) -> Option<Vec<String>> {
     let _ = portal.authorization_gateway().authorize(&Credential::new(
-        Email::new("user@example.com".to_owned()),
+        Email::new("someone@example.com".to_owned()),
         Password::new("hunter2".to_owned()),
     ));
     let _ = portal.student_gateway().get_available_records();
     let _ = portal
         .student_lessons_gateway()
         .get_all_for_student_with_id(&StudentId::new("500132".to_owned()));
+}
 
-    mock_server.received_requests().await.map(|requests| {
-        requests
-            .iter()
-            .map(|request| request.url.path().to_string())
-            .collect()
-    })
+fn portal_for(site: &SamSite) -> SamPortal {
+    let http_client = reqwest::blocking::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap();
+    let uncached = CachePolicy {
+        ttl: CacheTtl {
+            students: Duration::ZERO,
+            lessons: Duration::ZERO,
+        },
+        clock: Arc::new(SystemClock),
+    };
+
+    SamPortal::new(site, http_client, uncached)
+}
+
+fn paths_requested(sam: &MockServer) -> Vec<String> {
+    smol::block_on(sam.received_requests())
+        .unwrap()
+        .iter()
+        .map(|request| request.url.path().to_owned())
+        .collect()
 }
