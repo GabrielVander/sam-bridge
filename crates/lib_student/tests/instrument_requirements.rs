@@ -180,10 +180,21 @@ fn clarinet_sheet() {
         &[
             (YouthService, &[page(GiampieriClarinet, 28)]),
             (YouthService, &[page(DomingosPecci, 29)]),
+            (YouthService, &[unverifiable(GalperClarinet1)]),
             (OfficialService, &[page(GiampieriClarinet, 41)]),
             (OfficialService, &[page(DomingosPecci, 36)]),
             (OfficialService, &[lesson(NaborPiresCamargo, 36)]),
+            (
+                OfficialService,
+                &[unverifiable(GalperClarinet1), page(GalperClarinet2, 18)],
+            ),
             (Officialized, &[page(GiampieriClarinet, 63)]),
+            (Officialized, &[unverifiable(DomingosPecci)]),
+            (Officialized, &[unverifiable(NaborPiresCamargo)]),
+            (
+                Officialized,
+                &[unverifiable(GalperClarinet1), page(GalperClarinet2, 29)],
+            ),
         ],
     );
 }
