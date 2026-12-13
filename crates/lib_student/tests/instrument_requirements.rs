@@ -322,8 +322,11 @@ fn tuba_sheet() {
         &Instrument::Tuba,
         &[
             (YouthService, &[page(RubankTuba, 24)]),
+            (YouthService, &[phase(AlmeidaDiasTuba, 13)]),
             (OfficialService, &[page(RubankTuba, 37)]),
+            (OfficialService, &[phase(AlmeidaDiasTuba, 25)]),
             (Officialized, &[page(RubankTuba, 48)]),
+            (Officialized, &[unverifiable(AlmeidaDiasTuba)]),
         ],
     );
 }
