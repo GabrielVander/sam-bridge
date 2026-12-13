@@ -1,4 +1,5 @@
 pub mod api;
+pub mod authentication;
 pub mod errors;
 pub mod infrastructure;
 pub mod presentation;

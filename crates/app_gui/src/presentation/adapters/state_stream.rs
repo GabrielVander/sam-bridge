@@ -15,6 +15,10 @@ impl<State: Clone> StateStream<State> {
         }
     }
 
+    pub fn current(&self) -> State {
+        self.shown().state.clone()
+    }
+
     /// The subscriber answers whether it is still there. Once it is not, it gets no more states.
     pub fn subscribe(&self, subscriber: impl Fn(State) -> bool + Send + 'static) {
         let mut shown = self.shown();
