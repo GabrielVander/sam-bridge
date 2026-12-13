@@ -1,40 +1,45 @@
+import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
+import 'package:sam_bridge/roster/use_cases/ports/student_position.dart';
+import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
+
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 
-import '../../support/errors.dart';
 import '../../support/roster.dart';
 
 void main() {
   group('StudentsPresenter', () {
     test('starts idle', () {
       final cubit = StudentsPresenter(
-        retrieveStudents: () async => rosterLoaded([]),
+        retrieveStudents: () async => StudentsRetrieved([]),
       );
 
       expect(cubit.stateValue, isA<StudentsIdle>());
     });
 
     test('load() transitions Idle -> Loading -> Loaded on success', () async {
-      final roster = pendingRoster();
+      final roster = Completer<RetrieveStudentsOutcome>();
       final cubit = StudentsPresenter(retrieveStudents: () => roster.future);
 
       final loadFuture = cubit.load();
       expect(cubit.stateValue, isA<StudentsLoading>());
 
       roster.complete(
-        rosterLoaded([
+        StudentsRetrieved([
           studentSummary(
             id: '1',
             name: 'Ana',
-            position: Positions.candidate,
+            position: const LeveledPosition([Level.candidate]),
             location: 'Loc A',
           ),
           studentSummary(
             id: '2',
             name: 'Beto',
-            position: Positions.youthService,
+            position: const LeveledPosition([Level.youthService]),
             location: 'Loc B',
           ),
         ]),
@@ -46,7 +51,7 @@ void main() {
 
     test('opening the roster loads it the first time', () async {
       final cubit = presenterAnswering([
-        rosterLoaded([studentSummary(id: '1')]),
+        StudentsRetrieved([studentSummary(id: '1')]),
       ]);
 
       await cubit.open();
@@ -56,7 +61,7 @@ void main() {
 
     test('opening the roster again keeps what is already loaded', () async {
       final cubit = presenterAnswering([
-        rosterLoaded([studentSummary(id: '1')]),
+        StudentsRetrieved([studentSummary(id: '1')]),
       ]);
       await cubit.open();
 
@@ -69,8 +74,12 @@ void main() {
       'load() transitions Loading -> Failure carrying the mapped error report',
       () async {
         final cubit = StudentsPresenter(
-          retrieveStudents: () async =>
-              rosterFailed(unexpectedResponseFailure('missing table')),
+          retrieveStudents: () async => RetrieveStudentsFailed(
+            ErrorReport(
+              reason: ErrorReason.unexpectedResponse,
+              details: 'missing table',
+            ),
+          ),
         );
 
         await cubit.load();
@@ -88,7 +97,7 @@ void main() {
     );
 
     test('an empty roster has no students to list', () async {
-      final cubit = presenterAnswering([rosterLoaded([])]);
+      final cubit = presenterAnswering([StudentsRetrieved([])]);
 
       await cubit.load();
 
@@ -97,7 +106,7 @@ void main() {
 
     test('filters that match nobody leave no matches to list', () async {
       final cubit = presenterAnswering([
-        rosterLoaded([studentSummary(name: 'Ana')]),
+        StudentsRetrieved([studentSummary(name: 'Ana')]),
       ]);
 
       await cubit.load();
@@ -108,7 +117,7 @@ void main() {
 
     test('lists the students that match the filters', () async {
       final cubit = presenterAnswering([
-        rosterLoaded([
+        StudentsRetrieved([
           studentSummary(id: '1', name: 'Ana'),
           studentSummary(id: '2', name: 'Beto'),
         ]),
@@ -122,7 +131,7 @@ void main() {
 
     test('is filtering only while a name or a location is set', () async {
       final cubit = presenterAnswering([
-        rosterLoaded([studentSummary(location: 'Loc A')]),
+        StudentsRetrieved([studentSummary(location: 'Loc A')]),
       ]);
       bool isFiltering() => (cubit.stateValue as StudentsLoaded).isFiltering;
 
@@ -138,7 +147,7 @@ void main() {
 
     test('can clear the search only while a name is searched', () async {
       final cubit = presenterAnswering([
-        rosterLoaded([studentSummary()]),
+        StudentsRetrieved([studentSummary()]),
       ]);
       bool canClearSearch() =>
           (cubit.stateValue as StudentsLoaded).canClearSearch;
@@ -152,7 +161,7 @@ void main() {
 
     test('summarises the location filter by how many are chosen', () async {
       final cubit = presenterAnswering([
-        rosterLoaded([
+        StudentsRetrieved([
           studentSummary(id: '1', location: 'Loc A'),
           studentSummary(id: '2', location: 'Loc B'),
         ]),
@@ -172,7 +181,7 @@ void main() {
 
     test('shows the chosen locations only while there are some', () async {
       final cubit = presenterAnswering([
-        rosterLoaded([studentSummary(location: 'Loc A')]),
+        StudentsRetrieved([studentSummary(location: 'Loc A')]),
       ]);
       bool shows() =>
           (cubit.stateValue as StudentsLoaded).showsSelectedLocations;
@@ -186,7 +195,7 @@ void main() {
 
     test('no matches name the search and the chosen locations', () async {
       final cubit = presenterAnswering([
-        rosterLoaded([studentSummary(name: 'Ana', location: 'Loc A')]),
+        StudentsRetrieved([studentSummary(name: 'Ana', location: 'Loc A')]),
       ]);
 
       await cubit.load();
@@ -199,17 +208,17 @@ void main() {
 
     test('filter() narrows students by selected locations', () async {
       final cubit = StudentsPresenter(
-        retrieveStudents: () async => rosterLoaded([
+        retrieveStudents: () async => StudentsRetrieved([
           studentSummary(
             id: '1',
             name: 'Ana',
-            position: Positions.candidate,
+            position: const LeveledPosition([Level.candidate]),
             location: 'Loc A',
           ),
           studentSummary(
             id: '2',
             name: 'Beto',
-            position: Positions.candidate,
+            position: const LeveledPosition([Level.candidate]),
             location: 'Loc B',
           ),
         ]),
@@ -249,7 +258,7 @@ void main() {
 
     test('combines the name and the locations', () async {
       final cubit = presenterAnswering([
-        rosterLoaded([
+        StudentsRetrieved([
           studentSummary(id: '1', name: 'Maria', location: 'Centro'),
           studentSummary(id: '2', name: 'Pedro', location: 'Jardim'),
           studentSummary(id: '3', name: 'Maria', location: 'Jardim'),
@@ -264,7 +273,7 @@ void main() {
 
     test('choosing locations keeps the name being searched', () async {
       final cubit = presenterAnswering([
-        rosterLoaded([
+        StudentsRetrieved([
           studentSummary(id: '1', name: 'Maria', location: 'Centro'),
           studentSummary(id: '2', name: 'Pedro', location: 'Centro'),
         ]),
@@ -280,7 +289,7 @@ void main() {
 
     test('offers each named location once, in alphabetical order', () async {
       final cubit = presenterAnswering([
-        rosterLoaded([
+        StudentsRetrieved([
           studentSummary(id: '1', location: 'Vila Nova'),
           studentSummary(id: '2', location: 'Centro'),
           studentSummary(id: '3', location: 'Jardim'),
@@ -303,7 +312,7 @@ void main() {
       tester,
     ) async {
       final cubit = presenterAnswering([
-        rosterLoaded([studentSummary()]),
+        StudentsRetrieved([studentSummary()]),
       ]);
       await cubit.load();
 
@@ -313,7 +322,7 @@ void main() {
     });
 
     test('remembers the name being searched', () async {
-      final cubit = presenterAnswering([rosterLoaded([])]);
+      final cubit = presenterAnswering([StudentsRetrieved([])]);
       expect(cubit.nameQuery, '');
 
       await cubit.load();
@@ -324,7 +333,7 @@ void main() {
 
     test('removing a location keeps the other selected ones', () async {
       final cubit = presenterAnswering([
-        rosterLoaded([
+        StudentsRetrieved([
           studentSummary(id: '1', location: 'Loc A'),
           studentSummary(id: '2', location: 'Loc B'),
         ]),
@@ -340,7 +349,7 @@ void main() {
 
     test('filters by the locations remembered from before', () async {
       final cubit = StudentsPresenter(
-        retrieveStudents: () async => rosterLoaded([
+        retrieveStudents: () async => StudentsRetrieved([
           studentSummary(id: '1', location: 'Loc A'),
           studentSummary(id: '2', location: 'Loc B'),
         ]),
@@ -357,7 +366,7 @@ void main() {
       final List<Set<String>> remembered = [];
       final cubit = StudentsPresenter(
         retrieveStudents: () async =>
-            rosterLoaded([studentSummary(location: 'Loc A')]),
+            StudentsRetrieved([studentSummary(location: 'Loc A')]),
         rememberLocations: (locations) async => remembered.add(locations),
       );
 
@@ -372,7 +381,7 @@ void main() {
     test('removing a location remembers the other chosen ones', () async {
       final List<Set<String>> remembered = [];
       final cubit = StudentsPresenter(
-        retrieveStudents: () async => rosterLoaded([
+        retrieveStudents: () async => StudentsRetrieved([
           studentSummary(id: '1', location: 'Loc A'),
           studentSummary(id: '2', location: 'Loc B'),
         ]),
@@ -391,7 +400,7 @@ void main() {
     test('searching a name leaves the remembered locations alone', () async {
       final List<Set<String>> remembered = [];
       final cubit = StudentsPresenter(
-        retrieveStudents: () async => rosterLoaded([studentSummary()]),
+        retrieveStudents: () async => StudentsRetrieved([studentSummary()]),
         rememberLocations: (locations) async => remembered.add(locations),
       );
 
@@ -405,7 +414,7 @@ void main() {
       final List<Set<String>> remembered = [];
       final cubit = StudentsPresenter(
         retrieveStudents: () async =>
-            rosterLoaded([studentSummary(location: 'Loc A')]),
+            StudentsRetrieved([studentSummary(location: 'Loc A')]),
         rememberedLocations: {'Loc A'},
         rememberLocations: (locations) async => remembered.add(locations),
       );
@@ -418,11 +427,11 @@ void main() {
 
     test('clearFilters() resets query and locations', () async {
       final cubit = StudentsPresenter(
-        retrieveStudents: () async => rosterLoaded([
+        retrieveStudents: () async => StudentsRetrieved([
           studentSummary(
             id: '1',
             name: 'Ana',
-            position: Positions.candidate,
+            position: const LeveledPosition([Level.candidate]),
             location: 'Loc A',
           ),
         ]),
@@ -448,7 +457,7 @@ List<String> listedIds(StudentsPresenter presenter) =>
 
 Future<StudentsPresenter> _loadedWith(List<String> names) async {
   final cubit = presenterAnswering([
-    rosterLoaded([
+    StudentsRetrieved([
       for (final name in names) studentSummary(id: name, name: name),
     ]),
   ]);

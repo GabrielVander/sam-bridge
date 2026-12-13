@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
@@ -6,7 +8,6 @@ import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_c
 import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
-import '../../support/errors.dart';
 import '../../support/lessons.dart';
 
 void main() {
@@ -18,7 +19,7 @@ void main() {
     });
 
     test('load() transitions Idle -> Loading -> Loaded on success', () async {
-      final lessons = pendingLessons();
+      final lessons = Completer<RetrieveStudentLessonsOutcome>();
       final cubit = _buildCubit(
         retrieveStudentLessons: ({required studentId}) => lessons.future,
       );
@@ -27,8 +28,8 @@ void main() {
       expect(cubit.stateValue, isA<LessonsLoading>());
 
       lessons.complete(
-        lessonsRetrieved(
-          studentLessons(
+        LessonsRetrieved(
+          StudentLessons(
             msa: [lesson(id: '1')],
             method: [
               lesson(id: '2'),
@@ -50,9 +51,13 @@ void main() {
       'load() transitions Loading -> Failure carrying the mapped error report',
       () async {
         final cubit = _buildCubit(
-          retrieveStudentLessons: ({required studentId}) async => lessonsFailed(
-            networkFailure("Request failed for operation 'student_lessons'"),
-          ),
+          retrieveStudentLessons: ({required studentId}) async =>
+              RetrieveStudentLessonsFailed(
+                ErrorReport(
+                  reason: ErrorReason.network,
+                  details: "Request failed for operation 'student_lessons'",
+                ),
+              ),
         );
 
         await cubit.load('500132');
@@ -74,9 +79,19 @@ void main() {
       () async {
         final cubit = _buildCubit(
           retrieveStudentLessons: ({required studentId}) async =>
-              lessonsFailed(networkFailure('lessons down')),
+              RetrieveStudentLessonsFailed(
+                ErrorReport(
+                  reason: ErrorReason.network,
+                  details: 'lessons down',
+                ),
+              ),
           assessStudentProgress: ({required studentId}) async =>
-              progressFailed(networkFailure('progress down')),
+              AssessStudentProgressFailed(
+                ErrorReport(
+                  reason: ErrorReason.network,
+                  details: 'progress down',
+                ),
+              ),
         );
 
         await cubit.load('500132');
@@ -92,11 +107,11 @@ void main() {
       final cubit = _buildCubit(
         retrieveStudentLessons: ({required studentId}) async {
           receivedLessonsId = studentId;
-          return lessonsRetrieved();
+          return const LessonsRetrieved(StudentLessons());
         },
         assessStudentProgress: ({required studentId}) async {
           receivedProgressId = studentId;
-          return noInstrumentAssigned();
+          return const NoInstrumentAssigned();
         },
       );
 
@@ -108,7 +123,7 @@ void main() {
 
     test('a successful progress outcome maps to ProgressAvailable', () async {
       final cubit = _buildCubit(
-        assessStudentProgress: ({required studentId}) async => progressAssessed(
+        assessStudentProgress: ({required studentId}) async => ProgressAssessed(
           progressAssessment(
             msaRelativePercent: 50,
             methodRelativePercent: 25,
@@ -131,7 +146,7 @@ void main() {
     test('an unknown-level progress outcome maps to ProgressUnknownLevel without failing the whole screen', () async {
       final cubit = _buildCubit(
         assessStudentProgress: ({required studentId}) async =>
-            levelNotRecognized('EXÓTICO'),
+            UnknownLevel('EXÓTICO'),
       );
 
       await cubit.load('500132');
@@ -146,7 +161,12 @@ void main() {
     test('a progress failure maps to ProgressUnavailable carrying the error report, without failing the whole screen', () async {
       final cubit = _buildCubit(
         assessStudentProgress: ({required studentId}) async =>
-            progressFailed(sessionExpiredFailure('Session expired')),
+            AssessStudentProgressFailed(
+              ErrorReport(
+                reason: ErrorReason.sessionExpired,
+                details: 'Session expired',
+              ),
+            ),
       );
 
       await cubit.load('500132');
@@ -164,7 +184,8 @@ void main() {
 
     test('a non-musician maps to ProgressNotAMusician', () async {
       final cubit = _buildCubit(
-        assessStudentProgress: ({required studentId}) async => notAMusician(),
+        assessStudentProgress: ({required studentId}) async =>
+            const NotAMusician(),
       );
 
       await cubit.load('500132');
@@ -176,7 +197,10 @@ void main() {
     test(
       "a superseded load's lessons never replace the latest student's",
       () async {
-        final pending = {'A': pendingLessons(), 'B': pendingLessons()};
+        final pending = {
+          'A': Completer<RetrieveStudentLessonsOutcome>(),
+          'B': Completer<RetrieveStudentLessonsOutcome>(),
+        };
         final cubit = _buildCubit(
           retrieveStudentLessons: ({required studentId}) =>
               pending[studentId]!.future,
@@ -185,11 +209,11 @@ void main() {
         final loadA = cubit.load('A');
         final loadB = cubit.load('B');
         pending['B']!.complete(
-          lessonsRetrieved(studentLessons(msa: [lesson(id: 'B')])),
+          LessonsRetrieved(StudentLessons(msa: [lesson(id: 'B')])),
         );
         await loadB;
         pending['A']!.complete(
-          lessonsRetrieved(studentLessons(msa: [lesson(id: 'A')])),
+          LessonsRetrieved(StudentLessons(msa: [lesson(id: 'A')])),
         );
         await loadA;
 
@@ -201,7 +225,10 @@ void main() {
     test(
       "a superseded load's failure never replaces the latest student's lessons",
       () async {
-        final pending = {'A': pendingLessons(), 'B': pendingLessons()};
+        final pending = {
+          'A': Completer<RetrieveStudentLessonsOutcome>(),
+          'B': Completer<RetrieveStudentLessonsOutcome>(),
+        };
         final cubit = _buildCubit(
           retrieveStudentLessons: ({required studentId}) =>
               pending[studentId]!.future,
@@ -209,9 +236,13 @@ void main() {
 
         final loadA = cubit.load('A');
         final loadB = cubit.load('B');
-        pending['B']!.complete(lessonsRetrieved());
+        pending['B']!.complete(const LessonsRetrieved(StudentLessons()));
         await loadB;
-        pending['A']!.complete(lessonsFailed(networkFailure('A failed')));
+        pending['A']!.complete(
+          RetrieveStudentLessonsFailed(
+            ErrorReport(reason: ErrorReason.network, details: 'A failed'),
+          ),
+        );
         await loadA;
 
         expect(cubit.stateValue, isA<LessonsLoaded>());
@@ -226,8 +257,8 @@ LessonsPresenter _buildCubit({
 }) => LessonsPresenter(
   retrieveStudentLessons:
       retrieveStudentLessons ??
-      ({required studentId}) async => lessonsRetrieved(),
+      ({required studentId}) async => const LessonsRetrieved(StudentLessons()),
   assessStudentProgress:
       assessStudentProgress ??
-      ({required studentId}) async => noInstrumentAssigned(),
+      ({required studentId}) async => const NoInstrumentAssigned(),
 );

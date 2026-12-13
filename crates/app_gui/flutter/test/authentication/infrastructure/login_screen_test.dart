@@ -1,3 +1,7 @@
+import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
+import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,9 +10,7 @@ import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
 import 'package:sam_bridge/authentication/infrastructure/login_screen.dart';
 
-import '../../support/authentication.dart';
 import '../../support/clipboard.dart';
-import '../../support/errors.dart';
 import '../../support/localization.dart';
 
 const _details = "Request failed for operation 'authentication'";
@@ -20,7 +22,11 @@ void main() {
     ) async {
       await pumpLogin(
         tester,
-        login: loginAnswering(loginFailed(networkFailure(_details))),
+        login: loginAnswering(
+          LoginFailed(
+            ErrorReport(reason: ErrorReason.network, details: _details),
+          ),
+        ),
       );
 
       await tester.tap(find.text('Detalhes técnicos'));
@@ -40,7 +46,7 @@ void main() {
     ) async {
       final attempts = await pumpLoginForm(
         tester,
-        login: loginAnswering(loggedIn()),
+        login: loginAnswering(const LoggedIn()),
       );
 
       await tester.enterText(_emailField, 'user@example.com');
@@ -126,8 +132,8 @@ Future<void> pumpLogin(
 }) async {
   final presenter = AuthPresenter(
     loginUseCase: login,
-    restoreSessionUseCase: () async => noSavedSession(),
-    logoutUseCase: () async => loggedOut(),
+    restoreSessionUseCase: () async => const NoSessionToRestore(),
+    logoutUseCase: () async => const LoggedOut(),
   );
 
   await tester.pumpWidget(
@@ -155,14 +161,15 @@ Future<List<(String, String)>> pumpLoginForm(
   LoginUseCase? login,
 }) async {
   final attempts = <(String, String)>[];
-  final LoginUseCase answer = login ?? loginAnswering(loginRejected());
+  final LoginUseCase answer =
+      login ?? loginAnswering(const InvalidEmailOrPassword());
   final presenter = AuthPresenter(
     loginUseCase: ({required email, required password}) {
       attempts.add((email, password));
       return answer(email: email, password: password);
     },
-    restoreSessionUseCase: () async => noSavedSession(),
-    logoutUseCase: () async => loggedOut(),
+    restoreSessionUseCase: () async => const NoSessionToRestore(),
+    logoutUseCase: () async => const LoggedOut(),
   );
   final router = GoRouter(
     initialLocation: '/login',
@@ -191,7 +198,12 @@ Future<void> signInWithoutBeingRemembered(WidgetTester tester) async {
   await pumpLoginForm(
     tester,
     login: loginAnswering(
-      loggedInWithoutRemembering(localStorageFailure('Permission denied')),
+      LoggedInWithoutRemembering(
+        ErrorReport(
+          reason: ErrorReason.localStorage,
+          details: 'Permission denied',
+        ),
+      ),
     ),
   );
 
@@ -200,3 +212,6 @@ Future<void> signInWithoutBeingRemembered(WidgetTester tester) async {
   await tester.tap(find.text('Entrar'));
   await tester.pumpAndSettle();
 }
+
+LoginUseCase loginAnswering(LoginOutcome outcome) =>
+    ({required email, required password}) async => outcome;

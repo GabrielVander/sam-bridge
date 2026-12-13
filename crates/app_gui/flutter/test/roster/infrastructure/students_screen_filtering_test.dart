@@ -1,3 +1,4 @@
+import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -85,7 +86,7 @@ void main() {
     testWidgets('remembers the search when the screen is shown again', (
       tester,
     ) async {
-      final presenter = presenterAnswering([rosterLoaded(_everyone)]);
+      final presenter = presenterAnswering([StudentsRetrieved(_everyone)]);
       await presenter.load();
       presenter.filter(nameQuery: 'bruno');
 
@@ -262,8 +263,8 @@ void main() {
       tester,
     ) async {
       final presenter = presenterAnswering([
-        rosterLoaded(_everyone),
-        rosterLoaded([_bruno]),
+        StudentsRetrieved(_everyone),
+        StudentsRetrieved([_bruno]),
       ]);
       await pumpStudents(tester, presenter);
       await pickLocations(tester, ['Alfa']);

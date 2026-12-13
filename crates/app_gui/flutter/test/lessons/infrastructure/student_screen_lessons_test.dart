@@ -1,8 +1,10 @@
+import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
 
-import '../../support/errors.dart';
 import '../../support/lessons.dart';
 
 void main() {
@@ -112,8 +114,8 @@ void main() {
       await pumpStudent(
         tester,
         lessons: [
-          lessonsRetrieved(
-            studentLessons(
+          LessonsRetrieved(
+            StudentLessons(
               msa: [lesson(id: '1')],
               method: [lesson(id: '2')],
             ),
@@ -160,7 +162,11 @@ void main() {
     ) async {
       await pumpStudent(
         tester,
-        lessons: [lessonsFailed(unknownFailure('boom'))],
+        lessons: [
+          RetrieveStudentLessonsFailed(
+            ErrorReport(reason: ErrorReason.generic, details: 'boom'),
+          ),
+        ],
       );
 
       expect(find.text('Algo deu errado. Tente novamente.'), findsOneWidget);
@@ -171,7 +177,14 @@ void main() {
     ) async {
       await pumpStudent(
         tester,
-        lessons: [lessonsFailed(networkFailure('connection refused'))],
+        lessons: [
+          RetrieveStudentLessonsFailed(
+            ErrorReport(
+              reason: ErrorReason.network,
+              details: 'connection refused',
+            ),
+          ),
+        ],
       );
       expect(find.text('Tentar novamente'), findsOneWidget);
 

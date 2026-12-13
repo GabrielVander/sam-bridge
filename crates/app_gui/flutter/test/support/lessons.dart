@@ -3,14 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/infrastructure/student_screen.dart';
-import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
 import 'localization.dart';
-import 'pending.dart';
 
 Lesson lesson({
   String? id,
@@ -48,16 +46,6 @@ Lesson completeLesson({Clef clef = Clef.g}) => lesson(
 Range? _range((String, String)? range) =>
     range == null ? null : Range(range.$1, range.$2);
 
-StudentLessons studentLessons({
-  List<Lesson> msa = const [],
-  List<Lesson> method = const [],
-}) => StudentLessons(msa: msa, method: method);
-
-Pending<RetrieveStudentLessonsOutcome> pendingLessons() => Pending();
-
-RetrieveStudentLessonsOutcome lessonsFailed(ErrorReport report) =>
-    RetrieveStudentLessonsFailed(report);
-
 Checkpoint achievedCheckpoint(Level level) =>
     _checkpoint(level, CheckpointStatus.achieved);
 
@@ -86,24 +74,13 @@ ProgressAssessment progressAssessment({
   nextLevel: nextLevel,
 );
 
-AssessStudentProgressOutcome progressAssessed(ProgressAssessment assessment) =>
-    ProgressAssessed(assessment);
-
-AssessStudentProgressOutcome levelNotRecognized(String raw) =>
-    UnknownLevel(raw);
-
-AssessStudentProgressOutcome notAMusician() => const NotAMusician();
-
-AssessStudentProgressOutcome progressFailed(ErrorReport report) =>
-    AssessStudentProgressFailed(report);
-
 Future<void> pumpStudentWithMsa(
   WidgetTester tester,
   List<Lesson> msa, {
   Locale locale = portuguese,
 }) => pumpStudent(
   tester,
-  lessons: [lessonsRetrieved(studentLessons(msa: msa))],
+  lessons: [LessonsRetrieved(StudentLessons(msa: msa))],
   locale: locale,
 );
 
@@ -113,7 +90,7 @@ Future<void> pumpStudentWithMethod(
 ) async {
   await pumpStudent(
     tester,
-    lessons: [lessonsRetrieved(studentLessons(method: method))],
+    lessons: [LessonsRetrieved(StudentLessons(method: method))],
   );
   await openMethodTab(tester);
 }
@@ -155,10 +132,10 @@ Widget _studentApp({
         value: LessonsPresenter(
           retrieveStudentLessons: ({required studentId}) async =>
               remainingLessons.isEmpty
-              ? lessonsRetrieved()
+              ? const LessonsRetrieved(StudentLessons())
               : remainingLessons.removeAt(0),
           assessStudentProgress: ({required studentId}) async =>
-              progress ?? noInstrumentAssigned(),
+              progress ?? const NoInstrumentAssigned(),
         ),
       ),
     ],
@@ -168,10 +145,3 @@ Widget _studentApp({
     ),
   );
 }
-
-RetrieveStudentLessonsOutcome lessonsRetrieved([
-  StudentLessons lessons = const StudentLessons(),
-]) => LessonsRetrieved(lessons);
-
-AssessStudentProgressOutcome noInstrumentAssigned() =>
-    const NoInstrumentAssigned();

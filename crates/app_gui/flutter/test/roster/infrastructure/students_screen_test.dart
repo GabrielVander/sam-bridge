@@ -1,22 +1,30 @@
+import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
+import 'package:sam_bridge/roster/use_cases/ports/student_position.dart';
+import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
+import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/errors.dart';
 import '../../support/roster.dart';
 
 void main() {
   group('StudentsScreen row', () {
     final positionNames = {
-      Positions.candidate: 'Candidato(a)',
-      Positions.practice: 'Ensaio',
-      Positions.youthService: 'Reunião de Jovens e Menores',
-      Positions.officialService: 'Culto Oficial',
-      Positions.officialized: 'Oficialização',
-      Positions.youthServiceHalfHour: 'Reunião de Jovens e Menores / Meia Hora',
-      Positions.youthServicePractice: 'Reunião de Jovens e Menores / Ensaio',
-      Positions.gemSecretary: 'Secretário(a) do GEM',
-      Positions.invalid('ALGO DESCONHECIDO'): 'ALGO DESCONHECIDO',
+      const LeveledPosition([Level.candidate]): 'Candidato(a)',
+      const LeveledPosition([Level.practice]): 'Ensaio',
+      const LeveledPosition([Level.youthService]):
+          'Reunião de Jovens e Menores',
+      const LeveledPosition([Level.officialService]): 'Culto Oficial',
+      const LeveledPosition([Level.officialized]): 'Oficialização',
+      const LeveledPosition([Level.youthService, Level.halfHour]):
+          'Reunião de Jovens e Menores / Meia Hora',
+      const LeveledPosition([Level.youthService, Level.practice]):
+          'Reunião de Jovens e Menores / Ensaio',
+      const GemSecretaryPosition(): 'Secretário(a) do GEM',
+      UnrecognizedPosition('ALGO DESCONHECIDO'): 'ALGO DESCONHECIDO',
     };
 
     for (final MapEntry(key: position, value: name) in positionNames.entries) {
@@ -28,29 +36,31 @@ void main() {
     }
 
     final portugueseInstrumentNames = {
-      Instruments.violin: 'Violino',
-      Instruments.viola: 'Viola',
-      Instruments.cello: 'Violoncelo',
-      Instruments.flute: 'Flauta',
-      Instruments.oboe: 'Oboé',
-      Instruments.bassoon: 'Fagote',
-      Instruments.clarinet: 'Clarinete',
-      Instruments.altoClarinet: 'Clarinete alto',
-      Instruments.bassClarinet: 'Clarinete baixo',
-      Instruments.altoSaxophone: 'Saxofone alto',
-      Instruments.curvedSopranoSaxophone: 'Saxofone soprano curvo',
-      Instruments.straightSopranoSaxophone: 'Saxofone soprano reto',
-      Instruments.tenorSaxophone: 'Saxofone tenor',
-      Instruments.trumpet: 'Trompete',
-      Instruments.cornet: 'Cornet',
-      Instruments.flugelhorn: 'Flugelhorn',
-      Instruments.frenchHorn: 'Trompa',
-      Instruments.trombone: 'Trombone',
-      Instruments.euphonium: 'Eufônio',
-      Instruments.tuba: 'Tuba',
-      Instruments.englishHorn: 'Corne inglês',
-      Instruments.contraltoViolin: 'Violino contralto',
-      Instruments.unknown('BANDOLIM'): 'BANDOLIM',
+      KnownInstrument(Instrument.violin): 'Violino',
+      KnownInstrument(Instrument.viola): 'Viola',
+      KnownInstrument(Instrument.cello): 'Violoncelo',
+      KnownInstrument(Instrument.flute): 'Flauta',
+      KnownInstrument(Instrument.oboe): 'Oboé',
+      KnownInstrument(Instrument.bassoon): 'Fagote',
+      KnownInstrument(Instrument.clarinet): 'Clarinete',
+      KnownInstrument(Instrument.altoClarinet): 'Clarinete alto',
+      KnownInstrument(Instrument.bassClarinet): 'Clarinete baixo',
+      KnownInstrument(Instrument.altoSaxophone): 'Saxofone alto',
+      KnownInstrument(Instrument.curvedSopranoSaxophone):
+          'Saxofone soprano curvo',
+      KnownInstrument(Instrument.straightSopranoSaxophone):
+          'Saxofone soprano reto',
+      KnownInstrument(Instrument.tenorSaxophone): 'Saxofone tenor',
+      KnownInstrument(Instrument.trumpet): 'Trompete',
+      KnownInstrument(Instrument.cornet): 'Cornet',
+      KnownInstrument(Instrument.flugelhorn): 'Flugelhorn',
+      KnownInstrument(Instrument.frenchHorn): 'Trompa',
+      KnownInstrument(Instrument.trombone): 'Trombone',
+      KnownInstrument(Instrument.euphonium): 'Eufônio',
+      KnownInstrument(Instrument.tuba): 'Tuba',
+      KnownInstrument(Instrument.englishHorn): 'Corne inglês',
+      KnownInstrument(Instrument.contraltoViolin): 'Violino contralto',
+      UnrecognizedInstrument('BANDOLIM'): 'BANDOLIM',
     };
 
     for (final MapEntry(key: instrument, value: name)
@@ -63,28 +73,30 @@ void main() {
     }
 
     final englishInstrumentNames = {
-      Instruments.violin: 'Violin',
-      Instruments.viola: 'Viola',
-      Instruments.cello: 'Cello',
-      Instruments.flute: 'Flute',
-      Instruments.oboe: 'Oboe',
-      Instruments.bassoon: 'Bassoon',
-      Instruments.clarinet: 'Clarinet',
-      Instruments.altoClarinet: 'Alto clarinet',
-      Instruments.bassClarinet: 'Bass clarinet',
-      Instruments.altoSaxophone: 'Alto saxophone',
-      Instruments.curvedSopranoSaxophone: 'Curved soprano saxophone',
-      Instruments.straightSopranoSaxophone: 'Straight soprano saxophone',
-      Instruments.tenorSaxophone: 'Tenor saxophone',
-      Instruments.trumpet: 'Trumpet',
-      Instruments.cornet: 'Cornet',
-      Instruments.flugelhorn: 'Flugelhorn',
-      Instruments.frenchHorn: 'French horn',
-      Instruments.trombone: 'Trombone',
-      Instruments.euphonium: 'Euphonium',
-      Instruments.tuba: 'Tuba',
-      Instruments.englishHorn: 'English horn',
-      Instruments.contraltoViolin: 'Contralto violin',
+      KnownInstrument(Instrument.violin): 'Violin',
+      KnownInstrument(Instrument.viola): 'Viola',
+      KnownInstrument(Instrument.cello): 'Cello',
+      KnownInstrument(Instrument.flute): 'Flute',
+      KnownInstrument(Instrument.oboe): 'Oboe',
+      KnownInstrument(Instrument.bassoon): 'Bassoon',
+      KnownInstrument(Instrument.clarinet): 'Clarinet',
+      KnownInstrument(Instrument.altoClarinet): 'Alto clarinet',
+      KnownInstrument(Instrument.bassClarinet): 'Bass clarinet',
+      KnownInstrument(Instrument.altoSaxophone): 'Alto saxophone',
+      KnownInstrument(Instrument.curvedSopranoSaxophone):
+          'Curved soprano saxophone',
+      KnownInstrument(Instrument.straightSopranoSaxophone):
+          'Straight soprano saxophone',
+      KnownInstrument(Instrument.tenorSaxophone): 'Tenor saxophone',
+      KnownInstrument(Instrument.trumpet): 'Trumpet',
+      KnownInstrument(Instrument.cornet): 'Cornet',
+      KnownInstrument(Instrument.flugelhorn): 'Flugelhorn',
+      KnownInstrument(Instrument.frenchHorn): 'French horn',
+      KnownInstrument(Instrument.trombone): 'Trombone',
+      KnownInstrument(Instrument.euphonium): 'Euphonium',
+      KnownInstrument(Instrument.tuba): 'Tuba',
+      KnownInstrument(Instrument.englishHorn): 'English horn',
+      KnownInstrument(Instrument.contraltoViolin): 'Contralto violin',
     };
 
     for (final MapEntry(key: instrument, value: name)
@@ -102,7 +114,7 @@ void main() {
 
     testWidgets('shows the instrument with a music note icon', (tester) async {
       await pumpRoster(tester, [
-        studentSummary(instrument: Instruments.tenorSaxophone),
+        studentSummary(instrument: KnownInstrument(Instrument.tenorSaxophone)),
       ]);
 
       expect(find.text('Saxofone tenor'), findsOneWidget);
@@ -112,7 +124,9 @@ void main() {
     testWidgets('puts the instrument between position and location', (
       tester,
     ) async {
-      await pumpRoster(tester, [studentSummary(instrument: Instruments.oboe)]);
+      await pumpRoster(tester, [
+        studentSummary(instrument: KnownInstrument(Instrument.oboe)),
+      ]);
 
       final position = tester.getTopLeft(find.text('Ensaio')).dy;
       final instrument = tester.getTopLeft(find.text('Oboé')).dy;
@@ -141,7 +155,7 @@ void main() {
       final longName = List.filled(12, 'INSTRUMENTO').join(' ');
 
       await pumpRoster(tester, [
-        studentSummary(instrument: Instruments.unknown(longName)),
+        studentSummary(instrument: UnrecognizedInstrument(longName)),
       ]);
 
       final text = tester.widget<Text>(find.textContaining('INSTRUMENTO'));
@@ -154,7 +168,7 @@ void main() {
       tester,
     ) async {
       await pumpRoster(tester, [
-        studentSummary(instrument: Instruments.violin),
+        studentSummary(instrument: KnownInstrument(Instrument.violin)),
       ]);
 
       final semantics = tester.ensureSemantics();
@@ -172,8 +186,13 @@ void main() {
       await pumpStudents(
         tester,
         presenterAnswering([
-          rosterFailed(networkFailure('connection refused')),
-          rosterLoaded([studentSummary(name: 'Jane Doe')]),
+          RetrieveStudentsFailed(
+            ErrorReport(
+              reason: ErrorReason.network,
+              details: 'connection refused',
+            ),
+          ),
+          StudentsRetrieved([studentSummary(name: 'Jane Doe')]),
         ]),
       );
       expect(find.text('Tentar novamente'), findsOneWidget);

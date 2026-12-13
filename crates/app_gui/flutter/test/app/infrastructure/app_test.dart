@@ -1,3 +1,8 @@
+import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
+import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
+import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,8 +10,6 @@ import 'package:go_router/go_router.dart';
 import 'package:sam_bridge/app/infrastructure/main_screen.dart';
 
 import '../../support/app.dart';
-import '../../support/authentication.dart';
-import '../../support/errors.dart';
 
 void main() {
   group('starting the app', () {
@@ -24,7 +27,7 @@ void main() {
     ) async {
       await pumpApp(
         tester,
-        await composeFakeApp(restoreSession: sessionRestored()),
+        await composeFakeApp(restoreSession: const SessionRestored()),
       );
 
       expect(find.text('Jane Doe'), findsOneWidget);
@@ -110,7 +113,10 @@ void main() {
     testWidgets('stays on the form when the credentials are rejected', (
       tester,
     ) async {
-      await pumpApp(tester, await composeFakeApp(login: loginRejected()));
+      await pumpApp(
+        tester,
+        await composeFakeApp(login: const InvalidEmailOrPassword()),
+      );
 
       await signIn(tester);
 
@@ -136,7 +142,7 @@ void main() {
     ) async {
       await pumpApp(
         tester,
-        await composeFakeApp(restoreSession: sessionRestored()),
+        await composeFakeApp(restoreSession: const SessionRestored()),
       );
 
       routerOf(tester).go('/login');
@@ -148,7 +154,7 @@ void main() {
 
     testWidgets('a session that ends while the students are shown leads to the '
         'login form', (tester) async {
-      final app = await composeFakeApp(restoreSession: sessionRestored());
+      final app = await composeFakeApp(restoreSession: const SessionRestored());
       await pumpApp(tester, app);
 
       await app.authPresenter.signOut();
@@ -163,7 +169,7 @@ void main() {
     testWidgets('is not offered in the title bar', (tester) async {
       await pumpApp(
         tester,
-        await composeFakeApp(restoreSession: sessionRestored()),
+        await composeFakeApp(restoreSession: const SessionRestored()),
       );
 
       expect(find.byTooltip('Sair'), findsNothing);
@@ -175,10 +181,12 @@ void main() {
         await pumpApp(
           tester,
           await composeFakeApp(
-            restoreSession: sessionRestored(),
-            logout: logoutFailed(
-              localStorageFailure(
-                'Unable to remove the credential file: Permission denied',
+            restoreSession: const SessionRestored(),
+            logout: LogoutFailed(
+              ErrorReport(
+                reason: ErrorReason.localStorage,
+                details:
+                    'Unable to remove the credential file: Permission denied',
               ),
             ),
           ),
@@ -207,7 +215,7 @@ void main() {
     testWidgets('shows their page and can return to the list', (tester) async {
       await pumpApp(
         tester,
-        await composeFakeApp(restoreSession: sessionRestored()),
+        await composeFakeApp(restoreSession: const SessionRestored()),
       );
 
       await tester.tap(find.text('Jane Doe'));

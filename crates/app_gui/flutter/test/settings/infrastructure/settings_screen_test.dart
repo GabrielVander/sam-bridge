@@ -1,8 +1,8 @@
+import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app.dart';
-import '../../support/authentication.dart';
 
 final Matcher chosen = isSemantics(isChecked: true);
 final Matcher notChosen = isSemantics(isChecked: false);
@@ -19,7 +19,7 @@ void main() {
   testWidgets('returns to where the user was', (tester) async {
     await pumpApp(
       tester,
-      await composeFakeApp(restoreSession: sessionRestored()),
+      await composeFakeApp(restoreSession: const SessionRestored()),
     );
     await tester.tap(find.text('Jane Doe'));
     await tester.pumpAndSettle();
@@ -88,7 +88,7 @@ void main() {
   ) async {
     await pumpApp(
       tester,
-      await composeFakeApp(restoreSession: sessionRestored()),
+      await composeFakeApp(restoreSession: const SessionRestored()),
     );
     await openSettings(tester);
 

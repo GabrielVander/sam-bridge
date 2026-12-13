@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
@@ -5,9 +7,6 @@ import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
-
-import '../../support/authentication.dart';
-import '../../support/errors.dart';
 
 void main() {
   group('AuthPresenter', () {
@@ -20,7 +19,7 @@ void main() {
     test(
       'restoreSession() transitions Idle -> Loading -> Success when restored',
       () async {
-        final restore = pendingRestore();
+        final restore = Completer<RestoreSessionOutcome>();
         final presenter = buildPresenter(
           restoreSessionUseCase: () => restore.future,
         );
@@ -28,7 +27,7 @@ void main() {
         final restoreFuture = presenter.restoreSession();
         expect(presenter.stateValue, isA<AuthLoading>());
 
-        restore.complete(sessionRestored());
+        restore.complete(const SessionRestored());
         await restoreFuture;
 
         expect(presenter.stateValue, isA<AuthSuccess>());
@@ -40,7 +39,7 @@ void main() {
       'restoreSession() transitions Loading -> Idle when not available',
       () async {
         final presenter = buildPresenter(
-          restoreSessionUseCase: () async => noSavedSession(),
+          restoreSessionUseCase: () async => const NoSessionToRestore(),
         );
 
         await presenter.restoreSession();
@@ -57,7 +56,7 @@ void main() {
         final presenter = buildPresenter(
           loginUseCase: ({required email, required password}) async {
             called = true;
-            return loggedIn();
+            return const LoggedIn();
           },
         );
 
@@ -70,7 +69,8 @@ void main() {
 
     test('submitLogin() transitions to Success on successful login', () async {
       final presenter = buildPresenter(
-        loginUseCase: ({required email, required password}) async => loggedIn(),
+        loginUseCase: ({required email, required password}) async =>
+            const LoggedIn(),
       );
 
       await presenter.submitLogin('user@example.com', 'secret');
@@ -83,8 +83,11 @@ void main() {
       () async {
         final presenter = buildPresenter(
           loginUseCase: ({required email, required password}) async =>
-              loggedInWithoutRemembering(
-                localStorageFailure('Permission denied'),
+              LoggedInWithoutRemembering(
+                ErrorReport(
+                  reason: ErrorReason.localStorage,
+                  details: 'Permission denied',
+                ),
               ),
         );
 
@@ -108,7 +111,7 @@ void main() {
       () async {
         final presenter = buildPresenter(
           loginUseCase: ({required email, required password}) async =>
-              loginRejected(),
+              const InvalidEmailOrPassword(),
         );
 
         await presenter.submitLogin('user@example.com', 'wrong');
@@ -122,8 +125,11 @@ void main() {
       () async {
         final presenter = buildPresenter(
           loginUseCase: ({required email, required password}) async =>
-              loginFailed(
-                networkFailure("Request failed for operation 'authentication'"),
+              LoginFailed(
+                ErrorReport(
+                  reason: ErrorReason.network,
+                  details: "Request failed for operation 'authentication'",
+                ),
               ),
         );
 
@@ -145,8 +151,12 @@ void main() {
       'restoreSession() falls back to the login form when restoring fails',
       () async {
         final presenter = buildPresenter(
-          restoreSessionUseCase: () async =>
-              restoreFailed(networkFailure('connection refused')),
+          restoreSessionUseCase: () async => RestoreSessionFailed(
+            ErrorReport(
+              reason: ErrorReason.network,
+              details: 'connection refused',
+            ),
+          ),
         );
 
         await presenter.restoreSession();
@@ -158,10 +168,10 @@ void main() {
     test('signOut() clears the session and returns to Idle', () async {
       var called = false;
       final presenter = buildPresenter(
-        restoreSessionUseCase: () async => sessionRestored(),
+        restoreSessionUseCase: () async => const SessionRestored(),
         logoutUseCase: () async {
           called = true;
-          return loggedOut();
+          return const LoggedOut();
         },
       );
       await presenter.restoreSession();
@@ -226,16 +236,16 @@ AuthPresenter buildPresenter({
   return AuthPresenter(
     loginUseCase:
         loginUseCase ??
-        ({required email, required password}) async => loggedIn(),
+        ({required email, required password}) async => const LoggedIn(),
     restoreSessionUseCase:
-        restoreSessionUseCase ?? () async => noSavedSession(),
-    logoutUseCase: logoutUseCase ?? () async => loggedOut(),
+        restoreSessionUseCase ?? () async => const NoSessionToRestore(),
+    logoutUseCase: logoutUseCase ?? () async => const LoggedOut(),
   );
 }
 
 Future<AuthPresenter> signedInPresenter() async {
   final presenter = buildPresenter(
-    restoreSessionUseCase: () async => sessionRestored(),
+    restoreSessionUseCase: () async => const SessionRestored(),
   );
   await presenter.restoreSession();
   return presenter;

@@ -1,8 +1,10 @@
+import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
+import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
-import '../../support/errors.dart';
 import '../../support/lessons.dart';
 
 void main() {
@@ -10,7 +12,7 @@ void main() {
     testWidgets('explains that the student has no instrument yet', (
       tester,
     ) async {
-      await pumpStudent(tester, progress: noInstrumentAssigned());
+      await pumpStudent(tester, progress: const NoInstrumentAssigned());
 
       expect(
         find.text(
@@ -24,7 +26,7 @@ void main() {
     testWidgets('explains that a level it does not recognise has no progress', (
       tester,
     ) async {
-      await pumpStudent(tester, progress: levelNotRecognized('EXÓTICO'));
+      await pumpStudent(tester, progress: UnknownLevel('EXÓTICO'));
 
       expect(find.text('nível não reconhecido'), findsOneWidget);
       expect(
@@ -36,7 +38,7 @@ void main() {
     testWidgets('shows the level SAM wrote when it is not recognised', (
       tester,
     ) async {
-      await pumpStudent(tester, progress: levelNotRecognized('EXÓTICO'));
+      await pumpStudent(tester, progress: UnknownLevel('EXÓTICO'));
 
       expect(find.text('Valor: EXÓTICO'), findsOneWidget);
     });
@@ -44,14 +46,14 @@ void main() {
     testWidgets('omits the unrecognised level when SAM wrote none', (
       tester,
     ) async {
-      await pumpStudent(tester, progress: levelNotRecognized(''));
+      await pumpStudent(tester, progress: UnknownLevel(''));
 
       expect(find.text('nível não reconhecido'), findsOneWidget);
       expect(find.textContaining('Valor:'), findsNothing);
     });
 
     testWidgets('explains that progress is only for musicians', (tester) async {
-      await pumpStudent(tester, progress: notAMusician());
+      await pumpStudent(tester, progress: const NotAMusician());
 
       expect(
         find.text(
@@ -67,7 +69,12 @@ void main() {
     ) async {
       await pumpStudent(
         tester,
-        progress: progressFailed(sessionExpiredFailure('Session expired')),
+        progress: AssessStudentProgressFailed(
+          ErrorReport(
+            reason: ErrorReason.sessionExpired,
+            details: 'Session expired',
+          ),
+        ),
       );
 
       expect(
@@ -84,7 +91,12 @@ void main() {
     ) async {
       await pumpStudent(
         tester,
-        progress: progressFailed(sessionExpiredFailure('Session expired')),
+        progress: AssessStudentProgressFailed(
+          ErrorReport(
+            reason: ErrorReason.sessionExpired,
+            details: 'Session expired',
+          ),
+        ),
         locale: const Locale('en'),
       );
 
@@ -104,7 +116,7 @@ void main() {
     ) async {
       await pumpStudent(
         tester,
-        progress: progressAssessed(
+        progress: ProgressAssessed(
           progressAssessment(
             checkpoints: [
               achievedCheckpoint(Level.youthService),
@@ -134,7 +146,7 @@ void main() {
       testWidgets('names the ${level.name} level', (tester) async {
         await pumpStudent(
           tester,
-          progress: progressAssessed(
+          progress: ProgressAssessed(
             progressAssessment(checkpoints: [pendingCheckpoint(level)]),
           ),
         );
@@ -148,7 +160,7 @@ void main() {
     ) async {
       await pumpStudent(
         tester,
-        progress: progressAssessed(
+        progress: ProgressAssessed(
           progressAssessment(
             checkpoints: [
               achievedCheckpoint(Level.practice),
@@ -170,7 +182,7 @@ void main() {
     ) async {
       await pumpStudent(
         tester,
-        progress: progressAssessed(
+        progress: ProgressAssessed(
           progressAssessment(
             checkpoints: [
               achievedCheckpoint(Level.practice),
@@ -192,7 +204,7 @@ void main() {
         'only once the later one is achieved', (tester) async {
       await pumpStudent(
         tester,
-        progress: progressAssessed(
+        progress: ProgressAssessed(
           progressAssessment(
             checkpoints: [
               achievedCheckpoint(Level.practice),
@@ -219,7 +231,7 @@ void main() {
     ) async {
       await pumpStudent(
         tester,
-        progress: progressAssessed(
+        progress: ProgressAssessed(
           progressAssessment(
             checkpoints: [achievedCheckpoint(Level.youthService)],
             msaRelativePercent: 40,
@@ -240,7 +252,7 @@ void main() {
     testWidgets('names the levels in English', (tester) async {
       await pumpStudent(
         tester,
-        progress: progressAssessed(
+        progress: ProgressAssessed(
           progressAssessment(
             checkpoints: [readyForExamCheckpoint(Level.youthService)],
             nextLevel: Level.officialService,
@@ -261,7 +273,7 @@ void main() {
     testWidgets('celebrates once every level has been reached', (tester) async {
       await pumpStudent(
         tester,
-        progress: progressAssessed(
+        progress: ProgressAssessed(
           progressAssessment(
             checkpoints: [achievedCheckpoint(Level.officialized)],
           ),
