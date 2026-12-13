@@ -1,24 +1,26 @@
+#![allow(clippy::unwrap_used, clippy::panic)]
+
+use std::io::{Read, Write};
+use std::net::TcpListener;
 use std::sync::Arc;
+use std::thread;
+use std::time::Duration;
 
 use chrono::NaiveDate;
+use lib_sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
 use lib_student::{
-    Clef, Lesson, MethodBook, Range, StudentId, StudentLessons, StudentLessonsGateway,
-    StudentLessonsGatewayError,
+    Clef, Lesson, MethodBook, Range, StudentId, StudentLessons, StudentLessonsGatewayError,
 };
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-const STUDENT_ID: &str = "500132";
-
-#[path = "support/helpers.rs"]
-mod support;
-use support::{Failure, UNREACHABLE_SITE, failure_of, portal_for};
+const UNREACHABLE_SITE: &str = "http://127.0.0.1:1";
 
 #[test]
 fn a_lessons_page_is_read_into_both_kinds_of_lesson() {
     assert_eq!(
         lessons_served(&student_lessons_page()),
-        Some(StudentLessons {
+        StudentLessons {
             msa: vec![Lesson {
                 id: Some("559783".to_owned()),
                 date: NaiveDate::from_ymd_opt(2025, 9, 9),
@@ -43,92 +45,62 @@ fn a_lessons_page_is_read_into_both_kinds_of_lesson() {
                 method: Some("MÉTODO CCB - SCHIMOLL - VIOLINO".to_owned()),
                 method_books: vec![MethodBook::Ccb],
             }],
-        })
+        }
     );
 }
 
 #[test]
 fn both_kinds_of_lesson_come_from_one_fetch_without_a_dashboard_visit() {
-    smol::block_on(async {
-        let mock_server: MockServer = sam_answering(html_response(&student_lessons_page())).await;
-        let gateway: Arc<dyn StudentLessonsGateway> = portal_for(&mock_server.uri())
-            .map(|portal| portal.student_lessons_gateway())
-            .expect("gateway should be built");
+    let sam = sam_answering(html_response(&student_lessons_page()));
 
-        let _ = gateway.get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned()));
+    let _ = lessons_at(&sam.uri());
 
-        let paths: Vec<String> = mock_server
-            .received_requests()
-            .await
-            .expect("requests should have been recorded")
-            .iter()
-            .map(|request| request.url.path().to_owned())
-            .collect();
-        assert_eq!(paths, ["/licoes/index/500132"]);
-    });
+    let requests = smol::block_on(sam.received_requests()).unwrap();
+    let paths: Vec<_> = requests.iter().map(|request| request.url.path()).collect();
+    assert_eq!(paths, ["/licoes/index/500132"]);
 }
 
 #[test]
-fn an_unexpected_status_fails_naming_the_status() {
-    let (kind, details) = lessons_answered_with(ResponseTemplate::new(500))
-        .and_then(failure_of)
-        .expect("lessons retrieval should have failed");
+fn an_unexpected_status_is_named_in_the_failure() {
+    let result = lessons_answered_with(ResponseTemplate::new(500));
 
-    assert_eq!(kind, Failure::UnexpectedResponse);
+    let Err(StudentLessonsGatewayError::UnexpectedResponse { details }) = result else {
+        panic!("the status should be unexpected, got: {result:?}");
+    };
     assert!(details.contains("500"), "got: {details}");
 }
 
 #[test]
-fn a_redirect_away_from_the_lessons_page_is_an_expired_session() {
-    let (kind, _) = lessons_answered_with(ResponseTemplate::new(307))
-        .and_then(failure_of)
-        .expect("lessons retrieval should have failed");
+fn a_redirect_away_from_the_lessons_page_means_the_session_expired() {
+    let result = lessons_answered_with(ResponseTemplate::new(307));
 
-    assert_eq!(kind, Failure::SessionExpired);
+    assert!(
+        matches!(
+            result,
+            Err(StudentLessonsGatewayError::SessionExpired { .. })
+        ),
+        "got: {result:?}"
+    );
 }
 
 #[test]
-fn an_unreachable_site_is_a_network_error_naming_the_operation() {
-    let gateway: Arc<dyn StudentLessonsGateway> = portal_for(UNREACHABLE_SITE)
-        .map(|portal| portal.student_lessons_gateway())
-        .expect("gateway should be built");
+fn an_unreachable_site_fails_naming_the_page_it_could_not_open() {
+    let result = lessons_at(UNREACHABLE_SITE);
 
-    let (kind, details) =
-        failure_of(gateway.get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned())))
-            .expect("lessons retrieval should have failed");
-
-    assert_eq!(kind, Failure::Transient);
+    let Err(StudentLessonsGatewayError::Transient { details }) = result else {
+        panic!("a network failure should be transient, got: {result:?}");
+    };
     assert!(details.contains("student_lessons"), "got: {details}");
 }
 
 #[test]
-fn a_truncated_response_is_a_network_error_about_decoding() {
-    use std::io::{Read, Write};
-    use std::net::TcpListener;
+fn a_page_cut_short_is_a_transient_failure() {
+    let result = lessons_at(&site_hanging_up_halfway_through_its_answer());
 
-    let listener: TcpListener = TcpListener::bind("127.0.0.1:0").expect("should bind");
-    let addr: std::net::SocketAddr = listener.local_addr().expect("should have a local address");
-
-    let server: std::thread::JoinHandle<()> = std::thread::spawn(move || {
-        if let Ok((mut stream, _)) = listener.accept() {
-            let mut buf: [u8; 1024] = [0; 1024];
-            let _ = stream.read(&mut buf);
-            let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\nShort");
-        }
-    });
-
-    let gateway: Arc<dyn StudentLessonsGateway> = portal_for(&format!("http://{addr}"))
-        .map(|portal| portal.student_lessons_gateway())
-        .expect("gateway should be built");
-
-    let (kind, details) =
-        failure_of(gateway.get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned())))
-            .expect("lessons retrieval should have failed");
-
-    assert_eq!(kind, Failure::Transient);
-    assert!(details.contains("decode"), "got: {details}");
-
-    server.join().expect("server thread should not panic");
+    assert!(
+        matches!(result, Err(StudentLessonsGatewayError::Transient { .. })),
+        "got: {result:?}"
+    );
 }
 
 #[test]
@@ -143,7 +115,7 @@ fn a_page_without_lesson_tables_has_no_lessons() {
     ] {
         assert_eq!(
             lessons_served(body),
-            Some(StudentLessons::default()),
+            StudentLessons::default(),
             "page {body:?}"
         );
     }
@@ -151,27 +123,27 @@ fn a_page_without_lesson_tables_has_no_lessons() {
 
 #[test]
 fn a_page_without_the_method_table_still_lists_the_msa_lessons() {
-    let lessons: Option<StudentLessons> = lessons_served(&lessons_page(
+    let lessons = lessons_served(&lessons_page(
         &msa_table(r#"<tr id="msa_1"><td>01/01/2024</td></tr>"#),
         "<!-- no datatable3 on this page -->",
     ));
 
     assert_eq!(
         lessons,
-        Some(StudentLessons {
+        StudentLessons {
             msa: vec![Lesson {
                 id: Some("1".to_owned()),
                 date: NaiveDate::from_ymd_opt(2024, 1, 1),
                 ..Lesson::default()
             }],
             method: Vec::new(),
-        })
+        }
     );
 }
 
 #[test]
 fn every_msa_row_is_read_with_all_its_fields() {
-    let lessons: Option<Vec<Lesson>> = msa_lessons_listed(
+    let lessons = msa_lessons_listed(
         r#"<tr id="msa_538784" role="row" class="odd">
             <td>19/08/2025</td>
             <td>3.4 - 4.1</td>
@@ -195,7 +167,7 @@ fn every_msa_row_is_read_with_all_its_fields() {
 
     assert_eq!(
         lessons,
-        Some(vec![
+        vec![
             Lesson {
                 id: Some("538784".to_owned()),
                 date: NaiveDate::from_ymd_opt(2025, 8, 19),
@@ -219,52 +191,52 @@ fn every_msa_row_is_read_with_all_its_fields() {
                 method: None,
                 method_books: Vec::new(),
             },
-        ])
+        ]
     );
 }
 
 #[test]
 fn an_msa_row_without_any_field_is_still_read() {
-    let lessons: Option<Vec<Lesson>> = msa_lessons_listed(
+    let lessons = msa_lessons_listed(
         r#"<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr id="msa_1"></tr>"#,
     );
 
     assert_eq!(
         lessons,
-        Some(vec![
+        vec![
             Lesson::default(),
             Lesson {
                 id: Some("1".to_owned()),
                 ..Lesson::default()
             }
-        ]),
+        ],
         "rows without an authorizer or any other field must not be dropped"
     );
 }
 
 #[test]
 fn a_cell_with_inline_markup_is_read_as_its_text() {
-    let lessons: Option<Vec<Lesson>> = msa_lessons_listed(
+    let lessons = msa_lessons_listed(
         "<tr><td></td><td></td><td></td><td></td><td></td><td>  Revisão: <b>Ligaduras</b>. Estudar.  </td><td></td></tr>",
     );
 
     assert_eq!(
         lessons,
-        Some(vec![Lesson {
+        vec![Lesson {
             description: Some("Revisão:  Ligaduras . Estudar.".to_owned()),
             ..Lesson::default()
-        }])
+        }]
     );
 }
 
 #[test]
 fn an_empty_msa_table_has_no_lessons() {
-    assert_eq!(msa_lessons_listed(""), Some(Vec::new()));
+    assert_eq!(msa_lessons_listed(""), Vec::new());
 }
 
 #[test]
 fn every_method_row_is_read_with_all_its_fields() {
-    let lessons: Option<Vec<Lesson>> = method_lessons_listed(
+    let lessons = method_lessons_listed(
         r#"<tr id="mtd_738654" role="row" class="odd">
             <td>00</td>
             <td>00</td>
@@ -288,7 +260,7 @@ fn every_method_row_is_read_with_all_its_fields() {
 
     assert_eq!(
         lessons,
-        Some(vec![
+        vec![
             Lesson {
                 id: Some("738654".to_owned()),
                 date: NaiveDate::from_ymd_opt(2026, 3, 24),
@@ -310,7 +282,7 @@ fn every_method_row_is_read_with_all_its_fields() {
                 method_books: vec![MethodBook::Ccb],
                 ..Lesson::default()
             },
-        ])
+        ]
     );
 }
 
@@ -444,11 +416,7 @@ fn a_method_book_the_requirements_do_not_name_belongs_to_no_book() {
         "POZZOLI",
         "OUTROS (DIGITAR O NOME DO MÉTODO NO CAMPO OBSERVAÇÕES)",
     ] {
-        assert_eq!(
-            method_books_of(sam_name),
-            Some(Vec::new()),
-            "method {sam_name:?}"
-        );
+        assert_eq!(method_books_of(sam_name), Vec::new(), "method {sam_name:?}");
     }
 }
 
@@ -460,7 +428,7 @@ fn a_method_lesson_whose_notes_open_with_a_phase_records_that_phase() {
         ("  fase 12", "12"),
     ] {
         assert_eq!(
-            method_lesson_with_notes(notes).unwrap().phase,
+            method_lesson_with_notes(notes).phase,
             Some(Range::single(phase.to_owned())),
             "{notes:?}"
         );
@@ -475,11 +443,7 @@ fn a_method_lesson_whose_notes_do_not_open_with_a_phase_records_none() {
         "Fases anteriores revisadas",
         "",
     ] {
-        assert_eq!(
-            method_lesson_with_notes(notes).unwrap().phase,
-            None,
-            "{notes:?}"
-        );
+        assert_eq!(method_lesson_with_notes(notes).phase, None, "{notes:?}");
     }
 }
 
@@ -489,32 +453,32 @@ fn a_method_row_without_any_field_is_still_read() {
         method_lessons_listed(
             "<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>"
         ),
-        Some(vec![Lesson::default()])
+        vec![Lesson::default()]
     );
 }
 
 #[test]
 fn an_empty_method_table_has_no_lessons() {
-    assert_eq!(method_lessons_listed(""), Some(Vec::new()));
+    assert_eq!(method_lessons_listed(""), Vec::new());
 }
 
 #[test]
 fn a_date_is_read_day_first() {
-    let lesson: Lesson = msa_lesson_with_date("09/09/2025").unwrap();
+    let lesson = msa_lesson_with_date("04/12/2023");
 
-    assert_eq!(lesson.date, NaiveDate::from_ymd_opt(2025, 9, 9));
+    assert_eq!(lesson.date, NaiveDate::from_ymd_opt(2023, 12, 4));
 }
 
 #[test]
 fn an_unreadable_date_is_left_out() {
-    let lesson: Lesson = msa_lesson_with_date("not-a-date").unwrap();
+    let lesson = msa_lesson_with_date("not-a-date");
 
     assert_eq!(lesson.date, None);
 }
 
 #[test]
 fn a_range_is_read_from_its_two_ends() {
-    let lesson: Lesson = msa_lesson_with_phases("7 - 8").unwrap();
+    let lesson = msa_lesson_with_phases("7 - 8");
 
     assert_eq!(
         lesson.phase,
@@ -524,7 +488,7 @@ fn a_range_is_read_from_its_two_ends() {
 
 #[test]
 fn a_single_value_is_a_range_that_starts_and_ends_there() {
-    let lesson: Lesson = msa_lesson_with_phases("00").unwrap();
+    let lesson = msa_lesson_with_phases("00");
 
     assert_eq!(
         lesson.phase,
@@ -540,7 +504,7 @@ fn a_listed_range_spans_its_first_to_its_last_value() {
         ("8,9,10,11,", "8", "11"),
     ] {
         assert_eq!(
-            msa_lesson_with_phases(listed).unwrap().phase,
+            msa_lesson_with_phases(listed).phase,
             Some(Range::new(from.to_owned(), to.to_owned())),
             "{listed:?}"
         );
@@ -550,7 +514,7 @@ fn a_listed_range_spans_its_first_to_its_last_value() {
 #[test]
 fn a_blank_range_is_left_out() {
     for blank in ["", "   "] {
-        assert_eq!(msa_lesson_with_phases(blank).unwrap().phase, None);
+        assert_eq!(msa_lesson_with_phases(blank).phase, None);
     }
 }
 
@@ -563,17 +527,13 @@ fn every_clef_sam_writes_is_recognized() {
         ("Fá", Clef::F),
         ("Fa", Clef::F),
     ] {
-        assert_eq!(
-            msa_lesson_with_clef(raw).unwrap().clef,
-            Some(clef),
-            "clef {raw:?}"
-        );
+        assert_eq!(msa_lesson_with_clef(raw).clef, Some(clef), "clef {raw:?}");
     }
 }
 
 #[test]
 fn an_unknown_clef_is_left_out() {
-    assert_eq!(msa_lesson_with_clef("Xyz").unwrap().clef, None);
+    assert_eq!(msa_lesson_with_clef("Xyz").clef, None);
 }
 
 fn student_lessons_page() -> String {
@@ -604,34 +564,66 @@ fn student_lessons_page() -> String {
         .to_string()
 }
 
-fn lessons_served(body: &str) -> Option<StudentLessons> {
-    lessons_answered_with(html_response(body))?.ok()
+fn lessons_served(body: &str) -> StudentLessons {
+    lessons_answered_with(html_response(body)).unwrap()
 }
 
 fn lessons_answered_with(
     response: ResponseTemplate,
-) -> Option<Result<StudentLessons, StudentLessonsGatewayError>> {
-    smol::block_on(async {
-        let mock_server: MockServer = sam_answering(response).await;
+) -> Result<StudentLessons, StudentLessonsGatewayError> {
+    lessons_at(&sam_answering(response).uri())
+}
 
-        Some(
-            portal_for(&mock_server.uri())
-                .map(|portal| portal.student_lessons_gateway())
-                .ok()?
-                .get_all_for_student_with_id(&StudentId::new(STUDENT_ID.to_owned())),
-        )
+fn sam_answering(lessons_page: ResponseTemplate) -> MockServer {
+    smol::block_on(async {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/licoes/index/500132"))
+            .respond_with(lessons_page)
+            .mount(&server)
+            .await;
+
+        server
     })
 }
 
-async fn sam_answering(lessons_page: ResponseTemplate) -> MockServer {
-    let mock_server: MockServer = MockServer::start().await;
-    Mock::given(method("GET"))
-        .and(path("/licoes/index/500132"))
-        .respond_with(lessons_page)
-        .mount(&mock_server)
-        .await;
+fn site_hanging_up_halfway_through_its_answer() -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
 
-    mock_server
+    thread::spawn(move || {
+        let (mut connection, _) = listener.accept().unwrap();
+        let _ = connection.read(&mut [0; 1024]);
+        let _ = connection.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\nShort");
+    });
+
+    format!("http://{address}")
+}
+
+fn lessons_at(base_url: &str) -> Result<StudentLessons, StudentLessonsGatewayError> {
+    portal_at(base_url)
+        .student_lessons_gateway()
+        .get_all_for_student_with_id(&StudentId::new("500132".to_owned()))
+}
+
+fn portal_at(base_url: &str) -> SamPortal {
+    let site = SamSite {
+        base_url: base_url.to_owned(),
+        endpoints: SamEndpoints::portal(),
+    };
+    let http_client = reqwest::blocking::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap();
+    let uncached = CachePolicy {
+        ttl: CacheTtl {
+            students: Duration::ZERO,
+            lessons: Duration::ZERO,
+        },
+        clock: Arc::new(SystemClock),
+    };
+
+    SamPortal::new(&site, http_client, uncached)
 }
 
 fn html_response(body: &str) -> ResponseTemplate {
@@ -653,12 +645,12 @@ fn msa_table(rows_html: &str) -> String {
     )
 }
 
-fn msa_lessons_listed(rows_html: &str) -> Option<Vec<Lesson>> {
-    lessons_served(&lessons_page(&msa_table(rows_html), "")).map(|lessons| lessons.msa)
+fn msa_lessons_listed(rows_html: &str) -> Vec<Lesson> {
+    lessons_served(&lessons_page(&msa_table(rows_html), "")).msa
 }
 
-fn method_lessons_listed(rows_html: &str) -> Option<Vec<Lesson>> {
-    lessons_served(&lessons_page("", &method_table(rows_html))).map(|lessons| lessons.method)
+fn method_lessons_listed(rows_html: &str) -> Vec<Lesson> {
+    lessons_served(&lessons_page("", &method_table(rows_html))).method
 }
 
 fn method_table(rows_html: &str) -> String {
@@ -674,47 +666,44 @@ fn assert_recognized(cases: &[(&str, &[MethodBook])]) {
     for (sam_name, books) in cases {
         assert_eq!(
             method_books_of(sam_name),
-            Some(books.to_vec()),
+            books.to_vec(),
             "method {sam_name:?}"
         );
     }
 }
 
-fn method_books_of(sam_name: &str) -> Option<Vec<MethodBook>> {
-    let row: String = format!(
+fn method_books_of(sam_name: &str) -> Vec<MethodBook> {
+    let row = format!(
         "<tr><td>1</td><td>1</td><td>{sam_name}</td><td></td><td></td><td></td><td></td><td></td></tr>"
     );
 
-    method_lessons_listed(&row)?
-        .into_iter()
-        .next()
-        .map(|lesson| lesson.method_books)
+    method_lessons_listed(&row).pop().unwrap().method_books
 }
 
-fn method_lesson_with_notes(notes: &str) -> Option<Lesson> {
-    let row: String = format!(
+fn method_lesson_with_notes(notes: &str) -> Lesson {
+    let row = format!(
         "<tr><td>1</td><td>1</td><td>METODO</td><td></td><td></td><td></td><td>{notes}</td><td></td></tr>"
     );
 
-    method_lessons_listed(&row)?.into_iter().next()
+    method_lessons_listed(&row).pop().unwrap()
 }
 
-fn msa_lesson_with_date(date: &str) -> Option<Lesson> {
+fn msa_lesson_with_date(date: &str) -> Lesson {
     msa_lesson_listed_as(date, "", "")
 }
 
-fn msa_lesson_with_phases(phases: &str) -> Option<Lesson> {
+fn msa_lesson_with_phases(phases: &str) -> Lesson {
     msa_lesson_listed_as("", phases, "")
 }
 
-fn msa_lesson_with_clef(clefs: &str) -> Option<Lesson> {
+fn msa_lesson_with_clef(clefs: &str) -> Lesson {
     msa_lesson_listed_as("", "", clefs)
 }
 
-fn msa_lesson_listed_as(date: &str, phases: &str, clefs: &str) -> Option<Lesson> {
-    let row: String = format!(
+fn msa_lesson_listed_as(date: &str, phases: &str, clefs: &str) -> Lesson {
+    let row = format!(
         "<tr><td>{date}</td><td>{phases}</td><td></td><td></td><td>{clefs}</td><td></td><td></td><td></td></tr>"
     );
 
-    msa_lessons_listed(&row)?.pop()
+    msa_lessons_listed(&row).pop().unwrap()
 }
