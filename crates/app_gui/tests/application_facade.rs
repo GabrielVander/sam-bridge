@@ -9,7 +9,7 @@ use app_gui::api::lessons::{
 };
 use app_gui::api::progress::{
     AssessStudentProgressOutcomeDto, CheckpointDto, CheckpointStatusDto, ProgressAssessmentDto,
-    ProgressionLevelDto, RequirementStatusDto,
+    ProgressionLevelDto,
 };
 use app_gui::api::roster::{
     InstrumentDto, RetrieveAllAvailableStudentsOutcomeDto, StudentPositionDto, StudentSummaryDto,
@@ -482,19 +482,6 @@ fn every_kind_of_lessons_failure_is_reported_with_its_reason() {
 
 #[test]
 fn an_assessment_carries_every_checkpoint_and_percentage() {
-    let met = RequirementStatusDto {
-        msa_met: true,
-        method_met: true,
-    };
-    let only_method_met = RequirementStatusDto {
-        msa_met: false,
-        method_met: true,
-    };
-    let unmet = RequirementStatusDto {
-        msa_met: false,
-        method_met: false,
-    };
-
     let result = assess_progress(FakeSam {
         profile: Ok(violinist(MusicianLevel::Candidate)),
         lessons: Ok(StudentLessons {
@@ -512,27 +499,22 @@ fn an_assessment_carries_every_checkpoint_and_percentage() {
                     CheckpointDto {
                         level: ProgressionLevelDto::Candidate,
                         status: CheckpointStatusDto::Achieved,
-                        requirement: met.clone(),
                     },
                     CheckpointDto {
                         level: ProgressionLevelDto::Practice,
                         status: CheckpointStatusDto::Pending,
-                        requirement: met,
                     },
                     CheckpointDto {
                         level: ProgressionLevelDto::YouthService,
                         status: CheckpointStatusDto::Pending,
-                        requirement: only_method_met,
                     },
                     CheckpointDto {
                         level: ProgressionLevelDto::OfficialService,
                         status: CheckpointStatusDto::Pending,
-                        requirement: unmet.clone(),
                     },
                     CheckpointDto {
                         level: ProgressionLevelDto::Officialized,
                         status: CheckpointStatusDto::Pending,
-                        requirement: unmet,
                     },
                 ],
                 msa_relative_percent: 50.0,

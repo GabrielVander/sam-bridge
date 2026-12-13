@@ -31,10 +31,6 @@ void main() {
               CheckpointDto(
                 level: ProgressionLevelDto.candidate,
                 status: CheckpointStatusDto.achieved,
-                requirement: RequirementStatusDto(
-                  msaMet: true,
-                  methodMet: false,
-                ),
               ),
             ],
             msaRelativePercent: 50,
@@ -52,8 +48,6 @@ void main() {
               Checkpoint(
                 level: Level.candidate,
                 status: CheckpointStatus.achieved,
-                msaMet: true,
-                methodMet: false,
               ),
             ],
             msaRelativePercent: 50,
@@ -172,10 +166,6 @@ Future<ProgressAssessment> assessedWith({
           CheckpointDto(
             level: ProgressionLevelDto.candidate,
             status: checkpointStatus,
-            requirement: const RequirementStatusDto(
-              msaMet: false,
-              methodMet: false,
-            ),
           ),
         ],
         msaRelativePercent: 0,

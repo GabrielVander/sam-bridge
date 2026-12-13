@@ -71,18 +71,11 @@ class ProgressAssessment extends Equatable {
 class Checkpoint extends Equatable {
   final Level level;
   final CheckpointStatus status;
-  final bool msaMet;
-  final bool methodMet;
 
-  const Checkpoint({
-    required this.level,
-    required this.status,
-    required this.msaMet,
-    required this.methodMet,
-  });
+  const Checkpoint({required this.level, required this.status});
 
   @override
-  List<Object?> get props => [level, status, msaMet, methodMet];
+  List<Object?> get props => [level, status];
 }
 
 enum CheckpointStatus { achieved, readyForExam, pending }

@@ -475,24 +475,14 @@ impl SseDecode for crate::api::progress::AssessStudentProgressOutcomeDto {
     }
 }
 
-impl SseDecode for bool {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_u8().unwrap() != 0
-    }
-}
-
 impl SseDecode for crate::api::progress::CheckpointDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_level = <crate::api::progress::ProgressionLevelDto>::sse_decode(deserializer);
         let mut var_status = <crate::api::progress::CheckpointStatusDto>::sse_decode(deserializer);
-        let mut var_requirement =
-            <crate::api::progress::RequirementStatusDto>::sse_decode(deserializer);
         return crate::api::progress::CheckpointDto {
             level: var_level,
             status: var_status,
-            requirement: var_requirement,
         };
     }
 }
@@ -905,18 +895,6 @@ impl SseDecode for crate::api::lessons::RangeDto {
     }
 }
 
-impl SseDecode for crate::api::progress::RequirementStatusDto {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_msaMet = <bool>::sse_decode(deserializer);
-        let mut var_methodMet = <bool>::sse_decode(deserializer);
-        return crate::api::progress::RequirementStatusDto {
-            msa_met: var_msaMet,
-            method_met: var_methodMet,
-        };
-    }
-}
-
 impl SseDecode for crate::api::authentication::RestoreSessionOutcomeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1091,6 +1069,13 @@ impl SseDecode for usize {
     }
 }
 
+impl SseDecode for bool {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_u8().unwrap() != 0
+    }
+}
+
 fn pde_ffi_dispatcher_primary_impl(
     func_id: i32,
     port: flutter_rust_bridge::for_generated::MessagePort,
@@ -1207,7 +1192,6 @@ impl flutter_rust_bridge::IntoDart for crate::api::progress::CheckpointDto {
         [
             self.level.into_into_dart().into_dart(),
             self.status.into_into_dart().into_dart(),
-            self.requirement.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -1528,27 +1512,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::lessons::RangeDto>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::progress::RequirementStatusDto {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.msa_met.into_into_dart().into_dart(),
-            self.method_met.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::progress::RequirementStatusDto
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::progress::RequirementStatusDto>
-    for crate::api::progress::RequirementStatusDto
-{
-    fn into_into_dart(self) -> crate::api::progress::RequirementStatusDto {
-        self
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::authentication::RestoreSessionOutcomeDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -1768,19 +1731,11 @@ impl SseEncode for crate::api::progress::AssessStudentProgressOutcomeDto {
     }
 }
 
-impl SseEncode for bool {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_u8(self as _).unwrap();
-    }
-}
-
 impl SseEncode for crate::api::progress::CheckpointDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <crate::api::progress::ProgressionLevelDto>::sse_encode(self.level, serializer);
         <crate::api::progress::CheckpointStatusDto>::sse_encode(self.status, serializer);
-        <crate::api::progress::RequirementStatusDto>::sse_encode(self.requirement, serializer);
     }
 }
 
@@ -2149,14 +2104,6 @@ impl SseEncode for crate::api::lessons::RangeDto {
     }
 }
 
-impl SseEncode for crate::api::progress::RequirementStatusDto {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.msa_met, serializer);
-        <bool>::sse_encode(self.method_met, serializer);
-    }
-}
-
 impl SseEncode for crate::api::authentication::RestoreSessionOutcomeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2300,6 +2247,13 @@ impl SseEncode for usize {
             .cursor
             .write_u64::<NativeEndian>(self as _)
             .unwrap();
+    }
+}
+
+impl SseEncode for bool {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_u8(self as _).unwrap();
     }
 }
 

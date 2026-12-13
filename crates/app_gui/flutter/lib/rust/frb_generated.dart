@@ -471,12 +471,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  bool dco_decode_bool(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as bool;
-  }
-
-  @protected
   ClefDto dco_decode_box_autoadd_clef_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_clef_dto(raw);
@@ -532,12 +526,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   CheckpointDto dco_decode_checkpoint_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = dcoDecodeList(raw);
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
     return CheckpointDto(
       level: dco_decode_progression_level_dto(arr[0]),
       status: dco_decode_checkpoint_status_dto(arr[1]),
-      requirement: dco_decode_requirement_status_dto(arr[2]),
     );
   }
 
@@ -806,18 +799,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RequirementStatusDto dco_decode_requirement_status_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = dcoDecodeList(raw);
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return RequirementStatusDto(
-      msaMet: dco_decode_bool(arr[0]),
-      methodMet: dco_decode_bool(arr[1]),
-    );
-  }
-
-  @protected
   RestoreSessionOutcomeDto dco_decode_restore_session_outcome_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = dcoDecodeList(raw);
@@ -1027,12 +1008,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint8() != 0;
-  }
-
-  @protected
   ClefDto sse_decode_box_autoadd_clef_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_clef_dto(deserializer));
@@ -1095,12 +1070,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_level = sse_decode_progression_level_dto(deserializer);
     var var_status = sse_decode_checkpoint_status_dto(deserializer);
-    var var_requirement = sse_decode_requirement_status_dto(deserializer);
-    return CheckpointDto(
-      level: var_level,
-      status: var_status,
-      requirement: var_requirement,
-    );
+    return CheckpointDto(level: var_level, status: var_status);
   }
 
   @protected
@@ -1429,16 +1399,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RequirementStatusDto sse_decode_requirement_status_dto(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_msaMet = sse_decode_bool(deserializer);
-    var var_methodMet = sse_decode_bool(deserializer);
-    return RequirementStatusDto(msaMet: var_msaMet, methodMet: var_methodMet);
-  }
-
-  @protected
   RestoreSessionOutcomeDto sse_decode_restore_session_outcome_dto(
     SseDeserializer deserializer,
   ) {
@@ -1591,6 +1551,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
   void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     ApplicationFacade self,
@@ -1660,12 +1626,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(4, serializer);
         sse_encode_box_autoadd_error_report_dto(report, serializer);
     }
-  }
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint8(self ? 1 : 0);
   }
 
   @protected
@@ -1739,7 +1699,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_progression_level_dto(self.level, serializer);
     sse_encode_checkpoint_status_dto(self.status, serializer);
-    sse_encode_requirement_status_dto(self.requirement, serializer);
   }
 
   @protected
@@ -2049,16 +2008,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_requirement_status_dto(
-    RequirementStatusDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_bool(self.msaMet, serializer);
-    sse_encode_bool(self.methodMet, serializer);
-  }
-
-  @protected
   void sse_encode_restore_session_outcome_dto(
     RestoreSessionOutcomeDto self,
     SseSerializer serializer,
@@ -2182,6 +2131,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_usize(BigInt self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putBigUint64(self);
+  }
+
+  @protected
+  void sse_encode_bool(bool self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint8(self ? 1 : 0);
   }
 }
 

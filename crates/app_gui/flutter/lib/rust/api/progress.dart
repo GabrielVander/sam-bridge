@@ -10,7 +10,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'progress.freezed.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`
 
 @freezed
 sealed class AssessStudentProgressOutcomeDto
@@ -35,16 +35,11 @@ sealed class AssessStudentProgressOutcomeDto
 class CheckpointDto {
   final ProgressionLevelDto level;
   final CheckpointStatusDto status;
-  final RequirementStatusDto requirement;
 
-  const CheckpointDto({
-    required this.level,
-    required this.status,
-    required this.requirement,
-  });
+  const CheckpointDto({required this.level, required this.status});
 
   @override
-  int get hashCode => level.hashCode ^ status.hashCode ^ requirement.hashCode;
+  int get hashCode => level.hashCode ^ status.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -52,8 +47,7 @@ class CheckpointDto {
       other is CheckpointDto &&
           runtimeType == other.runtimeType &&
           level == other.level &&
-          status == other.status &&
-          requirement == other.requirement;
+          status == other.status;
 }
 
 enum CheckpointStatusDto { achieved, readyForExam, pending }
@@ -95,22 +89,4 @@ enum ProgressionLevelDto {
   youthService,
   officialService,
   officialized,
-}
-
-class RequirementStatusDto {
-  final bool msaMet;
-  final bool methodMet;
-
-  const RequirementStatusDto({required this.msaMet, required this.methodMet});
-
-  @override
-  int get hashCode => msaMet.hashCode ^ methodMet.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is RequirementStatusDto &&
-          runtimeType == other.runtimeType &&
-          msaMet == other.msaMet &&
-          methodMet == other.methodMet;
 }

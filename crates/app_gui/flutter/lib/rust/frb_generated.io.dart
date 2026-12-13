@@ -57,9 +57,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   dco_decode_assess_student_progress_outcome_dto(dynamic raw);
 
   @protected
-  bool dco_decode_bool(dynamic raw);
-
-  @protected
   ClefDto dco_decode_box_autoadd_clef_dto(dynamic raw);
 
   @protected
@@ -163,9 +160,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RangeDto dco_decode_range_dto(dynamic raw);
 
   @protected
-  RequirementStatusDto dco_decode_requirement_status_dto(dynamic raw);
-
-  @protected
   RestoreSessionOutcomeDto dco_decode_restore_session_outcome_dto(dynamic raw);
 
   @protected
@@ -221,9 +215,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   AssessStudentProgressOutcomeDto
   sse_decode_assess_student_progress_outcome_dto(SseDeserializer deserializer);
-
-  @protected
-  bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
   ClefDto sse_decode_box_autoadd_clef_dto(SseDeserializer deserializer);
@@ -349,11 +340,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RangeDto sse_decode_range_dto(SseDeserializer deserializer);
 
   @protected
-  RequirementStatusDto sse_decode_requirement_status_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   RestoreSessionOutcomeDto sse_decode_restore_session_outcome_dto(
     SseDeserializer deserializer,
   );
@@ -396,6 +382,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt sse_decode_usize(SseDeserializer deserializer);
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
   void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     ApplicationFacade self,
@@ -424,9 +413,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     AssessStudentProgressOutcomeDto self,
     SseSerializer serializer,
   );
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_clef_dto(ClefDto self, SseSerializer serializer);
@@ -591,12 +577,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_range_dto(RangeDto self, SseSerializer serializer);
 
   @protected
-  void sse_encode_requirement_status_dto(
-    RequirementStatusDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_restore_session_outcome_dto(
     RestoreSessionOutcomeDto self,
     SseSerializer serializer,
@@ -643,6 +623,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_bool(bool self, SseSerializer serializer);
 }
 
 // Section: wire_class

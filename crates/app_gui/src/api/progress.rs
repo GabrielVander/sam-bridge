@@ -23,7 +23,6 @@ pub struct ProgressAssessmentDto {
 pub struct CheckpointDto {
     pub level: ProgressionLevelDto,
     pub status: CheckpointStatusDto,
-    pub requirement: RequirementStatusDto,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -40,12 +39,6 @@ pub enum CheckpointStatusDto {
     Achieved,
     ReadyForExam,
     Pending,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RequirementStatusDto {
-    pub msa_met: bool,
-    pub method_met: bool,
 }
 
 impl From<Result<ProgressOutcome, AssessStudentProgressError>> for AssessStudentProgressOutcomeDto {
@@ -84,10 +77,6 @@ impl From<lib_student::Checkpoint> for CheckpointDto {
         Self {
             level: checkpoint.level.into(),
             status: checkpoint.status.into(),
-            requirement: RequirementStatusDto {
-                msa_met: checkpoint.requirement.msa_met,
-                method_met: checkpoint.requirement.method_met,
-            },
         }
     }
 }

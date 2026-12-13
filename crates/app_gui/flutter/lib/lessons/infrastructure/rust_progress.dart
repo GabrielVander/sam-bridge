@@ -51,8 +51,6 @@ class RustProgress {
       CheckpointStatusDto.readyForExam => CheckpointStatus.readyForExam,
       CheckpointStatusDto.pending => CheckpointStatus.pending,
     },
-    msaMet: dto.requirement.msaMet,
-    methodMet: dto.requirement.methodMet,
   );
 
   static Level _level(ProgressionLevelDto level) => switch (level) {

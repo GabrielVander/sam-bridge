@@ -266,7 +266,7 @@ ProgressAssessed assessed({
 );
 
 Checkpoint checkpoint(Level level, CheckpointStatus status) =>
-    Checkpoint(level: level, status: status, msaMet: true, methodMet: true);
+    Checkpoint(level: level, status: status);
 
 Finder get achievedMark => find.byIcon(Icons.check_circle);
 
