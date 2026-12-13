@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -211,6 +212,31 @@ void main() {
       expect(find.text('Jane Doe'), findsOneWidget);
     });
   });
+  testWidgets('closing the app releases everything it was following', (
+    tester,
+  ) async {
+    final unreleased = trackUnreleasedNotifiers();
+    await pumpApp(tester, await composeFakeApp());
+
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    expect(unreleased, isEmpty);
+  });
+}
+
+/// Leaves out value notifiers: Flutter's own routes never dispose theirs.
+Set<ChangeNotifier> trackUnreleasedNotifiers() {
+  final unreleased = Set<ChangeNotifier>.identity();
+  void track(ObjectEvent event) {
+    final Object notifier = event.object;
+    if (notifier is! ChangeNotifier || notifier is ValueNotifier) return;
+    if (event is ObjectCreated) unreleased.add(notifier);
+    if (event is ObjectDisposed) unreleased.remove(notifier);
+  }
+
+  FlutterMemoryAllocations.instance.addListener(track);
+  addTearDown(() => FlutterMemoryAllocations.instance.removeListener(track));
+  return unreleased;
 }
 
 Future<void> signIn(WidgetTester tester) async {

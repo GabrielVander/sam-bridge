@@ -55,15 +55,18 @@ class _SamSiteAppState extends State<SamSiteApp> {
           value: widget.settingsPresenter,
         ),
       ],
-      child: BlocSignalBuilder<SettingsPresenter, SettingsState>(
-        builder: (context, settings) => MaterialApp.router(
-          onGenerateTitle: (context) => context.l10n.appTitle,
-          localizationsDelegates: localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: appLocaleOf(settings),
-          routerConfig: _router,
-          debugShowCheckedModeBanner: false,
-          theme: buildTheme(),
+      child: BlocSignalListener<AuthPresenter, AuthState>(
+        listener: (_, _) => _router.refresh(),
+        child: BlocSignalBuilder<SettingsPresenter, SettingsState>(
+          builder: (context, settings) => MaterialApp.router(
+            onGenerateTitle: (context) => context.l10n.appTitle,
+            localizationsDelegates: localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: appLocaleOf(settings),
+            routerConfig: _router,
+            debugShowCheckedModeBanner: false,
+            theme: buildTheme(),
+          ),
         ),
       ),
     );

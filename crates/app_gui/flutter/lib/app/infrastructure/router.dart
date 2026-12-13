@@ -1,6 +1,3 @@
-import 'dart:async';
-
-import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sam_bridge/app/infrastructure/main_screen.dart';
@@ -21,7 +18,6 @@ GoRouter buildRouter({
     initialLocation: authPresenter.isAuthenticated
         ? Routes.students
         : Routes.login,
-    refreshListenable: PresenterRefreshListenable(authPresenter.stream),
     redirect: (BuildContext context, GoRouterState state) => _pathOf(
       authPresenter.redirectFor(_destinationOf(state.matchedLocation)),
     ),
@@ -82,18 +78,4 @@ abstract final class Routes {
   static const String settings = '/settings';
 
   static String student(String id) => '$students/$id';
-}
-
-class PresenterRefreshListenable extends ChangeNotifier {
-  StreamSubscription<dynamic>? _subscription;
-
-  PresenterRefreshListenable(Stream<dynamic> stream) {
-    _subscription = stream.listen((_) => notifyListeners());
-  }
-
-  @override
-  void dispose() {
-    unawaited(_subscription?.cancel());
-    super.dispose();
-  }
 }
