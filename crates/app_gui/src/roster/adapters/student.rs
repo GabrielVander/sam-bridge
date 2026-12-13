@@ -1,23 +1,4 @@
-use lib_student::{
-    Instrument, MusicianLevel, OrganistLevel, Student, StudentGatewayError, StudentPosition,
-};
-
-use crate::errors::adapters::error_report::ErrorReportDto;
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum RetrieveAllAvailableStudentsOutcomeDto {
-    Success { students: Vec<StudentSummaryDto> },
-    Failure { report: ErrorReportDto },
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct StudentSummaryDto {
-    pub id: String,
-    pub name: String,
-    pub position: StudentPositionDto,
-    pub location: String,
-    pub instrument: Option<InstrumentDto>,
-}
+use lib_student::{Instrument, MusicianLevel, OrganistLevel, StudentPosition};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StudentPositionDto {
@@ -57,40 +38,6 @@ pub enum InstrumentDto {
     EnglishHorn,
     ContraltoViolin,
     Unknown { raw: String },
-}
-
-impl From<Result<Vec<Student>, StudentGatewayError>> for RetrieveAllAvailableStudentsOutcomeDto {
-    fn from(result: Result<Vec<Student>, StudentGatewayError>) -> Self {
-        match result {
-            Ok(students) => Self::Success {
-                students: students.into_iter().map(StudentSummaryDto::from).collect(),
-            },
-            Err(error) => Self::Failure {
-                report: error.into(),
-            },
-        }
-    }
-}
-
-impl From<Student> for StudentSummaryDto {
-    fn from(student: Student) -> Self {
-        let instrument: Option<InstrumentDto> = match &student.position {
-            StudentPosition::Musician { instrument, .. } => {
-                instrument.clone().map(InstrumentDto::from)
-            }
-            StudentPosition::Organist { .. }
-            | StudentPosition::GemSecretary
-            | StudentPosition::Unknown(_) => None,
-        };
-
-        Self {
-            id: student.id.as_str().to_owned(),
-            name: student.name,
-            position: student.position.into(),
-            location: student.location,
-            instrument,
-        }
-    }
 }
 
 impl From<StudentPosition> for StudentPositionDto {

@@ -1,17 +1,17 @@
 use std::sync::Arc;
 
 use flutter_rust_bridge::frb;
-use lib_student::RetrieveAllAvailableStudentsUseCase;
 
-use crate::authentication::adapters::auth_presenter::{AuthPresenter, AuthUseCases};
+use crate::authentication::adapters::auth_presenter::AuthPresenter;
 use crate::authentication::infrastructure::auth_bridge::AuthBridge;
-use crate::lessons::adapters::lessons_presenter::{LessonsPresenter, LessonsUseCases};
+use crate::lessons::adapters::lessons_presenter::LessonsPresenter;
 use crate::lessons::infrastructure::lessons_bridge::LessonsBridge;
-use crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto;
+use crate::roster::adapters::roster_presenter::RosterPresenter;
+use crate::roster::infrastructure::roster_bridge::RosterBridge;
 
 pub struct ApplicationFacade {
-    use_cases: UseCases,
     authentication: Arc<AuthPresenter>,
+    roster: Arc<RosterPresenter>,
     lessons: Arc<LessonsPresenter>,
 }
 
@@ -19,14 +19,14 @@ impl ApplicationFacade {
     #[frb(ignore)]
     #[must_use]
     pub fn new(
-        authentication: AuthUseCases,
-        lessons: LessonsUseCases,
-        use_cases: UseCases,
+        authentication: AuthPresenter,
+        roster: RosterPresenter,
+        lessons: LessonsPresenter,
     ) -> Self {
         Self {
-            authentication: Arc::new(AuthPresenter::new(authentication)),
-            lessons: Arc::new(LessonsPresenter::new(lessons)),
-            use_cases,
+            authentication: Arc::new(authentication),
+            roster: Arc::new(roster),
+            lessons: Arc::new(lessons),
         }
     }
 
@@ -38,20 +38,13 @@ impl ApplicationFacade {
 
     #[frb(sync)]
     #[must_use]
+    pub fn roster(&self) -> RosterBridge {
+        RosterBridge::over(self.roster.clone())
+    }
+
+    #[frb(sync)]
+    #[must_use]
     pub fn lessons(&self) -> LessonsBridge {
         LessonsBridge::over(self.lessons.clone())
     }
-
-    #[must_use]
-    pub fn retrieve_all_available_students(&self) -> RetrieveAllAvailableStudentsOutcomeDto {
-        self.use_cases
-            .retrieve_all_available_students
-            .execute()
-            .into()
-    }
-}
-
-#[frb(ignore)]
-pub struct UseCases {
-    pub retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase,
 }

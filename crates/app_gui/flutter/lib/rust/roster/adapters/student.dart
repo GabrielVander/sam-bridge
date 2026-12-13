@@ -3,14 +3,13 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
-import '../../errors/adapters/error_report.dart';
 import '../../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'student.freezed.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `from`, `from`, `from`, `from`
 
 @freezed
 sealed class InstrumentDto with _$InstrumentDto {
@@ -45,19 +44,6 @@ sealed class InstrumentDto with _$InstrumentDto {
 }
 
 @freezed
-sealed class RetrieveAllAvailableStudentsOutcomeDto
-    with _$RetrieveAllAvailableStudentsOutcomeDto {
-  const RetrieveAllAvailableStudentsOutcomeDto._();
-
-  const factory RetrieveAllAvailableStudentsOutcomeDto.success({
-    required List<StudentSummaryDto> students,
-  }) = RetrieveAllAvailableStudentsOutcomeDto_Success;
-  const factory RetrieveAllAvailableStudentsOutcomeDto.failure({
-    required ErrorReportDto report,
-  }) = RetrieveAllAvailableStudentsOutcomeDto_Failure;
-}
-
-@freezed
 sealed class StudentPositionDto with _$StudentPositionDto {
   const StudentPositionDto._();
 
@@ -77,39 +63,4 @@ sealed class StudentPositionDto with _$StudentPositionDto {
       StudentPositionDto_GemSecretary;
   const factory StudentPositionDto.invalid({required String raw}) =
       StudentPositionDto_Invalid;
-}
-
-class StudentSummaryDto {
-  final String id;
-  final String name;
-  final StudentPositionDto position;
-  final String location;
-  final InstrumentDto? instrument;
-
-  const StudentSummaryDto({
-    required this.id,
-    required this.name,
-    required this.position,
-    required this.location,
-    this.instrument,
-  });
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      name.hashCode ^
-      position.hashCode ^
-      location.hashCode ^
-      instrument.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StudentSummaryDto &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          name == other.name &&
-          position == other.position &&
-          location == other.location &&
-          instrument == other.instrument;
 }

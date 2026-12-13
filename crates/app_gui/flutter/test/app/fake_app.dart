@@ -5,8 +5,7 @@ import 'package:sam_bridge/authentication/infrastructure/auth_presenter.dart';
 import 'package:sam_bridge/lessons/infrastructure/lessons_presenter.dart';
 import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
 import 'package:sam_bridge/rust/lessons/adapters/progress.dart';
-import 'package:sam_bridge/roster/adapters/students_presenter.dart';
-import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
+import 'package:sam_bridge/roster/infrastructure/roster_presenter.dart';
 import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
@@ -15,6 +14,7 @@ import 'package:sam_bridge/window/adapters/window_controls.dart';
 import '../authentication/fake_auth_bridge.dart';
 import '../l10n/localized_app.dart';
 import '../lessons/fake_lessons_bridge.dart';
+import '../roster/fake_roster_bridge.dart';
 import '../roster/roster_screen.dart';
 
 Finder get loginForm => find.text('Entre com seu usuário SAM');
@@ -36,9 +36,10 @@ SamSiteApp composeFakeApp({
       afterSignOut: afterSignOut,
     ),
   );
-  final StudentsPresenter studentsPresenter = StudentsPresenter(
-    retrieveStudents: () async =>
-        StudentsRetrieved([studentSummary(id: '500132', name: 'Jane Doe')]),
+  final RosterPresenter rosterPresenter = rosterPresenterOver(
+    FakeRosterBridge([
+      listing([studentItem(id: '500132', name: 'Jane Doe')]),
+    ]),
   );
   final LessonsPresenter lessonsPresenter = lessonsPresenterOver(
     FakeLessonsBridge(const [
@@ -53,7 +54,7 @@ SamSiteApp composeFakeApp({
   return SamSiteApp(
     versionDisplay: versionDisplay,
     authPresenter: authPresenter,
-    studentsPresenter: studentsPresenter,
+    rosterPresenter: rosterPresenter,
     lessonsPresenter: lessonsPresenter,
     settingsPresenter: SettingsPresenter(
       spokenLanguageCodes: spokenLanguageCodes,

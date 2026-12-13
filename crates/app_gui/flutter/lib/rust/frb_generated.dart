@@ -21,7 +21,9 @@ import 'lessons/infrastructure/lessons_bridge.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+import 'roster/adapters/roster_state.dart';
 import 'roster/adapters/student.dart';
+import 'roster/infrastructure/roster_bridge.dart';
 
 /// Main entrypoint of the Rust API
 class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
@@ -76,7 +78,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.14.0-beta.2';
 
   @override
-  int get rustContentHash => -662916797;
+  int get rustContentHash => -1598760450;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -96,8 +98,7 @@ abstract class RustLibApi extends BaseApi {
     required ApplicationFacade that,
   });
 
-  Future<RetrieveAllAvailableStudentsOutcomeDto>
-  crateApiApplicationFacadeRetrieveAllAvailableStudents({
+  RosterBridge crateApiApplicationFacadeRoster({
     required ApplicationFacade that,
   });
 
@@ -139,6 +140,49 @@ abstract class RustLibApi extends BaseApi {
     required LessonsBridge that,
   });
 
+  void crateRosterInfrastructureRosterBridgeRosterBridgeChooseLocations({
+    required RosterBridge that,
+    required List<String> locations,
+  });
+
+  void crateRosterInfrastructureRosterBridgeRosterBridgeClearFilters({
+    required RosterBridge that,
+  });
+
+  void crateRosterInfrastructureRosterBridgeRosterBridgeClearSearch({
+    required RosterBridge that,
+  });
+
+  Future<void> crateRosterInfrastructureRosterBridgeRosterBridgeLoad({
+    required RosterBridge that,
+  });
+
+  Future<void> crateRosterInfrastructureRosterBridgeRosterBridgeOpen({
+    required RosterBridge that,
+  });
+
+  void crateRosterInfrastructureRosterBridgeRosterBridgeRemoveLocation({
+    required RosterBridge that,
+    required String location,
+  });
+
+  void crateRosterInfrastructureRosterBridgeRosterBridgeSearch({
+    required RosterBridge that,
+    required String name,
+  });
+
+  String crateRosterInfrastructureRosterBridgeRosterBridgeSearchedName({
+    required RosterBridge that,
+  });
+
+  RosterState crateRosterInfrastructureRosterBridgeRosterBridgeState({
+    required RosterBridge that,
+  });
+
+  Stream<RosterState> crateRosterInfrastructureRosterBridgeRosterBridgeStates({
+    required RosterBridge that,
+  });
+
   Future<ApplicationFacade> crateInfrastructureStartupBuildMainApplication({
     required String dataDirectory,
   });
@@ -168,6 +212,14 @@ abstract class RustLibApi extends BaseApi {
 
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_LessonsBridgePtr;
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_RosterBridge;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_RosterBridge;
+
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_RosterBridgePtr;
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -243,42 +295,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<RetrieveAllAvailableStudentsOutcomeDto>
-  crateApiApplicationFacadeRetrieveAllAvailableStudents({
+  RosterBridge crateApiApplicationFacadeRoster({
     required ApplicationFacade that,
   }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
             that,
             serializer,
           );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 3,
-            port: port_,
-          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
         },
         codec: SseCodec(
           decodeSuccessData:
-              sse_decode_retrieve_all_available_students_outcome_dto,
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge,
           decodeErrorData: null,
         ),
-        constMeta:
-            kCrateApiApplicationFacadeRetrieveAllAvailableStudentsConstMeta,
+        constMeta: kCrateApiApplicationFacadeRosterConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta
-  get kCrateApiApplicationFacadeRetrieveAllAvailableStudentsConstMeta =>
+  TaskConstMeta get kCrateApiApplicationFacadeRosterConstMeta =>
       const TaskConstMeta(
-        debugName: "ApplicationFacade_retrieve_all_available_students",
+        debugName: "ApplicationFacade_roster",
         argNames: ["that"],
       );
 
@@ -587,6 +631,353 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  void crateRosterInfrastructureRosterBridgeRosterBridgeChooseLocations({
+    required RosterBridge that,
+    required List<String> locations,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+            that,
+            serializer,
+          );
+          sse_encode_list_String(locations, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateRosterInfrastructureRosterBridgeRosterBridgeChooseLocationsConstMeta,
+        argValues: [that, locations],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateRosterInfrastructureRosterBridgeRosterBridgeChooseLocationsConstMeta =>
+      const TaskConstMeta(
+        debugName: "RosterBridge_choose_locations",
+        argNames: ["that", "locations"],
+      );
+
+  @override
+  void crateRosterInfrastructureRosterBridgeRosterBridgeClearFilters({
+    required RosterBridge that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateRosterInfrastructureRosterBridgeRosterBridgeClearFiltersConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateRosterInfrastructureRosterBridgeRosterBridgeClearFiltersConstMeta =>
+      const TaskConstMeta(
+        debugName: "RosterBridge_clear_filters",
+        argNames: ["that"],
+      );
+
+  @override
+  void crateRosterInfrastructureRosterBridgeRosterBridgeClearSearch({
+    required RosterBridge that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateRosterInfrastructureRosterBridgeRosterBridgeClearSearchConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateRosterInfrastructureRosterBridgeRosterBridgeClearSearchConstMeta =>
+      const TaskConstMeta(
+        debugName: "RosterBridge_clear_search",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<void> crateRosterInfrastructureRosterBridgeRosterBridgeLoad({
+    required RosterBridge that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 15,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateRosterInfrastructureRosterBridgeRosterBridgeLoadConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateRosterInfrastructureRosterBridgeRosterBridgeLoadConstMeta =>
+      const TaskConstMeta(debugName: "RosterBridge_load", argNames: ["that"]);
+
+  @override
+  Future<void> crateRosterInfrastructureRosterBridgeRosterBridgeOpen({
+    required RosterBridge that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 16,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateRosterInfrastructureRosterBridgeRosterBridgeOpenConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateRosterInfrastructureRosterBridgeRosterBridgeOpenConstMeta =>
+      const TaskConstMeta(debugName: "RosterBridge_open", argNames: ["that"]);
+
+  @override
+  void crateRosterInfrastructureRosterBridgeRosterBridgeRemoveLocation({
+    required RosterBridge that,
+    required String location,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+            that,
+            serializer,
+          );
+          sse_encode_String(location, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateRosterInfrastructureRosterBridgeRosterBridgeRemoveLocationConstMeta,
+        argValues: [that, location],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateRosterInfrastructureRosterBridgeRosterBridgeRemoveLocationConstMeta =>
+      const TaskConstMeta(
+        debugName: "RosterBridge_remove_location",
+        argNames: ["that", "location"],
+      );
+
+  @override
+  void crateRosterInfrastructureRosterBridgeRosterBridgeSearch({
+    required RosterBridge that,
+    required String name,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+            that,
+            serializer,
+          );
+          sse_encode_String(name, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateRosterInfrastructureRosterBridgeRosterBridgeSearchConstMeta,
+        argValues: [that, name],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateRosterInfrastructureRosterBridgeRosterBridgeSearchConstMeta =>
+      const TaskConstMeta(
+        debugName: "RosterBridge_search",
+        argNames: ["that", "name"],
+      );
+
+  @override
+  String crateRosterInfrastructureRosterBridgeRosterBridgeSearchedName({
+    required RosterBridge that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateRosterInfrastructureRosterBridgeRosterBridgeSearchedNameConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateRosterInfrastructureRosterBridgeRosterBridgeSearchedNameConstMeta =>
+      const TaskConstMeta(
+        debugName: "RosterBridge_searched_name",
+        argNames: ["that"],
+      );
+
+  @override
+  RosterState crateRosterInfrastructureRosterBridgeRosterBridgeState({
+    required RosterBridge that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_roster_state,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateRosterInfrastructureRosterBridgeRosterBridgeStateConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateRosterInfrastructureRosterBridgeRosterBridgeStateConstMeta =>
+      const TaskConstMeta(debugName: "RosterBridge_state", argNames: ["that"]);
+
+  @override
+  Stream<RosterState> crateRosterInfrastructureRosterBridgeRosterBridgeStates({
+    required RosterBridge that,
+  }) {
+    final sink = RustStreamSink<RosterState>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+              that,
+              serializer,
+            );
+            sse_encode_StreamSink_roster_state_Sse(sink, serializer);
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 21,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: null,
+          ),
+          constMeta:
+              kCrateRosterInfrastructureRosterBridgeRosterBridgeStatesConstMeta,
+          argValues: [that, sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta
+  get kCrateRosterInfrastructureRosterBridgeRosterBridgeStatesConstMeta =>
+      const TaskConstMeta(
+        debugName: "RosterBridge_states",
+        argNames: ["that", "sink"],
+      );
+
+  @override
   Future<ApplicationFacade> crateInfrastructureStartupBuildMainApplication({
     required String dataDirectory,
   }) {
@@ -598,7 +989,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 22,
             port: port_,
           );
         },
@@ -644,6 +1035,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   get rust_arc_decrement_strong_count_LessonsBridge => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge;
 
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_RosterBridge => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_RosterBridge => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge;
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -678,6 +1077,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RosterBridge
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RosterBridgeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
+  }
+
+  @protected
   ApplicationFacade
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     dynamic raw,
@@ -702,6 +1110,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return LessonsBridgeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
+  }
+
+  @protected
+  RosterBridge
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RosterBridgeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
   }
 
   @protected
@@ -732,6 +1149,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RosterBridge
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RosterBridgeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
+  }
+
+  @protected
   RustStreamSink<AuthState> dco_decode_StreamSink_auth_state_Sse(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     throw UnimplementedError();
@@ -739,6 +1165,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   RustStreamSink<LessonsState> dco_decode_StreamSink_lessons_state_Sse(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
+  RustStreamSink<RosterState> dco_decode_StreamSink_roster_state_Sse(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -808,6 +1242,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LocationFilterDto dco_decode_box_autoadd_location_filter_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_location_filter_dto(raw);
+  }
+
+  @protected
   ProgressAssessmentDto dco_decode_box_autoadd_progress_assessment_dto(
     dynamic raw,
   ) {
@@ -827,6 +1267,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_progression_level_dto(raw);
+  }
+
+  @protected
+  RosterListingDto dco_decode_box_autoadd_roster_listing_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_roster_listing_dto(raw);
   }
 
   @protected
@@ -1003,6 +1449,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<String> dco_decode_list_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeList(raw).map(dco_decode_String).toList();
+  }
+
+  @protected
   List<CheckpointDto> dco_decode_list_checkpoint_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodeList(raw).map(dco_decode_checkpoint_dto).toList();
@@ -1021,9 +1473,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<StudentSummaryDto> dco_decode_list_student_summary_dto(dynamic raw) {
+  List<StudentItemDto> dco_decode_list_student_item_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dcoDecodeList(raw).map(dco_decode_student_summary_dto).toList();
+    return dcoDecodeList(raw).map(dco_decode_student_item_dto).toList();
+  }
+
+  @protected
+  LocationFilterDto dco_decode_location_filter_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = dcoDecodeList(raw);
+    switch (dcoDecodePrimitiveInt(arr[0])) {
+      case 0:
+        return LocationFilterDto_Any();
+      case 1:
+        return LocationFilterDto_Chosen(
+          locations: dco_decode_list_String(arr[1]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
+  String? dco_decode_opt_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_String(raw);
   }
 
   @protected
@@ -1058,6 +1532,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return raw == null
         ? null
         : dco_decode_box_autoadd_progression_level_dto(raw);
+  }
+
+  @protected
+  List<String>? dco_decode_opt_list_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_list_String(raw);
   }
 
   @protected
@@ -1105,22 +1585,67 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RetrieveAllAvailableStudentsOutcomeDto
-  dco_decode_retrieve_all_available_students_outcome_dto(dynamic raw) {
+  RosterListingDto dco_decode_roster_listing_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = dcoDecodeList(raw);
     switch (dcoDecodePrimitiveInt(arr[0])) {
       case 0:
-        return RetrieveAllAvailableStudentsOutcomeDto_Success(
-          students: dco_decode_list_student_summary_dto(arr[1]),
-        );
+        return RosterListingDto_NoStudents();
       case 1:
-        return RetrieveAllAvailableStudentsOutcomeDto_Failure(
+        return RosterListingDto_NoMatches(
+          searchedName: dco_decode_opt_String(arr[1]),
+          chosenLocations: dco_decode_opt_list_String(arr[2]),
+        );
+      case 2:
+        return RosterListingDto_Matches(
+          students: dco_decode_list_student_item_dto(arr[1]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
+  RosterState dco_decode_roster_state(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = dcoDecodeList(raw);
+    switch (dcoDecodePrimitiveInt(arr[0])) {
+      case 0:
+        return RosterState_Idle();
+      case 1:
+        return RosterState_Loading();
+      case 2:
+        return RosterState_Loaded(
+          listing: dco_decode_box_autoadd_roster_listing_dto(arr[1]),
+          availableLocations: dco_decode_list_String(arr[2]),
+          locationFilter: dco_decode_box_autoadd_location_filter_dto(arr[3]),
+          canClearSearch: dco_decode_bool(arr[4]),
+          isFiltering: dco_decode_bool(arr[5]),
+        );
+      case 3:
+        return RosterState_Failure(
           report: dco_decode_box_autoadd_error_report_dto(arr[1]),
         );
       default:
         throw Exception("unreachable");
     }
+  }
+
+  @protected
+  StudentItemDto dco_decode_student_item_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = dcoDecodeList(raw);
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return StudentItemDto(
+      id: dco_decode_String(arr[0]),
+      name: dco_decode_String(arr[1]),
+      initial: dco_decode_String(arr[2]),
+      location: dco_decode_String(arr[3]),
+      position: dco_decode_student_position_dto(arr[4]),
+      instrument: dco_decode_opt_box_autoadd_instrument_dto(arr[5]),
+      canOpen: dco_decode_bool(arr[6]),
+    );
   }
 
   @protected
@@ -1149,21 +1674,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       default:
         throw Exception("unreachable");
     }
-  }
-
-  @protected
-  StudentSummaryDto dco_decode_student_summary_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = dcoDecodeList(raw);
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
-    return StudentSummaryDto(
-      id: dco_decode_String(arr[0]),
-      name: dco_decode_String(arr[1]),
-      position: dco_decode_student_position_dto(arr[2]),
-      location: dco_decode_String(arr[3]),
-      instrument: dco_decode_opt_box_autoadd_instrument_dto(arr[4]),
-    );
   }
 
   @protected
@@ -1234,6 +1744,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RosterBridge
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return RosterBridgeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   ApplicationFacade
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     SseDeserializer deserializer,
@@ -1264,6 +1786,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return LessonsBridgeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  RosterBridge
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return RosterBridgeImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -1306,6 +1840,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RosterBridge
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return RosterBridgeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   RustStreamSink<AuthState> sse_decode_StreamSink_auth_state_Sse(
     SseDeserializer deserializer,
   ) {
@@ -1315,6 +1861,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   RustStreamSink<LessonsState> sse_decode_StreamSink_lessons_state_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
+  RustStreamSink<RosterState> sse_decode_StreamSink_roster_state_Sse(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -1390,6 +1944,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LocationFilterDto sse_decode_box_autoadd_location_filter_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_location_filter_dto(deserializer));
+  }
+
+  @protected
   ProgressAssessmentDto sse_decode_box_autoadd_progress_assessment_dto(
     SseDeserializer deserializer,
   ) {
@@ -1411,6 +1973,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_progression_level_dto(deserializer));
+  }
+
+  @protected
+  RosterListingDto sse_decode_box_autoadd_roster_listing_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_roster_listing_dto(deserializer));
   }
 
   @protected
@@ -1593,6 +2163,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <String>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_String(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<CheckpointDto> sse_decode_list_checkpoint_dto(
     SseDeserializer deserializer,
   ) {
@@ -1628,17 +2210,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<StudentSummaryDto> sse_decode_list_student_summary_dto(
+  List<StudentItemDto> sse_decode_list_student_item_dto(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <StudentSummaryDto>[];
+    var ans_ = <StudentItemDto>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_student_summary_dto(deserializer));
+      ans_.add(sse_decode_student_item_dto(deserializer));
     }
     return ans_;
+  }
+
+  @protected
+  LocationFilterDto sse_decode_location_filter_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        return LocationFilterDto_Any();
+      case 1:
+        var var_locations = sse_decode_list_String(deserializer);
+        return LocationFilterDto_Chosen(locations: var_locations);
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
+  String? sse_decode_opt_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_String(deserializer));
+    } else {
+      return null;
+    }
   }
 
   @protected
@@ -1703,6 +2314,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<String>? sse_decode_opt_list_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_list_String(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   ProgressAssessmentDto sse_decode_progress_assessment_dto(
     SseDeserializer deserializer,
   ) {
@@ -1757,27 +2379,84 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RetrieveAllAvailableStudentsOutcomeDto
-  sse_decode_retrieve_all_available_students_outcome_dto(
-    SseDeserializer deserializer,
-  ) {
+  RosterListingDto sse_decode_roster_listing_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var tag_ = sse_decode_i_32(deserializer);
     switch (tag_) {
       case 0:
-        var var_students = sse_decode_list_student_summary_dto(deserializer);
-        return RetrieveAllAvailableStudentsOutcomeDto_Success(
-          students: var_students,
-        );
+        return RosterListingDto_NoStudents();
       case 1:
-        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
-        return RetrieveAllAvailableStudentsOutcomeDto_Failure(
-          report: var_report,
+        var var_searchedName = sse_decode_opt_String(deserializer);
+        var var_chosenLocations = sse_decode_opt_list_String(deserializer);
+        return RosterListingDto_NoMatches(
+          searchedName: var_searchedName,
+          chosenLocations: var_chosenLocations,
         );
+      case 2:
+        var var_students = sse_decode_list_student_item_dto(deserializer);
+        return RosterListingDto_Matches(students: var_students);
       default:
         throw UnimplementedError('');
     }
+  }
+
+  @protected
+  RosterState sse_decode_roster_state(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        return RosterState_Idle();
+      case 1:
+        return RosterState_Loading();
+      case 2:
+        var var_listing = sse_decode_box_autoadd_roster_listing_dto(
+          deserializer,
+        );
+        var var_availableLocations = sse_decode_list_String(deserializer);
+        var var_locationFilter = sse_decode_box_autoadd_location_filter_dto(
+          deserializer,
+        );
+        var var_canClearSearch = sse_decode_bool(deserializer);
+        var var_isFiltering = sse_decode_bool(deserializer);
+        return RosterState_Loaded(
+          listing: var_listing,
+          availableLocations: var_availableLocations,
+          locationFilter: var_locationFilter,
+          canClearSearch: var_canClearSearch,
+          isFiltering: var_isFiltering,
+        );
+      case 3:
+        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
+        return RosterState_Failure(report: var_report);
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
+  StudentItemDto sse_decode_student_item_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_initial = sse_decode_String(deserializer);
+    var var_location = sse_decode_String(deserializer);
+    var var_position = sse_decode_student_position_dto(deserializer);
+    var var_instrument = sse_decode_opt_box_autoadd_instrument_dto(
+      deserializer,
+    );
+    var var_canOpen = sse_decode_bool(deserializer);
+    return StudentItemDto(
+      id: var_id,
+      name: var_name,
+      initial: var_initial,
+      location: var_location,
+      position: var_position,
+      instrument: var_instrument,
+      canOpen: var_canOpen,
+    );
   }
 
   @protected
@@ -1810,27 +2489,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       default:
         throw UnimplementedError('');
     }
-  }
-
-  @protected
-  StudentSummaryDto sse_decode_student_summary_dto(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_String(deserializer);
-    var var_name = sse_decode_String(deserializer);
-    var var_position = sse_decode_student_position_dto(deserializer);
-    var var_location = sse_decode_String(deserializer);
-    var var_instrument = sse_decode_opt_box_autoadd_instrument_dto(
-      deserializer,
-    );
-    return StudentSummaryDto(
-      id: var_id,
-      name: var_name,
-      position: var_position,
-      location: var_location,
-      instrument: var_instrument,
-    );
   }
 
   @protected
@@ -1906,6 +2564,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+    RosterBridge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as RosterBridgeImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
+  }
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     ApplicationFacade self,
     SseSerializer serializer,
@@ -1939,6 +2610,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as LessonsBridgeImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+    RosterBridge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as RosterBridgeImpl).frbInternalSseEncode(move: false),
       serializer,
     );
   }
@@ -1983,6 +2667,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+    RosterBridge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as RosterBridgeImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
+  }
+
+  @protected
   void sse_encode_StreamSink_auth_state_Sse(
     RustStreamSink<AuthState> self,
     SseSerializer serializer,
@@ -2009,6 +2706,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       self.setupAndSerialize(
         codec: SseCodec(
           decodeSuccessData: sse_decode_lessons_state,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
+  void sse_encode_StreamSink_roster_state_Sse(
+    RustStreamSink<RosterState> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_roster_state,
           decodeErrorData: sse_decode_AnyhowException,
         ),
       ),
@@ -2080,6 +2794,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_location_filter_dto(
+    LocationFilterDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_location_filter_dto(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_progress_assessment_dto(
     ProgressAssessmentDto self,
     SseSerializer serializer,
@@ -2104,6 +2827,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_progression_level_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_roster_listing_dto(
+    RosterListingDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_roster_listing_dto(self, serializer);
   }
 
   @protected
@@ -2269,6 +3001,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_String(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_checkpoint_dto(
     List<CheckpointDto> self,
     SseSerializer serializer,
@@ -2303,14 +3044,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_student_summary_dto(
-    List<StudentSummaryDto> self,
+  void sse_encode_list_student_item_dto(
+    List<StudentItemDto> self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
-      sse_encode_student_summary_dto(item, serializer);
+      sse_encode_student_item_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_location_filter_dto(
+    LocationFilterDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case LocationFilterDto_Any():
+        sse_encode_i_32(0, serializer);
+      case LocationFilterDto_Chosen(locations: final locations):
+        sse_encode_i_32(1, serializer);
+        sse_encode_list_String(locations, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_String(String? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_String(self, serializer);
     }
   }
 
@@ -2380,6 +3146,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_list_String(
+    List<String>? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_list_String(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_progress_assessment_dto(
     ProgressAssessmentDto self,
     SseSerializer serializer,
@@ -2424,21 +3203,67 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_retrieve_all_available_students_outcome_dto(
-    RetrieveAllAvailableStudentsOutcomeDto self,
+  void sse_encode_roster_listing_dto(
+    RosterListingDto self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     switch (self) {
-      case RetrieveAllAvailableStudentsOutcomeDto_Success(
-        students: final students,
-      ):
+      case RosterListingDto_NoStudents():
         sse_encode_i_32(0, serializer);
-        sse_encode_list_student_summary_dto(students, serializer);
-      case RetrieveAllAvailableStudentsOutcomeDto_Failure(report: final report):
+      case RosterListingDto_NoMatches(
+        searchedName: final searchedName,
+        chosenLocations: final chosenLocations,
+      ):
         sse_encode_i_32(1, serializer);
+        sse_encode_opt_String(searchedName, serializer);
+        sse_encode_opt_list_String(chosenLocations, serializer);
+      case RosterListingDto_Matches(students: final students):
+        sse_encode_i_32(2, serializer);
+        sse_encode_list_student_item_dto(students, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_roster_state(RosterState self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case RosterState_Idle():
+        sse_encode_i_32(0, serializer);
+      case RosterState_Loading():
+        sse_encode_i_32(1, serializer);
+      case RosterState_Loaded(
+        listing: final listing,
+        availableLocations: final availableLocations,
+        locationFilter: final locationFilter,
+        canClearSearch: final canClearSearch,
+        isFiltering: final isFiltering,
+      ):
+        sse_encode_i_32(2, serializer);
+        sse_encode_box_autoadd_roster_listing_dto(listing, serializer);
+        sse_encode_list_String(availableLocations, serializer);
+        sse_encode_box_autoadd_location_filter_dto(locationFilter, serializer);
+        sse_encode_bool(canClearSearch, serializer);
+        sse_encode_bool(isFiltering, serializer);
+      case RosterState_Failure(report: final report):
+        sse_encode_i_32(3, serializer);
         sse_encode_box_autoadd_error_report_dto(report, serializer);
     }
+  }
+
+  @protected
+  void sse_encode_student_item_dto(
+    StudentItemDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_String(self.initial, serializer);
+    sse_encode_String(self.location, serializer);
+    sse_encode_student_position_dto(self.position, serializer);
+    sse_encode_opt_box_autoadd_instrument_dto(self.instrument, serializer);
+    sse_encode_bool(self.canOpen, serializer);
   }
 
   @protected
@@ -2468,19 +3293,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(8, serializer);
         sse_encode_String(raw, serializer);
     }
-  }
-
-  @protected
-  void sse_encode_student_summary_dto(
-    StudentSummaryDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.id, serializer);
-    sse_encode_String(self.name, serializer);
-    sse_encode_student_position_dto(self.position, serializer);
-    sse_encode_String(self.location, serializer);
-    sse_encode_opt_box_autoadd_instrument_dto(self.instrument, serializer);
   }
 
   @protected
@@ -2536,9 +3348,8 @@ class ApplicationFacadeImpl extends RustOpaque implements ApplicationFacade {
   LessonsBridge lessons() =>
       RustLib.instance.api.crateApiApplicationFacadeLessons(that: this);
 
-  Future<RetrieveAllAvailableStudentsOutcomeDto>
-  retrieveAllAvailableStudents() => RustLib.instance.api
-      .crateApiApplicationFacadeRetrieveAllAvailableStudents(that: this);
+  RosterBridge roster() =>
+      RustLib.instance.api.crateApiApplicationFacadeRoster(that: this);
 }
 
 @sealed
@@ -2613,4 +3424,69 @@ class LessonsBridgeImpl extends RustOpaque implements LessonsBridge {
 
   Stream<LessonsState> states() => RustLib.instance.api
       .crateLessonsInfrastructureLessonsBridgeLessonsBridgeStates(that: this);
+}
+
+@sealed
+class RosterBridgeImpl extends RustOpaque implements RosterBridge {
+  // Not to be used by end users
+  RosterBridgeImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  RosterBridgeImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount:
+        RustLib.instance.api.rust_arc_increment_strong_count_RosterBridge,
+    rustArcDecrementStrongCount:
+        RustLib.instance.api.rust_arc_decrement_strong_count_RosterBridge,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_RosterBridgePtr,
+  );
+
+  void chooseLocations({required List<String> locations}) => RustLib
+      .instance
+      .api
+      .crateRosterInfrastructureRosterBridgeRosterBridgeChooseLocations(
+        that: this,
+        locations: locations,
+      );
+
+  void clearFilters() => RustLib.instance.api
+      .crateRosterInfrastructureRosterBridgeRosterBridgeClearFilters(
+        that: this,
+      );
+
+  void clearSearch() => RustLib.instance.api
+      .crateRosterInfrastructureRosterBridgeRosterBridgeClearSearch(that: this);
+
+  Future<void> load() => RustLib.instance.api
+      .crateRosterInfrastructureRosterBridgeRosterBridgeLoad(that: this);
+
+  Future<void> open() => RustLib.instance.api
+      .crateRosterInfrastructureRosterBridgeRosterBridgeOpen(that: this);
+
+  void removeLocation({required String location}) => RustLib.instance.api
+      .crateRosterInfrastructureRosterBridgeRosterBridgeRemoveLocation(
+        that: this,
+        location: location,
+      );
+
+  void search({required String name}) => RustLib.instance.api
+      .crateRosterInfrastructureRosterBridgeRosterBridgeSearch(
+        that: this,
+        name: name,
+      );
+
+  String searchedName() => RustLib.instance.api
+      .crateRosterInfrastructureRosterBridgeRosterBridgeSearchedName(
+        that: this,
+      );
+
+  RosterState state() => RustLib.instance.api
+      .crateRosterInfrastructureRosterBridgeRosterBridgeState(that: this);
+
+  Stream<RosterState> states() => RustLib.instance.api
+      .crateRosterInfrastructureRosterBridgeRosterBridgeStates(that: this);
 }

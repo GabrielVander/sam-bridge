@@ -2,50 +2,57 @@ import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
-import 'package:sam_bridge/roster/adapters/students_presenter.dart';
+import 'package:sam_bridge/roster/infrastructure/roster_presenter.dart';
 import 'package:sam_bridge/roster/infrastructure/students_screen.dart';
-import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
-import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
-import 'package:sam_bridge/roster/use_cases/ports/student_position.dart';
+import 'package:sam_bridge/rust/roster/adapters/roster_state.dart';
+import 'package:sam_bridge/rust/roster/adapters/student.dart';
 
 import '../l10n/localized_app.dart';
+import 'fake_roster_bridge.dart';
 
-StudentSummary studentSummary({
+StudentItemDto studentItem({
   String id = '1',
   String name = 'Jane Doe',
+  String initial = 'J',
   String location = 'Some Location',
-  ReportedInstrument? instrument,
-  StudentPosition position = const LeveledPosition([Level.practice]),
-}) => StudentSummary(
+  StudentPositionDto position = const StudentPositionDto.practice(),
+  InstrumentDto? instrument,
+  bool canOpen = true,
+}) => StudentItemDto(
   id: id,
   name: name,
-  position: position,
+  initial: initial,
   location: location,
+  position: position,
   instrument: instrument,
+  canOpen: canOpen,
 );
 
-Future<void> pumpRoster(
-  WidgetTester tester,
-  List<StudentSummary> students, {
-  Locale locale = portuguese,
-}) => pumpStudents(
-  tester,
-  presenterAnswering([StudentsRetrieved(students)]),
-  locale: locale,
+RosterState listing(List<StudentItemDto> students) =>
+    loaded(listing: RosterListingDto.matches(students: students));
+
+RosterState loaded({
+  RosterListingDto listing = const RosterListingDto.noStudents(),
+  List<String> availableLocations = const [],
+  LocationFilterDto locationFilter = const LocationFilterDto.any(),
+  bool canClearSearch = false,
+  bool isFiltering = false,
+}) => RosterState.loaded(
+  listing: listing,
+  availableLocations: availableLocations,
+  locationFilter: locationFilter,
+  canClearSearch: canClearSearch,
+  isFiltering: isFiltering,
 );
 
-StudentsPresenter presenterAnswering(List<RetrieveStudentsOutcome> outcomes) {
-  final List<RetrieveStudentsOutcome> remaining = [...outcomes];
-
-  return StudentsPresenter(retrieveStudents: () async => remaining.removeAt(0));
-}
-
-Future<void> pumpStudents(
+/// Rust answers each load of the roster with the next of [states].
+Future<FakeRosterBridge> pumpRoster(
   WidgetTester tester,
-  StudentsPresenter presenter, {
+  List<RosterState> states, {
+  String searchedName = '',
   Locale locale = portuguese,
 }) async {
+  final roster = FakeRosterBridge(states, searchedName: searchedName);
   final router = GoRouter(
     initialLocation: '/students',
     routes: [
@@ -68,10 +75,11 @@ Future<void> pumpStudents(
   );
 
   await tester.pumpWidget(
-    BlocSignalProvider<StudentsPresenter>.value(
-      value: presenter,
+    BlocSignalProvider<RosterPresenter>.value(
+      value: rosterPresenterOver(roster),
       child: localizedRouterApp(router, locale: locale),
     ),
   );
   await tester.pumpAndSettle();
+  return roster;
 }

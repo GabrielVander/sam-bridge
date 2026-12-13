@@ -6,7 +6,7 @@ import 'package:sam_bridge/authentication/infrastructure/auth_presenter.dart';
 import 'package:sam_bridge/l10n/app_localizations.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/lessons/infrastructure/lessons_presenter.dart';
-import 'package:sam_bridge/roster/adapters/students_presenter.dart';
+import 'package:sam_bridge/roster/infrastructure/roster_presenter.dart';
 import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
@@ -15,7 +15,7 @@ import 'package:sam_bridge/window/adapters/window_controls.dart';
 class SamSiteApp extends StatefulWidget {
   final String versionDisplay;
   final AuthPresenter authPresenter;
-  final StudentsPresenter studentsPresenter;
+  final RosterPresenter rosterPresenter;
   final LessonsPresenter lessonsPresenter;
   final SettingsPresenter settingsPresenter;
   final WindowControls? windowControls;
@@ -24,7 +24,7 @@ class SamSiteApp extends StatefulWidget {
     super.key,
     required this.versionDisplay,
     required this.authPresenter,
-    required this.studentsPresenter,
+    required this.rosterPresenter,
     required this.lessonsPresenter,
     required this.settingsPresenter,
     this.windowControls,
@@ -46,8 +46,8 @@ class _SamSiteAppState extends State<SamSiteApp> {
     return MultiBlocSignalProvider(
       providers: [
         BlocSignalProvider<AuthPresenter>.value(value: widget.authPresenter),
-        BlocSignalProvider<StudentsPresenter>.value(
-          value: widget.studentsPresenter,
+        BlocSignalProvider<RosterPresenter>.value(
+          value: widget.rosterPresenter,
         ),
         BlocSignalProvider<LessonsPresenter>.value(
           value: widget.lessonsPresenter,

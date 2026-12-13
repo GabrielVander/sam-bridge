@@ -1,115 +1,103 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
+import 'package:sam_bridge/rust/roster/adapters/roster_state.dart';
 
+import '../fake_roster_bridge.dart';
 import '../roster_screen.dart';
 
-final _ana = studentSummary(id: '1', name: 'Ana Lima', location: 'Alfa');
-final _bruno = studentSummary(id: '2', name: 'Bruno Costa', location: 'Beta');
-final _carla = studentSummary(id: '3', name: 'Carla Dias', location: 'Alfa');
-
-final _everyone = [_ana, _bruno, _carla];
+final _everyone = loaded(
+  listing: RosterListingDto.matches(students: [studentItem()]),
+  availableLocations: ['Alfa', 'Beta'],
+);
 
 void main() {
   group('searching by name', () {
-    testWidgets('narrows the list to the matching students', (tester) async {
-      await pumpRoster(tester, _everyone);
+    testWidgets('searches for every change as it is typed', (tester) async {
+      final roster = await pumpRoster(tester, [_everyone]);
 
-      await search(tester, 'bruno');
+      await tester.enterText(_searchField, 'b');
+      await tester.enterText(_searchField, 'br');
 
-      expect(find.text('Bruno Costa'), findsOneWidget);
-      expect(find.text('Ana Lima'), findsNothing);
-      expect(find.text('Carla Dias'), findsNothing);
+      expect(roster.filters, const [Searched('b'), Searched('br')]);
     });
 
-    testWidgets('offers a clear button only while there is a search', (
+    testWidgets('offers no clear button without a search', (tester) async {
+      await pumpRoster(tester, [_everyone]);
+
+      expect(_clearSearch, findsNothing);
+    });
+
+    testWidgets('the clear button empties the field and clears the search', (
       tester,
     ) async {
-      await pumpRoster(tester, _everyone);
-      expect(_clearSearch, findsNothing);
-
-      await search(tester, 'bruno');
-      expect(_clearSearch, findsOneWidget);
+      final roster = await pumpRoster(tester, [
+        loaded(canClearSearch: true),
+      ], searchedName: 'bruno');
 
       await tester.tap(_clearSearch);
       await tester.pumpAndSettle();
 
-      expect(_clearSearch, findsNothing);
-      expect(find.text('Ana Lima'), findsOneWidget);
       expect(searchedText(tester), isEmpty);
-    });
-
-    testWidgets('says when nothing matches and offers to clear the filters', (
-      tester,
-    ) async {
-      await pumpRoster(tester, _everyone);
-
-      await search(tester, 'zzzz');
-
-      expect(find.text('Nenhum resultado para "zzzz"'), findsOneWidget);
-      expect(find.text('Ana Lima'), findsNothing);
-
-      await tester.tap(find.text('Limpar filtros'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Ana Lima'), findsOneWidget);
-      expect(searchedText(tester), isEmpty);
+      expect(roster.filters, const [SearchCleared()]);
     });
 
     testWidgets('remembers the search when the screen is shown again', (
       tester,
     ) async {
-      final presenter = presenterAnswering([StudentsRetrieved(_everyone)]);
-      await presenter.load();
-      presenter.filter(nameQuery: 'bruno');
-
-      await pumpStudents(tester, presenter);
+      await pumpRoster(tester, [_everyone], searchedName: 'bruno');
 
       expect(searchedText(tester), 'bruno');
-      expect(find.text('Ana Lima'), findsNothing);
     });
   });
 
   group('filtering by location', () {
-    testWidgets('applying a selection shows only those locations', (
-      tester,
-    ) async {
-      await pumpRoster(tester, _everyone);
+    testWidgets('applying a selection chooses those locations', (tester) async {
+      final roster = await pumpRoster(tester, [_everyone]);
 
-      await pickLocations(tester, ['Alfa']);
+      await pickLocations(tester, ['Alfa', 'Beta']);
 
-      expect(find.text('Ana Lima'), findsOneWidget);
-      expect(find.text('Carla Dias'), findsOneWidget);
-      expect(find.text('Bruno Costa'), findsNothing);
-      expect(locationChip('Alfa'), findsOneWidget);
+      expect(roster.filters, const [
+        LocationsChosen({'Alfa', 'Beta'}),
+      ]);
     });
 
-    testWidgets('the button counts the selected locations', (tester) async {
-      await pumpRoster(tester, _everyone);
+    testWidgets('without a choice the button offers to filter', (tester) async {
+      await pumpRoster(tester, [_everyone]);
       expect(find.text('Filtrar por local'), findsOneWidget);
 
-      await pickLocations(tester, ['Alfa']);
-      expect(find.text('1 local'), findsOneWidget);
-
-      await pickLocations(tester, ['Beta']);
-      expect(find.text('2 locais'), findsOneWidget);
+      await pumpRoster(tester, [_everyone], locale: const Locale('en'));
+      expect(find.text('Filter by location'), findsOneWidget);
     });
 
-    testWidgets('the button counts the selected locations in English', (
-      tester,
-    ) async {
-      await pumpRoster(tester, _everyone, locale: const Locale('en'));
-      expect(find.text('Filter by location'), findsOneWidget);
+    testWidgets('the button counts the chosen locations', (tester) async {
+      final one = _choosing(['Alfa']);
+      final two = _choosing(['Alfa', 'Beta']);
 
-      await pickLocations(tester, ['Alfa'], apply: 'Apply');
+      await pumpRoster(tester, [one]);
+      expect(find.text('1 local'), findsOneWidget);
+      await pumpRoster(tester, [two]);
+      expect(find.text('2 locais'), findsOneWidget);
+
+      await pumpRoster(tester, [one], locale: const Locale('en'));
       expect(find.text('1 location'), findsOneWidget);
-
-      await pickLocations(tester, ['Beta'], apply: 'Apply');
+      await pumpRoster(tester, [two], locale: const Locale('en'));
       expect(find.text('2 locations'), findsOneWidget);
     });
 
+    testWidgets('the picker starts from the chosen locations', (tester) async {
+      final roster = await pumpRoster(tester, [
+        _choosing(['Alfa']),
+      ]);
+
+      await pickLocations(tester, ['Beta']);
+
+      expect(roster.filters, const [
+        LocationsChosen({'Alfa', 'Beta'}),
+      ]);
+    });
+
     testWidgets('cancelling leaves the filter as it was', (tester) async {
-      await pumpRoster(tester, _everyone);
+      final roster = await pumpRoster(tester, [_everyone]);
 
       await openLocationPicker(tester);
       await tester.tap(locationOption('Alfa'));
@@ -118,15 +106,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_dialog, findsNothing);
-      expect(find.text('Bruno Costa'), findsOneWidget);
-      expect(find.text('Filtrar por local'), findsOneWidget);
+      expect(roster.filters, isEmpty);
     });
 
     testWidgets('clearing inside the picker unticks everything', (
       tester,
     ) async {
-      await pumpRoster(tester, _everyone);
-      await pickLocations(tester, ['Alfa']);
+      final roster = await pumpRoster(tester, [
+        _choosing(['Alfa']),
+      ]);
 
       await openLocationPicker(tester);
       await tester.tap(inDialog(find.text('Limpar')));
@@ -134,13 +122,16 @@ void main() {
       await tester.tap(find.text('Aplicar'));
       await tester.pumpAndSettle();
 
-      expect(locationChip('Alfa'), findsNothing);
-      expect(find.text('Bruno Costa'), findsOneWidget);
+      expect(roster.filters, const [LocationsChosen({})]);
     });
 
-    testWidgets('removing a location chip drops that location', (tester) async {
-      await pumpRoster(tester, _everyone);
-      await pickLocations(tester, ['Alfa', 'Beta']);
+    testWidgets('each chosen location has a chip that removes it', (
+      tester,
+    ) async {
+      final roster = await pumpRoster(tester, [
+        _choosing(['Alfa', 'Beta']),
+      ]);
+      expect(locationChip('Beta'), findsOneWidget);
 
       await tester.tap(
         find.descendant(
@@ -150,16 +141,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(locationChip('Alfa'), findsNothing);
-      expect(locationChip('Beta'), findsOneWidget);
-      expect(find.text('Bruno Costa'), findsOneWidget);
-      expect(find.text('Ana Lima'), findsNothing);
+      expect(roster.filters, const [LocationRemoved('Alfa')]);
     });
 
     testWidgets('says so when there are no locations to choose from', (
       tester,
     ) async {
-      await pumpRoster(tester, [studentSummary(location: '')]);
+      await pumpRoster(tester, [loaded(availableLocations: [])]);
 
       await openLocationPicker(tester);
 
@@ -168,73 +156,83 @@ void main() {
   });
 
   group('clearing every filter at once', () {
-    testWidgets('resets both the search and the locations', (tester) async {
-      await pumpRoster(tester, _everyone);
-      await pickLocations(tester, ['Alfa']);
-      await search(tester, 'ana');
-      expect(find.text('Carla Dias'), findsNothing);
+    testWidgets('empties the search field and clears the filters', (
+      tester,
+    ) async {
+      final roster = await pumpRoster(tester, [
+        loaded(isFiltering: true),
+      ], searchedName: 'ana');
 
       await tester.tap(find.text('Limpar'));
       await tester.pumpAndSettle();
 
-      expect(locationChip('Alfa'), findsNothing);
-      expect(find.text('Filtrar por local'), findsOneWidget);
-      expect(find.text('Bruno Costa'), findsOneWidget);
       expect(searchedText(tester), isEmpty);
+      expect(roster.filters, const [FiltersCleared()]);
     });
 
     testWidgets('is not offered while nothing is filtered', (tester) async {
-      await pumpRoster(tester, _everyone);
+      await pumpRoster(tester, [_everyone]);
 
       expect(find.text('Limpar'), findsNothing);
     });
   });
 
   group('when the filters leave nothing', () {
-    testWidgets('names the locations that were searched', (tester) async {
-      await pumpRoster(tester, _everyone);
-      await pickLocations(tester, ['Alfa']);
-
-      await search(tester, 'zzzz');
+    testWidgets('names the search and the locations', (tester) async {
+      await pumpRoster(tester, [
+        _nobodyMatching(searchedName: 'zzzz', chosenLocations: ['Alfa']),
+      ]);
 
       expect(find.text('Nenhum resultado para "zzzz"'), findsOneWidget);
       expect(find.text('em Alfa'), findsOneWidget);
     });
 
-    testWidgets('still explains itself when only a location is selected', (
+    testWidgets('names only the search without chosen locations', (
       tester,
     ) async {
-      final presenter = presenterAnswering([
-        StudentsRetrieved(_everyone),
-        StudentsRetrieved([_bruno]),
-      ]);
-      await pumpStudents(tester, presenter);
-      await pickLocations(tester, ['Alfa']);
+      await pumpRoster(tester, [_nobodyMatching(searchedName: 'zzzz')]);
 
-      await presenter.load();
-      await tester.pumpAndSettle();
+      expect(find.text('Nenhum resultado para "zzzz"'), findsOneWidget);
+      expect(find.textContaining('em '), findsNothing);
+    });
+
+    testWidgets('names only the locations without a search', (tester) async {
+      await pumpRoster(tester, [
+        _nobodyMatching(chosenLocations: ['Alfa', 'Beta']),
+      ]);
 
       expect(find.text('Nenhum resultado'), findsOneWidget);
-      expect(find.text('em Alfa'), findsOneWidget);
+      expect(find.text('em Alfa, Beta'), findsOneWidget);
     });
-  });
 
-  group('without any students', () {
-    testWidgets('says there are none', (tester) async {
-      await pumpRoster(tester, []);
+    testWidgets('offers to clear the filters', (tester) async {
+      final roster = await pumpRoster(tester, [
+        _nobodyMatching(searchedName: 'zzzz'),
+      ], searchedName: 'zzzz');
 
-      expect(find.text('Nenhum aluno disponível.'), findsOneWidget);
+      await tester.tap(find.text('Limpar filtros'));
+      await tester.pumpAndSettle();
+
+      expect(searchedText(tester), isEmpty);
+      expect(roster.filters, const [FiltersCleared()]);
     });
   });
 }
 
-/// Types [text] and lets the search settle: the screen filters only after a
-/// pause in typing, and a pending timer does not by itself schedule a frame.
-Future<void> search(WidgetTester tester, String text) async {
-  await tester.enterText(_searchField, text);
-  await tester.pump(const Duration(seconds: 1));
-  await tester.pumpAndSettle();
-}
+RosterState _choosing(List<String> locations) => loaded(
+  availableLocations: ['Alfa', 'Beta'],
+  locationFilter: LocationFilterDto.chosen(locations: locations),
+);
+
+RosterState _nobodyMatching({
+  String? searchedName,
+  List<String>? chosenLocations,
+}) => loaded(
+  listing: RosterListingDto.noMatches(
+    searchedName: searchedName,
+    chosenLocations: chosenLocations,
+  ),
+);
 
 String? searchedText(WidgetTester tester) =>
     tester.widget<TextField>(_searchField).controller?.text;
@@ -253,17 +251,13 @@ Finder inDialog(Finder finder) =>
 
 Finder get _dialog => find.widgetWithText(AlertDialog, 'Aplicar');
 
-Future<void> pickLocations(
-  WidgetTester tester,
-  List<String> locations, {
-  String apply = 'Aplicar',
-}) async {
+Future<void> pickLocations(WidgetTester tester, List<String> locations) async {
   await openLocationPicker(tester);
   for (final location in locations) {
     await tester.tap(locationOption(location));
     await tester.pumpAndSettle();
   }
-  await tester.tap(find.text(apply));
+  await tester.tap(find.text('Aplicar'));
   await tester.pumpAndSettle();
 }
 

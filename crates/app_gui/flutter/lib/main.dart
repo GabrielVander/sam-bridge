@@ -8,8 +8,7 @@ import 'package:sam_bridge/app/infrastructure/rust_startup.dart';
 import 'package:sam_bridge/app/infrastructure/startup_failure_app.dart';
 import 'package:sam_bridge/authentication/infrastructure/auth_presenter.dart';
 import 'package:sam_bridge/lessons/infrastructure/lessons_presenter.dart';
-import 'package:sam_bridge/roster/adapters/students_presenter.dart';
-import 'package:sam_bridge/roster/infrastructure/rust_roster.dart';
+import 'package:sam_bridge/roster/infrastructure/roster_presenter.dart';
 import 'package:sam_bridge/rust/api.dart';
 import 'package:sam_bridge/rust/authentication/infrastructure/auth_bridge.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
@@ -21,7 +20,6 @@ import 'package:sam_bridge/window/infrastructure/desktop_window.dart'
     if (dart.library.js_interop) 'package:sam_bridge/window/infrastructure/desktop_window_web.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const String _chosenLocationsKey = 'roster.chosenLocations';
 const String _languageKey = 'settings.language';
 
 Future<void> main() async {
@@ -31,7 +29,7 @@ Future<void> main() async {
   final SharedPreferencesWithCache preferences =
       await SharedPreferencesWithCache.create(
         cacheOptions: const SharedPreferencesWithCacheOptions(
-          allowList: {_chosenLocationsKey, _languageKey},
+          allowList: {_languageKey},
         ),
       );
   final String dataDirectory = (await getApplicationSupportDirectory()).path;
@@ -50,7 +48,7 @@ Future<void> main() async {
         buildNumber: packageInfo.buildNumber,
       ),
       authPresenter: await _restoredAuthPresenter(application),
-      studentsPresenter: _studentsPresenter(application, preferences),
+      rosterPresenter: rosterPresenterOver(application.roster()),
       lessonsPresenter: lessonsPresenterOver(application.lessons()),
       settingsPresenter: settingsPresenter,
       windowControls: windowControls,
@@ -86,15 +84,3 @@ Future<AuthPresenter> _restoredAuthPresenter(
 
   return authPresenterOver(authentication);
 }
-
-StudentsPresenter _studentsPresenter(
-  ApplicationFacade application,
-  SharedPreferencesWithCache preferences,
-) => StudentsPresenter(
-  retrieveStudents: RustRoster(
-    retrieveStudents: application.retrieveAllAvailableStudents,
-  ).retrieveStudents,
-  rememberedLocations: {...?preferences.getStringList(_chosenLocationsKey)},
-  rememberLocations: (locations) =>
-      preferences.setStringList(_chosenLocationsKey, locations.toList()),
-);

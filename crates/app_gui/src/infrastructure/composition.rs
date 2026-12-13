@@ -8,13 +8,15 @@ use lib_authentication::{
 };
 use lib_sam_portal::{CachePolicy, CacheTtl, SamEndpoints, SamPortal, SamSite, SystemClock};
 use lib_student::{
-    AssessStudentProgressUseCase, MusicianProfileGateway, RetrieveAllAvailableStudentsUseCase,
-    RetrieveStudentLessonsUseCase, StudentGateway, StudentLessonsGateway,
+    AssessStudentProgressUseCase, RetrieveAllAvailableStudentsUseCase,
+    RetrieveStudentLessonsUseCase, StudentLessonsGateway,
 };
 
-use crate::api::{ApplicationFacade, UseCases};
-use crate::authentication::adapters::auth_presenter::AuthUseCases;
-use crate::lessons::adapters::lessons_presenter::LessonsUseCases;
+use crate::api::ApplicationFacade;
+use crate::authentication::adapters::auth_presenter::{AuthPresenter, AuthUseCases};
+use crate::lessons::adapters::lessons_presenter::{LessonsPresenter, LessonsUseCases};
+use crate::roster::adapters::roster_presenter::RosterPresenter;
+use crate::roster::infrastructure::file_chosen_locations::FileChosenLocations;
 
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 const STUDENTS_CACHE_TTL: Duration = Duration::from_secs(300);
@@ -59,9 +61,9 @@ pub fn build_application_with(
     let sam_portal: SamPortal = build_sam_portal(config, http_client_builder)?;
 
     Ok(ApplicationFacade::new(
-        authentication_use_cases(credential_store, &sam_portal),
-        lessons_use_cases(&sam_portal),
-        student_use_cases(&sam_portal),
+        auth_presenter(credential_store, &sam_portal),
+        roster_presenter(data_directory, &sam_portal),
+        lessons_presenter(&sam_portal),
     ))
 }
 
@@ -86,13 +88,13 @@ fn build_sam_portal(
     ))
 }
 
-fn authentication_use_cases(
+fn auth_presenter(
     credential_store: Arc<FileCredentialStore>,
     sam_portal: &SamPortal,
-) -> AuthUseCases {
+) -> AuthPresenter {
     let authorization: Arc<dyn AuthorizeCredentialGateway> = sam_portal.authorization_gateway();
 
-    AuthUseCases {
+    AuthPresenter::new(AuthUseCases {
         login_and_remember_credentials: LoginAndRememberCredentialsUseCase::new(
             authorization.clone(),
             credential_store.clone(),
@@ -103,25 +105,26 @@ fn authentication_use_cases(
             credential_store,
             authorization,
         ),
-    }
+    })
 }
 
-fn lessons_use_cases(sam_portal: &SamPortal) -> LessonsUseCases {
+fn roster_presenter(data_directory: &Path, sam_portal: &SamPortal) -> RosterPresenter {
+    RosterPresenter::new(
+        RetrieveAllAvailableStudentsUseCase::new(sam_portal.student_gateway()),
+        Arc::new(FileChosenLocations::under(data_directory)),
+    )
+}
+
+fn lessons_presenter(sam_portal: &SamPortal) -> LessonsPresenter {
     let lessons: Arc<dyn StudentLessonsGateway> = sam_portal.student_lessons_gateway();
-    let profiles: Arc<dyn MusicianProfileGateway> = sam_portal.musician_profile_gateway();
 
-    LessonsUseCases {
+    LessonsPresenter::new(LessonsUseCases {
         retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(lessons.clone()),
-        assess_student_progress: AssessStudentProgressUseCase::new(profiles, lessons),
-    }
-}
-
-fn student_use_cases(sam_portal: &SamPortal) -> UseCases {
-    let students: Arc<dyn StudentGateway> = sam_portal.student_gateway();
-
-    UseCases {
-        retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(students),
-    }
+        assess_student_progress: AssessStudentProgressUseCase::new(
+            sam_portal.musician_profile_gateway(),
+            lessons,
+        ),
+    })
 }
 
 pub fn http_client_builder(timeout: Duration) -> reqwest::blocking::ClientBuilder {

@@ -8,7 +8,7 @@ use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::infrastructure::composition::{
     Config, REQUEST_TIMEOUT, build_application_with, http_client_builder,
 };
-use app_gui::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto;
+use app_gui::roster::adapters::roster_state::{RosterListingDto, RosterState};
 use lib_sam_portal::{SamEndpoints, SamSite};
 use pretty_assertions::assert_eq;
 use tempfile::TempDir;
@@ -49,14 +49,13 @@ fn the_session_cookie_from_login_is_sent_on_later_requests() {
     let (facade, _data_directory) = facade_talking_to(&sam, REQUEST_TIMEOUT);
     log_in(&facade);
 
-    let result = facade.retrieve_all_available_students();
+    facade.roster().load();
 
-    assert_eq!(
-        result,
-        RetrieveAllAvailableStudentsOutcomeDto::Success {
-            students: Vec::new()
-        }
-    );
+    let state = facade.roster().state();
+    let RosterState::Loaded { listing, .. } = state else {
+        panic!("the students should be listed, got {state:?}");
+    };
+    assert_eq!(listing, RosterListingDto::NoStudents);
 }
 
 #[test]
@@ -71,8 +70,8 @@ fn repeated_reads_of_the_students_listing_hit_the_site_once() {
     ]);
     let (facade, _data_directory) = facade_talking_to(&sam, REQUEST_TIMEOUT);
 
-    let _ = facade.retrieve_all_available_students();
-    let _ = facade.retrieve_all_available_students();
+    facade.roster().load();
+    facade.roster().load();
 
     let listing_requests = smol::block_on(sam.received_requests())
         .unwrap()

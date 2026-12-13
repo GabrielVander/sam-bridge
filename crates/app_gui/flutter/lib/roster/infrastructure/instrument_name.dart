@@ -1,35 +1,31 @@
 import 'package:sam_bridge/l10n/app_localizations.dart';
-import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
+import 'package:sam_bridge/rust/roster/adapters/student.dart';
 
 extension InstrumentName on AppLocalizations {
-  String reportedInstrumentName(ReportedInstrument instrument) =>
-      switch (instrument) {
-        KnownInstrument(:final instrument) => instrumentName(instrument),
-        UnrecognizedInstrument(:final raw) => raw,
-      };
-
-  String instrumentName(Instrument instrument) => switch (instrument) {
-    Instrument.violin => instrumentViolin,
-    Instrument.viola => instrumentViola,
-    Instrument.cello => instrumentCello,
-    Instrument.flute => instrumentFlute,
-    Instrument.oboe => instrumentOboe,
-    Instrument.bassoon => instrumentBassoon,
-    Instrument.clarinet => instrumentClarinet,
-    Instrument.altoClarinet => instrumentAltoClarinet,
-    Instrument.bassClarinet => instrumentBassClarinet,
-    Instrument.altoSaxophone => instrumentAltoSaxophone,
-    Instrument.curvedSopranoSaxophone => instrumentCurvedSopranoSaxophone,
-    Instrument.straightSopranoSaxophone => instrumentStraightSopranoSaxophone,
-    Instrument.tenorSaxophone => instrumentTenorSaxophone,
-    Instrument.trumpet => instrumentTrumpet,
-    Instrument.cornet => instrumentCornet,
-    Instrument.flugelhorn => instrumentFlugelhorn,
-    Instrument.frenchHorn => instrumentFrenchHorn,
-    Instrument.trombone => instrumentTrombone,
-    Instrument.euphonium => instrumentEuphonium,
-    Instrument.tuba => instrumentTuba,
-    Instrument.englishHorn => instrumentEnglishHorn,
-    Instrument.contraltoViolin => instrumentContraltoViolin,
+  String instrumentName(InstrumentDto instrument) => switch (instrument) {
+    InstrumentDto_Violin() => instrumentViolin,
+    InstrumentDto_Viola() => instrumentViola,
+    InstrumentDto_Cello() => instrumentCello,
+    InstrumentDto_Flute() => instrumentFlute,
+    InstrumentDto_Oboe() => instrumentOboe,
+    InstrumentDto_Bassoon() => instrumentBassoon,
+    InstrumentDto_Clarinet() => instrumentClarinet,
+    InstrumentDto_AltoClarinet() => instrumentAltoClarinet,
+    InstrumentDto_BassClarinet() => instrumentBassClarinet,
+    InstrumentDto_AltoSaxophone() => instrumentAltoSaxophone,
+    InstrumentDto_CurvedSopranoSaxophone() => instrumentCurvedSopranoSaxophone,
+    InstrumentDto_StraightSopranoSaxophone() =>
+      instrumentStraightSopranoSaxophone,
+    InstrumentDto_TenorSaxophone() => instrumentTenorSaxophone,
+    InstrumentDto_Trumpet() => instrumentTrumpet,
+    InstrumentDto_Cornet() => instrumentCornet,
+    InstrumentDto_Flugelhorn() => instrumentFlugelhorn,
+    InstrumentDto_FrenchHorn() => instrumentFrenchHorn,
+    InstrumentDto_Trombone() => instrumentTrombone,
+    InstrumentDto_Euphonium() => instrumentEuphonium,
+    InstrumentDto_Tuba() => instrumentTuba,
+    InstrumentDto_EnglishHorn() => instrumentEnglishHorn,
+    InstrumentDto_ContraltoViolin() => instrumentContraltoViolin,
+    InstrumentDto_Unknown(:final raw) => raw,
   };
 }

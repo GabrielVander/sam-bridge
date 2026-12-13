@@ -30,6 +30,7 @@
 use crate::api::*;
 use crate::authentication::infrastructure::auth_bridge::*;
 use crate::lessons::infrastructure::lessons_bridge::*;
+use crate::roster::infrastructure::roster_bridge::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
 use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
@@ -42,7 +43,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.14.0-beta.2";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -662916797;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1598760450;
 
 // Section: executor
 
@@ -145,17 +146,16 @@ fn wire__crate__api__ApplicationFacade_lessons_impl(
         },
     )
 }
-fn wire__crate__api__ApplicationFacade_retrieve_all_available_students_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
+fn wire__crate__api__ApplicationFacade_roster_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "ApplicationFacade_retrieve_all_available_students",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+            debug_name: "ApplicationFacade_roster",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
         },
         move || {
             let message = unsafe {
@@ -171,30 +171,25 @@ fn wire__crate__api__ApplicationFacade_retrieve_all_available_students_impl(
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ApplicationFacade>,
             >>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = Ok::<_, ()>(
-                        crate::api::ApplicationFacade::retrieve_all_available_students(
-                            &*api_that_guard,
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
                         ),
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok =
+                    Ok::<_, ()>(crate::api::ApplicationFacade::roster(&*api_that_guard))?;
+                std::result::Result::Ok(output_ok)
+            })())
         },
     )
 }
@@ -603,6 +598,526 @@ fn wire__crate__lessons__infrastructure__lessons_bridge__LessonsBridge_states_im
         },
     )
 }
+fn wire__crate__roster__infrastructure__roster_bridge__RosterBridge_choose_locations_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RosterBridge_choose_locations",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>,
+            >>::sse_decode(&mut deserializer);
+            let api_locations = <Vec<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>({
+                    crate::roster::infrastructure::roster_bridge::RosterBridge::choose_locations(
+                        &*api_that_guard,
+                        api_locations,
+                    );
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__roster__infrastructure__roster_bridge__RosterBridge_clear_filters_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RosterBridge_clear_filters",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>({
+                    crate::roster::infrastructure::roster_bridge::RosterBridge::clear_filters(
+                        &*api_that_guard,
+                    );
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__roster__infrastructure__roster_bridge__RosterBridge_clear_search_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RosterBridge_clear_search",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>({
+                    crate::roster::infrastructure::roster_bridge::RosterBridge::clear_search(
+                        &*api_that_guard,
+                    );
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__roster__infrastructure__roster_bridge__RosterBridge_load_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RosterBridge_load",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = Ok::<_, ()>({
+                        crate::roster::infrastructure::roster_bridge::RosterBridge::load(
+                            &*api_that_guard,
+                        );
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__roster__infrastructure__roster_bridge__RosterBridge_open_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RosterBridge_open",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = Ok::<_, ()>({
+                        crate::roster::infrastructure::roster_bridge::RosterBridge::open(
+                            &*api_that_guard,
+                        );
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__roster__infrastructure__roster_bridge__RosterBridge_remove_location_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RosterBridge_remove_location",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>,
+            >>::sse_decode(&mut deserializer);
+            let api_location = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>({
+                    crate::roster::infrastructure::roster_bridge::RosterBridge::remove_location(
+                        &*api_that_guard,
+                        &api_location,
+                    );
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__roster__infrastructure__roster_bridge__RosterBridge_search_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RosterBridge_search",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>,
+            >>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>({
+                    crate::roster::infrastructure::roster_bridge::RosterBridge::search(
+                        &*api_that_guard,
+                        &api_name,
+                    );
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__roster__infrastructure__roster_bridge__RosterBridge_searched_name_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RosterBridge_searched_name",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>(
+                    crate::roster::infrastructure::roster_bridge::RosterBridge::searched_name(
+                        &*api_that_guard,
+                    ),
+                )?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__roster__infrastructure__roster_bridge__RosterBridge_state_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RosterBridge_state",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>(
+                    crate::roster::infrastructure::roster_bridge::RosterBridge::state(
+                        &*api_that_guard,
+                    ),
+                )?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__roster__infrastructure__roster_bridge__RosterBridge_states_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "RosterBridge_states",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>,
+            >>::sse_decode(&mut deserializer);
+            let api_sink = <StreamSink<
+                crate::roster::adapters::roster_state::RosterState,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = Ok::<_, ()>({
+                        crate::roster::infrastructure::roster_bridge::RosterBridge::states(
+                            &*api_that_guard,
+                            api_sink,
+                        );
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__infrastructure__startup__build_main_application_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -652,6 +1167,9 @@ flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LessonsBridge>
 );
+flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
+    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>
+);
 
 // Section: dart2rust
 
@@ -693,6 +1211,16 @@ impl SseDecode for LessonsBridge {
     }
 }
 
+impl SseDecode for RosterBridge {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <RustOpaqueMoi<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>,
+        >>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
+    }
+}
+
 impl SseDecode
     for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ApplicationFacade>>
 {
@@ -724,6 +1252,16 @@ impl SseDecode
 }
 
 impl SseDecode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <usize>::sse_decode(deserializer);
+        return decode_rust_opaque_moi(inner);
+    }
+}
+
+impl SseDecode
     for StreamSink<
         crate::authentication::adapters::auth_state::AuthState,
         flutter_rust_bridge::for_generated::SseCodec,
@@ -739,6 +1277,19 @@ impl SseDecode
 impl SseDecode
     for StreamSink<
         crate::lessons::adapters::lessons_state::LessonsState,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
+    }
+}
+
+impl SseDecode
+    for StreamSink<
+        crate::roster::adapters::roster_state::RosterState,
         flutter_rust_bridge::for_generated::SseCodec,
     >
 {
@@ -1070,6 +1621,18 @@ impl SseDecode for crate::lessons::adapters::lessons_state::LessonsState {
     }
 }
 
+impl SseDecode for Vec<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<String>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::lessons::adapters::progress::CheckpointDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1110,17 +1673,49 @@ impl SseDecode for Vec<u8> {
     }
 }
 
-impl SseDecode for Vec<crate::roster::adapters::student::StudentSummaryDto> {
+impl SseDecode for Vec<crate::roster::adapters::roster_state::StudentItemDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(
-                <crate::roster::adapters::student::StudentSummaryDto>::sse_decode(deserializer),
+                <crate::roster::adapters::roster_state::StudentItemDto>::sse_decode(deserializer),
             );
         }
         return ans_;
+    }
+}
+
+impl SseDecode for crate::roster::adapters::roster_state::LocationFilterDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                return crate::roster::adapters::roster_state::LocationFilterDto::Any;
+            }
+            1 => {
+                let mut var_locations = <Vec<String>>::sse_decode(deserializer);
+                return crate::roster::adapters::roster_state::LocationFilterDto::Chosen {
+                    locations: var_locations,
+                };
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseDecode for Option<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<String>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
     }
 }
 
@@ -1183,6 +1778,17 @@ impl SseDecode for Option<crate::lessons::adapters::progress::ProgressionLevelDt
             return Some(
                 <crate::lessons::adapters::progress::ProgressionLevelDto>::sse_decode(deserializer),
             );
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<Vec<String>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<Vec<String>>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -1266,29 +1872,106 @@ impl SseDecode for crate::lessons::adapters::progress::ProgressionLevelDto {
     }
 }
 
-impl SseDecode for crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto {
+impl SseDecode for crate::roster::adapters::roster_state::RosterListingDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut tag_ = <i32>::sse_decode(deserializer);
         match tag_ {
             0 => {
-                let mut var_students =
-                    <Vec<crate::roster::adapters::student::StudentSummaryDto>>::sse_decode(
-                        deserializer,
-                    );
-                return crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto::Success{students: var_students};
+                return crate::roster::adapters::roster_state::RosterListingDto::NoStudents;
             }
             1 => {
-                let mut var_report =
-                    <crate::errors::adapters::error_report::ErrorReportDto>::sse_decode(
+                let mut var_searchedName = <Option<String>>::sse_decode(deserializer);
+                let mut var_chosenLocations = <Option<Vec<String>>>::sse_decode(deserializer);
+                return crate::roster::adapters::roster_state::RosterListingDto::NoMatches {
+                    searched_name: var_searchedName,
+                    chosen_locations: var_chosenLocations,
+                };
+            }
+            2 => {
+                let mut var_students =
+                    <Vec<crate::roster::adapters::roster_state::StudentItemDto>>::sse_decode(
                         deserializer,
                     );
-                return crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto::Failure{report: var_report};
+                return crate::roster::adapters::roster_state::RosterListingDto::Matches {
+                    students: var_students,
+                };
             }
             _ => {
                 unimplemented!("");
             }
         }
+    }
+}
+
+impl SseDecode for crate::roster::adapters::roster_state::RosterState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                return crate::roster::adapters::roster_state::RosterState::Idle;
+            }
+            1 => {
+                return crate::roster::adapters::roster_state::RosterState::Loading;
+            }
+            2 => {
+                let mut var_listing =
+                    <crate::roster::adapters::roster_state::RosterListingDto>::sse_decode(
+                        deserializer,
+                    );
+                let mut var_availableLocations = <Vec<String>>::sse_decode(deserializer);
+                let mut var_locationFilter =
+                    <crate::roster::adapters::roster_state::LocationFilterDto>::sse_decode(
+                        deserializer,
+                    );
+                let mut var_canClearSearch = <bool>::sse_decode(deserializer);
+                let mut var_isFiltering = <bool>::sse_decode(deserializer);
+                return crate::roster::adapters::roster_state::RosterState::Loaded {
+                    listing: var_listing,
+                    available_locations: var_availableLocations,
+                    location_filter: var_locationFilter,
+                    can_clear_search: var_canClearSearch,
+                    is_filtering: var_isFiltering,
+                };
+            }
+            3 => {
+                let mut var_report =
+                    <crate::errors::adapters::error_report::ErrorReportDto>::sse_decode(
+                        deserializer,
+                    );
+                return crate::roster::adapters::roster_state::RosterState::Failure {
+                    report: var_report,
+                };
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseDecode for crate::roster::adapters::roster_state::StudentItemDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_initial = <String>::sse_decode(deserializer);
+        let mut var_location = <String>::sse_decode(deserializer);
+        let mut var_position =
+            <crate::roster::adapters::student::StudentPositionDto>::sse_decode(deserializer);
+        let mut var_instrument =
+            <Option<crate::roster::adapters::student::InstrumentDto>>::sse_decode(deserializer);
+        let mut var_canOpen = <bool>::sse_decode(deserializer);
+        return crate::roster::adapters::roster_state::StudentItemDto {
+            id: var_id,
+            name: var_name,
+            initial: var_initial,
+            location: var_location,
+            position: var_position,
+            instrument: var_instrument,
+            can_open: var_canOpen,
+        };
     }
 }
 
@@ -1334,26 +2017,6 @@ impl SseDecode for crate::roster::adapters::student::StudentPositionDto {
     }
 }
 
-impl SseDecode for crate::roster::adapters::student::StudentSummaryDto {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_name = <String>::sse_decode(deserializer);
-        let mut var_position =
-            <crate::roster::adapters::student::StudentPositionDto>::sse_decode(deserializer);
-        let mut var_location = <String>::sse_decode(deserializer);
-        let mut var_instrument =
-            <Option<crate::roster::adapters::student::InstrumentDto>>::sse_decode(deserializer);
-        return crate::roster::adapters::student::StudentSummaryDto {
-            id: var_id,
-            name: var_name,
-            position: var_position,
-            location: var_location,
-            instrument: var_instrument,
-        };
-    }
-}
-
 impl SseDecode for u32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1389,14 +2052,16 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-                        3 => wire__crate__api__ApplicationFacade_retrieve_all_available_students_impl(port, ptr, rust_vec_len, data_len),
-4 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_log_in_impl(port, ptr, rust_vec_len, data_len),
+                        4 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_log_in_impl(port, ptr, rust_vec_len, data_len),
 5 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_restore_session_impl(port, ptr, rust_vec_len, data_len),
 6 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_sign_out_impl(port, ptr, rust_vec_len, data_len),
 8 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_states_impl(port, ptr, rust_vec_len, data_len),
 9 => wire__crate__lessons__infrastructure__lessons_bridge__LessonsBridge_load_impl(port, ptr, rust_vec_len, data_len),
 11 => wire__crate__lessons__infrastructure__lessons_bridge__LessonsBridge_states_impl(port, ptr, rust_vec_len, data_len),
-12 => wire__crate__infrastructure__startup__build_main_application_impl(port, ptr, rust_vec_len, data_len),
+15 => wire__crate__roster__infrastructure__roster_bridge__RosterBridge_load_impl(port, ptr, rust_vec_len, data_len),
+16 => wire__crate__roster__infrastructure__roster_bridge__RosterBridge_open_impl(port, ptr, rust_vec_len, data_len),
+21 => wire__crate__roster__infrastructure__roster_bridge__RosterBridge_states_impl(port, ptr, rust_vec_len, data_len),
+22 => wire__crate__infrastructure__startup__build_main_application_impl(port, ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -1411,12 +2076,52 @@ fn pde_ffi_dispatcher_sync_impl(
     match func_id {
         1 => wire__crate__api__ApplicationFacade_authentication_impl(ptr, rust_vec_len, data_len),
         2 => wire__crate__api__ApplicationFacade_lessons_impl(ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__ApplicationFacade_roster_impl(ptr, rust_vec_len, data_len),
         7 => wire__crate__authentication__infrastructure__auth_bridge__AuthBridge_state_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
         10 => wire__crate__lessons__infrastructure__lessons_bridge__LessonsBridge_state_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        12 => {
+            wire__crate__roster__infrastructure__roster_bridge__RosterBridge_choose_locations_impl(
+                ptr,
+                rust_vec_len,
+                data_len,
+            )
+        }
+        13 => wire__crate__roster__infrastructure__roster_bridge__RosterBridge_clear_filters_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        14 => wire__crate__roster__infrastructure__roster_bridge__RosterBridge_clear_search_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        17 => {
+            wire__crate__roster__infrastructure__roster_bridge__RosterBridge_remove_location_impl(
+                ptr,
+                rust_vec_len,
+                data_len,
+            )
+        }
+        18 => wire__crate__roster__infrastructure__roster_bridge__RosterBridge_search_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        19 => wire__crate__roster__infrastructure__roster_bridge__RosterBridge_searched_name_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        20 => wire__crate__roster__infrastructure__roster_bridge__RosterBridge_state_impl(
             ptr,
             rust_vec_len,
             data_len,
@@ -1468,6 +2173,21 @@ impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<
 
 impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<LessonsBridge>> for LessonsBridge {
     fn into_into_dart(self) -> FrbWrapper<LessonsBridge> {
+        self.into()
+    }
+}
+
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<RosterBridge> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
+            .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<RosterBridge> {}
+
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<RosterBridge>> for RosterBridge {
+    fn into_into_dart(self) -> FrbWrapper<RosterBridge> {
         self.into()
     }
 }
@@ -1809,6 +2529,33 @@ impl flutter_rust_bridge::IntoIntoDart<crate::lessons::adapters::lessons_state::
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::roster::adapters::roster_state::LocationFilterDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            crate::roster::adapters::roster_state::LocationFilterDto::Any => {
+                [0.into_dart()].into_dart()
+            }
+            crate::roster::adapters::roster_state::LocationFilterDto::Chosen { locations } => {
+                [1.into_dart(), locations.into_into_dart().into_dart()].into_dart()
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::roster::adapters::roster_state::LocationFilterDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::roster::adapters::roster_state::LocationFilterDto>
+    for crate::roster::adapters::roster_state::LocationFilterDto
+{
+    fn into_into_dart(self) -> crate::roster::adapters::roster_state::LocationFilterDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::lessons::adapters::progress::ProgressAssessmentDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -1892,17 +2639,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::lessons::adapters::progress::Progr
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart
-    for crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto
-{
+impl flutter_rust_bridge::IntoDart for crate::roster::adapters::roster_state::RosterListingDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
-            crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto::Success {
-                students,
-            } => [0.into_dart(), students.into_into_dart().into_dart()].into_dart(),
-            crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto::Failure {
-                report,
-            } => [1.into_dart(), report.into_into_dart().into_dart()].into_dart(),
+            crate::roster::adapters::roster_state::RosterListingDto::NoStudents => {
+                [0.into_dart()].into_dart()
+            }
+            crate::roster::adapters::roster_state::RosterListingDto::NoMatches {
+                searched_name,
+                chosen_locations,
+            } => [
+                1.into_dart(),
+                searched_name.into_into_dart().into_dart(),
+                chosen_locations.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::roster::adapters::roster_state::RosterListingDto::Matches { students } => {
+                [2.into_dart(), students.into_into_dart().into_dart()].into_dart()
+            }
             _ => {
                 unimplemented!("");
             }
@@ -1910,17 +2664,82 @@ impl flutter_rust_bridge::IntoDart
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto
+    for crate::roster::adapters::roster_state::RosterListingDto
 {
 }
-impl
-    flutter_rust_bridge::IntoIntoDart<
-        crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto,
-    > for crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto
+impl flutter_rust_bridge::IntoIntoDart<crate::roster::adapters::roster_state::RosterListingDto>
+    for crate::roster::adapters::roster_state::RosterListingDto
 {
-    fn into_into_dart(
-        self,
-    ) -> crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto {
+    fn into_into_dart(self) -> crate::roster::adapters::roster_state::RosterListingDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::roster::adapters::roster_state::RosterState {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            crate::roster::adapters::roster_state::RosterState::Idle => [0.into_dart()].into_dart(),
+            crate::roster::adapters::roster_state::RosterState::Loading => {
+                [1.into_dart()].into_dart()
+            }
+            crate::roster::adapters::roster_state::RosterState::Loaded {
+                listing,
+                available_locations,
+                location_filter,
+                can_clear_search,
+                is_filtering,
+            } => [
+                2.into_dart(),
+                listing.into_into_dart().into_dart(),
+                available_locations.into_into_dart().into_dart(),
+                location_filter.into_into_dart().into_dart(),
+                can_clear_search.into_into_dart().into_dart(),
+                is_filtering.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::roster::adapters::roster_state::RosterState::Failure { report } => {
+                [3.into_dart(), report.into_into_dart().into_dart()].into_dart()
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::roster::adapters::roster_state::RosterState
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::roster::adapters::roster_state::RosterState>
+    for crate::roster::adapters::roster_state::RosterState
+{
+    fn into_into_dart(self) -> crate::roster::adapters::roster_state::RosterState {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::roster::adapters::roster_state::StudentItemDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.initial.into_into_dart().into_dart(),
+            self.location.into_into_dart().into_dart(),
+            self.position.into_into_dart().into_dart(),
+            self.instrument.into_into_dart().into_dart(),
+            self.can_open.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::roster::adapters::roster_state::StudentItemDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::roster::adapters::roster_state::StudentItemDto>
+    for crate::roster::adapters::roster_state::StudentItemDto
+{
+    fn into_into_dart(self) -> crate::roster::adapters::roster_state::StudentItemDto {
         self
     }
 }
@@ -1972,30 +2791,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::roster::adapters::student::Student
         self
     }
 }
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::roster::adapters::student::StudentSummaryDto {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.id.into_into_dart().into_dart(),
-            self.name.into_into_dart().into_dart(),
-            self.position.into_into_dart().into_dart(),
-            self.location.into_into_dart().into_dart(),
-            self.instrument.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::roster::adapters::student::StudentSummaryDto
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<crate::roster::adapters::student::StudentSummaryDto>
-    for crate::roster::adapters::student::StudentSummaryDto
-{
-    fn into_into_dart(self) -> crate::roster::adapters::student::StudentSummaryDto {
-        self
-    }
-}
 
 impl SseEncode for flutter_rust_bridge::for_generated::anyhow::Error {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -2022,6 +2817,13 @@ impl SseEncode for LessonsBridge {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LessonsBridge>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
+    }
+}
+
+impl SseEncode for RosterBridge {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
     }
 }
 
@@ -2059,6 +2861,17 @@ impl SseEncode
 }
 
 impl SseEncode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        let (ptr, size) = self.sse_encode_raw();
+        <usize>::sse_encode(ptr, serializer);
+        <i32>::sse_encode(size, serializer);
+    }
+}
+
+impl SseEncode
     for StreamSink<
         crate::authentication::adapters::auth_state::AuthState,
         flutter_rust_bridge::for_generated::SseCodec,
@@ -2073,6 +2886,18 @@ impl SseEncode
 impl SseEncode
     for StreamSink<
         crate::lessons::adapters::lessons_state::LessonsState,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
+    }
+}
+
+impl SseEncode
+    for StreamSink<
+        crate::roster::adapters::roster_state::RosterState,
         flutter_rust_bridge::for_generated::SseCodec,
     >
 {
@@ -2383,6 +3208,16 @@ impl SseEncode for crate::lessons::adapters::lessons_state::LessonsState {
     }
 }
 
+impl SseEncode for Vec<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <String>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::lessons::adapters::progress::CheckpointDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2413,12 +3248,40 @@ impl SseEncode for Vec<u8> {
     }
 }
 
-impl SseEncode for Vec<crate::roster::adapters::student::StudentSummaryDto> {
+impl SseEncode for Vec<crate::roster::adapters::roster_state::StudentItemDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::roster::adapters::student::StudentSummaryDto>::sse_encode(item, serializer);
+            <crate::roster::adapters::roster_state::StudentItemDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for crate::roster::adapters::roster_state::LocationFilterDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::roster::adapters::roster_state::LocationFilterDto::Any => {
+                <i32>::sse_encode(0, serializer);
+            }
+            crate::roster::adapters::roster_state::LocationFilterDto::Chosen { locations } => {
+                <i32>::sse_encode(1, serializer);
+                <Vec<String>>::sse_encode(locations, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseEncode for Option<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <String>::sse_encode(value, serializer);
         }
     }
 }
@@ -2471,6 +3334,16 @@ impl SseEncode for Option<crate::lessons::adapters::progress::ProgressionLevelDt
             <crate::lessons::adapters::progress::ProgressionLevelDto>::sse_encode(
                 value, serializer,
             );
+        }
+    }
+}
+
+impl SseEncode for Option<Vec<String>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <Vec<String>>::sse_encode(value, serializer);
         }
     }
 }
@@ -2543,22 +3416,65 @@ impl SseEncode for crate::lessons::adapters::progress::ProgressionLevelDto {
     }
 }
 
-impl SseEncode for crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto {
+impl SseEncode for crate::roster::adapters::roster_state::RosterListingDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         match self {
-            crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto::Success {
-                students,
-            } => {
+            crate::roster::adapters::roster_state::RosterListingDto::NoStudents => {
                 <i32>::sse_encode(0, serializer);
-                <Vec<crate::roster::adapters::student::StudentSummaryDto>>::sse_encode(
+            }
+            crate::roster::adapters::roster_state::RosterListingDto::NoMatches {
+                searched_name,
+                chosen_locations,
+            } => {
+                <i32>::sse_encode(1, serializer);
+                <Option<String>>::sse_encode(searched_name, serializer);
+                <Option<Vec<String>>>::sse_encode(chosen_locations, serializer);
+            }
+            crate::roster::adapters::roster_state::RosterListingDto::Matches { students } => {
+                <i32>::sse_encode(2, serializer);
+                <Vec<crate::roster::adapters::roster_state::StudentItemDto>>::sse_encode(
                     students, serializer,
                 );
             }
-            crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto::Failure {
-                report,
-            } => {
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseEncode for crate::roster::adapters::roster_state::RosterState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::roster::adapters::roster_state::RosterState::Idle => {
+                <i32>::sse_encode(0, serializer);
+            }
+            crate::roster::adapters::roster_state::RosterState::Loading => {
                 <i32>::sse_encode(1, serializer);
+            }
+            crate::roster::adapters::roster_state::RosterState::Loaded {
+                listing,
+                available_locations,
+                location_filter,
+                can_clear_search,
+                is_filtering,
+            } => {
+                <i32>::sse_encode(2, serializer);
+                <crate::roster::adapters::roster_state::RosterListingDto>::sse_encode(
+                    listing, serializer,
+                );
+                <Vec<String>>::sse_encode(available_locations, serializer);
+                <crate::roster::adapters::roster_state::LocationFilterDto>::sse_encode(
+                    location_filter,
+                    serializer,
+                );
+                <bool>::sse_encode(can_clear_search, serializer);
+                <bool>::sse_encode(is_filtering, serializer);
+            }
+            crate::roster::adapters::roster_state::RosterState::Failure { report } => {
+                <i32>::sse_encode(3, serializer);
                 <crate::errors::adapters::error_report::ErrorReportDto>::sse_encode(
                     report, serializer,
                 );
@@ -2567,6 +3483,25 @@ impl SseEncode for crate::roster::adapters::student::RetrieveAllAvailableStudent
                 unimplemented!("");
             }
         }
+    }
+}
+
+impl SseEncode for crate::roster::adapters::roster_state::StudentItemDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.initial, serializer);
+        <String>::sse_encode(self.location, serializer);
+        <crate::roster::adapters::student::StudentPositionDto>::sse_encode(
+            self.position,
+            serializer,
+        );
+        <Option<crate::roster::adapters::student::InstrumentDto>>::sse_encode(
+            self.instrument,
+            serializer,
+        );
+        <bool>::sse_encode(self.can_open, serializer);
     }
 }
 
@@ -2606,23 +3541,6 @@ impl SseEncode for crate::roster::adapters::student::StudentPositionDto {
                 unimplemented!("");
             }
         }
-    }
-}
-
-impl SseEncode for crate::roster::adapters::student::StudentSummaryDto {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.id, serializer);
-        <String>::sse_encode(self.name, serializer);
-        <crate::roster::adapters::student::StudentPositionDto>::sse_encode(
-            self.position,
-            serializer,
-        );
-        <String>::sse_encode(self.location, serializer);
-        <Option<crate::roster::adapters::student::InstrumentDto>>::sse_encode(
-            self.instrument,
-            serializer,
-        );
     }
 }
 
@@ -2666,6 +3584,7 @@ mod io {
     use crate::api::*;
     use crate::authentication::infrastructure::auth_bridge::*;
     use crate::lessons::infrastructure::lessons_bridge::*;
+    use crate::roster::infrastructure::roster_bridge::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
@@ -2717,6 +3636,20 @@ mod io {
     ) {
         MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LessonsBridge>>::decrement_strong_count(ptr as _);
     }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_sam_bridge_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>>::increment_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_sam_bridge_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>>::decrement_strong_count(ptr as _);
+    }
 }
 #[cfg(not(target_family = "wasm"))]
 pub use io::*;
@@ -2733,6 +3666,7 @@ mod web {
     use crate::api::*;
     use crate::authentication::infrastructure::auth_bridge::*;
     use crate::lessons::infrastructure::lessons_bridge::*;
+    use crate::roster::infrastructure::roster_bridge::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
@@ -2785,6 +3719,20 @@ mod web {
         ptr: *const std::ffi::c_void,
     ) {
         MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LessonsBridge>>::decrement_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>>::increment_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RosterBridge>>::decrement_strong_count(ptr as _);
     }
 }
 #[cfg(target_family = "wasm")]

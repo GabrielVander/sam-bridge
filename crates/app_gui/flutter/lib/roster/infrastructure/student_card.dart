@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sam_bridge/app/infrastructure/router.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
-import 'package:sam_bridge/roster/adapters/student_list_item.dart';
 import 'package:sam_bridge/roster/infrastructure/instrument_name.dart';
 import 'package:sam_bridge/roster/infrastructure/position_name.dart';
+import 'package:sam_bridge/rust/roster/adapters/roster_state.dart';
 
 final class StudentCard extends StatelessWidget {
-  final StudentListItem student;
+  final StudentItemDto student;
 
   const StudentCard(this.student, {super.key});
 
@@ -57,7 +57,7 @@ final class StudentCard extends StatelessWidget {
         const SizedBox(height: 2),
         _IconLine(
           icon: Icons.music_note_outlined,
-          text: context.l10n.reportedInstrumentName(instrument),
+          text: context.l10n.instrumentName(instrument),
         ),
       ],
       const SizedBox(height: 2),

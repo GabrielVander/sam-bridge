@@ -1,82 +1,108 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
 import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
-import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
-import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
-import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
-import 'package:sam_bridge/roster/use_cases/ports/student_position.dart';
+import 'package:sam_bridge/rust/roster/adapters/roster_state.dart';
+import 'package:sam_bridge/rust/roster/adapters/student.dart';
 
 import '../roster_screen.dart';
+
+const _failure = RosterState.failure(
+  report: ErrorReportDto(
+    kind: ErrorKindDto.network,
+    details: 'connection refused',
+  ),
+);
 
 void main() {
   group('the row of a student', () {
     final positionNames = {
-      const LeveledPosition([Level.candidate]): 'Candidato(a)',
-      const LeveledPosition([Level.practice]): 'Ensaio',
-      const LeveledPosition([Level.youthService]):
-          'Reunião de Jovens e Menores',
-      const LeveledPosition([Level.officialService]): 'Culto Oficial',
-      const LeveledPosition([Level.officialized]): 'Oficialização',
-      const LeveledPosition([Level.youthService, Level.halfHour]):
+      const StudentPositionDto.candidate(): 'Candidato(a)',
+      const StudentPositionDto.practice(): 'Ensaio',
+      const StudentPositionDto.youthService(): 'Reunião de Jovens e Menores',
+      const StudentPositionDto.officialService(): 'Culto Oficial',
+      const StudentPositionDto.officialized(): 'Oficialização',
+      const StudentPositionDto.youthServiceHalfHour():
           'Reunião de Jovens e Menores / Meia Hora',
-      const LeveledPosition([Level.youthService, Level.practice]):
+      const StudentPositionDto.youthServicePractice():
           'Reunião de Jovens e Menores / Ensaio',
-      const GemSecretaryPosition(): 'Secretário(a) do GEM',
-      UnrecognizedPosition('ALGO DESCONHECIDO'): 'ALGO DESCONHECIDO',
+      const StudentPositionDto.gemSecretary(): 'Secretário(a) do GEM',
+      const StudentPositionDto.invalid(raw: 'ALGO DESCONHECIDO'):
+          'ALGO DESCONHECIDO',
     };
 
     for (final MapEntry(key: position, value: name) in positionNames.entries) {
-      testWidgets('names the $position position "$name"', (tester) async {
-        await pumpRoster(tester, [studentSummary(position: position)]);
+      testWidgets('names the position "$name"', (tester) async {
+        await pumpRoster(tester, [
+          listing([studentItem(position: position)]),
+        ]);
 
         expect(find.text(name), findsOneWidget);
       });
     }
 
-    const instrumentNames = {
-      Instrument.violin: (portuguese: 'Violino', english: 'Violin'),
-      Instrument.viola: (portuguese: 'Viola', english: 'Viola'),
-      Instrument.cello: (portuguese: 'Violoncelo', english: 'Cello'),
-      Instrument.flute: (portuguese: 'Flauta', english: 'Flute'),
-      Instrument.oboe: (portuguese: 'Oboé', english: 'Oboe'),
-      Instrument.bassoon: (portuguese: 'Fagote', english: 'Bassoon'),
-      Instrument.clarinet: (portuguese: 'Clarinete', english: 'Clarinet'),
-      Instrument.altoClarinet: (
+    final instrumentNames = {
+      const InstrumentDto.violin(): (portuguese: 'Violino', english: 'Violin'),
+      const InstrumentDto.viola(): (portuguese: 'Viola', english: 'Viola'),
+      const InstrumentDto.cello(): (portuguese: 'Violoncelo', english: 'Cello'),
+      const InstrumentDto.flute(): (portuguese: 'Flauta', english: 'Flute'),
+      const InstrumentDto.oboe(): (portuguese: 'Oboé', english: 'Oboe'),
+      const InstrumentDto.bassoon(): (portuguese: 'Fagote', english: 'Bassoon'),
+      const InstrumentDto.clarinet(): (
+        portuguese: 'Clarinete',
+        english: 'Clarinet',
+      ),
+      const InstrumentDto.altoClarinet(): (
         portuguese: 'Clarinete alto',
         english: 'Alto clarinet',
       ),
-      Instrument.bassClarinet: (
+      const InstrumentDto.bassClarinet(): (
         portuguese: 'Clarinete baixo',
         english: 'Bass clarinet',
       ),
-      Instrument.altoSaxophone: (
+      const InstrumentDto.altoSaxophone(): (
         portuguese: 'Saxofone alto',
         english: 'Alto saxophone',
       ),
-      Instrument.curvedSopranoSaxophone: (
+      const InstrumentDto.curvedSopranoSaxophone(): (
         portuguese: 'Saxofone soprano curvo',
         english: 'Curved soprano saxophone',
       ),
-      Instrument.straightSopranoSaxophone: (
+      const InstrumentDto.straightSopranoSaxophone(): (
         portuguese: 'Saxofone soprano reto',
         english: 'Straight soprano saxophone',
       ),
-      Instrument.tenorSaxophone: (
+      const InstrumentDto.tenorSaxophone(): (
         portuguese: 'Saxofone tenor',
         english: 'Tenor saxophone',
       ),
-      Instrument.trumpet: (portuguese: 'Trompete', english: 'Trumpet'),
-      Instrument.cornet: (portuguese: 'Cornet', english: 'Cornet'),
-      Instrument.flugelhorn: (portuguese: 'Flugelhorn', english: 'Flugelhorn'),
-      Instrument.frenchHorn: (portuguese: 'Trompa', english: 'French horn'),
-      Instrument.trombone: (portuguese: 'Trombone', english: 'Trombone'),
-      Instrument.euphonium: (portuguese: 'Eufônio', english: 'Euphonium'),
-      Instrument.tuba: (portuguese: 'Tuba', english: 'Tuba'),
-      Instrument.englishHorn: (
+      const InstrumentDto.trumpet(): (
+        portuguese: 'Trompete',
+        english: 'Trumpet',
+      ),
+      const InstrumentDto.cornet(): (portuguese: 'Cornet', english: 'Cornet'),
+      const InstrumentDto.flugelhorn(): (
+        portuguese: 'Flugelhorn',
+        english: 'Flugelhorn',
+      ),
+      const InstrumentDto.frenchHorn(): (
+        portuguese: 'Trompa',
+        english: 'French horn',
+      ),
+      const InstrumentDto.trombone(): (
+        portuguese: 'Trombone',
+        english: 'Trombone',
+      ),
+      const InstrumentDto.euphonium(): (
+        portuguese: 'Eufônio',
+        english: 'Euphonium',
+      ),
+      const InstrumentDto.tuba(): (portuguese: 'Tuba', english: 'Tuba'),
+      const InstrumentDto.englishHorn(): (
         portuguese: 'Corne inglês',
         english: 'English horn',
       ),
-      Instrument.contraltoViolin: (
+      const InstrumentDto.contraltoViolin(): (
         portuguese: 'Violino contralto',
         english: 'Contralto violin',
       ),
@@ -84,17 +110,17 @@ void main() {
 
     for (final MapEntry(key: instrument, value: name)
         in instrumentNames.entries) {
-      testWidgets('names the ${instrument.name} in both languages', (
+      testWidgets('names the ${name.english} in both languages', (
         tester,
       ) async {
-        final students = [
-          studentSummary(instrument: KnownInstrument(instrument)),
-        ];
+        final students = [studentItem(instrument: instrument)];
 
-        await pumpRoster(tester, students);
+        await pumpRoster(tester, [listing(students)]);
         expect(find.text(name.portuguese), findsOneWidget);
 
-        await pumpRoster(tester, students, locale: const Locale('en'));
+        await pumpRoster(tester, [
+          listing(students),
+        ], locale: const Locale('en'));
         expect(find.text(name.english), findsOneWidget);
       });
     }
@@ -103,7 +129,9 @@ void main() {
       tester,
     ) async {
       await pumpRoster(tester, [
-        studentSummary(instrument: const UnrecognizedInstrument('BANDOLIM')),
+        listing([
+          studentItem(instrument: const InstrumentDto.unknown(raw: 'BANDOLIM')),
+        ]),
       ]);
 
       expect(find.text('BANDOLIM'), findsOneWidget);
@@ -113,7 +141,9 @@ void main() {
     testWidgets('mentions no instrument when the student has none', (
       tester,
     ) async {
-      await pumpRoster(tester, [studentSummary(instrument: null)]);
+      await pumpRoster(tester, [
+        listing([studentItem(instrument: null)]),
+      ]);
 
       expect(instrumentMark, findsNothing);
     });
@@ -123,8 +153,12 @@ void main() {
     ) async {
       final longName = List.filled(40, 'INSTRUMENTO').join(' ');
       await pumpRoster(tester, [
-        studentSummary(instrument: const UnrecognizedInstrument('INSTRUMENTO')),
-        studentSummary(instrument: UnrecognizedInstrument(longName)),
+        listing([
+          studentItem(
+            instrument: const InstrumentDto.unknown(raw: 'INSTRUMENTO'),
+          ),
+          studentItem(instrument: InstrumentDto.unknown(raw: longName)),
+        ]),
       ]);
 
       expect(
@@ -134,28 +168,12 @@ void main() {
     });
   });
 
-  group('the avatar of a student', () {
-    testWidgets('shows the capitalised first letter of the name', (
-      tester,
-    ) async {
-      await pumpRoster(tester, [studentSummary(name: 'jane doe')]);
+  testWidgets('the avatar of a student shows their initial', (tester) async {
+    await pumpRoster(tester, [
+      listing([studentItem(name: 'Jane Doe', initial: 'J')]),
+    ]);
 
-      expect(find.text('J'), findsOneWidget);
-    });
-
-    testWidgets('keeps a first character made of two code units whole', (
-      tester,
-    ) async {
-      await pumpRoster(tester, [studentSummary(name: '𝄞 Clave')]);
-
-      expect(find.text('𝄞'), findsOneWidget);
-    });
-
-    testWidgets('shows a question mark when the name is empty', (tester) async {
-      await pumpRoster(tester, [studentSummary(name: '')]);
-
-      expect(find.text('?'), findsOneWidget);
-    });
+    expect(find.text('J'), findsOneWidget);
   });
 
   group('opening a student', () {
@@ -163,7 +181,7 @@ void main() {
       tester,
     ) async {
       await pumpRoster(tester, [
-        studentSummary(id: '500132', name: 'Jane Doe'),
+        listing([studentItem(id: '500132', name: 'Jane Doe')]),
       ]);
 
       await tester.tap(find.text('Jane Doe'));
@@ -172,8 +190,12 @@ void main() {
       expect(find.text('página do aluno 500132 (Jane Doe)'), findsOneWidget);
     });
 
-    testWidgets('a student without an id cannot be opened', (tester) async {
-      await pumpRoster(tester, [studentSummary(id: '', name: 'Jane Doe')]);
+    testWidgets('a student who cannot be opened has no page to go to', (
+      tester,
+    ) async {
+      await pumpRoster(tester, [
+        listing([studentItem(name: 'Jane Doe', canOpen: false)]),
+      ]);
 
       await tester.tap(find.text('Jane Doe'));
       await tester.pumpAndSettle();
@@ -182,30 +204,40 @@ void main() {
       expect(opensMark, findsNothing);
     });
 
-    testWidgets('a student with an id shows that the row can be opened', (
-      tester,
-    ) async {
-      await pumpRoster(tester, [studentSummary(id: '1')]);
+    testWidgets('a student who can be opened shows it', (tester) async {
+      await pumpRoster(tester, [
+        listing([studentItem(canOpen: true)]),
+      ]);
 
       expect(opensMark, findsOneWidget);
     });
   });
 
+  testWidgets('says when there are no students', (tester) async {
+    await pumpRoster(tester, [
+      loaded(listing: const RosterListingDto.noStudents()),
+    ]);
+
+    expect(find.text('Nenhum aluno disponível.'), findsOneWidget);
+  });
+
+  testWidgets('shows that the students are loading', (tester) async {
+    await pumpRoster(tester, [_failure, const RosterState.loading()]);
+
+    await tester.tap(find.text('Tentar novamente'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(LoadingIndicator), findsOneWidget);
+  });
+
   testWidgets('loads the students again when retrying after a failure', (
     tester,
   ) async {
-    await pumpStudents(
-      tester,
-      presenterAnswering([
-        RetrieveStudentsFailed(
-          ErrorReportDto(
-            kind: ErrorKindDto.network,
-            details: 'connection refused',
-          ),
-        ),
-        StudentsRetrieved([studentSummary(name: 'Jane Doe')]),
-      ]),
-    );
+    await pumpRoster(tester, [
+      _failure,
+      listing([studentItem(name: 'Jane Doe')]),
+    ]);
     expect(find.text('Tentar novamente'), findsOneWidget);
 
     await tester.tap(find.text('Tentar novamente'));

@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
-import 'package:sam_bridge/roster/adapters/student_list_item.dart';
-import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 import 'package:sam_bridge/roster/infrastructure/location_picker_dialog.dart';
+import 'package:sam_bridge/roster/infrastructure/roster_presenter.dart';
 import 'package:sam_bridge/roster/infrastructure/student_card.dart';
+import 'package:sam_bridge/rust/roster/adapters/roster_state.dart';
+import 'package:sam_bridge/rust/roster/infrastructure/roster_bridge.dart';
 
 class StudentsScreen extends StatefulWidget {
   const StudentsScreen({super.key});
@@ -21,9 +22,9 @@ final class _StudentsScreenState extends State<StudentsScreen> {
   @override
   void initState() {
     super.initState();
-    _searchController = TextEditingController(text: _presenter.nameQuery);
+    _searchController = TextEditingController(text: _rust.searchedName());
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _presenter.open();
+      if (mounted) _rust.open();
     });
   }
 
@@ -33,54 +34,59 @@ final class _StudentsScreenState extends State<StudentsScreen> {
     super.dispose();
   }
 
-  StudentsPresenter get _presenter => context.read<StudentsPresenter>();
+  RosterBridge get _rust => context.read<RosterPresenter>().rust;
 
   @override
   Widget build(BuildContext context) {
-    return BlocSignalBuilder<StudentsPresenter, StudentsState>(
+    return BlocSignalBuilder<RosterPresenter, RosterState>(
       builder: (context, state) => switch (state) {
-        StudentsLoading() => const LoadingIndicator(),
-        StudentsLoaded() => _loaded(state),
-        StudentsFailure(:final report) => ErrorPanel(
+        RosterState_Loading() => const LoadingIndicator(),
+        RosterState_Loaded() => _loaded(state),
+        RosterState_Failure(:final report) => ErrorPanel(
           report: report,
-          onRetry: () => _presenter.load(),
+          onRetry: () => _rust.load(),
         ),
-        StudentsIdle() => const SizedBox.shrink(),
+        RosterState_Idle() => const SizedBox.shrink(),
       },
     );
   }
 
-  Widget _loaded(StudentsLoaded state) => Column(
+  Widget _loaded(RosterState_Loaded state) => Column(
     children: [
       _SearchField(
         controller: _searchController,
         canClear: state.canClearSearch,
-        onChanged: _presenter.search,
+        onChanged: (name) => _rust.search(name: name),
         onCleared: _clearSearch,
       ),
       _LocationFilterBar(
-        summary: state.locationFilter,
+        filter: state.locationFilter,
         isFiltering: state.isFiltering,
-        onPickLocations: () =>
-            _pickLocations(state.availableLocations, state.selectedLocations),
+        onPickLocations: () => _pickLocations(state),
         onClearFilters: _clearFilters,
       ),
-      if (state.showsSelectedLocations)
-        _SelectedLocationChips(
-          selectedLocations: state.selectedLocations,
-          onRemoved: _presenter.removeLocation,
+      if (state.locationFilter case LocationFilterDto_Chosen(:final locations))
+        _ChosenLocationChips(
+          locations: locations,
+          onRemoved: (location) => _rust.removeLocation(location: location),
         ),
       const SizedBox(height: 12),
       const Divider(height: 1),
       Expanded(
         child: switch (state.listing) {
-          NoStudents() => Center(child: Text(context.l10n.rosterNoStudents)),
-          NoMatches(:final searchedName, :final chosenLocations) => _NoResults(
-            searchedName: searchedName,
-            chosenLocations: chosenLocations,
-            onClearFilters: _clearFilters,
+          RosterListingDto_NoStudents() => Center(
+            child: Text(context.l10n.rosterNoStudents),
           ),
-          Matches(:final students) => _StudentsList(students),
+          RosterListingDto_NoMatches(
+            :final searchedName,
+            :final chosenLocations,
+          ) =>
+            _NoResults(
+              searchedName: searchedName,
+              chosenLocations: chosenLocations,
+              onClearFilters: _clearFilters,
+            ),
+          RosterListingDto_Matches(:final students) => _StudentsList(students),
         },
       ),
     ],
@@ -88,25 +94,27 @@ final class _StudentsScreenState extends State<StudentsScreen> {
 
   void _clearSearch() {
     _searchController.clear();
-    _presenter.clearSearch();
+    _rust.clearSearch();
   }
 
   void _clearFilters() {
     _searchController.clear();
-    _presenter.clearFilters();
+    _rust.clearFilters();
   }
 
-  Future<void> _pickLocations(
-    List<String> available,
-    Set<String> selected,
-  ) async {
-    final result = await showDialog<Set<String>>(
+  Future<void> _pickLocations(RosterState_Loaded state) async {
+    final Set<String>? chosen = await showDialog(
       context: context,
-      builder: (_) =>
-          LocationPickerDialog(available: available, selected: selected),
+      builder: (_) => LocationPickerDialog(
+        available: state.availableLocations,
+        selected: switch (state.locationFilter) {
+          LocationFilterDto_Any() => const {},
+          LocationFilterDto_Chosen(:final locations) => locations.toSet(),
+        },
+      ),
     );
-    if (result != null && mounted) {
-      _presenter.filter(selectedLocations: result);
+    if (chosen != null && mounted) {
+      _rust.chooseLocations(locations: chosen.toList());
     }
   }
 }
@@ -149,13 +157,13 @@ final class _SearchField extends StatelessWidget {
 }
 
 final class _LocationFilterBar extends StatelessWidget {
-  final LocationFilterSummary summary;
+  final LocationFilterDto filter;
   final bool isFiltering;
   final VoidCallback onPickLocations;
   final VoidCallback onClearFilters;
 
   const _LocationFilterBar({
-    required this.summary,
+    required this.filter,
     required this.isFiltering,
     required this.onPickLocations,
     required this.onClearFilters,
@@ -170,10 +178,10 @@ final class _LocationFilterBar extends StatelessWidget {
           Expanded(
             child: OutlinedButton.icon(
               icon: const Icon(Icons.filter_list, size: 18),
-              label: Text(switch (summary) {
-                AnyLocation() => context.l10n.rosterFilterByLocation,
-                ChosenLocations(:final count) =>
-                  context.l10n.rosterSelectedLocations(count),
+              label: Text(switch (filter) {
+                LocationFilterDto_Any() => context.l10n.rosterFilterByLocation,
+                LocationFilterDto_Chosen(:final locations) =>
+                  context.l10n.rosterSelectedLocations(locations.length),
               }),
               onPressed: onPickLocations,
             ),
@@ -191,12 +199,12 @@ final class _LocationFilterBar extends StatelessWidget {
   }
 }
 
-final class _SelectedLocationChips extends StatelessWidget {
-  final Set<String> selectedLocations;
+final class _ChosenLocationChips extends StatelessWidget {
+  final List<String> locations;
   final ValueChanged<String> onRemoved;
 
-  const _SelectedLocationChips({
-    required this.selectedLocations,
+  const _ChosenLocationChips({
+    required this.locations,
     required this.onRemoved,
   });
 
@@ -208,7 +216,7 @@ final class _SelectedLocationChips extends StatelessWidget {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final location in selectedLocations)
+          for (final location in locations)
             InputChip(
               label: Text(location),
               onDeleted: () => onRemoved(location),
@@ -269,7 +277,7 @@ final class _NoResults extends StatelessWidget {
 }
 
 final class _StudentsList extends StatelessWidget {
-  final List<StudentListItem> students;
+  final List<StudentItemDto> students;
 
   const _StudentsList(this.students);
 
