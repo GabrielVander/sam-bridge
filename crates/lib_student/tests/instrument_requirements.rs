@@ -1,374 +1,270 @@
+#![allow(clippy::unwrap_used, clippy::panic)]
+
+use std::sync::Arc;
+
+use MethodBook::*;
+use ProgressionLevel::{OfficialService, Officialized, YouthService};
 use lib_student::{
-    AssessError, AssessStudentProgressError, CheckpointStatus, Instrument, Lesson, MethodBook,
-    MusicianLevel, ProgressAssessment, ProgressionLevel, RequirementStatus,
+    AssessError, AssessStudentProgressError, AssessStudentProgressUseCase, Instrument, Lesson,
+    MethodBook, MusicianLevel, MusicianProfile, MusicianProfileGateway,
+    MusicianProfileGatewayError, ProgressAssessment, ProgressOutcome, ProgressionLevel, Range,
+    RequirementStatus, StudentId, StudentLessons, StudentLessonsGateway,
+    StudentLessonsGatewayError, StudentProfile,
 };
 use pretty_assertions::assert_eq;
 
-#[path = "support/helpers.rs"]
-mod support;
-use MethodBook::*;
-use ProgressionLevel::{OfficialService, Officialized, YouthService};
-use support::{assessed, assessment_of, checkpoint, method_lesson_in, msa_lesson};
+const BEYOND_ANY_BOOK: u32 = 999;
 
 #[test]
-fn the_youth_meeting_needs_msa_phase_12_and_official_service_phase_16() {
-    assert_eq!(theory_met(YouthService, "12"), Some(true));
-    assert_eq!(theory_met(YouthService, "11"), Some(false));
-    assert_eq!(theory_met(OfficialService, "16"), Some(true));
-    assert_eq!(theory_met(OfficialService, "15"), Some(false));
-    assert_eq!(theory_met(Officialized, "16"), Some(true));
-    assert_eq!(theory_met(Officialized, "15"), Some(false));
+fn the_youth_meeting_needs_msa_phase_12_and_the_official_levels_phase_16() {
+    for (level, phase) in [
+        (YouthService, 12),
+        (OfficialService, 16),
+        (Officialized, 16),
+    ] {
+        assert!(msa_met(level, phase), "{level:?} at phase {phase}");
+        assert!(!msa_met(level, phase - 1), "{level:?} one phase short");
+    }
 }
 
 #[test]
-fn violin_thresholds() {
-    assert_thresholds(
+fn the_candidate_level_has_no_requirement_to_meet() {
+    let assessment = assess(
+        MusicianLevel::Candidate,
+        &Instrument::Violin,
+        StudentLessons::default(),
+    );
+
+    assert_eq!(
+        requirement_for(ProgressionLevel::Candidate, &assessment),
+        RequirementStatus {
+            msa_met: true,
+            method_met: true
+        }
+    );
+}
+
+#[test]
+fn violin_sheet() {
+    assert_sheet(
         &Instrument::Violin,
         &[
+            (YouthService, &[page(Laoureux1, 35)]),
             (
                 YouthService,
-                &[at(Laoureux1, "35", "0")],
-                &[at(Laoureux1, "34", "0")],
+                &[page_and_lesson(Ccb, 46, 113), lesson(HansSitt1, 6)],
             ),
-            (
-                YouthService,
-                &[at(Ccb, "46", "113"), at(HansSitt1, "0", "6")],
-                &[at(Ccb, "46", "112"), at(HansSitt1, "0", "6")],
-            ),
-            (
-                YouthService,
-                &[at(BrittenViolin1, "40", "0")],
-                &[at(BrittenViolin1, "39", "0")],
-            ),
+            (YouthService, &[page(BrittenViolin1, 40)]),
             (
                 OfficialService,
-                &[at(Ccb, "67", "162"), at(HansSitt1, "0", "14")],
-                &[at(Ccb, "66", "162"), at(HansSitt1, "0", "14")],
+                &[page_and_lesson(Ccb, 67, 162), lesson(HansSitt1, 14)],
             ),
+            (OfficialService, &[page(BrittenViolin1, 55)]),
             (
-                OfficialService,
-                &[at(BrittenViolin1, "55", "0")],
-                &[at(BrittenViolin1, "54", "0")],
+                Officialized,
+                &[unverifiable(Laoureux1), unverifiable(Laoureux3)],
             ),
+            (Officialized, &[unverifiable(Ccb), unverifiable(HansSitt1)]),
+            (Officialized, &[unverifiable(BrittenViolin1)]),
         ],
-    );
-    assert_never_met(
-        &Instrument::Violin,
-        Officialized,
-        &[Laoureux1, Laoureux3, Ccb, HansSitt1, BrittenViolin1],
     );
 }
 
 #[test]
-fn viola_thresholds() {
-    assert_thresholds(
+fn viola_sheet() {
+    assert_sheet(
         &Instrument::Viola,
         &[
             (
                 YouthService,
-                &[
-                    at(BeginningStringsViola, "0", "6"),
-                    at(BertaVolmer1, "31", "0"),
-                ],
-                &[
-                    at(BeginningStringsViola, "0", "6"),
-                    at(BertaVolmer1, "30", "0"),
-                ],
+                &[lesson(BeginningStringsViola, 6), page(BertaVolmer1, 31)],
             ),
-            (
-                YouthService,
-                &[at(BrittenViola1, "40", "0")],
-                &[at(BrittenViola1, "39", "0")],
-            ),
+            (YouthService, &[page(BrittenViola1, 40)]),
             (
                 OfficialService,
-                &[at(BertaVolmer1, "62", "0"), at(ATuneADay3, "16", "0")],
-                &[at(BertaVolmer1, "62", "0"), at(ATuneADay3, "15", "0")],
+                &[page(BertaVolmer1, 62), page(ATuneADay3, 16)],
             ),
+            (OfficialService, &[page(BrittenViola1, 55)]),
             (
-                OfficialService,
-                &[at(BrittenViola1, "55", "0")],
-                &[at(BrittenViola1, "54", "0")],
+                Officialized,
+                &[unverifiable(BertaVolmer1), unverifiable(ATuneADay3)],
             ),
+            (Officialized, &[unverifiable(BrittenViola1)]),
         ],
-    );
-    assert_never_met(
-        &Instrument::Viola,
-        Officialized,
-        &[BertaVolmer1, ATuneADay3, BrittenViola1],
     );
 }
 
 #[test]
-fn cello_thresholds() {
-    assert_thresholds(
+fn cello_sheet() {
+    assert_sheet(
         &Instrument::Cello,
         &[
             (
                 YouthService,
                 &[
-                    at(BeginningStringsCello, "0", "6"),
-                    at(Dotzauer1, "34", "80"),
-                ],
-                &[
-                    at(BeginningStringsCello, "0", "5"),
-                    at(Dotzauer1, "34", "80"),
+                    lesson(BeginningStringsCello, 6),
+                    page_and_lesson(Dotzauer1, 34, 80),
                 ],
             ),
-            (
-                YouthService,
-                &[at(BrittenCello1, "40", "0")],
-                &[at(BrittenCello1, "39", "0")],
-            ),
-            (
-                OfficialService,
-                &[at(BrittenCello1, "52", "0")],
-                &[at(BrittenCello1, "51", "0")],
-            ),
+            (YouthService, &[page(BrittenCello1, 40)]),
+            (OfficialService, &[page(BrittenCello1, 52)]),
+            (Officialized, &[unverifiable(BrittenCello1)]),
         ],
-    );
-    assert_never_met(
-        &Instrument::Cello,
-        Officialized,
-        &[Dotzauer1, Dotzauer2, BrittenCello1],
     );
 }
 
 #[test]
-fn flute_thresholds() {
-    assert_thresholds(
+fn flute_sheet() {
+    assert_sheet(
         &Instrument::Flute,
         &[
-            (
-                YouthService,
-                &[at(Pares, "0", "41")],
-                &[at(Pares, "0", "40")],
-            ),
-            (
-                YouthService,
-                &[at(Galli, "41", "0")],
-                &[at(Galli, "40", "0")],
-            ),
-            (
-                OfficialService,
-                &[at(Pares, "0", "62")],
-                &[at(Pares, "0", "61")],
-            ),
+            (YouthService, &[lesson(Pares, 41)]),
+            (YouthService, &[page(Galli, 41)]),
+            (YouthService, &[phase(AlmeidaDiasFlute, 13)]),
+            (OfficialService, &[lesson(Pares, 62)]),
+            (Officialized, &[unverifiable(Pares)]),
+            (Officialized, &[unverifiable(Galli)]),
+            (Officialized, &[unverifiable(AlmeidaDiasFlute)]),
         ],
-    );
-    assert_never_met(
-        &Instrument::Flute,
-        Officialized,
-        &[Pares, Galli, AlmeidaDiasFlute],
     );
 }
 
 #[test]
-fn oboe_thresholds() {
-    assert_thresholds(
+fn oboe_sheet() {
+    assert_sheet(
         &Instrument::Oboe,
         &[
-            (
-                YouthService,
-                &[at(GiampieriOboe, "21", "0")],
-                &[at(GiampieriOboe, "20", "0")],
-            ),
-            (
-                OfficialService,
-                &[at(RubankOboe2, "16", "0")],
-                &[at(RubankOboe2, "15", "0")],
-            ),
-            (
-                OfficialService,
-                &[at(GiampieriOboe, "30", "0")],
-                &[at(GiampieriOboe, "29", "0")],
-            ),
-            (
-                Officialized,
-                &[at(RubankOboe2, "30", "0")],
-                &[at(RubankOboe2, "29", "0")],
-            ),
-            (
-                Officialized,
-                &[at(GiampieriOboe, "50", "0")],
-                &[at(GiampieriOboe, "49", "0")],
-            ),
+            (YouthService, &[page(GiampieriOboe, 21)]),
+            (OfficialService, &[page(RubankOboe2, 16)]),
+            (OfficialService, &[page(GiampieriOboe, 30)]),
+            (Officialized, &[page(RubankOboe2, 30)]),
+            (Officialized, &[page(GiampieriOboe, 50)]),
         ],
     );
 }
 
 #[test]
-fn bassoon_thresholds() {
-    assert_thresholds(
+fn bassoon_sheet() {
+    assert_sheet(
         &Instrument::Bassoon,
         &[
-            (
-                YouthService,
-                &[at(GiampieriBassoon, "18", "0")],
-                &[at(GiampieriBassoon, "17", "0")],
-            ),
-            (
-                OfficialService,
-                &[at(GiampieriBassoon, "26", "0")],
-                &[at(GiampieriBassoon, "25", "0")],
-            ),
-            (
-                Officialized,
-                &[at(GiampieriBassoon, "43", "0")],
-                &[at(GiampieriBassoon, "42", "0")],
-            ),
+            (YouthService, &[page(GiampieriBassoon, 18)]),
+            (YouthService, &[unverifiable(Weissenborn)]),
+            (OfficialService, &[page(GiampieriBassoon, 26)]),
+            (Officialized, &[page(GiampieriBassoon, 43)]),
         ],
     );
 }
 
 #[test]
-fn clarinet_thresholds() {
-    assert_thresholds(
+fn clarinet_sheet() {
+    assert_sheet(
         &Instrument::Clarinet,
         &[
-            (
-                YouthService,
-                &[at(GiampieriClarinet, "28", "0")],
-                &[at(GiampieriClarinet, "27", "0")],
-            ),
-            (
-                YouthService,
-                &[at(DomingosPecci, "29", "0")],
-                &[at(DomingosPecci, "28", "0")],
-            ),
-            (
-                OfficialService,
-                &[at(GiampieriClarinet, "41", "0")],
-                &[at(GiampieriClarinet, "40", "0")],
-            ),
-            (
-                OfficialService,
-                &[at(DomingosPecci, "36", "0")],
-                &[at(DomingosPecci, "35", "0")],
-            ),
-            (
-                OfficialService,
-                &[at(NaborPiresCamargo, "0", "36")],
-                &[at(NaborPiresCamargo, "0", "35")],
-            ),
-            (
-                Officialized,
-                &[at(GiampieriClarinet, "63", "0")],
-                &[at(GiampieriClarinet, "62", "0")],
-            ),
+            (YouthService, &[page(GiampieriClarinet, 28)]),
+            (YouthService, &[page(DomingosPecci, 29)]),
+            (OfficialService, &[page(GiampieriClarinet, 41)]),
+            (OfficialService, &[page(DomingosPecci, 36)]),
+            (OfficialService, &[lesson(NaborPiresCamargo, 36)]),
+            (Officialized, &[page(GiampieriClarinet, 63)]),
         ],
     );
 }
 
 #[test]
-fn bass_clarinet_thresholds() {
-    assert_thresholds(
+fn bass_clarinet_sheet() {
+    assert_sheet(
         &Instrument::BassClarinet,
         &[
+            (YouthService, &[page(GiampieriClarinet, 28)]),
+            (OfficialService, &[page(GiampieriClarinet, 36)]),
+            (Officialized, &[unverifiable(GiampieriClarinet)]),
             (
-                YouthService,
-                &[at(GiampieriClarinet, "28", "0")],
-                &[at(GiampieriClarinet, "27", "0")],
-            ),
-            (
-                OfficialService,
-                &[at(GiampieriClarinet, "36", "0")],
-                &[at(GiampieriClarinet, "35", "0")],
+                Officialized,
+                &[unverifiable(GalperAltoBass1), page(GalperAltoBass2, 29)],
             ),
         ],
     );
-    assert_never_met(
-        &Instrument::BassClarinet,
-        Officialized,
-        &[GiampieriClarinet, GalperAltoBass1, GalperAltoBass2],
-    );
 }
 
 #[test]
-fn saxophone_thresholds() {
-    assert_saxophone_sheet(&Instrument::AltoSaxophone);
-}
-
-#[test]
-fn trumpet_thresholds() {
-    assert_trumpet_sheet(&Instrument::Trumpet);
-}
-
-#[test]
-fn french_horn_needs_a_completed_book_that_cannot_be_verified() {
-    assert_never_met(
-        &Instrument::FrenchHorn,
-        YouthService,
-        &[RubankElementaryHorn, AlmeidaDiasHorn],
-    );
-}
-
-#[test]
-fn trombone_and_euphonium_thresholds() {
-    for instrument in [Instrument::Trombone, Instrument::Euphonium] {
-        assert_thresholds(
-            &instrument,
+fn every_saxophone_shares_one_sheet() {
+    for saxophone in [
+        Instrument::AltoSaxophone,
+        Instrument::CurvedSopranoSaxophone,
+        Instrument::StraightSopranoSaxophone,
+        Instrument::TenorSaxophone,
+    ] {
+        assert_sheet(
+            &saxophone,
             &[
-                (
-                    YouthService,
-                    &[at(RubankTrombone, "24", "0")],
-                    &[at(RubankTrombone, "23", "0")],
-                ),
-                (
-                    OfficialService,
-                    &[at(RubankTrombone, "37", "0")],
-                    &[at(RubankTrombone, "36", "0")],
-                ),
-                (
-                    Officialized,
-                    &[at(RubankTrombone, "48", "0")],
-                    &[at(RubankTrombone, "47", "0")],
-                ),
+                (YouthService, &[page(GiampieriSaxophone, 21)]),
+                (YouthService, &[page(AmadeuRussoSaxophone, 25)]),
+                (OfficialService, &[page(AmadeuRussoSaxophone, 40)]),
+                (Officialized, &[page(GiampieriSaxophone, 50)]),
+                (Officialized, &[page(AmadeuRussoSaxophone, 55)]),
             ],
         );
     }
 }
 
 #[test]
-fn tuba_thresholds() {
-    assert_thresholds(
-        &Instrument::Tuba,
-        &[
-            (
-                YouthService,
-                &[at(RubankTuba, "24", "0")],
-                &[at(RubankTuba, "23", "0")],
-            ),
-            (
-                OfficialService,
-                &[at(RubankTuba, "37", "0")],
-                &[at(RubankTuba, "36", "0")],
-            ),
-            (
-                Officialized,
-                &[at(RubankTuba, "48", "0")],
-                &[at(RubankTuba, "47", "0")],
-            ),
-        ],
+fn trumpet_cornet_and_flugelhorn_share_one_sheet() {
+    for instrument in [
+        Instrument::Trumpet,
+        Instrument::Cornet,
+        Instrument::Flugelhorn,
+    ] {
+        assert_sheet(
+            &instrument,
+            &[
+                (YouthService, &[unverifiable(RubankTrumpet)]),
+                (OfficialService, &[unverifiable(Getchel2)]),
+                (OfficialService, &[page(AmadeuRussoBrass, 30)]),
+                (Officialized, &[page(AmadeuRussoBrass, 41)]),
+            ],
+        );
+    }
+}
+
+#[test]
+fn french_horn_sheet() {
+    assert_sheet(
+        &Instrument::FrenchHorn,
+        &[(
+            YouthService,
+            &[
+                unverifiable(RubankElementaryHorn),
+                lesson(AlmeidaDiasHorn, 73),
+            ],
+        )],
     );
 }
 
 #[test]
-fn every_saxophone_voice_is_held_to_the_saxophone_sheet() {
-    for voice in [
-        Instrument::CurvedSopranoSaxophone,
-        Instrument::StraightSopranoSaxophone,
-        Instrument::TenorSaxophone,
-    ] {
-        assert_saxophone_sheet(&voice);
+fn trombone_and_euphonium_share_one_sheet() {
+    for instrument in [Instrument::Trombone, Instrument::Euphonium] {
+        assert_sheet(
+            &instrument,
+            &[
+                (YouthService, &[page(RubankTrombone, 24)]),
+                (OfficialService, &[page(RubankTrombone, 37)]),
+                (Officialized, &[page(RubankTrombone, 48)]),
+            ],
+        );
     }
 }
 
 #[test]
-fn cornet_and_flugelhorn_are_held_to_the_trumpet_sheet() {
-    for relative in [Instrument::Cornet, Instrument::Flugelhorn] {
-        assert_trumpet_sheet(&relative);
-    }
+fn tuba_sheet() {
+    assert_sheet(
+        &Instrument::Tuba,
+        &[
+            (YouthService, &[page(RubankTuba, 24)]),
+            (OfficialService, &[page(RubankTuba, 37)]),
+            (Officialized, &[page(RubankTuba, 48)]),
+        ],
+    );
 }
 
 #[test]
@@ -380,133 +276,274 @@ fn instruments_without_a_published_sheet_cannot_be_assessed() {
         Instrument::Unknown("BANDOLIM".to_owned()),
     ] {
         assert_eq!(
-            assessed(MusicianLevel::Candidate, instrument.clone(), &[], &[]),
+            outcome_for(
+                MusicianLevel::Candidate,
+                &instrument,
+                StudentLessons::default()
+            ),
             Err(AssessStudentProgressError::Assessment(
                 AssessError::UnpublishedRequirements(instrument.clone())
-            )),
-            "{instrument:?}"
+            ))
         );
     }
 }
 
-#[test]
-fn the_candidate_level_has_no_requirement_to_meet() {
-    let assessment: ProgressAssessment =
-        assessment_of(MusicianLevel::Candidate, Instrument::Violin, &[], &[]).unwrap();
+fn msa_met(level: ProgressionLevel, phase: u32) -> bool {
+    let lessons = StudentLessons {
+        msa: vec![Lesson {
+            phase: at(phase),
+            ..Lesson::default()
+        }],
+        ..StudentLessons::default()
+    };
+    let assessment = assess(MusicianLevel::Candidate, &Instrument::Violin, lessons);
 
-    let candidate = checkpoint(&assessment, ProgressionLevel::Candidate).unwrap();
+    requirement_for(level, &assessment).msa_met
+}
 
-    assert_eq!(candidate.status, CheckpointStatus::Achieved);
-    assert_eq!(
-        candidate.requirement,
-        RequirementStatus {
-            msa_met: true,
-            method_met: true,
+/// Each row is one way to meet a level's method requirement: every milestone in it must be
+/// reached. A row with an unverifiable milestone is never met, but its other milestones
+/// still count as progress.
+fn assert_sheet(instrument: &Instrument, rows: &[(ProgressionLevel, &[Milestone])]) {
+    for (level, milestones) in rows {
+        if milestones.iter().all(Milestone::is_verifiable) {
+            assert_needs_every_milestone(milestones, |reached| {
+                method_met(instrument, *level, reached)
+            });
+        } else {
+            assert!(
+                !method_met(instrument, *level, milestones),
+                "{instrument:?} {level:?} cannot be verified by {milestones:?}"
+            );
+            assert_needs_every_milestone(milestones, |reached| {
+                method_progress_is_full(instrument, *level, reached)
+            });
         }
-    );
-}
-
-fn assert_saxophone_sheet(instrument: &Instrument) {
-    assert_thresholds(
-        instrument,
-        &[
-            (
-                YouthService,
-                &[at(GiampieriSaxophone, "21", "0")],
-                &[at(GiampieriSaxophone, "20", "0")],
-            ),
-            (
-                YouthService,
-                &[at(AmadeuRussoSaxophone, "25", "0")],
-                &[at(AmadeuRussoSaxophone, "24", "0")],
-            ),
-            (
-                OfficialService,
-                &[at(AmadeuRussoSaxophone, "40", "0")],
-                &[at(AmadeuRussoSaxophone, "39", "0")],
-            ),
-            (
-                Officialized,
-                &[at(GiampieriSaxophone, "50", "0")],
-                &[at(GiampieriSaxophone, "49", "0")],
-            ),
-            (
-                Officialized,
-                &[at(AmadeuRussoSaxophone, "55", "0")],
-                &[at(AmadeuRussoSaxophone, "54", "0")],
-            ),
-        ],
-    );
-}
-
-fn assert_trumpet_sheet(instrument: &Instrument) {
-    assert_never_met(instrument, YouthService, &[RubankTrumpet]);
-    assert_thresholds(
-        instrument,
-        &[
-            (
-                OfficialService,
-                &[at(AmadeuRussoBrass, "30", "0")],
-                &[at(AmadeuRussoBrass, "29", "0")],
-            ),
-            (
-                Officialized,
-                &[at(AmadeuRussoBrass, "41", "0")],
-                &[at(AmadeuRussoBrass, "40", "0")],
-            ),
-        ],
-    );
-}
-
-fn theory_met(level: ProgressionLevel, phase: &str) -> Option<bool> {
-    let assessment: ProgressAssessment = assessment_of(
-        MusicianLevel::Candidate,
-        Instrument::Violin,
-        &[msa_lesson(phase, phase)],
-        &[],
-    )?;
-
-    checkpoint(&assessment, level).map(|checkpoint| checkpoint.requirement.msa_met)
-}
-
-fn assert_thresholds(instrument: &Instrument, thresholds: &[Threshold]) {
-    for (level, reached, one_short) in thresholds {
-        assert_eq!(
-            method_met(instrument, *level, reached),
-            Some(true),
-            "{instrument:?} {level:?} should be met by {reached:?}"
-        );
-        assert_eq!(
-            method_met(instrument, *level, one_short),
-            Some(false),
-            "{instrument:?} {level:?} should not be met by {one_short:?}"
-        );
     }
 }
 
-type Threshold<'a> = (ProgressionLevel, &'a [Lesson], &'a [Lesson]);
+fn assert_needs_every_milestone(milestones: &[Milestone], suffices: impl Fn(&[Milestone]) -> bool) {
+    if milestones.iter().any(Milestone::is_verifiable) {
+        assert!(suffices(milestones), "{milestones:?} should be enough");
+    }
+    for one_short in each_one_short(milestones) {
+        assert!(!suffices(&one_short), "{one_short:?} should not be enough");
+    }
+}
 
-fn method_met(
+fn each_one_short(milestones: &[Milestone]) -> Vec<Vec<Milestone>> {
+    let mut variations = Vec::new();
+    for (index, milestone) in milestones.iter().enumerate() {
+        for short in milestone.one_short() {
+            let mut reached = milestones.to_vec();
+            reached.splice(index..=index, [short]);
+            variations.push(reached);
+        }
+    }
+
+    variations
+}
+
+fn method_met(instrument: &Instrument, level: ProgressionLevel, reached: &[Milestone]) -> bool {
+    let assessment = assess_before(level, instrument, reached);
+
+    requirement_for(level, &assessment).method_met
+}
+
+fn method_progress_is_full(
     instrument: &Instrument,
     level: ProgressionLevel,
-    lessons: &[Lesson],
-) -> Option<bool> {
-    let assessment: ProgressAssessment =
-        assessment_of(MusicianLevel::Candidate, instrument.clone(), &[], lessons)?;
-
-    checkpoint(&assessment, level).map(|checkpoint| checkpoint.requirement.method_met)
+    reached: &[Milestone],
+) -> bool {
+    assess_before(level, instrument, reached).method_relative_percent >= 100.0
 }
 
-fn at(book: MethodBook, page: &str, lesson: &str) -> Lesson {
-    method_lesson_in(book, page, lesson)
+fn assess_before(
+    level: ProgressionLevel,
+    instrument: &Instrument,
+    reached: &[Milestone],
+) -> ProgressAssessment {
+    let current_level = match level {
+        YouthService => MusicianLevel::Practice,
+        OfficialService => MusicianLevel::YouthService,
+        Officialized => MusicianLevel::OfficialService,
+        other => panic!("no sheet covers {other:?}"),
+    };
+    let lessons = StudentLessons {
+        method: reached.iter().map(Milestone::lesson_reaching_it).collect(),
+        ..StudentLessons::default()
+    };
+
+    assess(current_level, instrument, lessons)
 }
 
-fn assert_never_met(instrument: &Instrument, level: ProgressionLevel, books: &[MethodBook]) {
-    let far_along: Vec<Lesson> = books.iter().map(|book| at(*book, "999", "999")).collect();
+fn requirement_for(level: ProgressionLevel, assessment: &ProgressAssessment) -> RequirementStatus {
+    assessment
+        .checkpoints
+        .iter()
+        .find(|checkpoint| checkpoint.level == level)
+        .unwrap()
+        .requirement
+        .clone()
+}
 
-    assert_eq!(
-        method_met(instrument, level, &far_along),
-        Some(false),
-        "{instrument:?} {level:?} cannot be verified from the lessons"
-    );
+fn assess(
+    level: MusicianLevel,
+    instrument: &Instrument,
+    lessons: StudentLessons,
+) -> ProgressAssessment {
+    match outcome_for(level, instrument, lessons) {
+        Ok(ProgressOutcome::Assessed(assessment)) => assessment,
+        other => panic!("{instrument:?} should be assessed, got {other:?}"),
+    }
+}
+
+fn outcome_for(
+    level: MusicianLevel,
+    instrument: &Instrument,
+    lessons: StudentLessons,
+) -> Result<ProgressOutcome, AssessStudentProgressError> {
+    let sam = Arc::new(FakeSam {
+        profile: MusicianProfile {
+            level,
+            instrument: Some(instrument.clone()),
+        },
+        lessons,
+    });
+
+    AssessStudentProgressUseCase::new(sam.clone(), sam)
+        .execute(&StudentId::new("500132".to_owned()))
+}
+
+struct FakeSam {
+    profile: MusicianProfile,
+    lessons: StudentLessons,
+}
+
+impl MusicianProfileGateway for FakeSam {
+    fn get_by_id(&self, _: &StudentId) -> Result<StudentProfile, MusicianProfileGatewayError> {
+        Ok(StudentProfile::Musician(self.profile.clone()))
+    }
+}
+
+impl StudentLessonsGateway for FakeSam {
+    fn get_all_for_student_with_id(
+        &self,
+        _: &StudentId,
+    ) -> Result<StudentLessons, StudentLessonsGatewayError> {
+        Ok(self.lessons.clone())
+    }
+}
+
+const fn page(book: MethodBook, page: u32) -> Milestone {
+    Milestone {
+        book,
+        target: Target::Page(page),
+    }
+}
+
+const fn lesson(book: MethodBook, lesson: u32) -> Milestone {
+    Milestone {
+        book,
+        target: Target::Lesson(lesson),
+    }
+}
+
+const fn page_and_lesson(book: MethodBook, page: u32, lesson: u32) -> Milestone {
+    Milestone {
+        book,
+        target: Target::PageAndLesson(page, lesson),
+    }
+}
+
+const fn phase(book: MethodBook, phase: u32) -> Milestone {
+    Milestone {
+        book,
+        target: Target::Phase(phase),
+    }
+}
+
+/// A milestone the recorded lessons cannot show as reached, such as a completed book.
+const fn unverifiable(book: MethodBook) -> Milestone {
+    Milestone {
+        book,
+        target: Target::Unverifiable,
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+struct Milestone {
+    book: MethodBook,
+    target: Target,
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Target {
+    Page(u32),
+    Lesson(u32),
+    PageAndLesson(u32, u32),
+    Phase(u32),
+    Unverifiable,
+}
+
+impl Milestone {
+    const fn is_verifiable(&self) -> bool {
+        !matches!(self.target, Target::Unverifiable)
+    }
+
+    fn one_short(&self) -> Vec<Self> {
+        let targets = match self.target {
+            Target::Page(page) => vec![Target::Page(page.saturating_sub(1))],
+            Target::Lesson(lesson) => vec![Target::Lesson(lesson.saturating_sub(1))],
+            Target::PageAndLesson(page, lesson) => vec![
+                Target::PageAndLesson(page.saturating_sub(1), lesson),
+                Target::PageAndLesson(page, lesson.saturating_sub(1)),
+            ],
+            Target::Phase(phase) => vec![Target::Phase(phase.saturating_sub(1))],
+            Target::Unverifiable => vec![],
+        };
+
+        targets
+            .into_iter()
+            .map(|target| Self { target, ..*self })
+            .collect()
+    }
+
+    fn lesson_reaching_it(&self) -> Lesson {
+        let in_book = Lesson {
+            method_books: vec![self.book],
+            ..Lesson::default()
+        };
+
+        match self.target {
+            Target::Page(page) => Lesson {
+                page: at(page),
+                ..in_book
+            },
+            Target::Lesson(lesson) => Lesson {
+                lesson: at(lesson),
+                ..in_book
+            },
+            Target::PageAndLesson(page, lesson) => Lesson {
+                page: at(page),
+                lesson: at(lesson),
+                ..in_book
+            },
+            Target::Phase(phase) => Lesson {
+                phase: at(phase),
+                ..in_book
+            },
+            Target::Unverifiable => Lesson {
+                page: at(BEYOND_ANY_BOOK),
+                lesson: at(BEYOND_ANY_BOOK),
+                phase: at(BEYOND_ANY_BOOK),
+                ..in_book
+            },
+        }
+    }
+}
+
+#[allow(clippy::unnecessary_wraps)] // a lesson may leave any of its positions unrecorded
+fn at(position: u32) -> Option<Range> {
+    Some(Range::single(position.to_string()))
 }
