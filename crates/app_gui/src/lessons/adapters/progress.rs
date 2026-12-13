@@ -3,12 +3,12 @@ use lib_student::{AssessStudentProgressError, ProgressOutcome};
 use crate::errors::adapters::error_report::ErrorReportDto;
 
 #[derive(Debug, Clone, PartialEq)]
-pub enum AssessStudentProgressOutcomeDto {
-    Success { assessment: ProgressAssessmentDto },
+pub enum ProgressDto {
+    Assessed { assessment: ProgressAssessmentDto },
     NoInstrumentAssigned,
     UnknownLevel { raw_level: String },
     NotAMusician,
-    Failure { report: ErrorReportDto },
+    Unavailable { report: ErrorReportDto },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -41,16 +41,16 @@ pub enum CheckpointStatusDto {
     Pending,
 }
 
-impl From<Result<ProgressOutcome, AssessStudentProgressError>> for AssessStudentProgressOutcomeDto {
+impl From<Result<ProgressOutcome, AssessStudentProgressError>> for ProgressDto {
     fn from(result: Result<ProgressOutcome, AssessStudentProgressError>) -> Self {
         match result {
-            Ok(ProgressOutcome::Assessed(assessment)) => Self::Success {
+            Ok(ProgressOutcome::Assessed(assessment)) => Self::Assessed {
                 assessment: assessment.into(),
             },
             Ok(ProgressOutcome::NoInstrumentAssigned) => Self::NoInstrumentAssigned,
             Ok(ProgressOutcome::UnknownLevel(raw_level)) => Self::UnknownLevel { raw_level },
             Ok(ProgressOutcome::NotAMusician) => Self::NotAMusician,
-            Err(error) => Self::Failure {
+            Err(error) => Self::Unavailable {
                 report: error.into(),
             },
         }

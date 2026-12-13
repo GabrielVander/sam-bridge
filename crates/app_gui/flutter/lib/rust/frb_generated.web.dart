@@ -7,8 +7,6 @@
 // ignore_for_file: argument_type_not_assignable
 
 import 'api.dart';
-import 'api/lessons.dart';
-import 'api/progress.dart';
 import 'api/roster.dart';
 import 'authentication/adapters/auth_state.dart';
 import 'authentication/infrastructure/auth_bridge.dart';
@@ -19,6 +17,8 @@ import 'dart:convert';
 import 'errors/adapters/error_report.dart';
 import 'frb_generated.dart';
 import 'infrastructure/startup.dart';
+import 'lessons/adapters/lesson.dart';
+import 'lessons/adapters/progress.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_web.dart';
 
@@ -82,10 +82,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String dco_decode_String(dynamic raw);
-
-  @protected
-  AssessStudentProgressOutcomeDto
-  dco_decode_assess_student_progress_outcome_dto(dynamic raw);
 
   @protected
   AuthState dco_decode_auth_state(dynamic raw);
@@ -185,6 +181,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ProgressAssessmentDto dco_decode_progress_assessment_dto(dynamic raw);
 
   @protected
+  ProgressDto dco_decode_progress_dto(dynamic raw);
+
+  @protected
   ProgressionLevelDto dco_decode_progression_level_dto(dynamic raw);
 
   @protected
@@ -265,10 +264,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String sse_decode_String(SseDeserializer deserializer);
-
-  @protected
-  AssessStudentProgressOutcomeDto
-  sse_decode_assess_student_progress_outcome_dto(SseDeserializer deserializer);
 
   @protected
   AuthState sse_decode_auth_state(SseDeserializer deserializer);
@@ -388,6 +383,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ProgressDto sse_decode_progress_dto(SseDeserializer deserializer);
+
+  @protected
   ProgressionLevelDto sse_decode_progression_level_dto(
     SseDeserializer deserializer,
   );
@@ -491,12 +489,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_String(String self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_assess_student_progress_outcome_dto(
-    AssessStudentProgressOutcomeDto self,
-    SseSerializer serializer,
-  );
 
   @protected
   void sse_encode_auth_state(AuthState self, SseSerializer serializer);
@@ -647,6 +639,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     ProgressAssessmentDto self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_progress_dto(ProgressDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_progression_level_dto(

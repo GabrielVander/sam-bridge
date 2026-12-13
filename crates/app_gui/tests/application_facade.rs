@@ -2,19 +2,18 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use app_gui::api::lessons::{
-    ClefDto, DateDto, LessonDto, RangeDto, RetrieveStudentLessonsOutcomeDto, StudentLessonsDto,
-};
-use app_gui::api::progress::{
-    AssessStudentProgressOutcomeDto, CheckpointDto, CheckpointStatusDto, ProgressAssessmentDto,
-    ProgressionLevelDto,
-};
 use app_gui::api::roster::{
     InstrumentDto, RetrieveAllAvailableStudentsOutcomeDto, StudentPositionDto, StudentSummaryDto,
 };
 use app_gui::api::{ApplicationFacade, UseCases};
 use app_gui::authentication::adapters::auth_presenter::AuthUseCases;
 use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
+use app_gui::lessons::adapters::lesson::{
+    ClefDto, DateDto, LessonDto, RangeDto, RetrieveStudentLessonsOutcomeDto, StudentLessonsDto,
+};
+use app_gui::lessons::adapters::progress::{
+    CheckpointDto, CheckpointStatusDto, ProgressAssessmentDto, ProgressDto, ProgressionLevelDto,
+};
 use lib_authentication::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, ClearCredentialGateway,
     ClearCredentialGatewayError, Credential, LoadCredentialGateway,
@@ -356,7 +355,7 @@ fn an_assessment_carries_every_checkpoint_and_percentage() {
 
     assert_eq!(
         result,
-        AssessStudentProgressOutcomeDto::Success {
+        ProgressDto::Assessed {
             assessment: ProgressAssessmentDto {
                 checkpoints: vec![
                     CheckpointDto {
@@ -399,7 +398,7 @@ fn a_checkpoint_ready_for_the_exam_is_carried_as_such() {
         ..FakeSam::default()
     });
 
-    let AssessStudentProgressOutcomeDto::Success { assessment } = result else {
+    let ProgressDto::Assessed { assessment } = result else {
         panic!("the progress should be assessed, got {result:?}");
     };
     let ready: Vec<_> = assessment
@@ -415,7 +414,7 @@ fn a_checkpoint_ready_for_the_exam_is_carried_as_such() {
 fn an_officialized_musician_has_no_next_level() {
     let result = assess_progress_of(Ok(violinist(MusicianLevel::Officialized)));
 
-    let AssessStudentProgressOutcomeDto::Success { assessment } = result else {
+    let ProgressDto::Assessed { assessment } = result else {
         panic!("the progress should be assessed, got {result:?}");
     };
     assert_eq!(assessment.next_level, None);
@@ -424,17 +423,14 @@ fn an_officialized_musician_has_no_next_level() {
 #[test]
 fn a_student_whose_progress_cannot_be_measured_is_not_a_failure() {
     for (profile, expected) in [
-        (
-            StudentProfile::NotAMusician,
-            AssessStudentProgressOutcomeDto::NotAMusician,
-        ),
+        (StudentProfile::NotAMusician, ProgressDto::NotAMusician),
         (
             musician_profile(MusicianLevel::Candidate, None),
-            AssessStudentProgressOutcomeDto::NoInstrumentAssigned,
+            ProgressDto::NoInstrumentAssigned,
         ),
         (
             violinist(MusicianLevel::Unknown("EXÓTICO".to_owned())),
-            AssessStudentProgressOutcomeDto::UnknownLevel {
+            ProgressDto::UnknownLevel {
                 raw_level: "EXÓTICO".to_owned(),
             },
         ),
@@ -449,7 +445,7 @@ fn a_student_sam_does_not_list_is_an_unexpected_response() {
 
     assert_eq!(
         result,
-        AssessStudentProgressOutcomeDto::Failure {
+        ProgressDto::Unavailable {
             report: ErrorReportDto {
                 kind: ErrorKindDto::UnexpectedResponse,
                 details: "no student found with the given id".to_owned(),
@@ -467,7 +463,7 @@ fn an_instrument_without_published_requirements_is_an_unknown_failure() {
 
     assert_eq!(
         result,
-        AssessStudentProgressOutcomeDto::Failure {
+        ProgressDto::Unavailable {
             report: ErrorReportDto {
                 kind: ErrorKindDto::Unknown,
                 details: "no published test requirements for AltoClarinet".to_owned(),
@@ -496,7 +492,7 @@ fn every_kind_of_profile_failure_is_reported_with_its_reason() {
     ] {
         assert_eq!(
             assess_progress_of(Err(failure)),
-            AssessStudentProgressOutcomeDto::Failure {
+            ProgressDto::Unavailable {
                 report: report(kind)
             }
         );
@@ -514,7 +510,7 @@ fn an_assessment_without_lessons_is_reported_with_the_reason() {
 
         assert_eq!(
             result,
-            AssessStudentProgressOutcomeDto::Failure {
+            ProgressDto::Unavailable {
                 report: report(kind)
             }
         );
@@ -582,16 +578,14 @@ fn retrieve_lessons(
     .retrieve_student_lessons(STUDENT_ID.to_owned())
 }
 
-fn assess_progress_of(
-    profile: Result<StudentProfile, MusicianProfileGatewayError>,
-) -> AssessStudentProgressOutcomeDto {
+fn assess_progress_of(profile: Result<StudentProfile, MusicianProfileGatewayError>) -> ProgressDto {
     assess_progress(FakeSam {
         profile,
         ..FakeSam::default()
     })
 }
 
-fn assess_progress(sam: FakeSam) -> AssessStudentProgressOutcomeDto {
+fn assess_progress(sam: FakeSam) -> ProgressDto {
     facade_over(sam).assess_student_progress(STUDENT_ID.to_owned())
 }
 

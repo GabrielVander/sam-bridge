@@ -3,34 +3,14 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
-import '../errors/adapters/error_report.dart';
-import '../frb_generated.dart';
+import '../../errors/adapters/error_report.dart';
+import '../../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'progress.freezed.dart';
 
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`
-
-@freezed
-sealed class AssessStudentProgressOutcomeDto
-    with _$AssessStudentProgressOutcomeDto {
-  const AssessStudentProgressOutcomeDto._();
-
-  const factory AssessStudentProgressOutcomeDto.success({
-    required ProgressAssessmentDto assessment,
-  }) = AssessStudentProgressOutcomeDto_Success;
-  const factory AssessStudentProgressOutcomeDto.noInstrumentAssigned() =
-      AssessStudentProgressOutcomeDto_NoInstrumentAssigned;
-  const factory AssessStudentProgressOutcomeDto.unknownLevel({
-    required String rawLevel,
-  }) = AssessStudentProgressOutcomeDto_UnknownLevel;
-  const factory AssessStudentProgressOutcomeDto.notAMusician() =
-      AssessStudentProgressOutcomeDto_NotAMusician;
-  const factory AssessStudentProgressOutcomeDto.failure({
-    required ErrorReportDto report,
-  }) = AssessStudentProgressOutcomeDto_Failure;
-}
 
 class CheckpointDto {
   final ProgressionLevelDto level;
@@ -81,6 +61,22 @@ class ProgressAssessmentDto {
           msaRelativePercent == other.msaRelativePercent &&
           methodRelativePercent == other.methodRelativePercent &&
           nextLevel == other.nextLevel;
+}
+
+@freezed
+sealed class ProgressDto with _$ProgressDto {
+  const ProgressDto._();
+
+  const factory ProgressDto.assessed({
+    required ProgressAssessmentDto assessment,
+  }) = ProgressDto_Assessed;
+  const factory ProgressDto.noInstrumentAssigned() =
+      ProgressDto_NoInstrumentAssigned;
+  const factory ProgressDto.unknownLevel({required String rawLevel}) =
+      ProgressDto_UnknownLevel;
+  const factory ProgressDto.notAMusician() = ProgressDto_NotAMusician;
+  const factory ProgressDto.unavailable({required ErrorReportDto report}) =
+      ProgressDto_Unavailable;
 }
 
 enum ProgressionLevelDto {

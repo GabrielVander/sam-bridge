@@ -1,5 +1,3 @@
-pub mod lessons;
-pub mod progress;
 pub mod roster;
 
 use std::sync::Arc;
@@ -10,11 +8,11 @@ use lib_student::{
     RetrieveStudentLessonsUseCase, StudentId,
 };
 
-use crate::api::lessons::RetrieveStudentLessonsOutcomeDto;
-use crate::api::progress::AssessStudentProgressOutcomeDto;
 use crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
 use crate::authentication::adapters::auth_presenter::{AuthPresenter, AuthUseCases};
 use crate::authentication::infrastructure::auth_bridge::AuthBridge;
+use crate::lessons::adapters::lesson::RetrieveStudentLessonsOutcomeDto;
+use crate::lessons::adapters::progress::ProgressDto;
 
 pub struct ApplicationFacade {
     use_cases: UseCases,
@@ -54,7 +52,7 @@ impl ApplicationFacade {
     }
 
     #[must_use]
-    pub fn assess_student_progress(&self, student_id: String) -> AssessStudentProgressOutcomeDto {
+    pub fn assess_student_progress(&self, student_id: String) -> ProgressDto {
         self.use_cases
             .assess_student_progress
             .execute(&StudentId::new(student_id))

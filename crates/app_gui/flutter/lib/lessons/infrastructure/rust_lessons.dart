@@ -1,7 +1,7 @@
 import 'package:sam_bridge/errors/infrastructure/rust_call.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
-import 'package:sam_bridge/rust/api/lessons.dart';
+import 'package:sam_bridge/rust/lessons/adapters/lesson.dart';
 
 class RustLessons {
   final Future<RetrieveStudentLessonsOutcomeDto> Function({

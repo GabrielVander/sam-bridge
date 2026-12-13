@@ -3,7 +3,7 @@ import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/lessons/infrastructure/rust_progress.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
-import 'package:sam_bridge/rust/api/progress.dart';
+import 'package:sam_bridge/rust/lessons/adapters/progress.dart';
 
 void main() {
   group('RustProgress.assessStudentProgress', () {
@@ -12,7 +12,7 @@ void main() {
       final progress = RustProgress(
         assessStudentProgress: ({required studentId}) async {
           asked.add(studentId);
-          return const AssessStudentProgressOutcomeDto.notAMusician();
+          return const ProgressDto.notAMusician();
         },
       );
 
@@ -23,7 +23,7 @@ void main() {
 
     test('an assessment keeps its checkpoints and percentages', () async {
       final outcome = await progressAnswering(
-        const AssessStudentProgressOutcomeDto.success(
+        const ProgressDto.assessed(
           assessment: ProgressAssessmentDto(
             checkpoints: [
               CheckpointDto(
@@ -95,17 +95,12 @@ void main() {
     test('the reasons progress cannot be assessed are kept', () async {
       for (final (dto, outcome) in [
         (
-          const AssessStudentProgressOutcomeDto.noInstrumentAssigned(),
+          const ProgressDto.noInstrumentAssigned(),
           const NoInstrumentAssigned(),
         ),
+        (const ProgressDto.notAMusician(), const NotAMusician()),
         (
-          const AssessStudentProgressOutcomeDto.notAMusician(),
-          const NotAMusician(),
-        ),
-        (
-          const AssessStudentProgressOutcomeDto.unknownLevel(
-            rawLevel: 'EXÓTICO',
-          ),
+          const ProgressDto.unknownLevel(rawLevel: 'EXÓTICO'),
           const UnknownLevel('EXÓTICO'),
         ),
       ]) {
@@ -115,7 +110,7 @@ void main() {
 
     test('a failure carries its reason and details', () async {
       final outcome = await progressAnswering(
-        const AssessStudentProgressOutcomeDto.failure(
+        const ProgressDto.unavailable(
           report: ErrorReportDto(
             kind: ErrorKindDto.unknown,
             details: 'no published test requirements for AltoClarinet',
@@ -147,9 +142,7 @@ void main() {
   });
 }
 
-Future<AssessStudentProgressOutcome> progressAnswering(
-  AssessStudentProgressOutcomeDto dto,
-) =>
+Future<AssessStudentProgressOutcome> progressAnswering(ProgressDto dto) =>
     RustProgress(assessStudentProgress: ({required studentId}) async => dto)
         .assessStudentProgress(studentId: '500132');
 
@@ -158,7 +151,7 @@ Future<ProgressAssessment> assessedWith({
   CheckpointStatusDto checkpointStatus = CheckpointStatusDto.pending,
 }) async {
   final outcome = await progressAnswering(
-    AssessStudentProgressOutcomeDto.success(
+    ProgressDto.assessed(
       assessment: ProgressAssessmentDto(
         checkpoints: [
           CheckpointDto(

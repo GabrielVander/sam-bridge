@@ -3,12 +3,12 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
-import 'api/lessons.dart';
-import 'api/progress.dart';
 import 'api/roster.dart';
 import 'authentication/infrastructure/auth_bridge.dart';
 import 'errors/adapters/error_report.dart';
 import 'frb_generated.dart';
+import 'lessons/adapters/lesson.dart';
+import 'lessons/adapters/progress.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -17,9 +17,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ApplicationFacade>>
 abstract class ApplicationFacade implements RustOpaqueInterface {
-  Future<AssessStudentProgressOutcomeDto> assessStudentProgress({
-    required String studentId,
-  });
+  Future<ProgressDto> assessStudentProgress({required String studentId});
 
   AuthBridge authentication();
 

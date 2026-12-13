@@ -1,12 +1,10 @@
 import 'package:sam_bridge/errors/infrastructure/rust_call.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
-import 'package:sam_bridge/rust/api/progress.dart';
+import 'package:sam_bridge/rust/lessons/adapters/progress.dart';
 
 class RustProgress {
-  final Future<AssessStudentProgressOutcomeDto> Function({
-    required String studentId,
-  })
+  final Future<ProgressDto> Function({required String studentId})
   _assessStudentProgress;
 
   RustProgress({required this._assessStudentProgress});
@@ -18,19 +16,18 @@ class RustProgress {
     whenThrown: AssessStudentProgressFailed.new,
   );
 
-  static AssessStudentProgressOutcome _outcome(
-    AssessStudentProgressOutcomeDto dto,
-  ) => switch (dto) {
-    AssessStudentProgressOutcomeDto_Success(:final assessment) =>
-      ProgressAssessed(_assessment(assessment)),
-    AssessStudentProgressOutcomeDto_NoInstrumentAssigned() =>
-      const NoInstrumentAssigned(),
-    AssessStudentProgressOutcomeDto_UnknownLevel(:final rawLevel) =>
-      UnknownLevel(rawLevel),
-    AssessStudentProgressOutcomeDto_NotAMusician() => const NotAMusician(),
-    AssessStudentProgressOutcomeDto_Failure(:final report) =>
-      AssessStudentProgressFailed(report),
-  };
+  static AssessStudentProgressOutcome _outcome(ProgressDto dto) =>
+      switch (dto) {
+        ProgressDto_Assessed(:final assessment) => ProgressAssessed(
+          _assessment(assessment),
+        ),
+        ProgressDto_NoInstrumentAssigned() => const NoInstrumentAssigned(),
+        ProgressDto_UnknownLevel(:final rawLevel) => UnknownLevel(rawLevel),
+        ProgressDto_NotAMusician() => const NotAMusician(),
+        ProgressDto_Unavailable(:final report) => AssessStudentProgressFailed(
+          report,
+        ),
+      };
 
   static ProgressAssessment _assessment(ProgressAssessmentDto dto) =>
       ProgressAssessment(

@@ -4,8 +4,6 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api.dart';
-import 'api/lessons.dart';
-import 'api/progress.dart';
 import 'api/roster.dart';
 import 'authentication/adapters/auth_state.dart';
 import 'authentication/infrastructure/auth_bridge.dart';
@@ -18,6 +16,8 @@ import 'frb_generated.dart';
 import 'frb_generated.io.dart'
     if (dart.library.js_interop) 'frb_generated.web.dart';
 import 'infrastructure/startup.dart';
+import 'lessons/adapters/lesson.dart';
+import 'lessons/adapters/progress.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -86,8 +86,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
-  Future<AssessStudentProgressOutcomeDto>
-  crateApiApplicationFacadeAssessStudentProgress({
+  Future<ProgressDto> crateApiApplicationFacadeAssessStudentProgress({
     required ApplicationFacade that,
     required String studentId,
   });
@@ -162,8 +161,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
-  Future<AssessStudentProgressOutcomeDto>
-  crateApiApplicationFacadeAssessStudentProgress({
+  Future<ProgressDto> crateApiApplicationFacadeAssessStudentProgress({
     required ApplicationFacade that,
     required String studentId,
   }) {
@@ -184,7 +182,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_assess_student_progress_outcome_dto,
+          decodeSuccessData: sse_decode_progress_dto,
           decodeErrorData: null,
         ),
         constMeta: kCrateApiApplicationFacadeAssessStudentProgressConstMeta,
@@ -624,33 +622,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  AssessStudentProgressOutcomeDto
-  dco_decode_assess_student_progress_outcome_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = dcoDecodeList(raw);
-    switch (dcoDecodePrimitiveInt(arr[0])) {
-      case 0:
-        return AssessStudentProgressOutcomeDto_Success(
-          assessment: dco_decode_box_autoadd_progress_assessment_dto(arr[1]),
-        );
-      case 1:
-        return AssessStudentProgressOutcomeDto_NoInstrumentAssigned();
-      case 2:
-        return AssessStudentProgressOutcomeDto_UnknownLevel(
-          rawLevel: dco_decode_String(arr[1]),
-        );
-      case 3:
-        return AssessStudentProgressOutcomeDto_NotAMusician();
-      case 4:
-        return AssessStudentProgressOutcomeDto_Failure(
-          report: dco_decode_box_autoadd_error_report_dto(arr[1]),
-        );
-      default:
-        throw Exception("unreachable");
-    }
-  }
-
-  @protected
   AuthState dco_decode_auth_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = dcoDecodeList(raw);
@@ -955,6 +926,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProgressDto dco_decode_progress_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = dcoDecodeList(raw);
+    switch (dcoDecodePrimitiveInt(arr[0])) {
+      case 0:
+        return ProgressDto_Assessed(
+          assessment: dco_decode_box_autoadd_progress_assessment_dto(arr[1]),
+        );
+      case 1:
+        return ProgressDto_NoInstrumentAssigned();
+      case 2:
+        return ProgressDto_UnknownLevel(rawLevel: dco_decode_String(arr[1]));
+      case 3:
+        return ProgressDto_NotAMusician();
+      case 4:
+        return ProgressDto_Unavailable(
+          report: dco_decode_box_autoadd_error_report_dto(arr[1]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
   ProgressionLevelDto dco_decode_progression_level_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return ProgressionLevelDto.values[dcoDecodePrimitiveInt(raw)];
@@ -1181,37 +1176,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_list_prim_u_8_strict(deserializer);
     return utf8.decoder.convert(inner);
-  }
-
-  @protected
-  AssessStudentProgressOutcomeDto
-  sse_decode_assess_student_progress_outcome_dto(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var tag_ = sse_decode_i_32(deserializer);
-    switch (tag_) {
-      case 0:
-        var var_assessment = sse_decode_box_autoadd_progress_assessment_dto(
-          deserializer,
-        );
-        return AssessStudentProgressOutcomeDto_Success(
-          assessment: var_assessment,
-        );
-      case 1:
-        return AssessStudentProgressOutcomeDto_NoInstrumentAssigned();
-      case 2:
-        var var_rawLevel = sse_decode_String(deserializer);
-        return AssessStudentProgressOutcomeDto_UnknownLevel(
-          rawLevel: var_rawLevel,
-        );
-      case 3:
-        return AssessStudentProgressOutcomeDto_NotAMusician();
-      case 4:
-        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
-        return AssessStudentProgressOutcomeDto_Failure(report: var_report);
-      default:
-        throw UnimplementedError('');
-    }
   }
 
   @protected
@@ -1592,6 +1556,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProgressDto sse_decode_progress_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_assessment = sse_decode_box_autoadd_progress_assessment_dto(
+          deserializer,
+        );
+        return ProgressDto_Assessed(assessment: var_assessment);
+      case 1:
+        return ProgressDto_NoInstrumentAssigned();
+      case 2:
+        var var_rawLevel = sse_decode_String(deserializer);
+        return ProgressDto_UnknownLevel(rawLevel: var_rawLevel);
+      case 3:
+        return ProgressDto_NotAMusician();
+      case 4:
+        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
+        return ProgressDto_Unavailable(report: var_report);
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
   ProgressionLevelDto sse_decode_progression_level_dto(
     SseDeserializer deserializer,
   ) {
@@ -1854,33 +1844,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_String(String self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
-  }
-
-  @protected
-  void sse_encode_assess_student_progress_outcome_dto(
-    AssessStudentProgressOutcomeDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    switch (self) {
-      case AssessStudentProgressOutcomeDto_Success(
-        assessment: final assessment,
-      ):
-        sse_encode_i_32(0, serializer);
-        sse_encode_box_autoadd_progress_assessment_dto(assessment, serializer);
-      case AssessStudentProgressOutcomeDto_NoInstrumentAssigned():
-        sse_encode_i_32(1, serializer);
-      case AssessStudentProgressOutcomeDto_UnknownLevel(
-        rawLevel: final rawLevel,
-      ):
-        sse_encode_i_32(2, serializer);
-        sse_encode_String(rawLevel, serializer);
-      case AssessStudentProgressOutcomeDto_NotAMusician():
-        sse_encode_i_32(3, serializer);
-      case AssessStudentProgressOutcomeDto_Failure(report: final report):
-        sse_encode_i_32(4, serializer);
-        sse_encode_box_autoadd_error_report_dto(report, serializer);
-    }
   }
 
   @protected
@@ -2246,6 +2209,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_progress_dto(ProgressDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case ProgressDto_Assessed(assessment: final assessment):
+        sse_encode_i_32(0, serializer);
+        sse_encode_box_autoadd_progress_assessment_dto(assessment, serializer);
+      case ProgressDto_NoInstrumentAssigned():
+        sse_encode_i_32(1, serializer);
+      case ProgressDto_UnknownLevel(rawLevel: final rawLevel):
+        sse_encode_i_32(2, serializer);
+        sse_encode_String(rawLevel, serializer);
+      case ProgressDto_NotAMusician():
+        sse_encode_i_32(3, serializer);
+      case ProgressDto_Unavailable(report: final report):
+        sse_encode_i_32(4, serializer);
+        sse_encode_box_autoadd_error_report_dto(report, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_progression_level_dto(
     ProgressionLevelDto self,
     SseSerializer serializer,
@@ -2400,12 +2383,11 @@ class ApplicationFacadeImpl extends RustOpaque implements ApplicationFacade {
         .rust_arc_decrement_strong_count_ApplicationFacadePtr,
   );
 
-  Future<AssessStudentProgressOutcomeDto> assessStudentProgress({
-    required String studentId,
-  }) => RustLib.instance.api.crateApiApplicationFacadeAssessStudentProgress(
-    that: this,
-    studentId: studentId,
-  );
+  Future<ProgressDto> assessStudentProgress({required String studentId}) =>
+      RustLib.instance.api.crateApiApplicationFacadeAssessStudentProgress(
+        that: this,
+        studentId: studentId,
+      );
 
   AuthBridge authentication() =>
       RustLib.instance.api.crateApiApplicationFacadeAuthentication(that: this);
