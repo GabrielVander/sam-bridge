@@ -14,8 +14,8 @@ use app_gui::roster::adapters::roster_state::{
 };
 use app_gui::roster::adapters::student::{InstrumentDto, StudentPositionDto};
 use lib_student::{
-    Instrument, MusicianLevel, RetrieveAllAvailableStudentsUseCase, Student, StudentGateway,
-    StudentGatewayError, StudentId, StudentPosition,
+    Instrument, MusicianLevel, OrganistLevel, RetrieveAllAvailableStudentsUseCase, Student,
+    StudentGateway, StudentGatewayError, StudentId, StudentPosition,
 };
 use pretty_assertions::assert_eq;
 
@@ -69,6 +69,155 @@ fn the_roster_lists_the_students_with_everything_a_card_shows() {
             position: StudentPositionDto::YouthService,
             instrument: Some(InstrumentDto::TenorSaxophone),
             can_open: true,
+        }]
+    );
+}
+
+#[test]
+fn every_instrument_crosses_the_bridge() {
+    let instruments = [
+        (Instrument::Violin, InstrumentDto::Violin),
+        (Instrument::Viola, InstrumentDto::Viola),
+        (Instrument::Cello, InstrumentDto::Cello),
+        (Instrument::Flute, InstrumentDto::Flute),
+        (Instrument::Oboe, InstrumentDto::Oboe),
+        (Instrument::Bassoon, InstrumentDto::Bassoon),
+        (Instrument::Clarinet, InstrumentDto::Clarinet),
+        (Instrument::AltoClarinet, InstrumentDto::AltoClarinet),
+        (Instrument::BassClarinet, InstrumentDto::BassClarinet),
+        (Instrument::AltoSaxophone, InstrumentDto::AltoSaxophone),
+        (
+            Instrument::CurvedSopranoSaxophone,
+            InstrumentDto::CurvedSopranoSaxophone,
+        ),
+        (
+            Instrument::StraightSopranoSaxophone,
+            InstrumentDto::StraightSopranoSaxophone,
+        ),
+        (Instrument::TenorSaxophone, InstrumentDto::TenorSaxophone),
+        (Instrument::Trumpet, InstrumentDto::Trumpet),
+        (Instrument::Cornet, InstrumentDto::Cornet),
+        (Instrument::Flugelhorn, InstrumentDto::Flugelhorn),
+        (Instrument::FrenchHorn, InstrumentDto::FrenchHorn),
+        (Instrument::Trombone, InstrumentDto::Trombone),
+        (Instrument::Euphonium, InstrumentDto::Euphonium),
+        (Instrument::Tuba, InstrumentDto::Tuba),
+        (Instrument::EnglishHorn, InstrumentDto::EnglishHorn),
+        (Instrument::ContraltoViolin, InstrumentDto::ContraltoViolin),
+        (
+            Instrument::Unknown("BANDOLIM".to_owned()),
+            InstrumentDto::Unknown {
+                raw: "BANDOLIM".to_owned(),
+            },
+        ),
+    ];
+
+    let summarized = listed_instruments(
+        instruments
+            .iter()
+            .map(|(instrument, _)| musician_playing(instrument.clone()))
+            .collect(),
+    );
+
+    assert_eq!(
+        summarized,
+        instruments
+            .into_iter()
+            .map(|(_, dto)| Some(dto))
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn only_musicians_have_an_instrument() {
+    let instruments = listed_instruments(vec![
+        musician(MusicianLevel::Practice),
+        StudentPosition::Organist {
+            level: OrganistLevel::Practice,
+        },
+        StudentPosition::GemSecretary,
+        StudentPosition::Unknown("Avocado".to_owned()),
+    ]);
+
+    assert_eq!(instruments, vec![None, None, None, None]);
+}
+
+#[test]
+fn every_musician_level_is_a_position() {
+    let positions = listed_positions(vec![
+        musician(MusicianLevel::Candidate),
+        musician(MusicianLevel::Practice),
+        musician(MusicianLevel::YouthService),
+        musician(MusicianLevel::YouthServicePractice),
+        musician(MusicianLevel::OfficialService),
+        musician(MusicianLevel::Officialized),
+        musician(MusicianLevel::Unknown("Strawberry".to_owned())),
+    ]);
+
+    assert_eq!(
+        positions,
+        vec![
+            StudentPositionDto::Candidate,
+            StudentPositionDto::Practice,
+            StudentPositionDto::YouthService,
+            StudentPositionDto::YouthServicePractice,
+            StudentPositionDto::OfficialService,
+            StudentPositionDto::Officialized,
+            StudentPositionDto::Invalid {
+                raw: "Strawberry".to_owned()
+            },
+        ]
+    );
+}
+
+#[test]
+fn every_organist_level_is_a_position() {
+    let levels = [
+        OrganistLevel::Candidate,
+        OrganistLevel::Practice,
+        OrganistLevel::YouthService,
+        OrganistLevel::OfficialService,
+        OrganistLevel::YouthServiceHalfHour,
+        OrganistLevel::Unknown("Peanuts".to_owned()),
+    ];
+
+    let positions = listed_positions(
+        levels
+            .into_iter()
+            .map(|level| StudentPosition::Organist { level })
+            .collect(),
+    );
+
+    assert_eq!(
+        positions,
+        vec![
+            StudentPositionDto::Candidate,
+            StudentPositionDto::Practice,
+            StudentPositionDto::YouthService,
+            StudentPositionDto::OfficialService,
+            StudentPositionDto::YouthServiceHalfHour,
+            StudentPositionDto::Invalid {
+                raw: "Peanuts".to_owned()
+            },
+        ]
+    );
+}
+
+#[test]
+fn a_gem_secretary_is_a_position() {
+    let positions = listed_positions(vec![StudentPosition::GemSecretary]);
+
+    assert_eq!(positions, vec![StudentPositionDto::GemSecretary]);
+}
+
+#[test]
+fn an_unknown_position_keeps_what_sam_wrote() {
+    let positions = listed_positions(vec![StudentPosition::Unknown("Avocado".to_owned())]);
+
+    assert_eq!(
+        positions,
+        vec![StudentPositionDto::Invalid {
+            raw: "Avocado".to_owned()
         }]
     );
 }
@@ -482,6 +631,42 @@ fn locations_that_cannot_be_remembered_still_filter() {
     presenter.choose_locations(locations(&["Centro"]));
 
     assert_eq!(listed_names(&presenter), ["Ana"]);
+}
+
+fn listed_instruments(positions: Vec<StudentPosition>) -> Vec<Option<InstrumentDto>> {
+    listed_holding(positions)
+        .into_iter()
+        .map(|item| item.instrument)
+        .collect()
+}
+
+fn listed_positions(positions: Vec<StudentPosition>) -> Vec<StudentPositionDto> {
+    listed_holding(positions)
+        .into_iter()
+        .map(|item| item.position)
+        .collect()
+}
+
+fn listed_holding(positions: Vec<StudentPosition>) -> Vec<StudentItemDto> {
+    let students = positions.into_iter().map(|position| Student {
+        position,
+        ..student("Someone", "Somewhere")
+    });
+    listed(&opened_with(students.collect()))
+}
+
+const fn musician(level: MusicianLevel) -> StudentPosition {
+    StudentPosition::Musician {
+        level,
+        instrument: None,
+    }
+}
+
+const fn musician_playing(instrument: Instrument) -> StudentPosition {
+    StudentPosition::Musician {
+        level: MusicianLevel::YouthService,
+        instrument: Some(instrument),
+    }
 }
 
 /// Ana is in Centro and Beto in Jardim.
