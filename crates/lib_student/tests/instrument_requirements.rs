@@ -166,7 +166,9 @@ fn bassoon_sheet() {
             (YouthService, &[page(GiampieriBassoon, 18)]),
             (YouthService, &[unverifiable(Weissenborn)]),
             (OfficialService, &[page(GiampieriBassoon, 26)]),
+            (OfficialService, &[unverifiable(Weissenborn)]),
             (Officialized, &[page(GiampieriBassoon, 43)]),
+            (Officialized, &[unverifiable(Weissenborn)]),
         ],
     );
 }
