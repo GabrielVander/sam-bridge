@@ -233,9 +233,13 @@ fn every_saxophone_shares_one_sheet() {
             &[
                 (YouthService, &[page(GiampieriSaxophone, 21)]),
                 (YouthService, &[page(AmadeuRussoSaxophone, 25)]),
+                (YouthService, &[phase(AlmeidaDiasSaxophone, 13)]),
+                (OfficialService, &[page(GiampieriSaxophone, 30)]),
                 (OfficialService, &[page(AmadeuRussoSaxophone, 40)]),
+                (OfficialService, &[phase(AlmeidaDiasSaxophone, 25)]),
                 (Officialized, &[page(GiampieriSaxophone, 50)]),
                 (Officialized, &[page(AmadeuRussoSaxophone, 55)]),
+                (Officialized, &[unverifiable(AlmeidaDiasSaxophone)]),
             ],
         );
     }
