@@ -148,6 +148,26 @@ void main() {
       expect(pendingMark, findsOneWidget);
     });
 
+    testWidgets('fills the path only as far as the last achieved level', (
+      tester,
+    ) async {
+      await pumpStudent(
+        tester,
+        progress: assessed(
+          checkpoints: [
+            checkpoint(Level.practice, CheckpointStatus.achieved),
+            checkpoint(Level.officialService, CheckpointStatus.achieved),
+            checkpoint(Level.officialized, CheckpointStatus.pending),
+          ],
+          nextLevel: Level.officialized,
+        ),
+      );
+
+      final colors = Theme.of(tester.element(achievedMark.first)).colorScheme;
+      expect(pathColoured(colors.primary), findsOneWidget);
+      expect(pathColoured(colors.surfaceContainerHighest), findsOneWidget);
+    });
+
     testWidgets('says which checkpoints are ready for the exam in a tooltip', (
       tester,
     ) async {
@@ -257,3 +277,7 @@ Finder get readyForExamMark => find.byIcon(Icons.star);
 Finder get pendingMark => find.byIcon(Icons.radio_button_unchecked);
 
 Finder get celebrationMark => find.byIcon(Icons.emoji_events);
+
+Finder pathColoured(Color color) => find.byWidgetPredicate(
+  (widget) => widget is Container && widget.color == color,
+);
