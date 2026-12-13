@@ -111,7 +111,15 @@ fn cello_sheet() {
                 ],
             ),
             (YouthService, &[page(BrittenCello1, 40)]),
+            (
+                OfficialService,
+                &[unverifiable(Dotzauer1), page_and_lesson(Dotzauer2, 3, 111)],
+            ),
             (OfficialService, &[page(BrittenCello1, 52)]),
+            (
+                Officialized,
+                &[unverifiable(Dotzauer1), page_and_lesson(Dotzauer2, 19, 154)],
+            ),
             (Officialized, &[unverifiable(BrittenCello1)]),
         ],
     );
