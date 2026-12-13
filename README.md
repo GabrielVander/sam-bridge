@@ -33,7 +33,7 @@ slices (`<slice>/{entities,use_cases,adapters}`).
 | Entities | Entities, value objects, domain services | `<context>/src/<slice>/entities/` |
 | Use Cases | Use cases, gateway ports, the Dart use-case ports and the outcomes they return | `<context>/src/<slice>/use_cases/`, `flutter/lib/<feature>/use_cases/` |
 | Adapters | Gateway implementations, the SAM client port, facade and DTOs, presenters, mappers and view models | `<context>/src/<slice>/adapters/`, `lib_sam_portal/src/<slice>/adapters/`, `lib_sam_portal/src/portal/adapters/`, `app_gui/src/api/`, `flutter/lib/<feature>/adapters/` |
-| Infrastructure | HTTP and HTML (reqwest, scraper), FRB and its Dart bridge adapters, widgets, the Main components | `lib_sam_portal/src/portal/infrastructure/`, `lib_sam_portal/src/infrastructure/`, `app_gui/src/infrastructure/`, `app_gui/src/api/startup.rs`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
+| Infrastructure | HTTP and HTML (reqwest, scraper), FRB and its Dart bridge adapters, widgets, the Main components | `lib_sam_portal/src/portal/infrastructure/`, `lib_sam_portal/src/infrastructure/`, `app_gui/src/infrastructure/`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
 
 ```plantuml
 @startuml
@@ -83,9 +83,10 @@ crates/
   `adapters/`.
 - A slice holds only the layers it has. Never create an empty layer folder.
 - There are two Main components. `src/infrastructure/composition.rs` wires the
-  Rust side. Because FRB only scans `src/api/`, the entry Dart calls at startup
-  lives in `src/api/startup.rs`. `main.dart` initialises FRB, restores the
-  session and builds the widget tree.
+  Rust side, and `src/infrastructure/startup.rs` is the entry Dart calls at
+  startup. `main.dart` wires the Dart side and decides nothing: `RustStartup`
+  turns every startup failure into an outcome, and `launch` shows the app or the
+  failure screen.
 - Code uses the domain's ubiquitous language in English. User-facing text (pt-BR
   and English) appears only in the ARB files.
 
@@ -111,7 +112,7 @@ flutter build linux --debug     # rm -rf build/linux if CMake cache goes stale
 # Both stacks (repository root): combined line-coverage percentage
 scripts/coverage.sh
 
-# Regenerate FRB bindings after changing anything under crates/app_gui/src/api/
+# Regenerate FRB bindings after changing crates/app_gui/src/api/ or src/infrastructure/startup.rs
 cd crates/app_gui/flutter && flutter_rust_bridge_codegen generate
 ```
 
@@ -189,7 +190,10 @@ Tests are the low-level documentation of the code, in both stacks.
 
 ### Bridge rules (`crates/app_gui/src/api/`)
 
-- `src/api/` is the only module FRB scans.
+- FRB scans only the modules `rust_input` lists in `flutter_rust_bridge.yaml`:
+  `src/api/` and `src/infrastructure/startup.rs`. `src/api/` never imports from
+  `src/infrastructure/`.
+- Send only what a screen uses.
 - Bridge types take a `Dto` suffix. Enums use struct variants
   (`Success { students }`), never tuple variants.
 - Send enums and `DateDto` across the bridge, never preformatted strings.
@@ -202,7 +206,7 @@ Tests are the low-level documentation of the code, in both stacks.
   turns a thrown bridge error into the failure outcome, through `callRust`.
 - Errors cross as `ErrorReportDto { kind, details }`. Every error-to-report
   mapping is in `api/error_report.rs`, except the startup one in
-  `api/startup.rs`. `details` is the error source chain and
+  `infrastructure/startup.rs`. `details` is the error source chain and
   must never contain credentials.
 - `ApplicationFacade` methods are one-liners that hold use cases, never gateways.
 
@@ -222,7 +226,9 @@ Tests are the low-level documentation of the code, in both stacks.
   Never write a test file for a widget or value private to one screen or
   presenter; test it through its owner, so a refactor breaks no test.
 - FRB types appear only in the bridge adapters' tests
-  (`test/<feature>/infrastructure/rust_*_test.dart`).
+  (`test/<feature>/infrastructure/rust_*_test.dart`). Those tests fake Rust,
+  except `rust_bridge_test.dart`, which loads the real library (Linux only).
+  Never log in there: it talks to the real SAM.
 - A helper that several tests share lives in its feature's test folder, named
   after what it offers (`app/fake_app.dart`, `roster/roster_screen.dart`).
 - Tests find widgets by label, tooltip or text, never by position. Where an icon
@@ -235,8 +241,7 @@ Tests are the low-level documentation of the code, in both stacks.
 - Run the formatters listed under Development, even when they change code you
   did not touch.
 - Run `scripts/coverage.sh` to check coverage.
-- Regenerate and commit the FRB bindings after changing anything under
-  `crates/app_gui/src/api/`, and the localizations after changing an ARB
-  file.
+- Regenerate and commit the FRB bindings after changing a module FRB scans, and
+  the localizations after changing an ARB file.
 - Commit scopes in use: `auth`, `student`, `sam`, `gui`, `docs`, `tooling`
   (toolchains and dependencies).
