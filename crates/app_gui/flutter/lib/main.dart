@@ -3,19 +3,19 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sam_bridge/app/adapters/version.dart';
 import 'package:sam_bridge/app/infrastructure/app.dart';
+import 'package:sam_bridge/app/infrastructure/launch.dart';
+import 'package:sam_bridge/app/infrastructure/rust_startup.dart';
 import 'package:sam_bridge/app/infrastructure/startup_failure_app.dart';
 import 'package:sam_bridge/authentication/adapters/auth_presenter.dart';
 import 'package:sam_bridge/authentication/infrastructure/rust_authentication.dart';
-import 'package:sam_bridge/errors/infrastructure/error_report_mapper.dart';
 import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/infrastructure/rust_lessons.dart';
 import 'package:sam_bridge/lessons/infrastructure/rust_progress.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 import 'package:sam_bridge/roster/infrastructure/rust_roster.dart';
 import 'package:sam_bridge/rust/api.dart';
-import 'package:sam_bridge/rust/api/error_report.dart';
-import 'package:sam_bridge/rust/infrastructure/startup.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
+import 'package:sam_bridge/rust/infrastructure/startup.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
@@ -27,7 +27,6 @@ const String _chosenLocationsKey = 'roster.chosenLocations';
 const String _languageKey = 'settings.language';
 
 Future<void> main() async {
-  await RustLib.init();
   WidgetsFlutterBinding.ensureInitialized();
 
   final PackageInfo packageInfo = await PackageInfo.fromPlatform();
@@ -37,55 +36,53 @@ Future<void> main() async {
           allowList: {_chosenLocationsKey, _languageKey},
         ),
       );
+  final String dataDirectory = (await getApplicationSupportDirectory()).path;
+  final WindowControls? windowControls = await frameDesktopWindow();
+  final SettingsPresenter settingsPresenter = _settingsPresenter(preferences);
 
-  await _start(
-    dataDirectory: (await getApplicationSupportDirectory()).path,
-    versionDisplay: formatVersion(
-      version: packageInfo.version,
-      buildNumber: packageInfo.buildNumber,
+  await launch(
+    startApplication: RustStartup(
+      loadBridge: _loadBridgeOnce,
+      buildApplication: () =>
+          buildMainApplication(dataDirectory: dataDirectory),
+    ).start,
+    appOver: (application) async => SamSiteApp(
+      versionDisplay: formatVersion(
+        version: packageInfo.version,
+        buildNumber: packageInfo.buildNumber,
+      ),
+      authPresenter: await _restoredAuthPresenter(application),
+      studentsPresenter: _studentsPresenter(application, preferences),
+      lessonsPresenter: _lessonsPresenter(application),
+      settingsPresenter: settingsPresenter,
+      windowControls: windowControls,
     ),
-    windowControls: await frameDesktopWindow(),
-    preferences: preferences,
-    settingsPresenter: SettingsPresenter(
+    failureOver: (report, retry) => StartupFailureApp(
+      report: report,
+      onRetry: retry,
+      windowControls: windowControls,
+      locale: appLocaleOf(settingsPresenter.stateValue),
+    ),
+  );
+}
+
+SettingsPresenter _settingsPresenter(SharedPreferencesWithCache preferences) =>
+    SettingsPresenter(
       spokenLanguageCodes: spokenLanguageCodes,
       rememberedLanguage: preferences.getString(_languageKey),
       rememberLanguage: (languageCode) => languageCode == null
           ? preferences.remove(_languageKey)
           : preferences.setString(_languageKey, languageCode),
-    ),
-  );
-}
-
-Future<void> _start({
-  required String dataDirectory,
-  required String versionDisplay,
-  required WindowControls? windowControls,
-  required SharedPreferencesWithCache preferences,
-  required SettingsPresenter settingsPresenter,
-}) async {
-  final ApplicationFacade application;
-
-  try {
-    application = await buildMainApplication(dataDirectory: dataDirectory);
-  } on ErrorReportDto catch (report) {
-    runApp(
-      StartupFailureApp(
-        report: ErrorReportMapper.fromDto(report),
-        onRetry: () => _start(
-          dataDirectory: dataDirectory,
-          versionDisplay: versionDisplay,
-          windowControls: windowControls,
-          preferences: preferences,
-          settingsPresenter: settingsPresenter,
-        ),
-        windowControls: windowControls,
-        locale: appLocaleOf(settingsPresenter.stateValue),
-      ),
     );
 
-    return;
-  }
+// FRB throws when initialised twice, and starting again after a failure loads it again.
+Future<void> _loadBridgeOnce() async {
+  if (!RustLib.instance.initialized) await RustLib.init();
+}
 
+Future<AuthPresenter> _restoredAuthPresenter(
+  ApplicationFacade application,
+) async {
   final RustAuthentication authentication = RustAuthentication(
     login: application.login,
     restoreSession: application.restoreSession,
@@ -96,19 +93,9 @@ Future<void> _start({
     restoreSessionUseCase: authentication.restoreSession,
     logoutUseCase: authentication.logout,
   );
-
   await authPresenter.restoreSession();
 
-  runApp(
-    SamSiteApp(
-      versionDisplay: versionDisplay,
-      authPresenter: authPresenter,
-      studentsPresenter: _studentsPresenter(application, preferences),
-      lessonsPresenter: _lessonsPresenter(application),
-      settingsPresenter: settingsPresenter,
-      windowControls: windowControls,
-    ),
-  );
+  return authPresenter;
 }
 
 StudentsPresenter _studentsPresenter(
