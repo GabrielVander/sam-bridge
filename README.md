@@ -2,8 +2,9 @@
 
 A cross-platform application built with Flutter and Rust that bridges the SAM
 (Sistema de Administração Musical) portal. Flutter Rust Bridge (FRB) offloads
-stateful HTTP sessions, HTML parsing, and business orchestration to Rust,
-while the Flutter side stays a thin presentation layer.
+stateful HTTP sessions, HTML parsing, business orchestration and the presenters
+of the login, roster and lessons screens to Rust, while Flutter renders their
+states and forwards events.
 
 ## Principles
 
@@ -31,9 +32,9 @@ slices (`<slice>/{entities,use_cases,adapters}`).
 | Circle | Holds | Lives in |
 |---|---|---|
 | Entities | Entities, value objects, domain services | `<context>/src/<slice>/entities/` |
-| Use Cases | Use cases, gateway ports, the Dart use-case ports and the outcomes they return | `<context>/src/<slice>/use_cases/`, `flutter/lib/<feature>/use_cases/` |
-| Adapters | Gateway implementations, the SAM client port, facade and DTOs, presenters, mappers and view models | `<context>/src/<slice>/adapters/`, `lib_sam_portal/src/<slice>/adapters/`, `lib_sam_portal/src/portal/adapters/`, `app_gui/src/api/`, `flutter/lib/<feature>/adapters/` |
-| Infrastructure | HTTP and HTML (reqwest, scraper), FRB and its Dart bridge adapters, widgets, the Main components | `lib_sam_portal/src/portal/infrastructure/`, `lib_sam_portal/src/infrastructure/`, `app_gui/src/infrastructure/`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
+| Use Cases | Use cases, gateway ports, the ports the Dart-only features declare | `<context>/src/<slice>/use_cases/`, `flutter/lib/<feature>/use_cases/` |
+| Adapters | Gateway implementations, the SAM client port, presenters, their states and DTOs | `<context>/src/<slice>/adapters/`, `lib_sam_portal/src/<slice>/adapters/`, `lib_sam_portal/src/portal/adapters/`, `app_gui/src/<feature>/adapters/`, `flutter/lib/<feature>/adapters/` |
+| Infrastructure | HTTP and HTML (reqwest, scraper), files, the FRB bridges, widgets, the Main components | `lib_sam_portal/src/portal/infrastructure/`, `lib_sam_portal/src/infrastructure/`, `app_gui/src/<feature>/infrastructure/`, `app_gui/src/infrastructure/`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
 
 ```plantuml
 @startuml
@@ -61,7 +62,7 @@ crates/
   lib_authentication/   the authentication context, with the encrypted credential store (cocoon)
   lib_student/          the student context
   lib_sam_portal/       SAM gateways for both contexts (reqwest, scraper)
-  app_gui/              FRB facade, Rust composition root and the Flutter app
+  app_gui/              presenters, FRB bridges, Rust composition root and the Flutter app
 ```
 
 - Context crates declare gateway ports and never know about HTTP or HTML. They
@@ -82,9 +83,16 @@ crates/
 - Inside a context crate, `entities/` and `use_cases/` never import from
   `adapters/`.
 - A slice holds only the layers it has. Never create an empty layer folder.
+- The login, roster and lessons screens follow the Humble Object pattern, with
+  the bridge between presenter and view:
+
+  ```
+  widget ──event──> <feature>/infrastructure/*_bridge.rs ──> presenter ──> use case
+  widget <──state── RustPresenter <──stream── StateStream <─────┘
+  ```
 - There are two Main components. `src/infrastructure/composition.rs` wires the
-  Rust side, and `src/infrastructure/startup.rs` is the entry Dart calls at
-  startup. `main.dart` wires the Dart side and decides nothing: `RustStartup`
+  Rust side into an `Application`, and `src/infrastructure/startup.rs` is the
+  entry Dart calls at startup. `main.dart` wires the Dart side and decides nothing: `RustStartup`
   turns every startup failure into an outcome, and `launch` shows the app or the
   failure screen.
 - Code uses the domain's ubiquitous language in English. User-facing text (pt-BR
@@ -112,7 +120,8 @@ flutter build linux --debug     # rm -rf build/linux if CMake cache goes stale
 # Both stacks (repository root): combined line-coverage percentage
 scripts/coverage.sh
 
-# Regenerate FRB bindings after changing crates/app_gui/src/api/ or src/infrastructure/startup.rs
+# Regenerate FRB bindings after changing a module listed in rust_input (flutter_rust_bridge.yaml).
+# When a module moves or goes away, delete its old files in lib/rust/ by hand.
 cd crates/app_gui/flutter && flutter_rust_bridge_codegen generate
 ```
 
@@ -121,7 +130,7 @@ cd crates/app_gui/flutter && flutter_rust_bridge_codegen generate
 The UI speaks Brazilian Portuguese and English, chosen from the OS language:
 any Portuguese locale gets Portuguese, everything else gets English.
 Translations live in `crates/app_gui/flutter/lib/l10n/app_<language>.arb`,
-with `app_pt.arb` as the template. Mappers hand widgets enums and dates, and
+with `app_pt.arb` as the template. Presenters hand widgets enums and dates, and
 widgets turn them into text through `context.l10n`.
 
 To add or change a message, edit every ARB file (a test checks they share the
@@ -164,7 +173,7 @@ Tests are the low-level documentation of the code, in both stacks.
   tests keep one example that proves the wiring.
 - The Testing API (Clean Architecture ch. 28) of the Rust side is
   `build_application_with`, which composes the real application against a fake
-  SAM, and `UseCases`, which puts an `ApplicationFacade` over fake use cases.
+  SAM, and the presenters, which tests build over use cases with fake gateways.
 - There is no `support` folder or file. A helper lives in the test that uses it.
 
 ### Rust
@@ -188,47 +197,52 @@ Tests are the low-level documentation of the code, in both stacks.
 - Rust is an exact stable version pinned in `rust-toolchain.toml` and
   `crates/app_gui/rust-toolchain.toml`. Keep the two in sync.
 
-### Bridge rules (`crates/app_gui/src/api/`)
+### Presenters and bridges (`crates/app_gui/src/<feature>/`)
 
+- A presenter (`adapters/*_presenter.rs`) holds all the presentation logic and
+  emits ready-to-render states through a `StateStream`. It never imports FRB or
+  `infrastructure/`.
+- A bridge (`infrastructure/*_bridge.rs`) is what FRB exposes. Each method is one
+  line that delegates to the presenter.
+- What reaches SAM or the credential store is asynchronous, and no lock is held
+  during a request. Filtering the roster is `#[frb(sync)]`, so keystrokes cannot
+  overtake each other.
+- Presenters run use cases through `reporting_panics`, so a panic becomes a
+  failure state instead of leaving the screen loading.
 - FRB scans only the modules `rust_input` lists in `flutter_rust_bridge.yaml`:
-  `src/api/` and `src/infrastructure/startup.rs`. `src/api/` never imports from
-  `src/infrastructure/`.
+  states, DTOs, bridges, `Application` and startup. Never list a presenter.
 - Send only what a screen uses.
-- Bridge types take a `Dto` suffix. Enums use struct variants
-  (`Success { students }`), never tuple variants.
-- Send enums and `DateDto` across the bridge, never preformatted strings.
-  Widgets resolve user-facing text through `context.l10n` and format dates with
-  the current locale.
-- On the Dart side, FRB types appear only in `flutter/lib/main.dart` and the
-  bridge adapters `flutter/lib/<feature>/infrastructure/rust_*.dart`
-  (with `errors/infrastructure/`). Each adapter wraps facade tear-offs, maps
-  DTOs into the outcomes its use-case ports declare (enums, `DateTime`) and
-  turns a thrown bridge error into the failure outcome, through `callRust`.
+- Presenter states are named `*State`, and the values they carry take a `Dto`
+  suffix. Enums use struct variants (`Failure { report }`), never tuple variants.
+- Text that depends on the language never crosses the bridge: send enums and
+  `DateDto`. Widgets resolve them through `context.l10n` and the current locale.
 - Errors cross as `ErrorReportDto { kind, details }`. Every error-to-report
   mapping is in `errors/adapters/error_report.rs`, except the startup one in
   `infrastructure/startup.rs`. `details` is the error source chain and
   must never contain credentials.
-- `ApplicationFacade` methods are one-liners that hold use cases, never gateways.
 
 ### Flutter
 
-- Presenters hold all presentation logic and state, and expose ready-to-render
-  view models (Humble Object). Widgets only render the view model and forward
-  user events to the presenter, with no decisions of their own.
-- Each feature folder (`authentication/`, `roster/`, `lessons/`, ...) shows its
-  layers: `use_cases/ports/` (use-case typedefs, the sealed outcomes they
-  return and the values those carry), `adapters/` (presenters, mappers, view
-  models) and `infrastructure/` (screens, widgets and the Rust bridge adapter).
-- Presenters switch exhaustively over port outcomes and never catch: failures
-  arrive as outcomes.
+- Widgets only render the state and forward user events, with no decisions of
+  their own (Humble Object).
+- The login, roster and lessons screens use the generated Rust types directly.
+  `RustPresenter` holds the latest state, and widgets send events to its `rust`
+  bridge. These features have only an `infrastructure/` layer, plus the Dart
+  presenter of the location picker in `roster/adapters/`.
+- What never reaches Rust (settings, the location picker, the loading indicator,
+  routing, window controls) keeps its presenters in `adapters/` and its ports in
+  `use_cases/ports/`.
+- Only startup calls Rust outside a presenter. It goes through `callRust`, which
+  turns a thrown bridge error into the failure outcome.
 - `test/` mirrors the feature and layer folders of `lib/`, but tests go
   through stable boundaries: presenters, screens and design-system widgets.
   Never write a test file for a widget or value private to one screen or
   presenter; test it through its owner, so a refactor breaks no test.
-- FRB types appear only in the bridge adapters' tests
-  (`test/<feature>/infrastructure/rust_*_test.dart`). Those tests fake Rust,
-  except `rust_bridge_test.dart`, which loads the real library (Linux only).
-  Never log in there: it talks to the real SAM.
+- Screen tests fake the bridge (`roster/fake_roster_bridge.dart`): they check
+  that each state renders and each gesture sends its event. Which state follows
+  an event is the Rust presenter's rule, tested in `crates/app_gui/tests/`.
+- `rust_bridge_test.dart` loads the real library (Linux only). Never log in
+  there: it talks to the real SAM.
 - A helper that several tests share lives in its feature's test folder, named
   after what it offers (`app/fake_app.dart`, `roster/roster_screen.dart`).
 - Tests find widgets by label, tooltip or text, never by position. Where an icon
