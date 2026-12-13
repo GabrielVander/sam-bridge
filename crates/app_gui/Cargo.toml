@@ -13,7 +13,10 @@ lib_student = { workspace = true }
 flutter_rust_bridge = { workspace = true }
 reqwest = { workspace = true }
 chrono = { workspace = true }
+serde_json = { workspace = true }
+strsim = { workspace = true }
 thiserror = { workspace = true }
+unicode-normalization = { workspace = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
 webpki-root-certs = { workspace = true }
