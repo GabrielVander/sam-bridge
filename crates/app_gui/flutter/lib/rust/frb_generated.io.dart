@@ -4,7 +4,6 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api.dart';
-import 'api/roster.dart';
 import 'authentication/adapters/auth_state.dart';
 import 'authentication/infrastructure/auth_bridge.dart';
 
@@ -20,6 +19,8 @@ import 'lessons/adapters/progress.dart';
 import 'lessons/infrastructure/lessons_bridge.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_io.dart';
+
+import 'roster/adapters/student.dart';
 
 abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RustLibApiImplPlatform({

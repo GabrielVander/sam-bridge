@@ -1,15 +1,13 @@
-pub mod roster;
-
 use std::sync::Arc;
 
 use flutter_rust_bridge::frb;
 use lib_student::RetrieveAllAvailableStudentsUseCase;
 
-use crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
 use crate::authentication::adapters::auth_presenter::{AuthPresenter, AuthUseCases};
 use crate::authentication::infrastructure::auth_bridge::AuthBridge;
 use crate::lessons::adapters::lessons_presenter::{LessonsPresenter, LessonsUseCases};
 use crate::lessons::infrastructure::lessons_bridge::LessonsBridge;
+use crate::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto;
 
 pub struct ApplicationFacade {
     use_cases: UseCases,

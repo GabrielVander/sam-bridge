@@ -2,13 +2,13 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use app_gui::api::roster::{
-    InstrumentDto, RetrieveAllAvailableStudentsOutcomeDto, StudentPositionDto, StudentSummaryDto,
-};
 use app_gui::api::{ApplicationFacade, UseCases};
 use app_gui::authentication::adapters::auth_presenter::AuthUseCases;
 use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::lessons::adapters::lessons_presenter::LessonsUseCases;
+use app_gui::roster::adapters::student::{
+    InstrumentDto, RetrieveAllAvailableStudentsOutcomeDto, StudentPositionDto, StudentSummaryDto,
+};
 use lib_authentication::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, ClearCredentialGateway,
     ClearCredentialGatewayError, Credential, LoadCredentialGateway,

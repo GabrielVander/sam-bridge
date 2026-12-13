@@ -5,7 +5,7 @@ import 'package:sam_bridge/roster/infrastructure/rust_roster.dart';
 import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
 import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
 import 'package:sam_bridge/roster/use_cases/ports/student_position.dart';
-import 'package:sam_bridge/rust/api/roster.dart';
+import 'package:sam_bridge/rust/roster/adapters/student.dart';
 
 void main() {
   group('RustRoster.retrieveStudents', () {

@@ -3,12 +3,12 @@
 use std::time::Duration;
 
 use app_gui::api::ApplicationFacade;
-use app_gui::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
 use app_gui::authentication::adapters::auth_state::AuthState;
 use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::infrastructure::composition::{
     Config, REQUEST_TIMEOUT, build_application_with, http_client_builder,
 };
+use app_gui::roster::adapters::student::RetrieveAllAvailableStudentsOutcomeDto;
 use lib_sam_portal::{SamEndpoints, SamSite};
 use pretty_assertions::assert_eq;
 use tempfile::TempDir;
