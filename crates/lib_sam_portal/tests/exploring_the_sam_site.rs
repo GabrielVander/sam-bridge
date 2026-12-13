@@ -1,747 +1,258 @@
-use std::collections::{BTreeMap, BTreeSet};
+//! Learning tests: they pin how the real SAM site behaves, so a change there is noticed.
+//!
+//! They are ignored by default because they need an account:
+//! `SAM_USERNAME=… SAM_PASSWORD=… cargo test -p lib_sam_portal --test exploring_the_sam_site -- --ignored`
+//! Set `SAM_BASE_URL` to explore another installation.
 
-const INVALID_BASE_URL: &str = "https://musical.musical.invalid_url.org.br/";
-const INVALID_STUDENT_ID: &str = "someStudent";
-const VALID_STUDENT_ID: &str = "500132";
-const STUDENT_WITH_METHOD_LESSONS: &str = "545039";
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+
+use std::env;
+
+use chrono::NaiveDate;
+use reqwest::StatusCode;
+use reqwest::blocking::{Client, Response};
+use reqwest::header::{COOKIE, LOCATION};
+use scraper::{Html, Selector};
+
+const PUBLIC_SITE: &str = "https://musical.congregacao.org.br";
 const SESSION_COOKIE: &str = "PHPSESSID";
-const SAM_SITE_REQUIRED: &str =
-    "set SAM_USERNAME and SAM_PASSWORD (optionally SAM_BASE_URL) to explore the real SAM site";
+const DASHBOARD: &str = "painel";
+const STUDENTS_LISTING: &str = "alunos/listagem";
+const LESSONS_OF_NOBODY: &str = "licoes/index/someStudent";
+const LESSONS_WITH_MSA: &str = "licoes/index/500132";
+const LESSONS_WITH_METHOD: &str = "licoes/index/545039";
 
 #[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn invalid_url() {
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
+#[ignore = "explores the real SAM site; needs SAM credentials"]
+fn the_login_address_serves_an_html_page() {
+    let response = Visitor::anonymous().open("autenticar");
 
-    let response_result: reqwest::Result<reqwest::blocking::Response> =
-        client.get(INVALID_BASE_URL).send();
-
-    println!("{response_result:#?}");
-
-    assert!(response_result.is_err());
-    assert_eq!(
-        response_result.unwrap_err().to_string(),
-        format!("error sending request for url ({INVALID_BASE_URL})")
-    );
+    assert_eq!(response.status(), StatusCode::OK);
+    assert!(response.text().unwrap().starts_with("<!DOCTYPE html>"));
 }
 
 #[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn login_page_returns_ui_html() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
+#[ignore = "explores the real SAM site; needs SAM credentials"]
+fn invalid_credentials_are_answered_with_a_message_on_the_page() {
+    let response = Visitor::anonymous().log_in("someuser", "somepassword");
 
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
-    let response: reqwest::blocking::Response = client
-        .get(authentication_url(&site))
-        .send()
-        .expect("SAM should answer");
-    println!("{response:#?}");
-
-    assert_eq!(response.status(), reqwest::StatusCode::OK);
-
-    let response_content: String = response.text().expect("the response body should be text");
-    println!("{response_content:#?}");
-
-    assert_eq!(response_content.lines().next(), Some("<!DOCTYPE html>"));
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn login_with_invalid_credentials_returns_error_in_html() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
-    let form = [("login", "someuser"), ("password", "somepassword")];
-
-    let response: reqwest::blocking::Response = client
-        .post(authentication_url(&site))
-        .form(&form)
-        .send()
-        .expect("SAM should answer");
-    println!("{response:#?}");
-
-    assert_eq!(response.status(), reqwest::StatusCode::OK);
-
-    let response_content: String = response.text().expect("the response body should be text");
-    println!("{response_content:#?}");
-
-    assert!(response_content.contains("<p>* Oops... O usuário ou senha incorretos!</p>"));
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn login_with_valid_credentials_returns_session_id_cookie() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
-    let response: reqwest::blocking::Response = client
-        .post(authentication_url(&site))
-        .form(&[
-            ("login", site.username.as_str()),
-            ("password", site.password.as_str()),
-        ])
-        .send()
-        .expect("SAM should answer");
-    println!("{response:#?}");
-
-    assert_eq!(response.status(), reqwest::StatusCode::SEE_OTHER);
+    assert_eq!(response.status(), StatusCode::OK);
     assert!(
         response
-            .headers()
-            .get(reqwest::header::SET_COOKIE)
-            .expect("SAM should set a cookie")
-            .to_str()
-            .expect("the cookie should be text")
-            .starts_with(&format!("{SESSION_COOKIE}="))
-    );
-
-    let session_id_cookie: Option<reqwest::cookie::Cookie> = response
-        .cookies()
-        .find(|cookie| cookie.name() == SESSION_COOKIE);
-    println!("{session_id_cookie:#?}");
-
-    assert!(session_id_cookie.is_some());
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn the_dashboard_is_inaccessible_without_logging_in() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
-    let response: reqwest::blocking::Response = client
-        .get(dashboard_url(&site))
-        .send()
-        .expect("SAM should answer");
-    println!("{response:#?}");
-
-    assert_eq!(response.status(), reqwest::StatusCode::TEMPORARY_REDIRECT);
-    assert!(redirects_to_the_login_page(&response, &site));
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn the_dashboard_is_accessible_after_logging_in() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
-    let session_cookie: String =
-        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-    println!("{session_cookie:#?}");
-
-    let response: reqwest::blocking::Response = client
-        .get(dashboard_url(&site))
-        .header(reqwest::header::COOKIE, session_cookie)
-        .send()
-        .expect("SAM should answer");
-    println!("{response:#?}");
-
-    assert_eq!(response.status(), reqwest::StatusCode::OK);
-
-    let response_content: String = response.text().expect("the response body should be text");
-    println!("{response_content:#?}");
-
-    assert!(response_content.contains("<span>Painel de Controle</span>"));
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn the_students_listing_is_inaccessible_without_logging_in() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
-    let response: reqwest::blocking::Response = client
-        .get(students_listing_url(&site))
-        .send()
-        .expect("SAM should answer");
-    println!("{response:#?}");
-
-    assert_eq!(response.status(), reqwest::StatusCode::TEMPORARY_REDIRECT);
-    assert!(redirects_to_the_login_page(&response, &site));
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn students_listing_fails_even_if_previously_logged_in() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
-    let session_cookie: String =
-        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-    println!("{session_cookie:#?}");
-
-    let response: reqwest::blocking::Response = client
-        .get(students_listing_url(&site))
-        .header(reqwest::header::COOKIE, session_cookie)
-        .send()
-        .expect("SAM should answer");
-    println!("{response:#?}");
-
-    assert_eq!(
-        response.status(),
-        reqwest::StatusCode::INTERNAL_SERVER_ERROR
-    );
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn students_listing_succeeds_if_previously_logged_in_and_has_visited_dashboard() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
-    let session_cookie: String =
-        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-    println!("{session_cookie:#?}");
-
-    {
-        client
-            .get(dashboard_url(&site))
-            .header(reqwest::header::COOKIE, &session_cookie)
-            .send()
-            .expect("SAM should answer");
-    };
-
-    let response: reqwest::blocking::Response = client
-        .get(students_listing_url(&site))
-        .header(reqwest::header::COOKIE, session_cookie)
-        .send()
-        .expect("SAM should answer");
-    println!("{response:#?}");
-
-    assert_eq!(response.status(), reqwest::StatusCode::OK);
-
-    let response_content: String = response.text().expect("the response body should be text");
-    println!("{response_content:#?}");
-
-    assert!(response_content.contains("recordsTotal"));
-    assert!(response_content.contains("data"));
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn student_lessons_fail_if_not_logged_in() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
-    let invalid_student_id: &str = INVALID_STUDENT_ID;
-
-    let response: reqwest::blocking::Response = client
-        .get(student_lessons_url(&site, invalid_student_id))
-        .send()
-        .expect("SAM should answer");
-    println!("{response:#?}");
-
-    assert_eq!(response.status(), reqwest::StatusCode::TEMPORARY_REDIRECT);
-    assert!(redirects_to_the_login_page(&response, &site));
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn student_lessons_returns_nothing_if_logged_in_but_invalid_student_id() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
-    let invalid_student_id: &str = INVALID_STUDENT_ID;
-
-    let session_cookie: String =
-        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-    println!("{session_cookie:#?}");
-
-    let response: reqwest::blocking::Response = client
-        .get(student_lessons_url(&site, invalid_student_id))
-        .header(reqwest::header::COOKIE, session_cookie)
-        .send()
-        .expect("SAM should answer");
-    println!("{response:#?}");
-
-    assert_eq!(response.status(), reqwest::StatusCode::OK);
-
-    let response_content: String = response.text().expect("the response body should be text");
-    println!("{response_content:#?}");
-
-    assert_eq!(response_content, "");
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn student_lessons_succeeds_if_logged_in_and_valid_student_id() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
-    let valid_student_id: &str = VALID_STUDENT_ID;
-
-    let session_cookie: String =
-        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-    println!("{session_cookie:#?}");
-
-    let response: reqwest::blocking::Response = client
-        .get(student_lessons_url(&site, valid_student_id))
-        .header(reqwest::header::COOKIE, session_cookie)
-        .send()
-        .expect("SAM should answer");
-    println!("{response:#?}");
-
-    assert_eq!(response.status(), reqwest::StatusCode::OK);
-
-    let response_content: String = response.text().expect("the response body should be text");
-    println!("{response_content:#?}");
-
-    assert!(response_content.contains("Lições Aprovadas"));
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn student_lessons_contains_msa_lessons() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
-    let valid_student_id: &str = VALID_STUDENT_ID;
-
-    let session_cookie: String =
-        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-
-    let response: reqwest::blocking::Response = client
-        .get(student_lessons_url(&site, valid_student_id))
-        .header(reqwest::header::COOKIE, session_cookie)
-        .send()
-        .expect("SAM should answer");
-
-    let response_content: String = response.text().expect("the response body should be text");
-    println!("{response_content:#?}");
-
-    assert!(response_content.contains("<tr id=\"msa_42763\">\n            <td>19/09/2023</td>\n            <td>4.4 - 4.5</td>\n            <td>38 - 39</td>\n            <td>13 - 14</td>\n            <td>Sol</td>\n            <td>Estudar o praticar solfejo </td>\n            <td>THIAGO SOUZA SANTOS</td>\n            <td>\n                                    <button type=\"button\" class=\"btn btn-danger btn-sm\" data-toggle=\"tooltip\" title=\"Excluir\"\n                            onclick=\"delete_lancamento_msa(42763)\">\n                        <i class=\"fa fa-trash\"></i> Apagar\n                    </button>\n                            </td>\n        </tr>"));
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn student_lessons_contains_instrument_lessons() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-
-    let valid_student_id: &str = STUDENT_WITH_METHOD_LESSONS;
-
-    let session_cookie: String =
-        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-
-    let response: reqwest::blocking::Response = client
-        .get(student_lessons_url(&site, valid_student_id))
-        .header(reqwest::header::COOKIE, session_cookie)
-        .send()
-        .expect("SAM should answer");
-
-    let response_content: String = response.text().expect("the response body should be text");
-    println!("{response_content:#?}");
-
-    assert!(response_content.contains("<tr id=\"mtd_214020\">\n            <td>00</td>\n            <td>00</td>\n            <td>MÉTODO CCB - SCHIMOLL - VIOLINO</td>\n            <td>04/12/2023</td>\n            <td>MURILO FAGNER CARDOSO</td>\n            <td>04/12/2023 21:17:17</td>\n            <td>Postura do violino </td>\n            <td>\n                                <button type=\"button\" class=\"btn btn-danger btn-sm\" data-toggle=\"tooltip\" title=\"Excluir\"\n                    onclick=\"delete_lancamento_mtd(214020)\">\n                    <i class=\"fa fa-trash\"></i> Apagar\n                </button>\n                            </td>\n        </tr>"));
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn discovers_role_level_and_instrument_vocabulary_from_the_real_students_listing() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-    let session_cookie: String =
-        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-    let rows: Vec<serde_json::Value> =
-        roster_rows(&client, &site, &session_cookie).expect("the roster should be listed");
-    let rows: &[serde_json::Value] = &rows;
-
-    assert!(
-        !rows.is_empty(),
-        "expected at least one student record in the real roster"
-    );
-
-    let distinct_roles: BTreeSet<String> = rows.iter().map(|row| column(row, 3)).collect();
-    let distinct_levels: BTreeSet<String> = rows.iter().map(|row| column(row, 5)).collect();
-    let distinct_instruments: BTreeSet<String> = rows.iter().map(|row| column(row, 4)).collect();
-
-    println!("total students: {}", rows.len());
-    println!(
-        "distinct roles ({}): {distinct_roles:#?}",
-        distinct_roles.len()
-    );
-    println!(
-        "distinct levels ({}): {distinct_levels:#?}",
-        distinct_levels.len()
-    );
-    println!(
-        "distinct instruments ({}): {distinct_instruments:#?}",
-        distinct_instruments.len()
-    );
-
-    for role in &distinct_roles {
-        let levels_for_role: BTreeSet<String> = rows
-            .iter()
-            .filter(|row| &column(row, 3) == role)
-            .map(|row| column(row, 5))
-            .collect();
-        println!("levels for role {role:?}: {levels_for_role:#?}");
-    }
-
-    let mut instrument_counts: BTreeMap<String, usize> = BTreeMap::new();
-    for row in rows {
-        if column(row, 3) == "MÚSICO" {
-            *instrument_counts.entry(column(row, 4)).or_insert(0) += 1;
-        }
-    }
-    println!("instrument counts for role MÚSICO: {instrument_counts:#?}");
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn discovers_method_names_actually_used_per_instrument() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-    let session_cookie: String =
-        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-    let rows: Vec<serde_json::Value> =
-        roster_rows(&client, &site, &session_cookie).expect("the roster should be listed");
-    let rows: &[serde_json::Value] = &rows;
-
-    let mut student_ids_by_instrument: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    for row in rows {
-        if column(row, 3) != "MÚSICO" {
-            continue;
-        }
-        let instrument: String = column(row, 4);
-        if instrument == "A DEFINIR" {
-            continue;
-        }
-        student_ids_by_instrument
-            .entry(instrument)
-            .or_default()
-            .push(column(row, 0));
-    }
-
-    let mut methods_by_instrument: BTreeMap<String, BTreeMap<String, usize>> = BTreeMap::new();
-
-    for (instrument, student_ids) in &student_ids_by_instrument {
-        let mut lessons_per_method: BTreeMap<String, usize> = BTreeMap::new();
-
-        for student_id in student_ids {
-            let body: String = lesson_page(&client, &site, &session_cookie, student_id)
-                .expect("the lesson page should be served");
-
-            for cells in method_table_cells(&body) {
-                if let Some(method_name) = cells.get(2).filter(|name| !name.is_empty()) {
-                    *lessons_per_method.entry(method_name.clone()).or_insert(0) += 1;
-                }
-            }
-        }
-
-        methods_by_instrument.insert(instrument.clone(), lessons_per_method);
-    }
-
-    println!("lessons per method for each instrument: {methods_by_instrument:#?}");
-
-    assert!(
-        !methods_by_instrument.is_empty(),
-        "expected at least one instrument"
-    );
-}
-
-#[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn discovers_whether_the_lesson_page_reveals_the_students_level() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-    let session_cookie: String =
-        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-    let rows: Vec<serde_json::Value> =
-        roster_rows(&client, &site, &session_cookie).expect("the roster should be listed");
-    let rows: &[serde_json::Value] = &rows;
-
-    let sample = one_musician_id_per_level(rows);
-    assert!(
-        !sample.is_empty(),
-        "expected at least one musician with an assigned instrument"
-    );
-
-    let mut level_appears_on_lesson_page: BTreeMap<String, bool> = BTreeMap::new();
-    for (level, student_id) in &sample {
-        let body: String = lesson_page(&client, &site, &session_cookie, student_id)
-            .expect("the lesson page should be served");
-        let page_text: String = scraper::Html::parse_document(&body)
-            .root_element()
             .text()
-            .collect::<Vec<_>>()
-            .join(" ");
-
-        if let Some(context) = context_around(&page_text, level, 60) {
-            println!("level {level:?} found on its student's lesson page: {context:?}");
-        }
-        level_appears_on_lesson_page.insert(level.clone(), page_text.contains(level.as_str()));
-    }
-
-    println!(
-        "does the lesson page mention the student's own level: {level_appears_on_lesson_page:#?}"
+            .unwrap()
+            .contains("<p>* Oops... O usuário ou senha incorretos!</p>")
     );
 }
 
 #[test]
-#[ignore = "explores the real SAM site; run with --ignored and SAM credentials"]
-fn discovers_where_almeida_dias_lessons_record_the_phase() {
-    let site: SamSiteConfig = configured_sam_site().expect(SAM_SITE_REQUIRED);
-    let client: reqwest::blocking::Client = http_client().expect("HTTP client should be built");
-    let session_cookie: String =
-        logged_in_session_cookie(&client, &site).expect("SAM should accept the credentials");
-    let rows: Vec<serde_json::Value> =
-        roster_rows(&client, &site, &session_cookie).expect("the roster should be listed");
-    let rows: &[serde_json::Value] = &rows;
+#[ignore = "explores the real SAM site; needs SAM credentials"]
+fn valid_credentials_are_answered_with_a_redirect_and_a_session_cookie() {
+    let response = Visitor::anonymous().log_in(&username(), &password());
 
-    let almeida_dias_players: Vec<String> = almeida_dias_players(rows);
+    assert_eq!(response.status(), StatusCode::SEE_OTHER);
+    assert!(
+        response
+            .cookies()
+            .any(|cookie| cookie.name() == SESSION_COOKIE)
+    );
+}
 
-    let mut pages: BTreeMap<String, usize> = BTreeMap::new();
-    let mut lessons: BTreeMap<String, usize> = BTreeMap::new();
-    let mut rows_seen: usize = 0;
-    let mut notes_naming_a_phase: Vec<String> = Vec::new();
-    let mut notes_mentioning_a_phase: usize = 0;
-    let mut notes_opening_with_a_phase: usize = 0;
+#[test]
+#[ignore = "explores the real SAM site; needs SAM credentials"]
+fn every_page_sends_an_anonymous_visitor_elsewhere_on_the_site() {
+    for page in [DASHBOARD, STUDENTS_LISTING, LESSONS_OF_NOBODY] {
+        let response = Visitor::anonymous().open(page);
 
-    for student_id in &almeida_dias_players {
-        let body: String = lesson_page(&client, &site, &session_cookie, student_id)
-            .expect("the lesson page should be served");
+        assert_eq!(response.status(), StatusCode::TEMPORARY_REDIRECT, "{page}");
+        let destination = response.headers().get(LOCATION).unwrap().to_str().unwrap();
+        assert!(destination.starts_with(&base_url()), "{page}");
+    }
+}
 
-        for cells in method_table_cells(&body) {
-            let [page, lesson, method, _, _, _, notes, ..] = cells.as_slice() else {
-                continue;
-            };
-            if !method.starts_with("ALMEIDA DIAS") {
-                continue;
-            }
+#[test]
+#[ignore = "explores the real SAM site; needs SAM credentials"]
+fn the_dashboard_opens_after_logging_in() {
+    let response = Visitor::logged_in().open(DASHBOARD);
 
-            rows_seen += 1;
-            *pages.entry(page.clone()).or_insert(0) += 1;
-            *lessons.entry(lesson.clone()).or_insert(0) += 1;
-            if notes.to_uppercase().contains("FASE") {
-                notes_mentioning_a_phase += 1;
-                if notes_naming_a_phase.len() < 15 {
-                    notes_naming_a_phase.push(notes.chars().take(80).collect());
-                }
-            }
-            if opens_with_a_phase(notes) {
-                notes_opening_with_a_phase += 1;
-            }
+    assert_eq!(response.status(), StatusCode::OK);
+    assert!(
+        response
+            .text()
+            .unwrap()
+            .contains("<span>Painel de Controle</span>")
+    );
+}
+
+#[test]
+#[ignore = "explores the real SAM site; needs SAM credentials"]
+fn the_students_listing_breaks_when_the_dashboard_was_not_visited_first() {
+    let response = Visitor::logged_in().open(STUDENTS_LISTING);
+
+    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+}
+
+#[test]
+#[ignore = "explores the real SAM site; needs SAM credentials"]
+fn the_students_listing_opens_after_visiting_the_dashboard() {
+    let visitor = Visitor::logged_in();
+    visitor.open(DASHBOARD);
+
+    let response = visitor.open(STUDENTS_LISTING);
+
+    assert_eq!(response.status(), StatusCode::OK);
+    let listing: serde_json::Value = response.json().unwrap();
+    assert!(listing.get("recordsTotal").is_some());
+    assert!(listing.get("data").unwrap().is_array());
+}
+
+#[test]
+#[ignore = "explores the real SAM site; needs SAM credentials"]
+fn the_lessons_of_an_unknown_student_are_an_empty_page() {
+    let response = Visitor::logged_in().open(LESSONS_OF_NOBODY);
+
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.text().unwrap(), "");
+}
+
+#[test]
+#[ignore = "explores the real SAM site; needs SAM credentials"]
+fn the_lessons_of_a_known_student_open_without_visiting_the_dashboard() {
+    let response = Visitor::logged_in().open(LESSONS_WITH_MSA);
+
+    assert_eq!(response.status(), StatusCode::OK);
+    assert!(response.text().unwrap().contains("Lições Aprovadas"));
+}
+
+#[test]
+#[ignore = "explores the real SAM site; needs SAM credentials"]
+fn an_msa_lesson_is_a_row_of_eight_cells_opening_with_its_date() {
+    let page = Visitor::logged_in().open(LESSONS_WITH_MSA).text().unwrap();
+
+    let rows = cells_of_rows_identified_by("msa_", &page);
+
+    assert_ne!(rows, Vec::<Vec<String>>::new());
+    for row in rows {
+        let [
+            date,
+            _phases,
+            _pages,
+            _lessons,
+            _clef,
+            _notes,
+            _instructor,
+            _actions,
+        ] = row.as_slice()
+        else {
+            panic!("an MSA row should have eight cells, got {}", row.len());
+        };
+        assert!(is_a_date(date), "got: {date}");
+    }
+}
+
+#[test]
+#[ignore = "explores the real SAM site; needs SAM credentials"]
+fn a_method_lesson_is_a_row_of_eight_cells_with_its_date_after_the_method() {
+    let page = Visitor::logged_in()
+        .open(LESSONS_WITH_METHOD)
+        .text()
+        .unwrap();
+
+    let rows = cells_of_rows_identified_by("mtd_", &page);
+
+    assert_ne!(rows, Vec::<Vec<String>>::new());
+    for row in rows {
+        let [
+            _page,
+            _lesson,
+            method,
+            date,
+            _instructor,
+            _recorded_at,
+            _notes,
+            _actions,
+        ] = row.as_slice()
+        else {
+            panic!("a method row should have eight cells, got {}", row.len());
+        };
+        assert_ne!(method, "");
+        assert!(is_a_date(date), "got: {date}");
+    }
+}
+
+struct Visitor {
+    client: Client,
+    session: String,
+}
+
+impl Visitor {
+    fn anonymous() -> Self {
+        let client = Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .build()
+            .unwrap();
+
+        Self {
+            client,
+            session: String::new(),
         }
     }
 
-    println!("almeida dias rows: {rows_seen}");
-    println!("notes mentioning a phase: {notes_mentioning_a_phase}");
-    println!("notes opening with a phase: {notes_opening_with_a_phase}");
-    println!("page column values: {pages:#?}");
-    println!("lesson column values: {lessons:#?}");
-    println!("notes naming a phase (sample): {notes_naming_a_phase:#?}");
+    fn logged_in() -> Self {
+        let visitor = Self::anonymous();
+        let session = visitor
+            .log_in(&username(), &password())
+            .cookies()
+            .find(|cookie| cookie.name() == SESSION_COOKIE)
+            .map(|cookie| format!("{SESSION_COOKIE}={}", cookie.value()))
+            .expect("SAM should accept the credentials");
+
+        Self { session, ..visitor }
+    }
+
+    fn log_in(&self, username: &str, password: &str) -> Response {
+        self.client
+            .post(format!("{}/autenticar", base_url()))
+            .form(&[("login", username), ("password", password)])
+            .send()
+            .expect("SAM should answer")
+    }
+
+    fn open(&self, page: &str) -> Response {
+        self.client
+            .get(format!("{}/{page}", base_url()))
+            .header(COOKIE, &self.session)
+            .send()
+            .expect("SAM should answer")
+    }
 }
 
-fn http_client() -> reqwest::Result<reqwest::blocking::Client> {
-    reqwest::blocking::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
+fn username() -> String {
+    env::var("SAM_USERNAME").expect("set SAM_USERNAME to explore the real SAM site")
 }
 
-fn logged_in_session_cookie(
-    client: &reqwest::blocking::Client,
-    site: &SamSiteConfig,
-) -> Option<String> {
-    let response: reqwest::blocking::Response = client
-        .post(authentication_url(site))
-        .form(&[
-            ("login", site.username.as_str()),
-            ("password", site.password.as_str()),
-        ])
-        .send()
-        .ok()?;
-    let session_id: String = response
-        .cookies()
-        .find(|cookie| cookie.name() == SESSION_COOKIE)?
-        .value()
-        .to_owned();
-
-    Some(format!("{SESSION_COOKIE}={session_id}"))
+fn password() -> String {
+    env::var("SAM_PASSWORD").expect("set SAM_PASSWORD to explore the real SAM site")
 }
 
-fn roster_rows(
-    client: &reqwest::blocking::Client,
-    site: &SamSiteConfig,
-    session_cookie: &str,
-) -> Option<Vec<serde_json::Value>> {
-    client
-        .get(dashboard_url(site))
-        .header(reqwest::header::COOKIE, session_cookie)
-        .send()
-        .ok()?;
-    let listing: serde_json::Value = client
-        .get(students_listing_url(site))
-        .header(reqwest::header::COOKIE, session_cookie)
-        .send()
-        .ok()?
-        .json()
-        .ok()?;
-
-    listing.get("data")?.as_array().cloned()
+fn base_url() -> String {
+    env::var("SAM_BASE_URL").unwrap_or_else(|_| PUBLIC_SITE.to_owned())
 }
 
-fn lesson_page(
-    client: &reqwest::blocking::Client,
-    site: &SamSiteConfig,
-    session_cookie: &str,
-    student_id: &str,
-) -> Option<String> {
-    client
-        .get(student_lessons_url(site, student_id))
-        .header(reqwest::header::COOKIE, session_cookie)
-        .send()
-        .ok()?
-        .text()
-        .ok()
-}
+fn cells_of_rows_identified_by(id_prefix: &str, page: &str) -> Vec<Vec<String>> {
+    let rows = Selector::parse(&format!(r#"tr[id^="{id_prefix}"]"#)).unwrap();
+    let cells = Selector::parse("td").unwrap();
 
-fn method_table_cells(lesson_page: &str) -> Vec<Vec<String>> {
-    let document: scraper::Html = scraper::Html::parse_document(lesson_page);
-    let (Ok(rows), Ok(cells)) = (
-        scraper::Selector::parse("table#datatable3 tbody tr"),
-        scraper::Selector::parse("td"),
-    ) else {
-        return Vec::new();
-    };
-
-    document
+    Html::parse_document(page)
         .select(&rows)
         .map(|row| {
             row.select(&cells)
-                .map(|cell| cell.text().collect::<Vec<_>>().join(" ").trim().to_owned())
+                .map(|cell| cell.text().collect::<String>().trim().to_owned())
                 .collect()
         })
         .collect()
 }
 
-fn redirects_to_the_login_page(
-    response: &reqwest::blocking::Response,
-    site: &SamSiteConfig,
-) -> bool {
-    response
-        .headers()
-        .get("location")
-        .and_then(|location| location.to_str().ok())
-        .is_some_and(|location| location.starts_with(base_url(site)))
-}
-
-struct SamSiteConfig {
-    base_url: String,
-    username: String,
-    password: String,
-}
-
-fn configured_sam_site() -> Option<SamSiteConfig> {
-    let username: String = std::env::var("SAM_USERNAME").ok()?;
-    let password: String = std::env::var("SAM_PASSWORD").ok()?;
-    let base_url: String = std::env::var("SAM_BASE_URL")
-        .unwrap_or_else(|_| "https://musical.congregacao.org.br".to_owned());
-
-    Some(SamSiteConfig {
-        base_url,
-        username,
-        password,
-    })
-}
-
-fn authentication_url(site: &SamSiteConfig) -> String {
-    format!("{}/autenticar", base_url(site))
-}
-
-const fn base_url(site: &SamSiteConfig) -> &str {
-    site.base_url.as_str()
-}
-
-fn dashboard_url(site: &SamSiteConfig) -> String {
-    format!("{}/painel", base_url(site))
-}
-
-fn students_listing_url(site: &SamSiteConfig) -> String {
-    format!("{}/alunos/listagem", base_url(site))
-}
-
-fn student_lessons_url(site: &SamSiteConfig, student_id: &str) -> String {
-    format!(
-        "{}/licoes/index/{}",
-        base_url(site).trim_end_matches('/'),
-        student_id
-    )
-}
-
-fn column(row: &serde_json::Value, index: usize) -> String {
-    row.get(index)
-        .and_then(serde_json::Value::as_str)
-        .unwrap_or_default()
-        .to_owned()
-}
-
-fn one_musician_id_per_level(rows: &[serde_json::Value]) -> BTreeMap<String, String> {
-    let mut sample: BTreeMap<String, String> = BTreeMap::new();
-    for row in rows {
-        if column(row, 3) != "MÚSICO" || column(row, 4) == "A DEFINIR" {
-            continue;
-        }
-        sample
-            .entry(column(row, 5))
-            .or_insert_with(|| column(row, 0));
-    }
-    sample
-}
-
-fn context_around(haystack: &str, needle: &str, radius: usize) -> Option<String> {
-    let chars: Vec<char> = haystack.chars().collect();
-    let needle_chars: Vec<char> = needle.chars().collect();
-    let start_index = chars
-        .windows(needle_chars.len())
-        .position(|window| window == needle_chars.as_slice())?;
-    let end_index = start_index.saturating_add(needle_chars.len());
-
-    let context_start = start_index.saturating_sub(radius);
-    let context_end = end_index.saturating_add(radius).min(chars.len());
-    chars
-        .get(context_start..context_end)
-        .map(|s| s.iter().collect())
-}
-
-fn almeida_dias_players(rows: &[serde_json::Value]) -> Vec<String> {
-    rows.iter()
-        .filter(|row| column(row, 3) == "MÚSICO")
-        .filter(|row| {
-            let instrument: String = column(row, 4);
-            instrument.starts_with("FLAUTA")
-                || instrument.starts_with("SAXOFONE")
-                || [
-                    "TROMPETE",
-                    "CORNET",
-                    "FLUGELHORN",
-                    "TROMBONE",
-                    "EUPHONIUM",
-                    "TUBA",
-                ]
-                .contains(&instrument.as_str())
-        })
-        .map(|row| column(row, 0))
-        .collect()
-}
-
-fn opens_with_a_phase(notes: &str) -> bool {
-    let opening: String = notes.trim_start().chars().take(4).collect();
-    let rest: String = notes.trim_start().chars().skip(4).collect();
-
-    opening.eq_ignore_ascii_case("fase")
-        && rest.trim_start().starts_with(|c: char| c.is_ascii_digit())
+fn is_a_date(text: &str) -> bool {
+    NaiveDate::parse_from_str(text, "%d/%m/%Y").is_ok()
 }
