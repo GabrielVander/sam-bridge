@@ -2,12 +2,12 @@
 
 use std::time::Duration;
 
-use app_gui::authentication::adapters::auth_state::AuthState;
-use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
-use app_gui::infrastructure::application::Application;
-use app_gui::infrastructure::composition::{
+use app_gui::app::infrastructure::application::Application;
+use app_gui::app::infrastructure::composition::{
     Config, REQUEST_TIMEOUT, build_application_with, http_client_builder,
 };
+use app_gui::authentication::adapters::auth_state::AuthState;
+use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::lessons::adapters::lessons_state::LessonsState;
 use app_gui::roster::adapters::roster_state::{RosterListingDto, RosterState};
 use lib_sam_portal::{SamEndpoints, SamSite};

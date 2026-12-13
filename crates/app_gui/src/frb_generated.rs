@@ -27,8 +27,8 @@
 
 // Section: imports
 
+use crate::app::infrastructure::application::*;
 use crate::authentication::infrastructure::auth_bridge::*;
-use crate::infrastructure::application::*;
 use crate::lessons::infrastructure::lessons_bridge::*;
 use crate::roster::infrastructure::roster_bridge::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
@@ -43,7 +43,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.14.0-beta.2";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1158672391;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 917255723;
 
 // Section: executor
 
@@ -51,7 +51,7 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
-fn wire__crate__infrastructure__application__Application_authentication_impl(
+fn wire__crate__app__infrastructure__application__Application_authentication_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -92,7 +92,7 @@ fn wire__crate__infrastructure__application__Application_authentication_impl(
                 }
                 let api_that_guard = api_that_guard.unwrap();
                 let output_ok = Ok::<_, ()>(
-                    crate::infrastructure::application::Application::authentication(
+                    crate::app::infrastructure::application::Application::authentication(
                         &*api_that_guard,
                     ),
                 )?;
@@ -101,7 +101,7 @@ fn wire__crate__infrastructure__application__Application_authentication_impl(
         },
     )
 }
-fn wire__crate__infrastructure__application__Application_lessons_impl(
+fn wire__crate__app__infrastructure__application__Application_lessons_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -142,14 +142,14 @@ fn wire__crate__infrastructure__application__Application_lessons_impl(
                 }
                 let api_that_guard = api_that_guard.unwrap();
                 let output_ok = Ok::<_, ()>(
-                    crate::infrastructure::application::Application::lessons(&*api_that_guard),
+                    crate::app::infrastructure::application::Application::lessons(&*api_that_guard),
                 )?;
                 std::result::Result::Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__infrastructure__application__Application_roster_impl(
+fn wire__crate__app__infrastructure__application__Application_roster_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -190,7 +190,7 @@ fn wire__crate__infrastructure__application__Application_roster_impl(
                 }
                 let api_that_guard = api_that_guard.unwrap();
                 let output_ok = Ok::<_, ()>(
-                    crate::infrastructure::application::Application::roster(&*api_that_guard),
+                    crate::app::infrastructure::application::Application::roster(&*api_that_guard),
                 )?;
                 std::result::Result::Ok(output_ok)
             })())
@@ -1122,7 +1122,7 @@ fn wire__crate__roster__infrastructure__roster_bridge__RosterBridge_states_impl(
         },
     )
 }
-fn wire__crate__infrastructure__startup__build_main_application_impl(
+fn wire__crate__app__infrastructure__startup__build_main_application_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1149,9 +1149,10 @@ fn wire__crate__infrastructure__startup__build_main_application_impl(
             move |context| {
                 transform_result_sse::<_, crate::errors::adapters::error_report::ErrorReportDto>(
                     (move || {
-                        let output_ok = crate::infrastructure::startup::build_main_application(
-                            api_data_directory,
-                        )?;
+                        let output_ok =
+                            crate::app::infrastructure::startup::build_main_application(
+                                api_data_directory,
+                            )?;
                         std::result::Result::Ok(output_ok)
                     })(),
                 )
@@ -2065,7 +2066,7 @@ fn pde_ffi_dispatcher_primary_impl(
 15 => wire__crate__roster__infrastructure__roster_bridge__RosterBridge_load_impl(port, ptr, rust_vec_len, data_len),
 16 => wire__crate__roster__infrastructure__roster_bridge__RosterBridge_open_impl(port, ptr, rust_vec_len, data_len),
 21 => wire__crate__roster__infrastructure__roster_bridge__RosterBridge_states_impl(port, ptr, rust_vec_len, data_len),
-22 => wire__crate__infrastructure__startup__build_main_application_impl(port, ptr, rust_vec_len, data_len),
+22 => wire__crate__app__infrastructure__startup__build_main_application_impl(port, ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -2078,17 +2079,17 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__infrastructure__application__Application_authentication_impl(
+        1 => wire__crate__app__infrastructure__application__Application_authentication_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        2 => wire__crate__infrastructure__application__Application_lessons_impl(
+        2 => wire__crate__app__infrastructure__application__Application_lessons_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        3 => wire__crate__infrastructure__application__Application_roster_impl(
+        3 => wire__crate__app__infrastructure__application__Application_roster_impl(
             ptr,
             rust_vec_len,
             data_len,
@@ -3597,8 +3598,8 @@ mod io {
     // Section: imports
 
     use super::*;
+    use crate::app::infrastructure::application::*;
     use crate::authentication::infrastructure::auth_bridge::*;
-    use crate::infrastructure::application::*;
     use crate::lessons::infrastructure::lessons_bridge::*;
     use crate::roster::infrastructure::roster_bridge::*;
     use flutter_rust_bridge::for_generated::byteorder::{
@@ -3679,8 +3680,8 @@ mod web {
     // Section: imports
 
     use super::*;
+    use crate::app::infrastructure::application::*;
     use crate::authentication::infrastructure::auth_bridge::*;
-    use crate::infrastructure::application::*;
     use crate::lessons::infrastructure::lessons_bridge::*;
     use crate::roster::infrastructure::roster_bridge::*;
     use flutter_rust_bridge::for_generated::byteorder::{

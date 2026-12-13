@@ -2,9 +2,9 @@ use std::path::PathBuf;
 
 use lib_sam_portal::error_chain;
 
+use crate::app::infrastructure::application::Application;
+use crate::app::infrastructure::composition::{self, Config, StartupError};
 use crate::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
-use crate::infrastructure::application::Application;
-use crate::infrastructure::composition::{self, Config, StartupError};
 
 pub fn build_main_application(data_directory: String) -> Result<Application, ErrorReportDto> {
     composition::build_application(&Config::production(), &PathBuf::from(data_directory))

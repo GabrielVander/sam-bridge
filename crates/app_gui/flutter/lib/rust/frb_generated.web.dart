@@ -6,6 +6,8 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'app/infrastructure/application.dart';
+import 'app/infrastructure/startup.dart';
 import 'authentication/adapters/auth_state.dart';
 import 'authentication/infrastructure/auth_bridge.dart';
 
@@ -14,8 +16,6 @@ import 'dart:convert';
 
 import 'errors/adapters/error_report.dart';
 import 'frb_generated.dart';
-import 'infrastructure/application.dart';
-import 'infrastructure/startup.dart';
 import 'lessons/adapters/lessons_state.dart';
 import 'lessons/adapters/progress.dart';
 import 'lessons/infrastructure/lessons_bridge.dart';

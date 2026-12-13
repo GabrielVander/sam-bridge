@@ -3,6 +3,8 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'app/infrastructure/application.dart';
+import 'app/infrastructure/startup.dart';
 import 'authentication/adapters/auth_state.dart';
 import 'authentication/infrastructure/auth_bridge.dart';
 
@@ -12,8 +14,6 @@ import 'dart:ffi' as ffi;
 
 import 'errors/adapters/error_report.dart';
 import 'frb_generated.dart';
-import 'infrastructure/application.dart';
-import 'infrastructure/startup.dart';
 import 'lessons/adapters/lessons_state.dart';
 import 'lessons/adapters/progress.dart';
 import 'lessons/infrastructure/lessons_bridge.dart';

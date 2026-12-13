@@ -3,6 +3,8 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'app/infrastructure/application.dart';
+import 'app/infrastructure/startup.dart';
 import 'authentication/adapters/auth_state.dart';
 import 'authentication/infrastructure/auth_bridge.dart';
 
@@ -13,8 +15,6 @@ import 'errors/adapters/error_report.dart';
 import 'frb_generated.dart';
 import 'frb_generated.io.dart'
     if (dart.library.js_interop) 'frb_generated.web.dart';
-import 'infrastructure/application.dart';
-import 'infrastructure/startup.dart';
 import 'lessons/adapters/lessons_state.dart';
 import 'lessons/adapters/progress.dart';
 import 'lessons/infrastructure/lessons_bridge.dart';
@@ -78,7 +78,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.14.0-beta.2';
 
   @override
-  int get rustContentHash => -1158672391;
+  int get rustContentHash => 917255723;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -90,15 +90,15 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
-  AuthBridge crateInfrastructureApplicationApplicationAuthentication({
+  AuthBridge crateAppInfrastructureApplicationApplicationAuthentication({
     required Application that,
   });
 
-  LessonsBridge crateInfrastructureApplicationApplicationLessons({
+  LessonsBridge crateAppInfrastructureApplicationApplicationLessons({
     required Application that,
   });
 
-  RosterBridge crateInfrastructureApplicationApplicationRoster({
+  RosterBridge crateAppInfrastructureApplicationApplicationRoster({
     required Application that,
   });
 
@@ -183,7 +183,7 @@ abstract class RustLibApi extends BaseApi {
     required RosterBridge that,
   });
 
-  Future<Application> crateInfrastructureStartupBuildMainApplication({
+  Future<Application> crateAppInfrastructureStartupBuildMainApplication({
     required String dataDirectory,
   });
 
@@ -230,7 +230,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
-  AuthBridge crateInfrastructureApplicationApplicationAuthentication({
+  AuthBridge crateAppInfrastructureApplicationApplicationAuthentication({
     required Application that,
   }) {
     return handler.executeSync(
@@ -249,7 +249,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: null,
         ),
         constMeta:
-            kCrateInfrastructureApplicationApplicationAuthenticationConstMeta,
+            kCrateAppInfrastructureApplicationApplicationAuthenticationConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
@@ -257,14 +257,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta
-  get kCrateInfrastructureApplicationApplicationAuthenticationConstMeta =>
+  get kCrateAppInfrastructureApplicationApplicationAuthenticationConstMeta =>
       const TaskConstMeta(
         debugName: "Application_authentication",
         argNames: ["that"],
       );
 
   @override
-  LessonsBridge crateInfrastructureApplicationApplicationLessons({
+  LessonsBridge crateAppInfrastructureApplicationApplicationLessons({
     required Application that,
   }) {
     return handler.executeSync(
@@ -282,7 +282,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
               sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge,
           decodeErrorData: null,
         ),
-        constMeta: kCrateInfrastructureApplicationApplicationLessonsConstMeta,
+        constMeta:
+            kCrateAppInfrastructureApplicationApplicationLessonsConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
@@ -290,11 +291,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta
-  get kCrateInfrastructureApplicationApplicationLessonsConstMeta =>
+  get kCrateAppInfrastructureApplicationApplicationLessonsConstMeta =>
       const TaskConstMeta(debugName: "Application_lessons", argNames: ["that"]);
 
   @override
-  RosterBridge crateInfrastructureApplicationApplicationRoster({
+  RosterBridge crateAppInfrastructureApplicationApplicationRoster({
     required Application that,
   }) {
     return handler.executeSync(
@@ -312,14 +313,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
               sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge,
           decodeErrorData: null,
         ),
-        constMeta: kCrateInfrastructureApplicationApplicationRosterConstMeta,
+        constMeta: kCrateAppInfrastructureApplicationApplicationRosterConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateInfrastructureApplicationApplicationRosterConstMeta =>
+  TaskConstMeta
+  get kCrateAppInfrastructureApplicationApplicationRosterConstMeta =>
       const TaskConstMeta(debugName: "Application_roster", argNames: ["that"]);
 
   @override
@@ -974,7 +976,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<Application> crateInfrastructureStartupBuildMainApplication({
+  Future<Application> crateAppInfrastructureStartupBuildMainApplication({
     required String dataDirectory,
   }) {
     return handler.executeNormal(
@@ -994,14 +996,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
               sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication,
           decodeErrorData: sse_decode_error_report_dto,
         ),
-        constMeta: kCrateInfrastructureStartupBuildMainApplicationConstMeta,
+        constMeta: kCrateAppInfrastructureStartupBuildMainApplicationConstMeta,
         argValues: [dataDirectory],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateInfrastructureStartupBuildMainApplicationConstMeta =>
+  TaskConstMeta
+  get kCrateAppInfrastructureStartupBuildMainApplicationConstMeta =>
       const TaskConstMeta(
         debugName: "build_main_application",
         argNames: ["dataDirectory"],
@@ -3335,13 +3338,13 @@ class ApplicationImpl extends RustOpaque implements Application {
   );
 
   AuthBridge authentication() => RustLib.instance.api
-      .crateInfrastructureApplicationApplicationAuthentication(that: this);
+      .crateAppInfrastructureApplicationApplicationAuthentication(that: this);
 
   LessonsBridge lessons() => RustLib.instance.api
-      .crateInfrastructureApplicationApplicationLessons(that: this);
+      .crateAppInfrastructureApplicationApplicationLessons(that: this);
 
   RosterBridge roster() => RustLib.instance.api
-      .crateInfrastructureApplicationApplicationRoster(that: this);
+      .crateAppInfrastructureApplicationApplicationRoster(that: this);
 }
 
 @sealed

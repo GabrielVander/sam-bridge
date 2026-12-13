@@ -12,8 +12,8 @@ use lib_student::{
     RetrieveStudentLessonsUseCase, StudentLessonsGateway,
 };
 
+use crate::app::infrastructure::application::Application;
 use crate::authentication::adapters::auth_presenter::{AuthPresenter, AuthUseCases};
-use crate::infrastructure::application::Application;
 use crate::lessons::adapters::lessons_presenter::{LessonsPresenter, LessonsUseCases};
 use crate::roster::adapters::roster_presenter::RosterPresenter;
 use crate::roster::infrastructure::file_chosen_locations::FileChosenLocations;

@@ -5,11 +5,11 @@ import 'dart:io';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/rust/app/infrastructure/application.dart';
+import 'package:sam_bridge/rust/app/infrastructure/startup.dart';
 import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 import 'package:sam_bridge/rust/authentication/infrastructure/auth_bridge.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
-import 'package:sam_bridge/rust/infrastructure/application.dart';
-import 'package:sam_bridge/rust/infrastructure/startup.dart';
 import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
 import 'package:sam_bridge/rust/roster/adapters/roster_state.dart';
 
