@@ -205,7 +205,12 @@ fn bass_clarinet_sheet() {
         &Instrument::BassClarinet,
         &[
             (YouthService, &[page(GiampieriClarinet, 28)]),
+            (YouthService, &[unverifiable(GalperAltoBass1)]),
             (OfficialService, &[page(GiampieriClarinet, 36)]),
+            (
+                OfficialService,
+                &[unverifiable(GalperAltoBass1), page(GalperAltoBass2, 18)],
+            ),
             (Officialized, &[unverifiable(GiampieriClarinet)]),
             (
                 Officialized,
