@@ -8,12 +8,7 @@ use app_gui::api::roster::{
 use app_gui::api::{ApplicationFacade, UseCases};
 use app_gui::authentication::adapters::auth_presenter::AuthUseCases;
 use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
-use app_gui::lessons::adapters::lesson::{
-    ClefDto, DateDto, LessonDto, RangeDto, RetrieveStudentLessonsOutcomeDto, StudentLessonsDto,
-};
-use app_gui::lessons::adapters::progress::{
-    CheckpointDto, CheckpointStatusDto, ProgressAssessmentDto, ProgressDto, ProgressionLevelDto,
-};
+use app_gui::lessons::adapters::lessons_presenter::LessonsUseCases;
 use lib_authentication::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, ClearCredentialGateway,
     ClearCredentialGatewayError, Credential, LoadCredentialGateway,
@@ -21,11 +16,11 @@ use lib_authentication::{
     SaveCredentialGateway, SaveCredentialGatewayError,
 };
 use lib_student::{
-    AssessStudentProgressUseCase, Clef, Instrument, Lesson, MethodBook, MusicianLevel,
-    MusicianProfile, MusicianProfileGateway, MusicianProfileGatewayError, OrganistLevel, Range,
-    RetrieveAllAvailableStudentsUseCase, RetrieveStudentLessonsUseCase, Student, StudentGateway,
-    StudentGatewayError, StudentId, StudentLessons, StudentLessonsGateway,
-    StudentLessonsGatewayError, StudentPosition, StudentProfile,
+    AssessStudentProgressUseCase, Instrument, MusicianLevel, MusicianProfileGateway,
+    MusicianProfileGatewayError, OrganistLevel, RetrieveAllAvailableStudentsUseCase,
+    RetrieveStudentLessonsUseCase, Student, StudentGateway, StudentGatewayError, StudentId,
+    StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError, StudentPosition,
+    StudentProfile,
 };
 use pretty_assertions::assert_eq;
 
@@ -243,280 +238,6 @@ fn every_kind_of_listing_failure_is_reported_with_its_reason() {
     }
 }
 
-#[test]
-fn every_field_of_a_lesson_is_carried() {
-    let result = retrieve_lessons(Ok(StudentLessons {
-        msa: vec![Lesson {
-            id: Some("1".to_owned()),
-            date: chrono::NaiveDate::from_ymd_opt(2025, 9, 9),
-            phase: Some(Range::new("4.5".to_owned(), "4.5".to_owned())),
-            page: Some(Range::new("30".to_owned(), "34".to_owned())),
-            lesson: Some(Range::new("7".to_owned(), "8".to_owned())),
-            clef: Some(Clef::G),
-            description: Some("desc".to_owned()),
-            instructor: Some("instructor".to_owned()),
-            method: Some("method".to_owned()),
-            method_books: Vec::new(),
-        }],
-        method: vec![Lesson::default()],
-    }));
-
-    assert_eq!(
-        result,
-        RetrieveStudentLessonsOutcomeDto::Success {
-            lessons: StudentLessonsDto {
-                msa: vec![LessonDto {
-                    id: Some("1".to_owned()),
-                    date: Some(DateDto {
-                        year: 2025,
-                        month: 9,
-                        day: 9,
-                    }),
-                    phase: Some(RangeDto {
-                        from: "4.5".to_owned(),
-                        to: "4.5".to_owned(),
-                    }),
-                    page: Some(RangeDto {
-                        from: "30".to_owned(),
-                        to: "34".to_owned(),
-                    }),
-                    lesson: Some(RangeDto {
-                        from: "7".to_owned(),
-                        to: "8".to_owned(),
-                    }),
-                    clef: Some(ClefDto::G),
-                    description: Some("desc".to_owned()),
-                    instructor: Some("instructor".to_owned()),
-                    method: Some("method".to_owned()),
-                }],
-                method: vec![LessonDto {
-                    id: None,
-                    date: None,
-                    phase: None,
-                    page: None,
-                    lesson: None,
-                    clef: None,
-                    description: None,
-                    instructor: None,
-                    method: None,
-                }],
-            }
-        }
-    );
-}
-
-#[test]
-fn every_clef_is_carried() {
-    for (clef, expected) in [
-        (Clef::G, ClefDto::G),
-        (Clef::C, ClefDto::C),
-        (Clef::F, ClefDto::F),
-    ] {
-        let result = retrieve_lessons(Ok(StudentLessons {
-            msa: vec![Lesson {
-                clef: Some(clef),
-                ..Lesson::default()
-            }],
-            ..StudentLessons::default()
-        }));
-
-        let RetrieveStudentLessonsOutcomeDto::Success { lessons } = result else {
-            panic!("the lessons should be retrieved, got {result:?}");
-        };
-        let clefs: Vec<_> = lessons.msa.into_iter().map(|lesson| lesson.clef).collect();
-        assert_eq!(clefs, [Some(expected)]);
-    }
-}
-
-#[test]
-fn every_kind_of_lessons_failure_is_reported_with_its_reason() {
-    for (failure, kind) in lessons_failures() {
-        let result = retrieve_lessons(Err(failure));
-
-        assert_eq!(
-            result,
-            RetrieveStudentLessonsOutcomeDto::Failure {
-                report: report(kind)
-            }
-        );
-    }
-}
-
-#[test]
-fn an_assessment_carries_every_checkpoint_and_percentage() {
-    let result = assess_progress(FakeSam {
-        profile: Ok(violinist(MusicianLevel::Candidate)),
-        lessons: Ok(StudentLessons {
-            msa: vec![msa_phase("6")],
-            method: vec![youth_service_method()],
-        }),
-        ..FakeSam::default()
-    });
-
-    assert_eq!(
-        result,
-        ProgressDto::Assessed {
-            assessment: ProgressAssessmentDto {
-                checkpoints: vec![
-                    CheckpointDto {
-                        level: ProgressionLevelDto::Candidate,
-                        status: CheckpointStatusDto::Achieved,
-                    },
-                    CheckpointDto {
-                        level: ProgressionLevelDto::Practice,
-                        status: CheckpointStatusDto::Pending,
-                    },
-                    CheckpointDto {
-                        level: ProgressionLevelDto::YouthService,
-                        status: CheckpointStatusDto::Pending,
-                    },
-                    CheckpointDto {
-                        level: ProgressionLevelDto::OfficialService,
-                        status: CheckpointStatusDto::Pending,
-                    },
-                    CheckpointDto {
-                        level: ProgressionLevelDto::Officialized,
-                        status: CheckpointStatusDto::Pending,
-                    },
-                ],
-                msa_relative_percent: 50.0,
-                method_relative_percent: 100.0,
-                next_level: Some(ProgressionLevelDto::YouthService),
-            }
-        }
-    );
-}
-
-#[test]
-fn a_checkpoint_ready_for_the_exam_is_carried_as_such() {
-    let result = assess_progress(FakeSam {
-        profile: Ok(violinist(MusicianLevel::Candidate)),
-        lessons: Ok(StudentLessons {
-            msa: vec![msa_phase("12")],
-            method: vec![youth_service_method()],
-        }),
-        ..FakeSam::default()
-    });
-
-    let ProgressDto::Assessed { assessment } = result else {
-        panic!("the progress should be assessed, got {result:?}");
-    };
-    let ready: Vec<_> = assessment
-        .checkpoints
-        .into_iter()
-        .filter(|checkpoint| checkpoint.status == CheckpointStatusDto::ReadyForExam)
-        .map(|checkpoint| checkpoint.level)
-        .collect();
-    assert_eq!(ready, [ProgressionLevelDto::YouthService]);
-}
-
-#[test]
-fn an_officialized_musician_has_no_next_level() {
-    let result = assess_progress_of(Ok(violinist(MusicianLevel::Officialized)));
-
-    let ProgressDto::Assessed { assessment } = result else {
-        panic!("the progress should be assessed, got {result:?}");
-    };
-    assert_eq!(assessment.next_level, None);
-}
-
-#[test]
-fn a_student_whose_progress_cannot_be_measured_is_not_a_failure() {
-    for (profile, expected) in [
-        (StudentProfile::NotAMusician, ProgressDto::NotAMusician),
-        (
-            musician_profile(MusicianLevel::Candidate, None),
-            ProgressDto::NoInstrumentAssigned,
-        ),
-        (
-            violinist(MusicianLevel::Unknown("EXÓTICO".to_owned())),
-            ProgressDto::UnknownLevel {
-                raw_level: "EXÓTICO".to_owned(),
-            },
-        ),
-    ] {
-        assert_eq!(assess_progress_of(Ok(profile)), expected);
-    }
-}
-
-#[test]
-fn a_student_sam_does_not_list_is_an_unexpected_response() {
-    let result = assess_progress_of(Err(MusicianProfileGatewayError::NotFound));
-
-    assert_eq!(
-        result,
-        ProgressDto::Unavailable {
-            report: ErrorReportDto {
-                kind: ErrorKindDto::UnexpectedResponse,
-                details: "no student found with the given id".to_owned(),
-            }
-        }
-    );
-}
-
-#[test]
-fn an_instrument_without_published_requirements_is_an_unknown_failure() {
-    let result = assess_progress_of(Ok(musician_profile(
-        MusicianLevel::Candidate,
-        Some(Instrument::AltoClarinet),
-    )));
-
-    assert_eq!(
-        result,
-        ProgressDto::Unavailable {
-            report: ErrorReportDto {
-                kind: ErrorKindDto::Unknown,
-                details: "no published test requirements for AltoClarinet".to_owned(),
-            }
-        }
-    );
-}
-
-#[test]
-fn every_kind_of_profile_failure_is_reported_with_its_reason() {
-    let details = || REASON.to_owned();
-
-    for (failure, kind) in [
-        (
-            MusicianProfileGatewayError::Transient { details: details() },
-            ErrorKindDto::Network,
-        ),
-        (
-            MusicianProfileGatewayError::UnexpectedResponse { details: details() },
-            ErrorKindDto::UnexpectedResponse,
-        ),
-        (
-            MusicianProfileGatewayError::SessionExpired { details: details() },
-            ErrorKindDto::SessionExpired,
-        ),
-    ] {
-        assert_eq!(
-            assess_progress_of(Err(failure)),
-            ProgressDto::Unavailable {
-                report: report(kind)
-            }
-        );
-    }
-}
-
-#[test]
-fn an_assessment_without_lessons_is_reported_with_the_reason() {
-    for (failure, kind) in lessons_failures() {
-        let result = assess_progress(FakeSam {
-            profile: Ok(violinist(MusicianLevel::Candidate)),
-            lessons: Err(failure),
-            ..FakeSam::default()
-        });
-
-        assert_eq!(
-            result,
-            ProgressDto::Unavailable {
-                report: report(kind)
-            }
-        );
-    }
-}
-
 fn listed_instruments(positions: Vec<StudentPosition>) -> Vec<Option<InstrumentDto>> {
     summaries_of(positions)
         .into_iter()
@@ -568,69 +289,6 @@ const fn musician_playing(instrument: Instrument) -> StudentPosition {
     }
 }
 
-fn retrieve_lessons(
-    lessons: Result<StudentLessons, StudentLessonsGatewayError>,
-) -> RetrieveStudentLessonsOutcomeDto {
-    facade_over(FakeSam {
-        lessons,
-        ..FakeSam::default()
-    })
-    .retrieve_student_lessons(STUDENT_ID.to_owned())
-}
-
-fn assess_progress_of(profile: Result<StudentProfile, MusicianProfileGatewayError>) -> ProgressDto {
-    assess_progress(FakeSam {
-        profile,
-        ..FakeSam::default()
-    })
-}
-
-fn assess_progress(sam: FakeSam) -> ProgressDto {
-    facade_over(sam).assess_student_progress(STUDENT_ID.to_owned())
-}
-
-const fn violinist(level: MusicianLevel) -> StudentProfile {
-    musician_profile(level, Some(Instrument::Violin))
-}
-
-const fn musician_profile(level: MusicianLevel, instrument: Option<Instrument>) -> StudentProfile {
-    StudentProfile::Musician(MusicianProfile { level, instrument })
-}
-
-fn msa_phase(phase: &str) -> Lesson {
-    Lesson {
-        phase: Some(Range::single(phase.to_owned())),
-        ..Lesson::default()
-    }
-}
-
-fn youth_service_method() -> Lesson {
-    Lesson {
-        page: Some(Range::single("35".to_owned())),
-        method_books: vec![MethodBook::Laoureux1],
-        ..Lesson::default()
-    }
-}
-
-fn lessons_failures() -> [(StudentLessonsGatewayError, ErrorKindDto); 3] {
-    let details = || REASON.to_owned();
-
-    [
-        (
-            StudentLessonsGatewayError::Transient { details: details() },
-            ErrorKindDto::Network,
-        ),
-        (
-            StudentLessonsGatewayError::UnexpectedResponse { details: details() },
-            ErrorKindDto::UnexpectedResponse,
-        ),
-        (
-            StudentLessonsGatewayError::SessionExpired { details: details() },
-            ErrorKindDto::SessionExpired,
-        ),
-    ]
-}
-
 fn report(kind: ErrorKindDto) -> ErrorReportDto {
     ErrorReportDto {
         kind,
@@ -650,12 +308,16 @@ fn facade_over(sam: FakeSam) -> ApplicationFacade {
         logout: LogoutUseCase::new(sam.clone()),
     };
 
+    let lessons = LessonsUseCases {
+        retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(sam.clone()),
+        assess_student_progress: AssessStudentProgressUseCase::new(sam.clone(), sam.clone()),
+    };
+
     ApplicationFacade::new(
         authentication,
+        lessons,
         UseCases {
-            retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(sam.clone()),
-            retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(sam.clone()),
-            assess_student_progress: AssessStudentProgressUseCase::new(sam.clone(), sam),
+            retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(sam),
         },
     )
 }

@@ -6,9 +6,10 @@ use std::thread;
 use std::time::Duration;
 
 use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
-use app_gui::lessons::adapters::lesson::{ClefDto, DateDto};
 use app_gui::lessons::adapters::lessons_presenter::{LessonsPresenter, LessonsUseCases};
-use app_gui::lessons::adapters::lessons_state::{LessonItemDto, LessonKindDto, LessonsState};
+use app_gui::lessons::adapters::lessons_state::{
+    ClefDto, DateDto, LessonItemDto, LessonKindDto, LessonsState,
+};
 use app_gui::lessons::adapters::progress::{
     CheckpointDto, CheckpointStatusDto, ProgressAssessmentDto, ProgressDto, ProgressionLevelDto,
 };

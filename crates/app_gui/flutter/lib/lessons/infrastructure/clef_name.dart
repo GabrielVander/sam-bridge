@@ -1,10 +1,10 @@
 import 'package:sam_bridge/l10n/app_localizations.dart';
-import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
+import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
 
 extension ClefName on AppLocalizations {
-  String clefName(Clef clef) => switch (clef) {
-    Clef.g => clefG,
-    Clef.c => clefC,
-    Clef.f => clefF,
+  String clefName(ClefDto clef) => switch (clef) {
+    ClefDto.g => clefG,
+    ClefDto.c => clefC,
+    ClefDto.f => clefF,
   };
 }

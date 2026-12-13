@@ -4,12 +4,13 @@ import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
 import 'package:sam_bridge/errors/infrastructure/error_message.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
-import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
-import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
 import 'package:sam_bridge/lessons/infrastructure/back_bar.dart';
 import 'package:sam_bridge/lessons/infrastructure/category_lessons_view.dart';
 import 'package:sam_bridge/lessons/infrastructure/checkpoint_timeline.dart';
+import 'package:sam_bridge/lessons/infrastructure/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/infrastructure/unknown_level_banner.dart';
+import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
+import 'package:sam_bridge/rust/lessons/adapters/progress.dart';
 
 class StudentScreen extends StatefulWidget {
   final String studentId;
@@ -27,7 +28,7 @@ final class _StudentScreenState extends State<StudentScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.read<LessonsPresenter>().load(widget.studentId);
+      context.read<LessonsPresenter>().rust.load(studentId: widget.studentId);
     });
   }
 
@@ -41,17 +42,15 @@ final class _StudentScreenState extends State<StudentScreen> {
           Expanded(
             child: BlocSignalBuilder<LessonsPresenter, LessonsState>(
               builder: (context, state) => switch (state) {
-                LessonsLoading() => const LoadingIndicator(),
-                LessonsLoaded(:final view, :final progress) => _StudentDetail(
-                  view: view,
-                  progress: progress,
-                ),
-                LessonsFailure(:final report) => ErrorPanel(
+                LessonsState_Loading() => const LoadingIndicator(),
+                LessonsState_Loaded() => _StudentDetail(state),
+                LessonsState_Failure(:final report) => ErrorPanel(
                   report: report,
-                  onRetry: () =>
-                      context.read<LessonsPresenter>().load(widget.studentId),
+                  onRetry: () => context.read<LessonsPresenter>().rust.load(
+                    studentId: widget.studentId,
+                  ),
                 ),
-                LessonsIdle() => const SizedBox.shrink(),
+                LessonsState_Idle() => const SizedBox.shrink(),
               },
             ),
           ),
@@ -62,10 +61,9 @@ final class _StudentScreenState extends State<StudentScreen> {
 }
 
 final class _StudentDetail extends StatelessWidget {
-  final StudentLessonsView view;
-  final ProgressStatus progress;
+  final LessonsState_Loaded state;
 
-  const _StudentDetail({required this.view, required this.progress});
+  const _StudentDetail(this.state);
 
   @override
   Widget build(BuildContext context) {
@@ -73,34 +71,40 @@ final class _StudentDetail extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: _ProgressSection(progress: progress),
+          child: _ProgressSection(progress: state.progress),
         ),
         const SizedBox(height: 12),
-        Expanded(child: _LessonsTabs(view: view)),
+        Expanded(
+          child: _LessonsTabs(msa: state.msa, method: state.method),
+        ),
       ],
     );
   }
 }
 
 final class _ProgressSection extends StatelessWidget {
-  final ProgressStatus progress;
+  final ProgressDto progress;
 
   const _ProgressSection({required this.progress});
 
   @override
   Widget build(BuildContext context) {
     return switch (progress) {
-      ProgressAvailable(:final view) => CheckpointTimeline(progress: view),
-      ProgressNoInstrumentAssigned() => _ProgressNotice(
+      ProgressDto_Assessed(:final assessment) => CheckpointTimeline(
+        progress: assessment,
+      ),
+      ProgressDto_NoInstrumentAssigned() => _ProgressNotice(
         icon: Icons.music_off_outlined,
         message: context.l10n.progressNoInstrument,
       ),
-      ProgressUnknownLevel(:final raw) => UnknownLevelBanner(raw: raw),
-      ProgressNotAMusician() => _ProgressNotice(
+      ProgressDto_UnknownLevel(:final rawLevel) => UnknownLevelBanner(
+        raw: rawLevel,
+      ),
+      ProgressDto_NotAMusician() => _ProgressNotice(
         icon: Icons.info_outline,
         message: context.l10n.progressNotAMusician,
       ),
-      ProgressUnavailable(:final report) => _ProgressNotice(
+      ProgressDto_Unavailable(:final report) => _ProgressNotice(
         icon: Icons.info_outline,
         message: context.l10n.progressUnavailable(
           context.l10n.errorMessage(report.kind),
@@ -150,9 +154,10 @@ final class _ProgressNotice extends StatelessWidget {
 }
 
 final class _LessonsTabs extends StatelessWidget {
-  final StudentLessonsView view;
+  final List<LessonItemDto> msa;
+  final List<LessonItemDto> method;
 
-  const _LessonsTabs({required this.view});
+  const _LessonsTabs({required this.msa, required this.method});
 
   @override
   Widget build(BuildContext context) {
@@ -162,19 +167,19 @@ final class _LessonsTabs extends StatelessWidget {
         children: [
           TabBar(
             tabs: [
-              Tab(text: context.l10n.lessonsMsaTab(view.msa.length)),
-              Tab(text: context.l10n.lessonsMethodTab(view.method.length)),
+              Tab(text: context.l10n.lessonsMsaTab(msa.length)),
+              Tab(text: context.l10n.lessonsMethodTab(method.length)),
             ],
           ),
           Expanded(
             child: TabBarView(
               children: [
                 CategoryLessonsView(
-                  lessons: view.msa,
+                  lessons: msa,
                   emptyMessage: context.l10n.lessonsNoMsa,
                 ),
                 CategoryLessonsView(
-                  lessons: view.method,
+                  lessons: method,
                   emptyMessage: context.l10n.lessonsNoMethod,
                 ),
               ],

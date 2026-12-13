@@ -3,28 +3,31 @@ pub mod roster;
 use std::sync::Arc;
 
 use flutter_rust_bridge::frb;
-use lib_student::{
-    AssessStudentProgressUseCase, RetrieveAllAvailableStudentsUseCase,
-    RetrieveStudentLessonsUseCase, StudentId,
-};
+use lib_student::RetrieveAllAvailableStudentsUseCase;
 
 use crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
 use crate::authentication::adapters::auth_presenter::{AuthPresenter, AuthUseCases};
 use crate::authentication::infrastructure::auth_bridge::AuthBridge;
-use crate::lessons::adapters::lesson::RetrieveStudentLessonsOutcomeDto;
-use crate::lessons::adapters::progress::ProgressDto;
+use crate::lessons::adapters::lessons_presenter::{LessonsPresenter, LessonsUseCases};
+use crate::lessons::infrastructure::lessons_bridge::LessonsBridge;
 
 pub struct ApplicationFacade {
     use_cases: UseCases,
     authentication: Arc<AuthPresenter>,
+    lessons: Arc<LessonsPresenter>,
 }
 
 impl ApplicationFacade {
     #[frb(ignore)]
     #[must_use]
-    pub fn new(authentication: AuthUseCases, use_cases: UseCases) -> Self {
+    pub fn new(
+        authentication: AuthUseCases,
+        lessons: LessonsUseCases,
+        use_cases: UseCases,
+    ) -> Self {
         Self {
             authentication: Arc::new(AuthPresenter::new(authentication)),
+            lessons: Arc::new(LessonsPresenter::new(lessons)),
             use_cases,
         }
     }
@@ -35,6 +38,12 @@ impl ApplicationFacade {
         AuthBridge::over(self.authentication.clone())
     }
 
+    #[frb(sync)]
+    #[must_use]
+    pub fn lessons(&self) -> LessonsBridge {
+        LessonsBridge::over(self.lessons.clone())
+    }
+
     #[must_use]
     pub fn retrieve_all_available_students(&self) -> RetrieveAllAvailableStudentsOutcomeDto {
         self.use_cases
@@ -42,27 +51,9 @@ impl ApplicationFacade {
             .execute()
             .into()
     }
-
-    #[must_use]
-    pub fn retrieve_student_lessons(&self, student_id: String) -> RetrieveStudentLessonsOutcomeDto {
-        self.use_cases
-            .retrieve_student_lessons
-            .execute(&StudentId::new(student_id))
-            .into()
-    }
-
-    #[must_use]
-    pub fn assess_student_progress(&self, student_id: String) -> ProgressDto {
-        self.use_cases
-            .assess_student_progress
-            .execute(&StudentId::new(student_id))
-            .into()
-    }
 }
 
 #[frb(ignore)]
 pub struct UseCases {
     pub retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase,
-    pub retrieve_student_lessons: RetrieveStudentLessonsUseCase,
-    pub assess_student_progress: AssessStudentProgressUseCase,
 }

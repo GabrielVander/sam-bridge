@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/design_system/infrastructure/info_chip.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
-import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
-import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
 import 'package:sam_bridge/lessons/infrastructure/clef_name.dart';
+import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
 
 final class LessonCard extends StatelessWidget {
-  final LessonItem lesson;
+  final LessonItemDto lesson;
 
   const LessonCard(this.lesson, {super.key});
 
@@ -48,7 +47,7 @@ final class LessonCard extends StatelessWidget {
 }
 
 final class _LessonKindAvatar extends StatelessWidget {
-  final LessonKind kind;
+  final LessonKindDto kind;
 
   const _LessonKindAvatar({required this.kind});
 
@@ -60,7 +59,7 @@ final class _LessonKindAvatar extends StatelessWidget {
       radius: 18,
       backgroundColor: colors.secondaryContainer,
       child: Icon(
-        kind == LessonKind.msa ? Icons.menu_book : Icons.music_note,
+        kind == LessonKindDto.msa ? Icons.menu_book : Icons.music_note,
         size: 18,
         color: colors.onSecondaryContainer,
       ),
@@ -69,13 +68,13 @@ final class _LessonKindAvatar extends StatelessWidget {
 }
 
 final class _LessonHeadline extends StatelessWidget {
-  final LessonItem lesson;
+  final LessonItemDto lesson;
 
   const _LessonHeadline({required this.lesson});
 
   @override
   Widget build(BuildContext context) {
-    final DateTime? date = lesson.date;
+    final DateDto? date = lesson.date;
 
     return Wrap(
       spacing: 6,
@@ -83,7 +82,9 @@ final class _LessonHeadline extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
-          date == null ? '—' : context.shortDate(date),
+          date == null
+              ? '—'
+              : context.shortDate(DateTime(date.year, date.month, date.day)),
           style: Theme.of(context).textTheme.titleMedium,
         ),
         if (lesson.phase.isNotEmpty)
@@ -98,13 +99,13 @@ final class _LessonHeadline extends StatelessWidget {
 }
 
 final class _LessonNotes extends StatelessWidget {
-  final LessonItem lesson;
+  final LessonItemDto lesson;
 
   const _LessonNotes({required this.lesson});
 
   @override
   Widget build(BuildContext context) {
-    final Clef? clef = lesson.clef;
+    final ClefDto? clef = lesson.clef;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

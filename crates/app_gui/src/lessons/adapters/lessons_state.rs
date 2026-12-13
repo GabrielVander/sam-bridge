@@ -1,7 +1,7 @@
-use lib_student::{Lesson, Range};
+use chrono::Datelike;
+use lib_student::{Clef, Lesson, Range};
 
 use crate::errors::adapters::error_report::ErrorReportDto;
-use crate::lessons::adapters::lesson::{ClefDto, DateDto};
 use crate::lessons::adapters::progress::ProgressDto;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -64,4 +64,38 @@ fn describe(range: Option<Range>) -> String {
 pub enum LessonKindDto {
     Msa,
     Method,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DateDto {
+    pub year: i32,
+    pub month: u32,
+    pub day: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ClefDto {
+    G,
+    C,
+    F,
+}
+
+impl From<chrono::NaiveDate> for DateDto {
+    fn from(date: chrono::NaiveDate) -> Self {
+        Self {
+            year: date.year(),
+            month: date.month(),
+            day: date.day(),
+        }
+    }
+}
+
+impl From<Clef> for ClefDto {
+    fn from(clef: Clef) -> Self {
+        match clef {
+            Clef::G => Self::G,
+            Clef::C => Self::C,
+            Clef::F => Self::F,
+        }
+    }
 }

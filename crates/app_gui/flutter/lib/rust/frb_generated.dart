@@ -16,8 +16,9 @@ import 'frb_generated.dart';
 import 'frb_generated.io.dart'
     if (dart.library.js_interop) 'frb_generated.web.dart';
 import 'infrastructure/startup.dart';
-import 'lessons/adapters/lesson.dart';
+import 'lessons/adapters/lessons_state.dart';
 import 'lessons/adapters/progress.dart';
+import 'lessons/infrastructure/lessons_bridge.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -74,7 +75,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.14.0-beta.2';
 
   @override
-  int get rustContentHash => -54106122;
+  int get rustContentHash => -662916797;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -86,24 +87,17 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
-  Future<ProgressDto> crateApiApplicationFacadeAssessStudentProgress({
+  AuthBridge crateApiApplicationFacadeAuthentication({
     required ApplicationFacade that,
-    required String studentId,
   });
 
-  AuthBridge crateApiApplicationFacadeAuthentication({
+  LessonsBridge crateApiApplicationFacadeLessons({
     required ApplicationFacade that,
   });
 
   Future<RetrieveAllAvailableStudentsOutcomeDto>
   crateApiApplicationFacadeRetrieveAllAvailableStudents({
     required ApplicationFacade that,
-  });
-
-  Future<RetrieveStudentLessonsOutcomeDto>
-  crateApiApplicationFacadeRetrieveStudentLessons({
-    required ApplicationFacade that,
-    required String studentId,
   });
 
   Future<void> crateAuthenticationInfrastructureAuthBridgeAuthBridgeLogIn({
@@ -130,6 +124,20 @@ abstract class RustLibApi extends BaseApi {
     required AuthBridge that,
   });
 
+  Future<void> crateLessonsInfrastructureLessonsBridgeLessonsBridgeLoad({
+    required LessonsBridge that,
+    required String studentId,
+  });
+
+  LessonsState crateLessonsInfrastructureLessonsBridgeLessonsBridgeState({
+    required LessonsBridge that,
+  });
+
+  Stream<LessonsState>
+  crateLessonsInfrastructureLessonsBridgeLessonsBridgeStates({
+    required LessonsBridge that,
+  });
+
   Future<ApplicationFacade> crateInfrastructureStartupBuildMainApplication({
     required String dataDirectory,
   });
@@ -150,6 +158,15 @@ abstract class RustLibApi extends BaseApi {
   get rust_arc_decrement_strong_count_AuthBridge;
 
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_AuthBridgePtr;
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_LessonsBridge;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_LessonsBridge;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_LessonsBridgePtr;
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -159,44 +176,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required super.generalizedFrbRustBinding,
     required super.portManager,
   });
-
-  @override
-  Future<ProgressDto> crateApiApplicationFacadeAssessStudentProgress({
-    required ApplicationFacade that,
-    required String studentId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
-            that,
-            serializer,
-          );
-          sse_encode_String(studentId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 1,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_progress_dto,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiApplicationFacadeAssessStudentProgressConstMeta,
-        argValues: [that, studentId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiApplicationFacadeAssessStudentProgressConstMeta =>
-      const TaskConstMeta(
-        debugName: "ApplicationFacade_assess_student_progress",
-        argNames: ["that", "studentId"],
-      );
 
   @override
   AuthBridge crateApiApplicationFacadeAuthentication({
@@ -210,7 +189,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -227,6 +206,38 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiApplicationFacadeAuthenticationConstMeta =>
       const TaskConstMeta(
         debugName: "ApplicationFacade_authentication",
+        argNames: ["that"],
+      );
+
+  @override
+  LessonsBridge crateApiApplicationFacadeLessons({
+    required ApplicationFacade that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiApplicationFacadeLessonsConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiApplicationFacadeLessonsConstMeta =>
+      const TaskConstMeta(
+        debugName: "ApplicationFacade_lessons",
         argNames: ["that"],
       );
 
@@ -271,45 +282,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<RetrieveStudentLessonsOutcomeDto>
-  crateApiApplicationFacadeRetrieveStudentLessons({
-    required ApplicationFacade that,
-    required String studentId,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
-            that,
-            serializer,
-          );
-          sse_encode_String(studentId, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 4,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_retrieve_student_lessons_outcome_dto,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiApplicationFacadeRetrieveStudentLessonsConstMeta,
-        argValues: [that, studentId],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiApplicationFacadeRetrieveStudentLessonsConstMeta =>
-      const TaskConstMeta(
-        debugName: "ApplicationFacade_retrieve_student_lessons",
-        argNames: ["that", "studentId"],
-      );
-
-  @override
   Future<void> crateAuthenticationInfrastructureAuthBridgeAuthBridgeLogIn({
     required AuthBridge that,
     required String email,
@@ -328,7 +300,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 4,
             port: port_,
           );
         },
@@ -367,7 +339,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 5,
             port: port_,
           );
         },
@@ -405,7 +377,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 6,
             port: port_,
           );
         },
@@ -437,7 +409,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_auth_state,
@@ -474,7 +446,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 9,
+              funcId: 8,
               port: port_,
             );
           },
@@ -500,6 +472,120 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateLessonsInfrastructureLessonsBridgeLessonsBridgeLoad({
+    required LessonsBridge that,
+    required String studentId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+            that,
+            serializer,
+          );
+          sse_encode_String(studentId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateLessonsInfrastructureLessonsBridgeLessonsBridgeLoadConstMeta,
+        argValues: [that, studentId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateLessonsInfrastructureLessonsBridgeLessonsBridgeLoadConstMeta =>
+      const TaskConstMeta(
+        debugName: "LessonsBridge_load",
+        argNames: ["that", "studentId"],
+      );
+
+  @override
+  LessonsState crateLessonsInfrastructureLessonsBridgeLessonsBridgeState({
+    required LessonsBridge that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_lessons_state,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateLessonsInfrastructureLessonsBridgeLessonsBridgeStateConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateLessonsInfrastructureLessonsBridgeLessonsBridgeStateConstMeta =>
+      const TaskConstMeta(debugName: "LessonsBridge_state", argNames: ["that"]);
+
+  @override
+  Stream<LessonsState>
+  crateLessonsInfrastructureLessonsBridgeLessonsBridgeStates({
+    required LessonsBridge that,
+  }) {
+    final sink = RustStreamSink<LessonsState>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+              that,
+              serializer,
+            );
+            sse_encode_StreamSink_lessons_state_Sse(sink, serializer);
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 11,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: null,
+          ),
+          constMeta:
+              kCrateLessonsInfrastructureLessonsBridgeLessonsBridgeStatesConstMeta,
+          argValues: [that, sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta
+  get kCrateLessonsInfrastructureLessonsBridgeLessonsBridgeStatesConstMeta =>
+      const TaskConstMeta(
+        debugName: "LessonsBridge_states",
+        argNames: ["that", "sink"],
+      );
+
+  @override
   Future<ApplicationFacade> crateInfrastructureStartupBuildMainApplication({
     required String dataDirectory,
   }) {
@@ -511,7 +597,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 12,
             port: port_,
           );
         },
@@ -549,6 +635,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   get rust_arc_decrement_strong_count_AuthBridge => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge;
 
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_LessonsBridge => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_LessonsBridge => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge;
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -574,6 +668,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LessonsBridge
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LessonsBridgeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
+  }
+
+  @protected
   ApplicationFacade
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     dynamic raw,
@@ -589,6 +692,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return AuthBridgeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
+  }
+
+  @protected
+  LessonsBridge
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LessonsBridgeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
   }
 
   @protected
@@ -610,7 +722,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LessonsBridge
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LessonsBridgeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
+  }
+
+  @protected
   RustStreamSink<AuthState> dco_decode_StreamSink_auth_state_Sse(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
+  RustStreamSink<LessonsState> dco_decode_StreamSink_lessons_state_Sse(
+    dynamic raw,
+  ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     throw UnimplementedError();
   }
@@ -648,6 +777,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  bool dco_decode_bool(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as bool;
+  }
+
+  @protected
   ClefDto dco_decode_box_autoadd_clef_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_clef_dto(raw);
@@ -680,23 +815,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProgressDto dco_decode_box_autoadd_progress_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_progress_dto(raw);
+  }
+
+  @protected
   ProgressionLevelDto dco_decode_box_autoadd_progression_level_dto(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_progression_level_dto(raw);
-  }
-
-  @protected
-  RangeDto dco_decode_box_autoadd_range_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_range_dto(raw);
-  }
-
-  @protected
-  StudentLessonsDto dco_decode_box_autoadd_student_lessons_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_student_lessons_dto(raw);
   }
 
   @protected
@@ -823,22 +952,53 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  LessonDto dco_decode_lesson_dto(dynamic raw) {
+  LessonItemDto dco_decode_lesson_item_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = dcoDecodeList(raw);
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
-    return LessonDto(
-      id: dco_decode_opt_String(arr[0]),
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    return LessonItemDto(
+      kind: dco_decode_lesson_kind_dto(arr[0]),
       date: dco_decode_opt_box_autoadd_date_dto(arr[1]),
-      phase: dco_decode_opt_box_autoadd_range_dto(arr[2]),
-      page: dco_decode_opt_box_autoadd_range_dto(arr[3]),
-      lesson: dco_decode_opt_box_autoadd_range_dto(arr[4]),
+      phase: dco_decode_String(arr[2]),
+      page: dco_decode_String(arr[3]),
+      lesson: dco_decode_String(arr[4]),
       clef: dco_decode_opt_box_autoadd_clef_dto(arr[5]),
-      description: dco_decode_opt_String(arr[6]),
-      instructor: dco_decode_opt_String(arr[7]),
-      method: dco_decode_opt_String(arr[8]),
+      description: dco_decode_String(arr[6]),
+      instructor: dco_decode_String(arr[7]),
+      method: dco_decode_String(arr[8]),
+      hasNotes: dco_decode_bool(arr[9]),
     );
+  }
+
+  @protected
+  LessonKindDto dco_decode_lesson_kind_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LessonKindDto.values[dcoDecodePrimitiveInt(raw)];
+  }
+
+  @protected
+  LessonsState dco_decode_lessons_state(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = dcoDecodeList(raw);
+    switch (dcoDecodePrimitiveInt(arr[0])) {
+      case 0:
+        return LessonsState_Idle();
+      case 1:
+        return LessonsState_Loading();
+      case 2:
+        return LessonsState_Loaded(
+          msa: dco_decode_list_lesson_item_dto(arr[1]),
+          method: dco_decode_list_lesson_item_dto(arr[2]),
+          progress: dco_decode_box_autoadd_progress_dto(arr[3]),
+        );
+      case 3:
+        return LessonsState_Failure(
+          report: dco_decode_box_autoadd_error_report_dto(arr[1]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
   }
 
   @protected
@@ -848,9 +1008,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<LessonDto> dco_decode_list_lesson_dto(dynamic raw) {
+  List<LessonItemDto> dco_decode_list_lesson_item_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dcoDecodeList(raw).map(dco_decode_lesson_dto).toList();
+    return dcoDecodeList(raw).map(dco_decode_lesson_item_dto).toList();
   }
 
   @protected
@@ -863,12 +1023,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<StudentSummaryDto> dco_decode_list_student_summary_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodeList(raw).map(dco_decode_student_summary_dto).toList();
-  }
-
-  @protected
-  String? dco_decode_opt_String(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_String(raw);
   }
 
   @protected
@@ -903,12 +1057,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return raw == null
         ? null
         : dco_decode_box_autoadd_progression_level_dto(raw);
-  }
-
-  @protected
-  RangeDto? dco_decode_opt_box_autoadd_range_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_range_dto(raw);
   }
 
   @protected
@@ -956,18 +1104,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RangeDto dco_decode_range_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = dcoDecodeList(raw);
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return RangeDto(
-      from: dco_decode_String(arr[0]),
-      to: dco_decode_String(arr[1]),
-    );
-  }
-
-  @protected
   RetrieveAllAvailableStudentsOutcomeDto
   dco_decode_retrieve_all_available_students_outcome_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -984,37 +1120,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       default:
         throw Exception("unreachable");
     }
-  }
-
-  @protected
-  RetrieveStudentLessonsOutcomeDto
-  dco_decode_retrieve_student_lessons_outcome_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = dcoDecodeList(raw);
-    switch (dcoDecodePrimitiveInt(arr[0])) {
-      case 0:
-        return RetrieveStudentLessonsOutcomeDto_Success(
-          lessons: dco_decode_box_autoadd_student_lessons_dto(arr[1]),
-        );
-      case 1:
-        return RetrieveStudentLessonsOutcomeDto_Failure(
-          report: dco_decode_box_autoadd_error_report_dto(arr[1]),
-        );
-      default:
-        throw Exception("unreachable");
-    }
-  }
-
-  @protected
-  StudentLessonsDto dco_decode_student_lessons_dto(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = dcoDecodeList(raw);
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return StudentLessonsDto(
-      msa: dco_decode_list_lesson_dto(arr[0]),
-      method: dco_decode_list_lesson_dto(arr[1]),
-    );
   }
 
   @protected
@@ -1116,6 +1221,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LessonsBridge
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return LessonsBridgeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   ApplicationFacade
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     SseDeserializer deserializer,
@@ -1134,6 +1251,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return AuthBridgeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  LessonsBridge
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return LessonsBridgeImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -1164,7 +1293,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LessonsBridge
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return LessonsBridgeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   RustStreamSink<AuthState> sse_decode_StreamSink_auth_state_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
+  RustStreamSink<LessonsState> sse_decode_StreamSink_lessons_state_Sse(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -1206,6 +1355,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
   ClefDto sse_decode_box_autoadd_clef_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_clef_dto(deserializer));
@@ -1242,25 +1397,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProgressDto sse_decode_box_autoadd_progress_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_progress_dto(deserializer));
+  }
+
+  @protected
   ProgressionLevelDto sse_decode_box_autoadd_progression_level_dto(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_progression_level_dto(deserializer));
-  }
-
-  @protected
-  RangeDto sse_decode_box_autoadd_range_dto(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_range_dto(deserializer));
-  }
-
-  @protected
-  StudentLessonsDto sse_decode_box_autoadd_student_lessons_dto(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_student_lessons_dto(deserializer));
   }
 
   @protected
@@ -1382,19 +1531,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  LessonDto sse_decode_lesson_dto(SseDeserializer deserializer) {
+  LessonItemDto sse_decode_lesson_item_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_id = sse_decode_opt_String(deserializer);
+    var var_kind = sse_decode_lesson_kind_dto(deserializer);
     var var_date = sse_decode_opt_box_autoadd_date_dto(deserializer);
-    var var_phase = sse_decode_opt_box_autoadd_range_dto(deserializer);
-    var var_page = sse_decode_opt_box_autoadd_range_dto(deserializer);
-    var var_lesson = sse_decode_opt_box_autoadd_range_dto(deserializer);
+    var var_phase = sse_decode_String(deserializer);
+    var var_page = sse_decode_String(deserializer);
+    var var_lesson = sse_decode_String(deserializer);
     var var_clef = sse_decode_opt_box_autoadd_clef_dto(deserializer);
-    var var_description = sse_decode_opt_String(deserializer);
-    var var_instructor = sse_decode_opt_String(deserializer);
-    var var_method = sse_decode_opt_String(deserializer);
-    return LessonDto(
-      id: var_id,
+    var var_description = sse_decode_String(deserializer);
+    var var_instructor = sse_decode_String(deserializer);
+    var var_method = sse_decode_String(deserializer);
+    var var_hasNotes = sse_decode_bool(deserializer);
+    return LessonItemDto(
+      kind: var_kind,
       date: var_date,
       phase: var_phase,
       page: var_page,
@@ -1403,7 +1553,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       description: var_description,
       instructor: var_instructor,
       method: var_method,
+      hasNotes: var_hasNotes,
     );
+  }
+
+  @protected
+  LessonKindDto sse_decode_lesson_kind_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return LessonKindDto.values[inner];
+  }
+
+  @protected
+  LessonsState sse_decode_lessons_state(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        return LessonsState_Idle();
+      case 1:
+        return LessonsState_Loading();
+      case 2:
+        var var_msa = sse_decode_list_lesson_item_dto(deserializer);
+        var var_method = sse_decode_list_lesson_item_dto(deserializer);
+        var var_progress = sse_decode_box_autoadd_progress_dto(deserializer);
+        return LessonsState_Loaded(
+          msa: var_msa,
+          method: var_method,
+          progress: var_progress,
+        );
+      case 3:
+        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
+        return LessonsState_Failure(report: var_report);
+      default:
+        throw UnimplementedError('');
+    }
   }
 
   @protected
@@ -1421,13 +1606,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<LessonDto> sse_decode_list_lesson_dto(SseDeserializer deserializer) {
+  List<LessonItemDto> sse_decode_list_lesson_item_dto(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <LessonDto>[];
+    var ans_ = <LessonItemDto>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_lesson_dto(deserializer));
+      ans_.add(sse_decode_lesson_item_dto(deserializer));
     }
     return ans_;
   }
@@ -1451,17 +1638,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       ans_.add(sse_decode_student_summary_dto(deserializer));
     }
     return ans_;
-  }
-
-  @protected
-  String? sse_decode_opt_String(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_String(deserializer));
-    } else {
-      return null;
-    }
   }
 
   @protected
@@ -1526,17 +1702,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RangeDto? sse_decode_opt_box_autoadd_range_dto(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_range_dto(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   ProgressAssessmentDto sse_decode_progress_assessment_dto(
     SseDeserializer deserializer,
   ) {
@@ -1591,14 +1756,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  RangeDto sse_decode_range_dto(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_from = sse_decode_String(deserializer);
-    var var_to = sse_decode_String(deserializer);
-    return RangeDto(from: var_from, to: var_to);
-  }
-
-  @protected
   RetrieveAllAvailableStudentsOutcomeDto
   sse_decode_retrieve_all_available_students_outcome_dto(
     SseDeserializer deserializer,
@@ -1620,38 +1777,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       default:
         throw UnimplementedError('');
     }
-  }
-
-  @protected
-  RetrieveStudentLessonsOutcomeDto
-  sse_decode_retrieve_student_lessons_outcome_dto(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var tag_ = sse_decode_i_32(deserializer);
-    switch (tag_) {
-      case 0:
-        var var_lessons = sse_decode_box_autoadd_student_lessons_dto(
-          deserializer,
-        );
-        return RetrieveStudentLessonsOutcomeDto_Success(lessons: var_lessons);
-      case 1:
-        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
-        return RetrieveStudentLessonsOutcomeDto_Failure(report: var_report);
-      default:
-        throw UnimplementedError('');
-    }
-  }
-
-  @protected
-  StudentLessonsDto sse_decode_student_lessons_dto(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_msa = sse_decode_list_lesson_dto(deserializer);
-    var var_method = sse_decode_list_lesson_dto(deserializer);
-    return StudentLessonsDto(msa: var_msa, method: var_method);
   }
 
   @protected
@@ -1731,12 +1856,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint8() != 0;
-  }
-
-  @protected
   void sse_encode_AnyhowException(
     AnyhowException self,
     SseSerializer serializer,
@@ -1773,6 +1892,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    LessonsBridge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as LessonsBridgeImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
+  }
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     ApplicationFacade self,
     SseSerializer serializer,
@@ -1793,6 +1925,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as AuthBridgeImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    LessonsBridge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as LessonsBridgeImpl).frbInternalSseEncode(move: false),
       serializer,
     );
   }
@@ -1824,6 +1969,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    LessonsBridge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as LessonsBridgeImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
+  }
+
+  @protected
   void sse_encode_StreamSink_auth_state_Sse(
     RustStreamSink<AuthState> self,
     SseSerializer serializer,
@@ -1833,6 +1991,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       self.setupAndSerialize(
         codec: SseCodec(
           decodeSuccessData: sse_decode_auth_state,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
+  void sse_encode_StreamSink_lessons_state_Sse(
+    RustStreamSink<LessonsState> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_lessons_state,
           decodeErrorData: sse_decode_AnyhowException,
         ),
       ),
@@ -1865,6 +2040,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(5, serializer);
         sse_encode_box_autoadd_error_report_dto(report, serializer);
     }
+  }
+
+  @protected
+  void sse_encode_bool(bool self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint8(self ? 1 : 0);
   }
 
   @protected
@@ -1907,30 +2088,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_progress_dto(
+    ProgressDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_progress_dto(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_progression_level_dto(
     ProgressionLevelDto self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_progression_level_dto(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_range_dto(
-    RangeDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_range_dto(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_student_lessons_dto(
-    StudentLessonsDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_student_lessons_dto(self, serializer);
   }
 
   @protected
@@ -2046,17 +2218,53 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_lesson_dto(LessonDto self, SseSerializer serializer) {
+  void sse_encode_lesson_item_dto(
+    LessonItemDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_String(self.id, serializer);
+    sse_encode_lesson_kind_dto(self.kind, serializer);
     sse_encode_opt_box_autoadd_date_dto(self.date, serializer);
-    sse_encode_opt_box_autoadd_range_dto(self.phase, serializer);
-    sse_encode_opt_box_autoadd_range_dto(self.page, serializer);
-    sse_encode_opt_box_autoadd_range_dto(self.lesson, serializer);
+    sse_encode_String(self.phase, serializer);
+    sse_encode_String(self.page, serializer);
+    sse_encode_String(self.lesson, serializer);
     sse_encode_opt_box_autoadd_clef_dto(self.clef, serializer);
-    sse_encode_opt_String(self.description, serializer);
-    sse_encode_opt_String(self.instructor, serializer);
-    sse_encode_opt_String(self.method, serializer);
+    sse_encode_String(self.description, serializer);
+    sse_encode_String(self.instructor, serializer);
+    sse_encode_String(self.method, serializer);
+    sse_encode_bool(self.hasNotes, serializer);
+  }
+
+  @protected
+  void sse_encode_lesson_kind_dto(
+    LessonKindDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_lessons_state(LessonsState self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case LessonsState_Idle():
+        sse_encode_i_32(0, serializer);
+      case LessonsState_Loading():
+        sse_encode_i_32(1, serializer);
+      case LessonsState_Loaded(
+        msa: final msa,
+        method: final method,
+        progress: final progress,
+      ):
+        sse_encode_i_32(2, serializer);
+        sse_encode_list_lesson_item_dto(msa, serializer);
+        sse_encode_list_lesson_item_dto(method, serializer);
+        sse_encode_box_autoadd_progress_dto(progress, serializer);
+      case LessonsState_Failure(report: final report):
+        sse_encode_i_32(3, serializer);
+        sse_encode_box_autoadd_error_report_dto(report, serializer);
+    }
   }
 
   @protected
@@ -2072,14 +2280,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_lesson_dto(
-    List<LessonDto> self,
+  void sse_encode_list_lesson_item_dto(
+    List<LessonItemDto> self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
-      sse_encode_lesson_dto(item, serializer);
+      sse_encode_lesson_item_dto(item, serializer);
     }
   }
 
@@ -2102,16 +2310,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_student_summary_dto(item, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_String(String? self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_String(self, serializer);
     }
   }
 
@@ -2181,19 +2379,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_range_dto(
-    RangeDto? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_range_dto(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_progress_assessment_dto(
     ProgressAssessmentDto self,
     SseSerializer serializer,
@@ -2238,13 +2423,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_range_dto(RangeDto self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.from, serializer);
-    sse_encode_String(self.to, serializer);
-  }
-
-  @protected
   void sse_encode_retrieve_all_available_students_outcome_dto(
     RetrieveAllAvailableStudentsOutcomeDto self,
     SseSerializer serializer,
@@ -2260,32 +2438,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(1, serializer);
         sse_encode_box_autoadd_error_report_dto(report, serializer);
     }
-  }
-
-  @protected
-  void sse_encode_retrieve_student_lessons_outcome_dto(
-    RetrieveStudentLessonsOutcomeDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    switch (self) {
-      case RetrieveStudentLessonsOutcomeDto_Success(lessons: final lessons):
-        sse_encode_i_32(0, serializer);
-        sse_encode_box_autoadd_student_lessons_dto(lessons, serializer);
-      case RetrieveStudentLessonsOutcomeDto_Failure(report: final report):
-        sse_encode_i_32(1, serializer);
-        sse_encode_box_autoadd_error_report_dto(report, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_student_lessons_dto(
-    StudentLessonsDto self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_list_lesson_dto(self.msa, serializer);
-    sse_encode_list_lesson_dto(self.method, serializer);
   }
 
   @protected
@@ -2352,12 +2504,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putBigUint64(self);
   }
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint8(self ? 1 : 0);
-  }
 }
 
 @sealed
@@ -2383,25 +2529,15 @@ class ApplicationFacadeImpl extends RustOpaque implements ApplicationFacade {
         .rust_arc_decrement_strong_count_ApplicationFacadePtr,
   );
 
-  Future<ProgressDto> assessStudentProgress({required String studentId}) =>
-      RustLib.instance.api.crateApiApplicationFacadeAssessStudentProgress(
-        that: this,
-        studentId: studentId,
-      );
-
   AuthBridge authentication() =>
       RustLib.instance.api.crateApiApplicationFacadeAuthentication(that: this);
+
+  LessonsBridge lessons() =>
+      RustLib.instance.api.crateApiApplicationFacadeLessons(that: this);
 
   Future<RetrieveAllAvailableStudentsOutcomeDto>
   retrieveAllAvailableStudents() => RustLib.instance.api
       .crateApiApplicationFacadeRetrieveAllAvailableStudents(that: this);
-
-  Future<RetrieveStudentLessonsOutcomeDto> retrieveStudentLessons({
-    required String studentId,
-  }) => RustLib.instance.api.crateApiApplicationFacadeRetrieveStudentLessons(
-    that: this,
-    studentId: studentId,
-  );
 }
 
 @sealed
@@ -2444,4 +2580,36 @@ class AuthBridgeImpl extends RustOpaque implements AuthBridge {
 
   Stream<AuthState> states() => RustLib.instance.api
       .crateAuthenticationInfrastructureAuthBridgeAuthBridgeStates(that: this);
+}
+
+@sealed
+class LessonsBridgeImpl extends RustOpaque implements LessonsBridge {
+  // Not to be used by end users
+  LessonsBridgeImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  LessonsBridgeImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount:
+        RustLib.instance.api.rust_arc_increment_strong_count_LessonsBridge,
+    rustArcDecrementStrongCount:
+        RustLib.instance.api.rust_arc_decrement_strong_count_LessonsBridge,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_LessonsBridgePtr,
+  );
+
+  Future<void> load({required String studentId}) => RustLib.instance.api
+      .crateLessonsInfrastructureLessonsBridgeLessonsBridgeLoad(
+        that: this,
+        studentId: studentId,
+      );
+
+  LessonsState state() => RustLib.instance.api
+      .crateLessonsInfrastructureLessonsBridgeLessonsBridgeState(that: this);
+
+  Stream<LessonsState> states() => RustLib.instance.api
+      .crateLessonsInfrastructureLessonsBridgeLessonsBridgeStates(that: this);
 }

@@ -15,8 +15,9 @@ import 'dart:ffi' as ffi;
 import 'errors/adapters/error_report.dart';
 import 'frb_generated.dart';
 import 'infrastructure/startup.dart';
-import 'lessons/adapters/lesson.dart';
+import 'lessons/adapters/lessons_state.dart';
 import 'lessons/adapters/progress.dart';
+import 'lessons/infrastructure/lessons_bridge.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_io.dart';
 
@@ -36,6 +37,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   get rust_arc_decrement_strong_count_AuthBridgePtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridgePtr;
 
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_LessonsBridgePtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridgePtr;
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw);
 
@@ -52,6 +57,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LessonsBridge
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    dynamic raw,
+  );
+
+  @protected
   ApplicationFacade
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     dynamic raw,
@@ -60,6 +71,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   AuthBridge
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
+    dynamic raw,
+  );
+
+  @protected
+  LessonsBridge
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
     dynamic raw,
   );
 
@@ -76,13 +93,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LessonsBridge
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    dynamic raw,
+  );
+
+  @protected
   RustStreamSink<AuthState> dco_decode_StreamSink_auth_state_Sse(dynamic raw);
+
+  @protected
+  RustStreamSink<LessonsState> dco_decode_StreamSink_lessons_state_Sse(
+    dynamic raw,
+  );
 
   @protected
   String dco_decode_String(dynamic raw);
 
   @protected
   AuthState dco_decode_auth_state(dynamic raw);
+
+  @protected
+  bool dco_decode_bool(dynamic raw);
 
   @protected
   ClefDto dco_decode_box_autoadd_clef_dto(dynamic raw);
@@ -102,13 +133,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ProgressDto dco_decode_box_autoadd_progress_dto(dynamic raw);
+
+  @protected
   ProgressionLevelDto dco_decode_box_autoadd_progression_level_dto(dynamic raw);
-
-  @protected
-  RangeDto dco_decode_box_autoadd_range_dto(dynamic raw);
-
-  @protected
-  StudentLessonsDto dco_decode_box_autoadd_student_lessons_dto(dynamic raw);
 
   @protected
   CheckpointDto dco_decode_checkpoint_dto(dynamic raw);
@@ -138,22 +166,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   InstrumentDto dco_decode_instrument_dto(dynamic raw);
 
   @protected
-  LessonDto dco_decode_lesson_dto(dynamic raw);
+  LessonItemDto dco_decode_lesson_item_dto(dynamic raw);
+
+  @protected
+  LessonKindDto dco_decode_lesson_kind_dto(dynamic raw);
+
+  @protected
+  LessonsState dco_decode_lessons_state(dynamic raw);
 
   @protected
   List<CheckpointDto> dco_decode_list_checkpoint_dto(dynamic raw);
 
   @protected
-  List<LessonDto> dco_decode_list_lesson_dto(dynamic raw);
+  List<LessonItemDto> dco_decode_list_lesson_item_dto(dynamic raw);
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
   List<StudentSummaryDto> dco_decode_list_student_summary_dto(dynamic raw);
-
-  @protected
-  String? dco_decode_opt_String(dynamic raw);
 
   @protected
   ClefDto? dco_decode_opt_box_autoadd_clef_dto(dynamic raw);
@@ -173,9 +204,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  RangeDto? dco_decode_opt_box_autoadd_range_dto(dynamic raw);
-
-  @protected
   ProgressAssessmentDto dco_decode_progress_assessment_dto(dynamic raw);
 
   @protected
@@ -185,18 +213,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ProgressionLevelDto dco_decode_progression_level_dto(dynamic raw);
 
   @protected
-  RangeDto dco_decode_range_dto(dynamic raw);
-
-  @protected
   RetrieveAllAvailableStudentsOutcomeDto
   dco_decode_retrieve_all_available_students_outcome_dto(dynamic raw);
-
-  @protected
-  RetrieveStudentLessonsOutcomeDto
-  dco_decode_retrieve_student_lessons_outcome_dto(dynamic raw);
-
-  @protected
-  StudentLessonsDto dco_decode_student_lessons_dto(dynamic raw);
 
   @protected
   StudentPositionDto dco_decode_student_position_dto(dynamic raw);
@@ -232,6 +250,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LessonsBridge
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ApplicationFacade
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     SseDeserializer deserializer,
@@ -240,6 +264,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   AuthBridge
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  LessonsBridge
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
     SseDeserializer deserializer,
   );
 
@@ -256,7 +286,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LessonsBridge
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RustStreamSink<AuthState> sse_decode_StreamSink_auth_state_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<LessonsState> sse_decode_StreamSink_lessons_state_Sse(
     SseDeserializer deserializer,
   );
 
@@ -265,6 +306,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AuthState sse_decode_auth_state(SseDeserializer deserializer);
+
+  @protected
+  bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
   ClefDto sse_decode_box_autoadd_clef_dto(SseDeserializer deserializer);
@@ -288,15 +332,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ProgressDto sse_decode_box_autoadd_progress_dto(SseDeserializer deserializer);
+
+  @protected
   ProgressionLevelDto sse_decode_box_autoadd_progression_level_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  RangeDto sse_decode_box_autoadd_range_dto(SseDeserializer deserializer);
-
-  @protected
-  StudentLessonsDto sse_decode_box_autoadd_student_lessons_dto(
     SseDeserializer deserializer,
   );
 
@@ -330,7 +369,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   InstrumentDto sse_decode_instrument_dto(SseDeserializer deserializer);
 
   @protected
-  LessonDto sse_decode_lesson_dto(SseDeserializer deserializer);
+  LessonItemDto sse_decode_lesson_item_dto(SseDeserializer deserializer);
+
+  @protected
+  LessonKindDto sse_decode_lesson_kind_dto(SseDeserializer deserializer);
+
+  @protected
+  LessonsState sse_decode_lessons_state(SseDeserializer deserializer);
 
   @protected
   List<CheckpointDto> sse_decode_list_checkpoint_dto(
@@ -338,7 +383,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  List<LessonDto> sse_decode_list_lesson_dto(SseDeserializer deserializer);
+  List<LessonItemDto> sse_decode_list_lesson_item_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
@@ -347,9 +394,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<StudentSummaryDto> sse_decode_list_student_summary_dto(
     SseDeserializer deserializer,
   );
-
-  @protected
-  String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
   ClefDto? sse_decode_opt_box_autoadd_clef_dto(SseDeserializer deserializer);
@@ -373,9 +417,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  RangeDto? sse_decode_opt_box_autoadd_range_dto(SseDeserializer deserializer);
-
-  @protected
   ProgressAssessmentDto sse_decode_progress_assessment_dto(
     SseDeserializer deserializer,
   );
@@ -389,20 +430,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  RangeDto sse_decode_range_dto(SseDeserializer deserializer);
-
-  @protected
   RetrieveAllAvailableStudentsOutcomeDto
   sse_decode_retrieve_all_available_students_outcome_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  RetrieveStudentLessonsOutcomeDto
-  sse_decode_retrieve_student_lessons_outcome_dto(SseDeserializer deserializer);
-
-  @protected
-  StudentLessonsDto sse_decode_student_lessons_dto(
     SseDeserializer deserializer,
   );
 
@@ -429,9 +458,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt sse_decode_usize(SseDeserializer deserializer);
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer);
-
-  @protected
   void sse_encode_AnyhowException(
     AnyhowException self,
     SseSerializer serializer,
@@ -453,6 +479,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    LessonsBridge self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     ApplicationFacade self,
     SseSerializer serializer,
@@ -462,6 +495,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
     AuthBridge self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    LessonsBridge self,
     SseSerializer serializer,
   );
 
@@ -480,8 +520,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    LessonsBridge self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_StreamSink_auth_state_Sse(
     RustStreamSink<AuthState> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_lessons_state_Sse(
+    RustStreamSink<LessonsState> self,
     SseSerializer serializer,
   );
 
@@ -490,6 +543,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_auth_state(AuthState self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_clef_dto(ClefDto self, SseSerializer serializer);
@@ -516,20 +572,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_progress_dto(
+    ProgressDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_progression_level_dto(
     ProgressionLevelDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_range_dto(
-    RangeDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_student_lessons_dto(
-    StudentLessonsDto self,
     SseSerializer serializer,
   );
 
@@ -567,7 +617,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_instrument_dto(InstrumentDto self, SseSerializer serializer);
 
   @protected
-  void sse_encode_lesson_dto(LessonDto self, SseSerializer serializer);
+  void sse_encode_lesson_item_dto(LessonItemDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_lesson_kind_dto(LessonKindDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_lessons_state(LessonsState self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_checkpoint_dto(
@@ -576,8 +632,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_lesson_dto(
-    List<LessonDto> self,
+  void sse_encode_list_lesson_item_dto(
+    List<LessonItemDto> self,
     SseSerializer serializer,
   );
 
@@ -592,9 +648,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     List<StudentSummaryDto> self,
     SseSerializer serializer,
   );
-
-  @protected
-  void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_clef_dto(
@@ -627,12 +680,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_range_dto(
-    RangeDto? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_progress_assessment_dto(
     ProgressAssessmentDto self,
     SseSerializer serializer,
@@ -648,23 +695,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_range_dto(RangeDto self, SseSerializer serializer);
-
-  @protected
   void sse_encode_retrieve_all_available_students_outcome_dto(
     RetrieveAllAvailableStudentsOutcomeDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_retrieve_student_lessons_outcome_dto(
-    RetrieveStudentLessonsOutcomeDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_student_lessons_dto(
-    StudentLessonsDto self,
     SseSerializer serializer,
   );
 
@@ -691,9 +723,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer);
 }
 
 // Section: wire_class
@@ -776,5 +805,39 @@ class RustLibWire implements BaseWire {
       );
   late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge =
       _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridgePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridgePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_sam_bridge_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridgePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridgePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_sam_bridge_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridge =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLessonsBridgePtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 }

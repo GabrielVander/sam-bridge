@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:sam_bridge/lessons/adapters/lessons_view_models.dart';
+import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
 
 import 'lesson_card.dart';
 
 final class CategoryLessonsView extends StatelessWidget {
-  final List<LessonItem> lessons;
+  final List<LessonItemDto> lessons;
   final String emptyMessage;
 
   const CategoryLessonsView({

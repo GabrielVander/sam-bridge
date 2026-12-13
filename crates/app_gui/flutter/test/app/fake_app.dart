@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/app/infrastructure/app.dart';
 import 'package:sam_bridge/authentication/infrastructure/auth_presenter.dart';
-import 'package:sam_bridge/lessons/adapters/lessons_presenter.dart';
-import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
-import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
+import 'package:sam_bridge/lessons/infrastructure/lessons_presenter.dart';
+import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
+import 'package:sam_bridge/rust/lessons/adapters/progress.dart';
 import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
 import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
@@ -14,6 +14,7 @@ import 'package:sam_bridge/window/adapters/window_controls.dart';
 
 import '../authentication/fake_auth_bridge.dart';
 import '../l10n/localized_app.dart';
+import '../lessons/fake_lessons_bridge.dart';
 import '../roster/roster_screen.dart';
 
 Finder get loginForm => find.text('Entre com seu usuário SAM');
@@ -39,11 +40,14 @@ SamSiteApp composeFakeApp({
     retrieveStudents: () async =>
         StudentsRetrieved([studentSummary(id: '500132', name: 'Jane Doe')]),
   );
-  final LessonsPresenter lessonsPresenter = LessonsPresenter(
-    retrieveStudentLessons: ({required studentId}) async =>
-        const LessonsRetrieved(StudentLessons()),
-    assessStudentProgress: ({required studentId}) async =>
-        const NoInstrumentAssigned(),
+  final LessonsPresenter lessonsPresenter = lessonsPresenterOver(
+    FakeLessonsBridge(const [
+      LessonsState.loaded(
+        msa: [],
+        method: [],
+        progress: ProgressDto.noInstrumentAssigned(),
+      ),
+    ]),
   );
 
   return SamSiteApp(

@@ -14,6 +14,7 @@ use lib_student::{
 
 use crate::api::{ApplicationFacade, UseCases};
 use crate::authentication::adapters::auth_presenter::AuthUseCases;
+use crate::lessons::adapters::lessons_presenter::LessonsUseCases;
 
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 const STUDENTS_CACHE_TTL: Duration = Duration::from_secs(300);
@@ -59,6 +60,7 @@ pub fn build_application_with(
 
     Ok(ApplicationFacade::new(
         authentication_use_cases(credential_store, &sam_portal),
+        lessons_use_cases(&sam_portal),
         student_use_cases(&sam_portal),
     ))
 }
@@ -104,15 +106,21 @@ fn authentication_use_cases(
     }
 }
 
-fn student_use_cases(sam_portal: &SamPortal) -> UseCases {
-    let students: Arc<dyn StudentGateway> = sam_portal.student_gateway();
+fn lessons_use_cases(sam_portal: &SamPortal) -> LessonsUseCases {
     let lessons: Arc<dyn StudentLessonsGateway> = sam_portal.student_lessons_gateway();
     let profiles: Arc<dyn MusicianProfileGateway> = sam_portal.musician_profile_gateway();
 
-    UseCases {
-        retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(students),
+    LessonsUseCases {
         retrieve_student_lessons: RetrieveStudentLessonsUseCase::new(lessons.clone()),
         assess_student_progress: AssessStudentProgressUseCase::new(profiles, lessons),
+    }
+}
+
+fn student_use_cases(sam_portal: &SamPortal) -> UseCases {
+    let students: Arc<dyn StudentGateway> = sam_portal.student_gateway();
+
+    UseCases {
+        retrieve_all_available_students: RetrieveAllAvailableStudentsUseCase::new(students),
     }
 }
 

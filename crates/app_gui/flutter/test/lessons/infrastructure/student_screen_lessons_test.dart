@@ -1,8 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
-import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
-import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
+import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
 
 import '../../l10n/localized_app.dart';
 import '../student_page.dart';
@@ -10,7 +9,7 @@ import '../student_page.dart';
 void main() {
   group('the lessons of a student', () {
     testWidgets('shows every detail of a complete lesson', (tester) async {
-      await pumpStudentWithMsa(tester, [completeLesson()]);
+      await pumpStudentWithMsa(tester, [completeLesson]);
 
       expect(find.text('01/02/2024'), findsOneWidget);
       expect(find.text('Fase 2'), findsOneWidget);
@@ -22,18 +21,16 @@ void main() {
     });
 
     testWidgets('shows a range from its first to its last', (tester) async {
-      await pumpStudentWithMsa(tester, [
-        const Lesson(phase: Range('3.4', '4.1')),
-      ]);
+      await pumpStudentWithMsa(tester, [lesson(phase: '3.4 - 4.1')]);
 
       expect(find.text('Fase 3.4 - 4.1'), findsOneWidget);
     });
 
-    const clefNames = {Clef.g: 'Sol', Clef.c: 'Dó', Clef.f: 'Fá'};
+    const clefNames = {ClefDto.g: 'Sol', ClefDto.c: 'Dó', ClefDto.f: 'Fá'};
 
     for (final MapEntry(key: clef, value: name) in clefNames.entries) {
       testWidgets('names the ${clef.name} clef', (tester) async {
-        await pumpStudentWithMsa(tester, [Lesson(clef: clef)]);
+        await pumpStudentWithMsa(tester, [lesson(clef: clef, hasNotes: true)]);
 
         expect(find.text('Clave: $name'), findsOneWidget);
       });
@@ -41,7 +38,7 @@ void main() {
 
     testWidgets('shows a lesson in English', (tester) async {
       await pumpStudentWithMsa(tester, [
-        completeLesson(),
+        completeLesson,
       ], locale: const Locale('en'));
 
       expect(find.text('2/1/2024'), findsOneWidget);
@@ -52,7 +49,7 @@ void main() {
     });
 
     testWidgets('shows a dash when the date is unknown', (tester) async {
-      await pumpStudentWithMsa(tester, [const Lesson()]);
+      await pumpStudentWithMsa(tester, [lesson()]);
 
       expect(find.text('—'), findsOneWidget);
     });
@@ -60,7 +57,9 @@ void main() {
     testWidgets('shows only the date of a lesson with nothing else recorded', (
       tester,
     ) async {
-      await pumpStudentWithMsa(tester, [Lesson(date: DateTime(2024, 2, 1))]);
+      await pumpStudentWithMsa(tester, [
+        lesson(date: const DateDto(year: 2024, month: 2, day: 1)),
+      ]);
 
       expect(find.text('01/02/2024'), findsOneWidget);
       expect(find.textContaining('Fase'), findsNothing);
@@ -71,7 +70,9 @@ void main() {
     });
 
     testWidgets('shows only the parts of the notes that exist', (tester) async {
-      await pumpStudentWithMsa(tester, [Lesson(description: 'Escalas')]);
+      await pumpStudentWithMsa(tester, [
+        lesson(description: 'Escalas', hasNotes: true),
+      ]);
 
       expect(find.text('Escalas'), findsOneWidget);
       expect(find.textContaining('Clave'), findsNothing);
@@ -80,7 +81,9 @@ void main() {
     testWidgets('shows the instructor even without a clef or description', (
       tester,
     ) async {
-      await pumpStudentWithMsa(tester, [Lesson(instructor: 'Maria Souza')]);
+      await pumpStudentWithMsa(tester, [
+        lesson(instructor: 'Maria Souza', hasNotes: true),
+      ]);
 
       expect(find.text('Maria Souza'), findsOneWidget);
     });
@@ -89,7 +92,7 @@ void main() {
       tester,
     ) async {
       await pumpStudentWithMethod(tester, [
-        Lesson(method: 'MÉTODO CCB - SCHIMOLL - VIOLINO'),
+        lesson(method: 'MÉTODO CCB - SCHIMOLL - VIOLINO'),
       ]);
 
       expect(find.text('MÉTODO CCB - SCHIMOLL - VIOLINO'), findsOneWidget);
@@ -100,9 +103,10 @@ void main() {
     ) async {
       await pumpStudent(
         tester,
-        lessons: [
-          LessonsRetrieved(
-            StudentLessons(msa: [const Lesson()], method: [const Lesson()]),
+        states: [
+          loaded(
+            msa: [lesson()],
+            method: [lesson(kind: LessonKindDto.method)],
           ),
         ],
       );
@@ -117,8 +121,8 @@ void main() {
 
     testWidgets('lists every lesson in the order given', (tester) async {
       await pumpStudentWithMsa(tester, [
-        Lesson(date: DateTime(2024, 2, 1)),
-        Lesson(date: DateTime(2024, 2, 8)),
+        lesson(date: const DateDto(year: 2024, month: 2, day: 1)),
+        lesson(date: const DateDto(year: 2024, month: 2, day: 8)),
       ]);
 
       expect(
@@ -146,9 +150,9 @@ void main() {
     ) async {
       await pumpStudent(
         tester,
-        lessons: [
-          RetrieveStudentLessonsFailed(
-            ErrorReportDto(kind: ErrorKindDto.unknown, details: 'boom'),
+        states: [
+          const LessonsState.failure(
+            report: ErrorReportDto(kind: ErrorKindDto.unknown, details: 'boom'),
           ),
         ],
       );
@@ -161,14 +165,14 @@ void main() {
     ) async {
       await pumpStudent(
         tester,
-        lessons: [
-          RetrieveStudentLessonsFailed(
-            ErrorReportDto(
+        states: [
+          const LessonsState.failure(
+            report: ErrorReportDto(
               kind: ErrorKindDto.network,
               details: 'connection refused',
             ),
           ),
-          const LessonsRetrieved(StudentLessons()),
+          loaded(),
         ],
       );
       expect(find.text('Tentar novamente'), findsOneWidget);
@@ -184,22 +188,47 @@ void main() {
 
 Future<void> pumpStudentWithMsa(
   WidgetTester tester,
-  List<Lesson> msa, {
+  List<LessonItemDto> msa, {
   Locale locale = portuguese,
 }) => pumpStudent(
   tester,
-  lessons: [LessonsRetrieved(StudentLessons(msa: msa))],
+  states: [loaded(msa: msa)],
   locale: locale,
 );
 
-Lesson completeLesson() => Lesson(
-  date: DateTime(2024, 2, 1),
-  phase: const Range('2', '2'),
-  page: const Range('10', '10'),
-  lesson: const Range('3', '3'),
-  clef: Clef.g,
+final LessonItemDto completeLesson = lesson(
+  date: const DateDto(year: 2024, month: 2, day: 1),
+  phase: '2',
+  page: '10',
+  number: '3',
+  clef: ClefDto.g,
   description: 'Escalas maiores',
   instructor: 'Maria Souza',
+  hasNotes: true,
+);
+
+LessonItemDto lesson({
+  LessonKindDto kind = LessonKindDto.msa,
+  DateDto? date,
+  String phase = '',
+  String page = '',
+  String number = '',
+  ClefDto? clef,
+  String description = '',
+  String instructor = '',
+  String method = '',
+  bool hasNotes = false,
+}) => LessonItemDto(
+  kind: kind,
+  date: date,
+  phase: phase,
+  page: page,
+  lesson: number,
+  clef: clef,
+  description: description,
+  instructor: instructor,
+  method: method,
+  hasNotes: hasNotes,
 );
 
 Finder _textsInTheLessonCardOf(String date) => find.descendant(
@@ -209,12 +238,9 @@ Finder _textsInTheLessonCardOf(String date) => find.descendant(
 
 Future<void> pumpStudentWithMethod(
   WidgetTester tester,
-  List<Lesson> method,
+  List<LessonItemDto> method,
 ) async {
-  await pumpStudent(
-    tester,
-    lessons: [LessonsRetrieved(StudentLessons(method: method))],
-  );
+  await pumpStudent(tester, states: [loaded(method: method)]);
   await openMethodTab(tester);
 }
 

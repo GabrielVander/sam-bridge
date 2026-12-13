@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/design_system/infrastructure/progress_bar.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
-import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
-import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
-import 'package:sam_bridge/musician_level/infrastructure/level_name.dart';
+import 'package:sam_bridge/lessons/infrastructure/progression_level_name.dart';
+import 'package:sam_bridge/rust/lessons/adapters/progress.dart';
 
 final class CheckpointTimeline extends StatelessWidget {
-  final ProgressAssessment progress;
+  final ProgressAssessmentDto progress;
 
   const CheckpointTimeline({super.key, required this.progress});
 
@@ -38,8 +37,8 @@ final class CheckpointTimeline extends StatelessWidget {
 }
 
 final class _NextExamProgress extends StatelessWidget {
-  final Level nextLevel;
-  final ProgressAssessment progress;
+  final ProgressionLevelDto nextLevel;
+  final ProgressAssessmentDto progress;
 
   const _NextExamProgress({required this.nextLevel, required this.progress});
 
@@ -50,7 +49,9 @@ final class _NextExamProgress extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          context.l10n.progressTowards(context.l10n.levelName(nextLevel)),
+          context.l10n.progressTowards(
+            context.l10n.progressionLevelName(nextLevel),
+          ),
           style: Theme.of(context).textTheme.labelLarge,
         ),
         const SizedBox(height: 10),
@@ -86,7 +87,7 @@ final class _AllLevelsReached extends StatelessWidget {
 }
 
 final class _Timeline extends StatelessWidget {
-  final List<Checkpoint> checkpoints;
+  final List<CheckpointDto> checkpoints;
 
   const _Timeline({required this.checkpoints});
 
@@ -101,7 +102,7 @@ final class _Timeline extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 22),
                 child: _Connector(
-                  filled: checkpoints[i].status == CheckpointStatus.achieved,
+                  filled: checkpoints[i].status == CheckpointStatusDto.achieved,
                 ),
               ),
             ),
@@ -129,26 +130,26 @@ final class _Connector extends StatelessWidget {
 }
 
 final class _CheckpointDot extends StatelessWidget {
-  final Checkpoint checkpoint;
+  final CheckpointDto checkpoint;
 
   const _CheckpointDot({required this.checkpoint});
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final label = context.l10n.levelName(checkpoint.level);
+    final label = context.l10n.progressionLevelName(checkpoint.level);
     final (icon, color, tooltip) = switch (checkpoint.status) {
-      CheckpointStatus.achieved => (
+      CheckpointStatusDto.achieved => (
         Icons.check_circle,
         colorScheme.primary,
         label,
       ),
-      CheckpointStatus.readyForExam => (
+      CheckpointStatusDto.readyForExam => (
         Icons.star,
         Colors.amber.shade700,
         context.l10n.checkpointReady(label),
       ),
-      CheckpointStatus.pending => (
+      CheckpointStatusDto.pending => (
         Icons.radio_button_unchecked,
         colorScheme.outline,
         label,

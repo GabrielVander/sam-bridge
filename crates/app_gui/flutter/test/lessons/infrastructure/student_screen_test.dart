@@ -4,6 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../student_page.dart';
 
 void main() {
+  testWidgets('loads the student the page is for', (tester) async {
+    final loaded = await pumpStudent(tester);
+
+    expect(loaded, ['500132']);
+  });
+
   group('the header of a student page', () {
     testWidgets('shows the student name after the list link', (tester) async {
       await pumpStudent(tester, studentName: 'Jane Doe');

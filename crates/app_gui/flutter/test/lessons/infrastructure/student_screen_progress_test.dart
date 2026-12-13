@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
-import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
-import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
+import 'package:sam_bridge/rust/lessons/adapters/progress.dart';
 
+import '../../l10n/localized_app.dart';
 import '../student_page.dart';
 
 void main() {
@@ -11,7 +11,7 @@ void main() {
     testWidgets('explains that the student has no instrument yet', (
       tester,
     ) async {
-      await pumpStudent(tester, progress: const NoInstrumentAssigned());
+      await pumpProgress(tester, const ProgressDto.noInstrumentAssigned());
 
       expect(
         find.text(
@@ -24,7 +24,10 @@ void main() {
 
     testWidgets('explains that an unrecognised level has no progress, showing '
         'what SAM wrote', (tester) async {
-      await pumpStudent(tester, progress: const UnknownLevel('EXÓTICO'));
+      await pumpProgress(
+        tester,
+        const ProgressDto.unknownLevel(rawLevel: 'EXÓTICO'),
+      );
 
       expect(find.text('nível não reconhecido'), findsOneWidget);
       expect(find.text('Valor: EXÓTICO'), findsOneWidget);
@@ -37,14 +40,14 @@ void main() {
     testWidgets('omits the unrecognised level when SAM wrote none', (
       tester,
     ) async {
-      await pumpStudent(tester, progress: UnknownLevel(''));
+      await pumpProgress(tester, const ProgressDto.unknownLevel(rawLevel: ''));
 
       expect(find.text('nível não reconhecido'), findsOneWidget);
       expect(find.textContaining('Valor:'), findsNothing);
     });
 
     testWidgets('explains that progress is only for musicians', (tester) async {
-      await pumpStudent(tester, progress: const NotAMusician());
+      await pumpProgress(tester, const ProgressDto.notAMusician());
 
       expect(
         find.text(
@@ -58,10 +61,10 @@ void main() {
     testWidgets('explains why progress is unavailable, with the details', (
       tester,
     ) async {
-      await pumpStudent(
+      await pumpProgress(
         tester,
-        progress: AssessStudentProgressFailed(
-          ErrorReportDto(
+        const ProgressDto.unavailable(
+          report: ErrorReportDto(
             kind: ErrorKindDto.sessionExpired,
             details: 'Session expired',
           ),
@@ -80,10 +83,10 @@ void main() {
     testWidgets('explains why progress is unavailable in English', (
       tester,
     ) async {
-      await pumpStudent(
+      await pumpProgress(
         tester,
-        progress: AssessStudentProgressFailed(
-          ErrorReportDto(
+        const ProgressDto.unavailable(
+          report: ErrorReportDto(
             kind: ErrorKindDto.sessionExpired,
             details: 'Session expired',
           ),
@@ -103,18 +106,18 @@ void main() {
 
   group('the progress of a student', () {
     testWidgets('lists every level of the journey by name', (tester) async {
-      await pumpStudent(
+      await pumpProgress(
         tester,
-        progress: assessed(
+        assessed(
           checkpoints: [
             for (final level in [
-              Level.candidate,
-              Level.practice,
-              Level.youthService,
-              Level.officialService,
-              Level.officialized,
+              ProgressionLevelDto.candidate,
+              ProgressionLevelDto.practice,
+              ProgressionLevelDto.youthService,
+              ProgressionLevelDto.officialService,
+              ProgressionLevelDto.officialized,
             ])
-              checkpoint(level, CheckpointStatus.pending),
+              checkpoint(level, CheckpointStatusDto.pending),
           ],
         ),
       );
@@ -130,15 +133,24 @@ void main() {
     testWidgets('marks achieved, ready and pending checkpoints differently', (
       tester,
     ) async {
-      await pumpStudent(
+      await pumpProgress(
         tester,
-        progress: assessed(
+        assessed(
           checkpoints: [
-            checkpoint(Level.practice, CheckpointStatus.achieved),
-            checkpoint(Level.officialService, CheckpointStatus.readyForExam),
-            checkpoint(Level.officialized, CheckpointStatus.pending),
+            checkpoint(
+              ProgressionLevelDto.practice,
+              CheckpointStatusDto.achieved,
+            ),
+            checkpoint(
+              ProgressionLevelDto.officialService,
+              CheckpointStatusDto.readyForExam,
+            ),
+            checkpoint(
+              ProgressionLevelDto.officialized,
+              CheckpointStatusDto.pending,
+            ),
           ],
-          nextLevel: Level.officialService,
+          nextLevel: ProgressionLevelDto.officialService,
         ),
       );
 
@@ -150,15 +162,24 @@ void main() {
     testWidgets('fills the path only as far as the last achieved level', (
       tester,
     ) async {
-      await pumpStudent(
+      await pumpProgress(
         tester,
-        progress: assessed(
+        assessed(
           checkpoints: [
-            checkpoint(Level.practice, CheckpointStatus.achieved),
-            checkpoint(Level.officialService, CheckpointStatus.achieved),
-            checkpoint(Level.officialized, CheckpointStatus.pending),
+            checkpoint(
+              ProgressionLevelDto.practice,
+              CheckpointStatusDto.achieved,
+            ),
+            checkpoint(
+              ProgressionLevelDto.officialService,
+              CheckpointStatusDto.achieved,
+            ),
+            checkpoint(
+              ProgressionLevelDto.officialized,
+              CheckpointStatusDto.pending,
+            ),
           ],
-          nextLevel: Level.officialized,
+          nextLevel: ProgressionLevelDto.officialized,
         ),
       );
 
@@ -170,14 +191,20 @@ void main() {
     testWidgets('says which checkpoints are ready for the exam in a tooltip', (
       tester,
     ) async {
-      await pumpStudent(
+      await pumpProgress(
         tester,
-        progress: assessed(
+        assessed(
           checkpoints: [
-            checkpoint(Level.practice, CheckpointStatus.achieved),
-            checkpoint(Level.officialService, CheckpointStatus.readyForExam),
+            checkpoint(
+              ProgressionLevelDto.practice,
+              CheckpointStatusDto.achieved,
+            ),
+            checkpoint(
+              ProgressionLevelDto.officialService,
+              CheckpointStatusDto.readyForExam,
+            ),
           ],
-          nextLevel: Level.officialService,
+          nextLevel: ProgressionLevelDto.officialService,
         ),
       );
 
@@ -191,15 +218,18 @@ void main() {
     testWidgets('shows progress towards the next level while there is one', (
       tester,
     ) async {
-      await pumpStudent(
+      await pumpProgress(
         tester,
-        progress: assessed(
+        assessed(
           checkpoints: [
-            checkpoint(Level.youthService, CheckpointStatus.achieved),
+            checkpoint(
+              ProgressionLevelDto.youthService,
+              CheckpointStatusDto.achieved,
+            ),
           ],
           msaRelativePercent: 40,
           methodRelativePercent: 75,
-          nextLevel: Level.officialService,
+          nextLevel: ProgressionLevelDto.officialService,
         ),
       );
 
@@ -212,13 +242,16 @@ void main() {
     });
 
     testWidgets('names the levels in English', (tester) async {
-      await pumpStudent(
+      await pumpProgress(
         tester,
-        progress: assessed(
+        assessed(
           checkpoints: [
-            checkpoint(Level.youthService, CheckpointStatus.readyForExam),
+            checkpoint(
+              ProgressionLevelDto.youthService,
+              CheckpointStatusDto.readyForExam,
+            ),
           ],
-          nextLevel: Level.officialService,
+          nextLevel: ProgressionLevelDto.officialService,
         ),
         locale: const Locale('en'),
       );
@@ -233,11 +266,14 @@ void main() {
     });
 
     testWidgets('celebrates once every level has been reached', (tester) async {
-      await pumpStudent(
+      await pumpProgress(
         tester,
-        progress: assessed(
+        assessed(
           checkpoints: [
-            checkpoint(Level.officialized, CheckpointStatus.achieved),
+            checkpoint(
+              ProgressionLevelDto.officialized,
+              CheckpointStatusDto.achieved,
+            ),
           ],
         ),
       );
@@ -250,13 +286,23 @@ void main() {
   });
 }
 
-ProgressAssessed assessed({
-  required List<Checkpoint> checkpoints,
+Future<void> pumpProgress(
+  WidgetTester tester,
+  ProgressDto progress, {
+  Locale locale = portuguese,
+}) => pumpStudent(
+  tester,
+  states: [loaded(progress: progress)],
+  locale: locale,
+);
+
+ProgressDto assessed({
+  required List<CheckpointDto> checkpoints,
   double msaRelativePercent = 0,
   double methodRelativePercent = 0,
-  Level? nextLevel,
-}) => ProgressAssessed(
-  ProgressAssessment(
+  ProgressionLevelDto? nextLevel,
+}) => ProgressDto.assessed(
+  assessment: ProgressAssessmentDto(
     checkpoints: checkpoints,
     msaRelativePercent: msaRelativePercent,
     methodRelativePercent: methodRelativePercent,
@@ -264,8 +310,10 @@ ProgressAssessed assessed({
   ),
 );
 
-Checkpoint checkpoint(Level level, CheckpointStatus status) =>
-    Checkpoint(level: level, status: status);
+CheckpointDto checkpoint(
+  ProgressionLevelDto level,
+  CheckpointStatusDto status,
+) => CheckpointDto(level: level, status: status);
 
 Finder get achievedMark => find.byIcon(Icons.check_circle);
 
