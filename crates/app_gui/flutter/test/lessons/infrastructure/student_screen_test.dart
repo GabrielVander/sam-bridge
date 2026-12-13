@@ -1,14 +1,15 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../student_page.dart';
 
 void main() {
-  group('StudentScreen header', () {
+  group('the header of a student page', () {
     testWidgets('shows the student name after the list link', (tester) async {
       await pumpStudent(tester, studentName: 'Jane Doe');
 
       expect(find.text('Lista de alunos'), findsOneWidget);
+      expect(nameSeparator, findsOneWidget);
       expect(find.text('Jane Doe'), findsOneWidget);
     });
 
@@ -16,13 +17,15 @@ void main() {
       await pumpStudent(tester);
 
       expect(find.text('Lista de alunos'), findsOneWidget);
-      expect(find.byIcon(Icons.chevron_right), findsNothing);
+      expect(nameSeparator, findsNothing);
     });
 
     testWidgets('shows no name when it is empty', (tester) async {
       await pumpStudent(tester, studentName: '');
 
-      expect(find.byIcon(Icons.chevron_right), findsNothing);
+      expect(nameSeparator, findsNothing);
     });
   });
 }
+
+Finder get nameSeparator => find.byIcon(Icons.chevron_right);

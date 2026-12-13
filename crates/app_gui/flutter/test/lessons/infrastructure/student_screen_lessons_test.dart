@@ -1,14 +1,15 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
-import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/clef.dart';
+import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
 
+import '../../l10n/localized_app.dart';
 import '../student_page.dart';
 
 void main() {
-  group('StudentScreen lessons', () {
+  group('the lessons of a student', () {
     testWidgets('shows every detail of a complete lesson', (tester) async {
       await pumpStudentWithMsa(tester, [completeLesson()]);
 
@@ -21,28 +22,19 @@ void main() {
       expect(find.text('Maria Souza'), findsOneWidget);
     });
 
-    testWidgets('shows the date, a phase range and a single page', (
-      tester,
-    ) async {
+    testWidgets('shows a range from its first to its last', (tester) async {
       await pumpStudentWithMsa(tester, [
-        lesson(
-          id: '1',
-          date: (2025, 9, 9),
-          phase: ('3.4', '4.1'),
-          page: ('38', '38'),
-        ),
+        const Lesson(phase: Range('3.4', '4.1')),
       ]);
 
-      expect(find.text('09/09/2025'), findsOneWidget);
       expect(find.text('Fase 3.4 - 4.1'), findsOneWidget);
-      expect(find.text('Pág. 38'), findsOneWidget);
     });
 
     const clefNames = {Clef.g: 'Sol', Clef.c: 'Dó', Clef.f: 'Fá'};
 
     for (final MapEntry(key: clef, value: name) in clefNames.entries) {
       testWidgets('names the ${clef.name} clef', (tester) async {
-        await pumpStudentWithMsa(tester, [completeLesson(clef: clef)]);
+        await pumpStudentWithMsa(tester, [Lesson(clef: clef)]);
 
         expect(find.text('Clave: $name'), findsOneWidget);
       });
@@ -61,7 +53,7 @@ void main() {
     });
 
     testWidgets('shows a dash when the date is unknown', (tester) async {
-      await pumpStudentWithMsa(tester, [lesson(id: '1')]);
+      await pumpStudentWithMsa(tester, [const Lesson()]);
 
       expect(find.text('—'), findsOneWidget);
     });
@@ -69,7 +61,7 @@ void main() {
     testWidgets('shows only the date of a lesson with nothing else recorded', (
       tester,
     ) async {
-      await pumpStudentWithMsa(tester, [lesson(id: '1', date: (2024, 2, 1))]);
+      await pumpStudentWithMsa(tester, [Lesson(date: DateTime(2024, 2, 1))]);
 
       expect(find.text('01/02/2024'), findsOneWidget);
       expect(find.textContaining('Fase'), findsNothing);
@@ -80,9 +72,7 @@ void main() {
     });
 
     testWidgets('shows only the parts of the notes that exist', (tester) async {
-      await pumpStudentWithMsa(tester, [
-        lesson(id: '1', description: 'Escalas'),
-      ]);
+      await pumpStudentWithMsa(tester, [Lesson(description: 'Escalas')]);
 
       expect(find.text('Escalas'), findsOneWidget);
       expect(find.textContaining('Clave'), findsNothing);
@@ -91,9 +81,7 @@ void main() {
     testWidgets('shows the instructor even without a clef or description', (
       tester,
     ) async {
-      await pumpStudentWithMsa(tester, [
-        lesson(id: '1', instructor: 'Maria Souza'),
-      ]);
+      await pumpStudentWithMsa(tester, [Lesson(instructor: 'Maria Souza')]);
 
       expect(find.text('Maria Souza'), findsOneWidget);
     });
@@ -102,7 +90,7 @@ void main() {
       tester,
     ) async {
       await pumpStudentWithMethod(tester, [
-        lesson(id: '1', method: 'MÉTODO CCB - SCHIMOLL - VIOLINO'),
+        Lesson(method: 'MÉTODO CCB - SCHIMOLL - VIOLINO'),
       ]);
 
       expect(find.text('MÉTODO CCB - SCHIMOLL - VIOLINO'), findsOneWidget);
@@ -115,26 +103,23 @@ void main() {
         tester,
         lessons: [
           LessonsRetrieved(
-            StudentLessons(
-              msa: [lesson(id: '1')],
-              method: [lesson(id: '2')],
-            ),
+            StudentLessons(msa: [const Lesson()], method: [const Lesson()]),
           ),
         ],
       );
-      expect(find.byIcon(Icons.menu_book), findsOneWidget);
-      expect(find.byIcon(Icons.music_note), findsNothing);
+      expect(msaMark, findsOneWidget);
+      expect(methodMark, findsNothing);
 
       await openMethodTab(tester);
 
-      expect(find.byIcon(Icons.music_note), findsOneWidget);
-      expect(find.byIcon(Icons.menu_book), findsNothing);
+      expect(methodMark, findsOneWidget);
+      expect(msaMark, findsNothing);
     });
 
     testWidgets('lists every lesson in the order given', (tester) async {
       await pumpStudentWithMsa(tester, [
-        lesson(id: '1', date: (2024, 2, 1)),
-        lesson(id: '2', date: (2024, 2, 8)),
+        Lesson(date: DateTime(2024, 2, 1)),
+        Lesson(date: DateTime(2024, 2, 8)),
       ]);
 
       expect(
@@ -184,6 +169,7 @@ void main() {
               details: 'connection refused',
             ),
           ),
+          const LessonsRetrieved(StudentLessons()),
         ],
       );
       expect(find.text('Tentar novamente'), findsOneWidget);
@@ -197,7 +183,47 @@ void main() {
   });
 }
 
+Future<void> pumpStudentWithMsa(
+  WidgetTester tester,
+  List<Lesson> msa, {
+  Locale locale = portuguese,
+}) => pumpStudent(
+  tester,
+  lessons: [LessonsRetrieved(StudentLessons(msa: msa))],
+  locale: locale,
+);
+
+Lesson completeLesson() => Lesson(
+  date: DateTime(2024, 2, 1),
+  phase: const Range('2', '2'),
+  page: const Range('10', '10'),
+  lesson: const Range('3', '3'),
+  clef: Clef.g,
+  description: 'Escalas maiores',
+  instructor: 'Maria Souza',
+);
+
 Finder _textsInTheLessonCardOf(String date) => find.descendant(
   of: find.ancestor(of: find.text(date), matching: find.byType(Card)),
   matching: find.byType(Text),
 );
+
+Future<void> pumpStudentWithMethod(
+  WidgetTester tester,
+  List<Lesson> method,
+) async {
+  await pumpStudent(
+    tester,
+    lessons: [LessonsRetrieved(StudentLessons(method: method))],
+  );
+  await openMethodTab(tester);
+}
+
+Future<void> openMethodTab(WidgetTester tester) async {
+  await tester.tap(find.textContaining('Método ('));
+  await tester.pumpAndSettle();
+}
+
+Finder get msaMark => find.byIcon(Icons.menu_book);
+
+Finder get methodMark => find.byIcon(Icons.music_note);

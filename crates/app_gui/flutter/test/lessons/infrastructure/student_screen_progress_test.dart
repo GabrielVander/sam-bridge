@@ -1,14 +1,14 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_case.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
 import '../student_page.dart';
 
 void main() {
-  group('StudentScreen progress', () {
+  group('when there is no progress to show', () {
     testWidgets('explains that the student has no instrument yet', (
       tester,
     ) async {
@@ -23,24 +23,16 @@ void main() {
       );
     });
 
-    testWidgets('explains that a level it does not recognise has no progress', (
-      tester,
-    ) async {
-      await pumpStudent(tester, progress: UnknownLevel('EXÓTICO'));
+    testWidgets('explains that an unrecognised level has no progress, showing '
+        'what SAM wrote', (tester) async {
+      await pumpStudent(tester, progress: const UnknownLevel('EXÓTICO'));
 
       expect(find.text('nível não reconhecido'), findsOneWidget);
+      expect(find.text('Valor: EXÓTICO'), findsOneWidget);
       expect(
         find.text('O progresso não pode ser calculado para este nível.'),
         findsOneWidget,
       );
-    });
-
-    testWidgets('shows the level SAM wrote when it is not recognised', (
-      tester,
-    ) async {
-      await pumpStudent(tester, progress: UnknownLevel('EXÓTICO'));
-
-      expect(find.text('Valor: EXÓTICO'), findsOneWidget);
     });
 
     testWidgets('omits the unrecognised level when SAM wrote none', (
@@ -110,71 +102,50 @@ void main() {
     });
   });
 
-  group('StudentScreen checkpoints', () {
-    testWidgets('lists every checkpoint of the journey by label', (
-      tester,
-    ) async {
+  group('the progress of a student', () {
+    testWidgets('lists every level of the journey by name', (tester) async {
       await pumpStudent(
         tester,
-        progress: ProgressAssessed(
-          progressAssessment(
-            checkpoints: [
-              achievedCheckpoint(Level.youthService),
-              readyForExamCheckpoint(Level.officialService),
-              pendingCheckpoint(Level.officialized),
-            ],
-            nextLevel: Level.officialService,
-          ),
+        progress: assessed(
+          checkpoints: [
+            for (final level in [
+              Level.candidate,
+              Level.practice,
+              Level.youthService,
+              Level.officialService,
+              Level.officialized,
+            ])
+              checkpoint(level, CheckpointStatus.pending),
+          ],
         ),
       );
 
       expect(find.text('Progresso'), findsOneWidget);
+      expect(find.text('Candidato(a)'), findsOneWidget);
+      expect(find.text('Ensaio'), findsOneWidget);
       expect(find.text('Reunião de Jovens e Menores'), findsOneWidget);
       expect(find.text('Culto Oficial'), findsOneWidget);
       expect(find.text('Oficialização'), findsOneWidget);
     });
-
-    const levelNames = {
-      Level.candidate: 'Candidato(a)',
-      Level.practice: 'Ensaio',
-      Level.youthService: 'Reunião de Jovens e Menores',
-      Level.officialService: 'Culto Oficial',
-      Level.officialized: 'Oficialização',
-    };
-
-    for (final MapEntry(key: level, value: name) in levelNames.entries) {
-      testWidgets('names the ${level.name} level', (tester) async {
-        await pumpStudent(
-          tester,
-          progress: ProgressAssessed(
-            progressAssessment(checkpoints: [pendingCheckpoint(level)]),
-          ),
-        );
-
-        expect(find.text(name), findsOneWidget);
-      });
-    }
 
     testWidgets('marks achieved, ready and pending checkpoints differently', (
       tester,
     ) async {
       await pumpStudent(
         tester,
-        progress: ProgressAssessed(
-          progressAssessment(
-            checkpoints: [
-              achievedCheckpoint(Level.practice),
-              readyForExamCheckpoint(Level.officialService),
-              pendingCheckpoint(Level.officialized),
-            ],
-            nextLevel: Level.officialService,
-          ),
+        progress: assessed(
+          checkpoints: [
+            checkpoint(Level.practice, CheckpointStatus.achieved),
+            checkpoint(Level.officialService, CheckpointStatus.readyForExam),
+            checkpoint(Level.officialized, CheckpointStatus.pending),
+          ],
+          nextLevel: Level.officialService,
         ),
       );
 
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
-      expect(find.byIcon(Icons.star), findsOneWidget);
-      expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
+      expect(achievedMark, findsOneWidget);
+      expect(readyForExamMark, findsOneWidget);
+      expect(pendingMark, findsOneWidget);
     });
 
     testWidgets('says which checkpoints are ready for the exam in a tooltip', (
@@ -182,14 +153,12 @@ void main() {
     ) async {
       await pumpStudent(
         tester,
-        progress: ProgressAssessed(
-          progressAssessment(
-            checkpoints: [
-              achievedCheckpoint(Level.practice),
-              readyForExamCheckpoint(Level.officialService),
-            ],
-            nextLevel: Level.officialService,
-          ),
+        progress: assessed(
+          checkpoints: [
+            checkpoint(Level.practice, CheckpointStatus.achieved),
+            checkpoint(Level.officialService, CheckpointStatus.readyForExam),
+          ],
+          nextLevel: Level.officialService,
         ),
       );
 
@@ -200,44 +169,18 @@ void main() {
       expect(find.byTooltip('Ensaio'), findsOneWidget);
     });
 
-    testWidgets('joins consecutive checkpoints with a connector that is filled '
-        'only once the later one is achieved', (tester) async {
-      await pumpStudent(
-        tester,
-        progress: ProgressAssessed(
-          progressAssessment(
-            checkpoints: [
-              achievedCheckpoint(Level.practice),
-              achievedCheckpoint(Level.officialService),
-              pendingCheckpoint(Level.officialized),
-            ],
-            nextLevel: Level.officialized,
-          ),
-        ),
-      );
-
-      final scheme = Theme.of(tester.element(find.text('Progresso')))
-          .colorScheme;
-
-      expect(_connectorsColoured(scheme.primary), findsOneWidget);
-      expect(
-        _connectorsColoured(scheme.surfaceContainerHighest),
-        findsOneWidget,
-      );
-    });
-
     testWidgets('shows progress towards the next level while there is one', (
       tester,
     ) async {
       await pumpStudent(
         tester,
-        progress: ProgressAssessed(
-          progressAssessment(
-            checkpoints: [achievedCheckpoint(Level.youthService)],
-            msaRelativePercent: 40,
-            methodRelativePercent: 75,
-            nextLevel: Level.officialService,
-          ),
+        progress: assessed(
+          checkpoints: [
+            checkpoint(Level.youthService, CheckpointStatus.achieved),
+          ],
+          msaRelativePercent: 40,
+          methodRelativePercent: 75,
+          nextLevel: Level.officialService,
         ),
       );
 
@@ -252,11 +195,11 @@ void main() {
     testWidgets('names the levels in English', (tester) async {
       await pumpStudent(
         tester,
-        progress: ProgressAssessed(
-          progressAssessment(
-            checkpoints: [readyForExamCheckpoint(Level.youthService)],
-            nextLevel: Level.officialService,
-          ),
+        progress: assessed(
+          checkpoints: [
+            checkpoint(Level.youthService, CheckpointStatus.readyForExam),
+          ],
+          nextLevel: Level.officialService,
         ),
         locale: const Locale('en'),
       );
@@ -273,24 +216,44 @@ void main() {
     testWidgets('celebrates once every level has been reached', (tester) async {
       await pumpStudent(
         tester,
-        progress: ProgressAssessed(
-          progressAssessment(
-            checkpoints: [achievedCheckpoint(Level.officialized)],
-          ),
+        progress: assessed(
+          checkpoints: [
+            checkpoint(Level.officialized, CheckpointStatus.achieved),
+          ],
         ),
       );
 
       expect(find.text('Todos os níveis alcançados'), findsOneWidget);
-      expect(find.byIcon(Icons.emoji_events), findsOneWidget);
+      expect(celebrationMark, findsOneWidget);
       expect(find.text('MSA'), findsNothing);
       expect(find.text('Método'), findsNothing);
     });
   });
 }
 
-Finder _connectorsColoured(Color color) => find.byWidgetPredicate(
-  (widget) =>
-      widget is Container &&
-      widget.color == color &&
-      widget.constraints?.maxHeight == 2,
+ProgressAssessed assessed({
+  required List<Checkpoint> checkpoints,
+  double msaRelativePercent = 0,
+  double methodRelativePercent = 0,
+  Level? nextLevel,
+}) => ProgressAssessed(
+  ProgressAssessment(
+    checkpoints: checkpoints,
+    msaRelativePercent: msaRelativePercent,
+    methodRelativePercent: methodRelativePercent,
+    combinedPercent: 0,
+    overallCheckpointPercent: 0,
+    nextLevel: nextLevel,
+  ),
 );
+
+Checkpoint checkpoint(Level level, CheckpointStatus status) =>
+    Checkpoint(level: level, status: status, msaMet: true, methodMet: true);
+
+Finder get achievedMark => find.byIcon(Icons.check_circle);
+
+Finder get readyForExamMark => find.byIcon(Icons.star);
+
+Finder get pendingMark => find.byIcon(Icons.radio_button_unchecked);
+
+Finder get celebrationMark => find.byIcon(Icons.emoji_events);

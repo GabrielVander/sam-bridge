@@ -8,257 +8,210 @@ import 'package:sam_bridge/lessons/use_cases/ports/assess_student_progress_use_c
 import 'package:sam_bridge/lessons/use_cases/ports/retrieve_student_lessons_use_case.dart';
 import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
 
-import '../student_page.dart';
+const _report = ErrorReport(
+  reason: ErrorReason.network,
+  details: 'connection refused',
+);
 
 void main() {
-  group('LessonsCubitSignal', () {
-    test('starts idle', () {
-      final cubit = _buildCubit();
+  group('loading the lessons', () {
+    test('waits until a student is asked for', () {
+      final presenter = presenterWith();
 
-      expect(cubit.stateValue, isA<LessonsIdle>());
+      expect(presenter.stateValue, isA<LessonsIdle>());
     });
 
-    test('load() transitions Idle -> Loading -> Loaded on success', () async {
-      final lessons = Completer<RetrieveStudentLessonsOutcome>();
-      final cubit = _buildCubit(
-        retrieveStudentLessons: ({required studentId}) => lessons.future,
+    test('is in progress until SAM answers', () async {
+      final answer = Completer<RetrieveStudentLessonsOutcome>();
+      final presenter = presenterWith(
+        retrieveLessons: ({required studentId}) => answer.future,
       );
 
-      final loadFuture = cubit.load('500132');
-      expect(cubit.stateValue, isA<LessonsLoading>());
+      final loading = presenter.load('500132');
+      expect(presenter.stateValue, isA<LessonsLoading>());
 
-      lessons.complete(
-        LessonsRetrieved(
+      answer.complete(const LessonsRetrieved(StudentLessons()));
+      await loading;
+      expect(presenter.stateValue, isA<LessonsLoaded>());
+    });
+
+    test('keeps MSA and method lessons apart', () async {
+      final presenter = presenterWith(
+        retrieveLessons: ({required studentId}) async => const LessonsRetrieved(
           StudentLessons(
-            msa: [lesson(id: '1')],
+            msa: [Lesson(id: '1')],
             method: [
-              lesson(id: '2'),
-              lesson(id: '3'),
+              Lesson(id: '2'),
+              Lesson(id: '3'),
             ],
           ),
         ),
       );
-      await loadFuture;
 
-      final state = cubit.stateValue;
-      expect(state, isA<LessonsLoaded>());
-      final loaded = state as LessonsLoaded;
-      expect(loaded.view.msa, hasLength(1));
-      expect(loaded.view.method, hasLength(2));
+      await presenter.load('500132');
+
+      final view = loaded(presenter).view;
+      expect(view.msa.map((lesson) => lesson.id), ['1']);
+      expect(view.method.map((lesson) => lesson.id), ['2', '3']);
     });
 
-    test(
-      'load() transitions Loading -> Failure carrying the mapped error report',
-      () async {
-        final cubit = _buildCubit(
-          retrieveStudentLessons: ({required studentId}) async =>
-              RetrieveStudentLessonsFailed(
-                ErrorReport(
-                  reason: ErrorReason.network,
-                  details: "Request failed for operation 'student_lessons'",
-                ),
-              ),
-        );
-
-        await cubit.load('500132');
-
-        final state = cubit.stateValue;
-        expect(state, isA<LessonsFailure>());
-        expect(
-          (state as LessonsFailure).report,
-          const ErrorReport(
-            reason: ErrorReason.network,
-            details: "Request failed for operation 'student_lessons'",
-          ),
-        );
-      },
-    );
-
-    test(
-      'load() fails with the lessons error when both use cases fail',
-      () async {
-        final cubit = _buildCubit(
-          retrieveStudentLessons: ({required studentId}) async =>
-              RetrieveStudentLessonsFailed(
-                ErrorReport(
-                  reason: ErrorReason.network,
-                  details: 'lessons down',
-                ),
-              ),
-          assessStudentProgress: ({required studentId}) async =>
-              AssessStudentProgressFailed(
-                ErrorReport(
-                  reason: ErrorReason.network,
-                  details: 'progress down',
-                ),
-              ),
-        );
-
-        await cubit.load('500132');
-
-        final state = cubit.stateValue as LessonsFailure;
-        expect(state.report.details, contains('lessons down'));
-      },
-    );
-
-    test('load() passes the student id through to both use cases', () async {
-      String? receivedLessonsId;
-      String? receivedProgressId;
-      final cubit = _buildCubit(
-        retrieveStudentLessons: ({required studentId}) async {
-          receivedLessonsId = studentId;
+    test('asks for the lessons and the progress of the same student', () async {
+      final asked = <String>[];
+      final presenter = presenterWith(
+        retrieveLessons: ({required studentId}) async {
+          asked.add('lessons of $studentId');
           return const LessonsRetrieved(StudentLessons());
         },
-        assessStudentProgress: ({required studentId}) async {
-          receivedProgressId = studentId;
+        assessProgress: ({required studentId}) async {
+          asked.add('progress of $studentId');
           return const NoInstrumentAssigned();
         },
       );
 
-      await cubit.load('999999');
+      await presenter.load('500132');
 
-      expect(receivedLessonsId, '999999');
-      expect(receivedProgressId, '999999');
-    });
-
-    test('a successful progress outcome maps to ProgressAvailable', () async {
-      final cubit = _buildCubit(
-        assessStudentProgress: ({required studentId}) async => ProgressAssessed(
-          progressAssessment(
-            msaRelativePercent: 50,
-            methodRelativePercent: 25,
-            combinedPercent: 37.5,
-            overallCheckpointPercent: 60,
-            nextLevel: Level.officialService,
-          ),
-        ),
-      );
-
-      await cubit.load('500132');
-
-      final loaded = cubit.stateValue as LessonsLoaded;
-      expect(loaded.progress, isA<ProgressAvailable>());
-      final progress = loaded.progress as ProgressAvailable;
-      expect(progress.view.nextLevel, Level.officialService);
-      expect(progress.view.overallCheckpointPercent, 60);
-    });
-
-    test('an unknown-level progress outcome maps to ProgressUnknownLevel without failing the whole screen', () async {
-      final cubit = _buildCubit(
-        assessStudentProgress: ({required studentId}) async =>
-            UnknownLevel('EXÓTICO'),
-      );
-
-      await cubit.load('500132');
-
-      final state = cubit.stateValue;
-      expect(state, isA<LessonsLoaded>());
-      final loaded = state as LessonsLoaded;
-      expect(loaded.progress, isA<ProgressUnknownLevel>());
-      expect((loaded.progress as ProgressUnknownLevel).raw, 'EXÓTICO');
-    });
-
-    test('a progress failure maps to ProgressUnavailable carrying the error report, without failing the whole screen', () async {
-      final cubit = _buildCubit(
-        assessStudentProgress: ({required studentId}) async =>
-            AssessStudentProgressFailed(
-              ErrorReport(
-                reason: ErrorReason.sessionExpired,
-                details: 'Session expired',
-              ),
-            ),
-      );
-
-      await cubit.load('500132');
-
-      final loaded = cubit.stateValue as LessonsLoaded;
-      expect(loaded.progress, isA<ProgressUnavailable>());
       expect(
-        (loaded.progress as ProgressUnavailable).report,
-        const ErrorReport(
-          reason: ErrorReason.sessionExpired,
-          details: 'Session expired',
+        asked,
+        unorderedEquals(['lessons of 500132', 'progress of 500132']),
+      );
+    });
+
+    test('says why when it fails, whatever became of the progress', () async {
+      const progressReport = ErrorReport(
+        reason: ErrorReason.generic,
+        details: 'progress down',
+      );
+      final presenter = presenterWith(
+        retrieveLessons: ({required studentId}) async =>
+            const RetrieveStudentLessonsFailed(_report),
+        assessProgress: ({required studentId}) async =>
+            const AssessStudentProgressFailed(progressReport),
+      );
+
+      await presenter.load('500132');
+
+      expect(
+        presenter.stateValue,
+        isA<LessonsFailure>().having((state) => state.report, 'why', _report),
+      );
+    });
+  });
+
+  group('the progress shown with the lessons', () {
+    test('is the assessment when there is one', () async {
+      const assessment = ProgressAssessment(
+        checkpoints: [],
+        msaRelativePercent: 50,
+        methodRelativePercent: 25,
+        combinedPercent: 37.5,
+        overallCheckpointPercent: 60,
+        nextLevel: Level.officialService,
+      );
+
+      expect(
+        await progressFor(const ProgressAssessed(assessment)),
+        isA<ProgressAvailable>().having(
+          (progress) => progress.view,
+          'assessment',
+          assessment,
         ),
       );
     });
 
-    test('a non-musician maps to ProgressNotAMusician', () async {
-      final cubit = _buildCubit(
-        assessStudentProgress: ({required studentId}) async =>
-            const NotAMusician(),
+    test('says when the student has no instrument', () async {
+      expect(
+        await progressFor(const NoInstrumentAssigned()),
+        isA<ProgressNoInstrumentAssigned>(),
       );
-
-      await cubit.load('500132');
-
-      final loaded = cubit.stateValue as LessonsLoaded;
-      expect(loaded.progress, isA<ProgressNotAMusician>());
     });
 
-    test(
-      "a superseded load's lessons never replace the latest student's",
-      () async {
-        final pending = {
-          'A': Completer<RetrieveStudentLessonsOutcome>(),
-          'B': Completer<RetrieveStudentLessonsOutcome>(),
-        };
-        final cubit = _buildCubit(
-          retrieveStudentLessons: ({required studentId}) =>
-              pending[studentId]!.future,
-        );
+    test('says when the student is not a musician', () async {
+      expect(
+        await progressFor(const NotAMusician()),
+        isA<ProgressNotAMusician>(),
+      );
+    });
 
-        final loadA = cubit.load('A');
-        final loadB = cubit.load('B');
-        pending['B']!.complete(
-          LessonsRetrieved(StudentLessons(msa: [lesson(id: 'B')])),
-        );
-        await loadB;
-        pending['A']!.complete(
-          LessonsRetrieved(StudentLessons(msa: [lesson(id: 'A')])),
-        );
-        await loadA;
+    test('keeps what SAM wrote for a level it does not recognise', () async {
+      expect(
+        await progressFor(const UnknownLevel('EXÓTICO')),
+        isA<ProgressUnknownLevel>().having(
+          (progress) => progress.raw,
+          'level',
+          'EXÓTICO',
+        ),
+      );
+    });
 
-        final loaded = cubit.stateValue as LessonsLoaded;
-        expect(loaded.view.msa.single.id, 'B');
-      },
-    );
+    test('says why when it could not be assessed', () async {
+      expect(
+        await progressFor(const AssessStudentProgressFailed(_report)),
+        isA<ProgressUnavailable>().having(
+          (progress) => progress.report,
+          'why',
+          _report,
+        ),
+      );
+    });
+  });
 
-    test(
-      "a superseded load's failure never replaces the latest student's lessons",
-      () async {
-        final pending = {
-          'A': Completer<RetrieveStudentLessonsOutcome>(),
-          'B': Completer<RetrieveStudentLessonsOutcome>(),
-        };
-        final cubit = _buildCubit(
-          retrieveStudentLessons: ({required studentId}) =>
-              pending[studentId]!.future,
+  group('opening another student while the first is still loading', () {
+    late Map<String, Completer<RetrieveStudentLessonsOutcome>> answers;
+    late LessonsPresenter presenter;
+
+    setUp(() {
+      answers = {'first': Completer(), 'second': Completer()};
+      presenter = presenterWith(
+        retrieveLessons: ({required studentId}) => answers[studentId]!.future,
+      );
+    });
+
+    const lateAnswers = <String, RetrieveStudentLessonsOutcome>{
+      'lessons': LessonsRetrieved(StudentLessons(msa: [Lesson(id: 'first')])),
+      'failure': RetrieveStudentLessonsFailed(_report),
+    };
+
+    for (final MapEntry(key: name, value: answer) in lateAnswers.entries) {
+      test("ignores the first student's late $name", () async {
+        final first = presenter.load('first');
+        final second = presenter.load('second');
+
+        answers['second']!.complete(
+          const LessonsRetrieved(StudentLessons(msa: [Lesson(id: 'second')])),
         );
+        await second;
+        answers['first']!.complete(answer);
+        await first;
 
-        final loadA = cubit.load('A');
-        final loadB = cubit.load('B');
-        pending['B']!.complete(const LessonsRetrieved(StudentLessons()));
-        await loadB;
-        pending['A']!.complete(
-          RetrieveStudentLessonsFailed(
-            ErrorReport(reason: ErrorReason.network, details: 'A failed'),
-          ),
-        );
-        await loadA;
-
-        expect(cubit.stateValue, isA<LessonsLoaded>());
-      },
-    );
+        expect(loaded(presenter).view.msa.single.id, 'second');
+      });
+    }
   });
 }
 
-LessonsPresenter _buildCubit({
-  RetrieveStudentLessonsUseCase? retrieveStudentLessons,
-  AssessStudentProgressUseCase? assessStudentProgress,
+Future<ProgressStatus> progressFor(AssessStudentProgressOutcome outcome) async {
+  final presenter = presenterWith(
+    assessProgress: ({required studentId}) async => outcome,
+  );
+  await presenter.load('500132');
+  return loaded(presenter).progress;
+}
+
+LessonsLoaded loaded(LessonsPresenter presenter) =>
+    presenter.stateValue as LessonsLoaded;
+
+LessonsPresenter presenterWith({
+  RetrieveStudentLessonsUseCase retrieveLessons = _retrieveNoLessons,
+  AssessStudentProgressUseCase assessProgress = _findNoInstrument,
 }) => LessonsPresenter(
-  retrieveStudentLessons:
-      retrieveStudentLessons ??
-      ({required studentId}) async => const LessonsRetrieved(StudentLessons()),
-  assessStudentProgress:
-      assessStudentProgress ??
-      ({required studentId}) async => const NoInstrumentAssigned(),
+  retrieveStudentLessons: retrieveLessons,
+  assessStudentProgress: assessProgress,
 );
+
+Future<RetrieveStudentLessonsOutcome> _retrieveNoLessons({
+  required String studentId,
+}) async => const LessonsRetrieved(StudentLessons());
+
+Future<AssessStudentProgressOutcome> _findNoInstrument({
+  required String studentId,
+}) async => const NoInstrumentAssigned();
