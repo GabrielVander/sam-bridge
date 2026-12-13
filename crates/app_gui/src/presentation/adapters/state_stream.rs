@@ -19,6 +19,11 @@ impl<State: Clone> StateStream<State> {
         self.shown().state.clone()
     }
 
+    /// Looks at the state without copying it.
+    pub fn shows(&self, check: impl FnOnce(&State) -> bool) -> bool {
+        check(&self.shown().state)
+    }
+
     /// The subscriber answers whether it is still there. Once it is not, it gets no more states.
     pub fn subscribe(&self, subscriber: impl Fn(State) -> bool + Send + 'static) {
         let mut shown = self.shown();
