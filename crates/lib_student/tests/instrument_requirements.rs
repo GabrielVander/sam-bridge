@@ -306,8 +306,11 @@ fn trombone_and_euphonium_share_one_sheet() {
             &instrument,
             &[
                 (YouthService, &[page(RubankTrombone, 24)]),
+                (YouthService, &[phase(AlmeidaDiasTrombone, 13)]),
                 (OfficialService, &[page(RubankTrombone, 37)]),
+                (OfficialService, &[phase(AlmeidaDiasTrombone, 25)]),
                 (Officialized, &[page(RubankTrombone, 48)]),
+                (Officialized, &[unverifiable(AlmeidaDiasTrombone)]),
             ],
         );
     }
