@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used)]
+
 use std::time::Duration;
 
 use app_gui::api::ApplicationFacade;
@@ -9,6 +11,7 @@ use app_gui::infrastructure::composition::{
 };
 use lib_sam_portal::{SamEndpoints, SamSite};
 use pretty_assertions::assert_eq;
+use tempfile::TempDir;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -16,150 +19,120 @@ const EMPTY_LISTING: &str = r#"{"draw":"1","recordsTotal":0,"recordsFiltered":0,
 
 #[test]
 fn a_login_redirect_is_read_as_success_instead_of_being_followed() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
-        Mock::given(method("POST"))
-            .and(path("/autenticar"))
-            .respond_with(ResponseTemplate::new(303).insert_header("Location", "/painel"))
-            .mount(&mock_server)
-            .await;
-        let (facade, _credential_dir) = facade_talking_to(&mock_server, REQUEST_TIMEOUT).unwrap();
+    let sam = sam_answering([Mock::given(method("POST"))
+        .and(path("/autenticar"))
+        .respond_with(ResponseTemplate::new(303).insert_header("Location", "/painel"))]);
+    let (facade, _data_directory) = facade_talking_to(&sam, REQUEST_TIMEOUT);
 
-        let result = facade.login("user@example.com".to_owned(), "hunter2".to_owned());
+    let result = facade.login("user@example.com".to_owned(), "hunter2".to_owned());
 
-        assert_eq!(result, LoginOutcomeDto::Successful);
-    });
+    assert_eq!(result, LoginOutcomeDto::Successful);
 }
 
 #[test]
 fn the_session_cookie_from_login_is_sent_on_later_requests() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+    let sam = sam_answering([
         Mock::given(method("POST"))
             .and(path("/autenticar"))
             .respond_with(
                 ResponseTemplate::new(303).insert_header("Set-Cookie", "session=abc; Path=/"),
-            )
-            .mount(&mock_server)
-            .await;
+            ),
         Mock::given(method("GET"))
             .and(path("/painel"))
             .and(header("cookie", "session=abc"))
-            .respond_with(ResponseTemplate::new(200))
-            .mount(&mock_server)
-            .await;
+            .respond_with(ResponseTemplate::new(200)),
         Mock::given(method("GET"))
             .and(path("/alunos/listagem"))
             .and(header("cookie", "session=abc"))
-            .respond_with(json_response(EMPTY_LISTING))
-            .mount(&mock_server)
-            .await;
-        let (facade, _credential_dir) = facade_talking_to(&mock_server, REQUEST_TIMEOUT).unwrap();
-        assert_eq!(
-            facade.login("user@example.com".to_owned(), "hunter2".to_owned()),
-            LoginOutcomeDto::Successful
-        );
+            .respond_with(json_response(EMPTY_LISTING)),
+    ]);
+    let (facade, _data_directory) = facade_talking_to(&sam, REQUEST_TIMEOUT);
+    assert_eq!(
+        facade.login("user@example.com".to_owned(), "hunter2".to_owned()),
+        LoginOutcomeDto::Successful
+    );
 
-        let result = facade.retrieve_all_available_students();
+    let result = facade.retrieve_all_available_students();
 
-        assert_eq!(
-            result,
-            RetrieveAllAvailableStudentsOutcomeDto::Success {
-                students: Vec::new()
-            }
-        );
-    });
+    assert_eq!(
+        result,
+        RetrieveAllAvailableStudentsOutcomeDto::Success {
+            students: Vec::new()
+        }
+    );
 }
 
 #[test]
 fn repeated_reads_of_the_students_listing_hit_the_site_once() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
+    let sam = sam_answering([
         Mock::given(method("GET"))
             .and(path("/painel"))
-            .respond_with(ResponseTemplate::new(200))
-            .mount(&mock_server)
-            .await;
+            .respond_with(ResponseTemplate::new(200)),
         Mock::given(method("GET"))
             .and(path("/alunos/listagem"))
-            .respond_with(json_response(EMPTY_LISTING))
-            .mount(&mock_server)
-            .await;
-        let (facade, _credential_dir) = facade_talking_to(&mock_server, REQUEST_TIMEOUT).unwrap();
+            .respond_with(json_response(EMPTY_LISTING)),
+    ]);
+    let (facade, _data_directory) = facade_talking_to(&sam, REQUEST_TIMEOUT);
 
-        let _ = facade.retrieve_all_available_students();
-        let _ = facade.retrieve_all_available_students();
+    let _ = facade.retrieve_all_available_students();
+    let _ = facade.retrieve_all_available_students();
 
-        let listing_requests: usize = mock_server
-            .received_requests()
-            .await
-            .unwrap()
-            .iter()
-            .filter(|request| request.url.path() == "/alunos/listagem")
-            .count();
-        assert_eq!(listing_requests, 1);
-    });
+    let listing_requests = smol::block_on(sam.received_requests())
+        .unwrap()
+        .iter()
+        .filter(|request| request.url.path() == "/alunos/listagem")
+        .count();
+    assert_eq!(listing_requests, 1);
 }
 
 #[test]
 fn a_sam_slower_than_the_request_timeout_fails_as_a_network_error() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
-        Mock::given(method("POST"))
-            .and(path("/autenticar"))
-            .respond_with(ResponseTemplate::new(303).set_delay(Duration::from_millis(1500)))
-            .mount(&mock_server)
-            .await;
-        let (facade, _credential_dir) =
-            facade_talking_to(&mock_server, Duration::from_millis(200)).unwrap();
+    let sam = sam_answering([Mock::given(method("POST"))
+        .and(path("/autenticar"))
+        .respond_with(ResponseTemplate::new(303).set_delay(Duration::from_millis(1500)))]);
+    let (facade, _data_directory) = facade_talking_to(&sam, Duration::from_millis(200));
 
-        let result = facade.login("user@example.com".to_owned(), "hunter2".to_owned());
+    let result = facade.login("user@example.com".to_owned(), "hunter2".to_owned());
 
-        let LoginOutcomeDto::Failure { report } = result else {
-            panic!("the login should have been abandoned, got {result:?}");
-        };
-        assert_eq!(report.kind, ErrorKindDto::Network);
-        assert!(
-            report.details.contains("timed out"),
-            "got: {}",
-            report.details
-        );
-    });
+    let LoginOutcomeDto::Failure { report } = result else {
+        panic!("the login should have been abandoned, got {result:?}");
+    };
+    assert_eq!(report.kind, ErrorKindDto::Network);
+    assert!(
+        report.details.contains("timed out"),
+        "got: {}",
+        report.details
+    );
 }
 
 #[test]
 fn credentials_remembered_at_login_are_restored_from_the_same_data_directory() {
-    smol::block_on(async {
-        let mock_server: MockServer = MockServer::start().await;
-        Mock::given(method("POST"))
-            .and(path("/autenticar"))
-            .respond_with(ResponseTemplate::new(303))
-            .mount(&mock_server)
-            .await;
-        let data_dir = tempfile::tempdir().unwrap();
-        let first_run = build_application_with(
-            &config_for(&mock_server.uri()),
-            data_dir.path(),
-            http_client_builder(REQUEST_TIMEOUT),
-        )
-        .unwrap();
-        assert_eq!(
-            first_run.login("user@example.com".to_owned(), "hunter2".to_owned()),
-            LoginOutcomeDto::Successful
-        );
+    let sam = sam_answering([Mock::given(method("POST"))
+        .and(path("/autenticar"))
+        .respond_with(ResponseTemplate::new(303))]);
+    let data_dir = tempfile::tempdir().unwrap();
+    let first_run = build_application_with(
+        &config_for(&sam.uri()),
+        data_dir.path(),
+        http_client_builder(REQUEST_TIMEOUT),
+    )
+    .unwrap();
+    assert_eq!(
+        first_run.login("user@example.com".to_owned(), "hunter2".to_owned()),
+        LoginOutcomeDto::Successful
+    );
 
-        let second_run = build_application_with(
-            &config_for(&mock_server.uri()),
-            data_dir.path(),
-            http_client_builder(REQUEST_TIMEOUT),
-        )
-        .unwrap();
+    let second_run = build_application_with(
+        &config_for(&sam.uri()),
+        data_dir.path(),
+        http_client_builder(REQUEST_TIMEOUT),
+    )
+    .unwrap();
 
-        assert_eq!(
-            second_run.restore_session(),
-            RestoreSessionOutcomeDto::Restored
-        );
-    });
+    assert_eq!(
+        second_run.restore_session(),
+        RestoreSessionOutcomeDto::Restored
+    );
 }
 
 #[test]
@@ -193,19 +166,27 @@ fn when_the_http_client_cannot_be_built_the_application_reports_why() {
     );
 }
 
-fn facade_talking_to(
-    mock_server: &MockServer,
-    timeout: Duration,
-) -> Option<(ApplicationFacade, tempfile::TempDir)> {
-    let credential_dir = tempfile::tempdir().ok()?;
+fn sam_answering<const COUNT: usize>(mocks: [Mock; COUNT]) -> MockServer {
+    smol::block_on(async {
+        let server = MockServer::start().await;
+        for mock in mocks {
+            mock.mount(&server).await;
+        }
+
+        server
+    })
+}
+
+fn facade_talking_to(sam: &MockServer, timeout: Duration) -> (ApplicationFacade, TempDir) {
+    let data_directory = tempfile::tempdir().unwrap();
     let facade = build_application_with(
-        &config_for(&mock_server.uri()),
-        credential_dir.path(),
+        &config_for(&sam.uri()),
+        data_directory.path(),
         http_client_builder(timeout),
     )
-    .ok()?;
+    .unwrap();
 
-    Some((facade, credential_dir))
+    (facade, data_directory)
 }
 
 fn config_for(base_url: &str) -> Config {
