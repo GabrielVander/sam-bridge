@@ -9,7 +9,6 @@ import 'api/error_report.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
-import 'api/startup.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -17,6 +16,7 @@ import 'dart:convert';
 import 'frb_generated.dart';
 import 'frb_generated.io.dart'
     if (dart.library.js_interop) 'frb_generated.web.dart';
+import 'infrastructure/startup.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -73,7 +73,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.14.0-beta.2';
 
   @override
-  int get rustContentHash => -633712637;
+  int get rustContentHash => 1394264747;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -116,7 +116,7 @@ abstract class RustLibApi extends BaseApi {
     required String studentId,
   });
 
-  Future<ApplicationFacade> crateApiStartupBuildMainApplication({
+  Future<ApplicationFacade> crateInfrastructureStartupBuildMainApplication({
     required String dataDirectory,
   });
 
@@ -369,7 +369,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<ApplicationFacade> crateApiStartupBuildMainApplication({
+  Future<ApplicationFacade> crateInfrastructureStartupBuildMainApplication({
     required String dataDirectory,
   }) {
     return handler.executeNormal(
@@ -389,14 +389,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
               sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade,
           decodeErrorData: sse_decode_error_report_dto,
         ),
-        constMeta: kCrateApiStartupBuildMainApplicationConstMeta,
+        constMeta: kCrateInfrastructureStartupBuildMainApplicationConstMeta,
         argValues: [dataDirectory],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiStartupBuildMainApplicationConstMeta =>
+  TaskConstMeta get kCrateInfrastructureStartupBuildMainApplicationConstMeta =>
       const TaskConstMeta(
         debugName: "build_main_application",
         argNames: ["dataDirectory"],

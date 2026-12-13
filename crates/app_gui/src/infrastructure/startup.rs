@@ -1,5 +1,3 @@
-// FRB only scans `api/`, so the Main entry that Dart calls at startup has to live here.
-
 use std::path::PathBuf;
 
 use lib_sam_portal::error_chain;

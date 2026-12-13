@@ -3,7 +3,6 @@ pub mod error_report;
 pub mod lessons;
 pub mod progress;
 pub mod roster;
-pub mod startup;
 
 use flutter_rust_bridge::frb;
 use lib_authentication::{

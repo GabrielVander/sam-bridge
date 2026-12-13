@@ -14,7 +14,7 @@ import 'package:sam_bridge/roster/adapters/students_presenter.dart';
 import 'package:sam_bridge/roster/infrastructure/rust_roster.dart';
 import 'package:sam_bridge/rust/api.dart';
 import 'package:sam_bridge/rust/api/error_report.dart';
-import 'package:sam_bridge/rust/api/startup.dart';
+import 'package:sam_bridge/rust/infrastructure/startup.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
