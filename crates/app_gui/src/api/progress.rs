@@ -1,6 +1,6 @@
 use lib_student::{AssessStudentProgressError, ProgressOutcome};
 
-use crate::api::error_report::ErrorReportDto;
+use crate::errors::adapters::error_report::ErrorReportDto;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum AssessStudentProgressOutcomeDto {

@@ -3,7 +3,6 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use app_gui::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessionOutcomeDto};
-use app_gui::api::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::api::lessons::{
     ClefDto, DateDto, LessonDto, RangeDto, RetrieveStudentLessonsOutcomeDto, StudentLessonsDto,
 };
@@ -15,6 +14,7 @@ use app_gui::api::roster::{
     InstrumentDto, RetrieveAllAvailableStudentsOutcomeDto, StudentPositionDto, StudentSummaryDto,
 };
 use app_gui::api::{ApplicationFacade, UseCases};
+use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
 use lib_authentication::{
     AuthorizationError, AuthorizationResult, AuthorizeCredentialGateway, ClearCredentialGateway,
     ClearCredentialGatewayError, Credential, Email, LoadCredentialGateway,

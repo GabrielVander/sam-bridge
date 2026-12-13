@@ -2,7 +2,7 @@ use lib_authentication::{
     LoginError, LoginOutcome, LogoutError, RestoreSessionError, RestoreSessionOutcome,
 };
 
-use crate::api::error_report::ErrorReportDto;
+use crate::errors::adapters::error_report::ErrorReportDto;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LoginOutcomeDto {

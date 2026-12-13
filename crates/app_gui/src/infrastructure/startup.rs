@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use lib_sam_portal::error_chain;
 
 use crate::api::ApplicationFacade;
-use crate::api::error_report::{ErrorKindDto, ErrorReportDto};
+use crate::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
 use crate::infrastructure::composition::{self, Config, StartupError};
 
 pub fn build_main_application(data_directory: String) -> Result<ApplicationFacade, ErrorReportDto> {

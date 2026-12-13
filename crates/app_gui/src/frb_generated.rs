@@ -390,12 +390,14 @@ fn wire__crate__infrastructure__startup__build_main_application_impl(
             let api_data_directory = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
-                transform_result_sse::<_, crate::api::error_report::ErrorReportDto>((move || {
-                    let output_ok =
-                        crate::infrastructure::startup::build_main_application(api_data_directory)?;
-                    std::result::Result::Ok(output_ok)
-                })(
-                ))
+                transform_result_sse::<_, crate::errors::adapters::error_report::ErrorReportDto>(
+                    (move || {
+                        let output_ok = crate::infrastructure::startup::build_main_application(
+                            api_data_directory,
+                        )?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
             }
         },
     )
@@ -463,7 +465,9 @@ impl SseDecode for crate::api::progress::AssessStudentProgressOutcomeDto {
             }
             4 => {
                 let mut var_report =
-                    <crate::api::error_report::ErrorReportDto>::sse_decode(deserializer);
+                    <crate::errors::adapters::error_report::ErrorReportDto>::sse_decode(
+                        deserializer,
+                    );
                 return crate::api::progress::AssessStudentProgressOutcomeDto::Failure {
                     report: var_report,
                 };
@@ -527,27 +531,28 @@ impl SseDecode for crate::api::lessons::DateDto {
     }
 }
 
-impl SseDecode for crate::api::error_report::ErrorKindDto {
+impl SseDecode for crate::errors::adapters::error_report::ErrorKindDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
-            0 => crate::api::error_report::ErrorKindDto::Network,
-            1 => crate::api::error_report::ErrorKindDto::UnexpectedResponse,
-            2 => crate::api::error_report::ErrorKindDto::SessionExpired,
-            3 => crate::api::error_report::ErrorKindDto::LocalStorage,
-            4 => crate::api::error_report::ErrorKindDto::Unknown,
+            0 => crate::errors::adapters::error_report::ErrorKindDto::Network,
+            1 => crate::errors::adapters::error_report::ErrorKindDto::UnexpectedResponse,
+            2 => crate::errors::adapters::error_report::ErrorKindDto::SessionExpired,
+            3 => crate::errors::adapters::error_report::ErrorKindDto::LocalStorage,
+            4 => crate::errors::adapters::error_report::ErrorKindDto::Unknown,
             _ => unreachable!("Invalid variant for ErrorKindDto: {}", inner),
         };
     }
 }
 
-impl SseDecode for crate::api::error_report::ErrorReportDto {
+impl SseDecode for crate::errors::adapters::error_report::ErrorReportDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_kind = <crate::api::error_report::ErrorKindDto>::sse_decode(deserializer);
+        let mut var_kind =
+            <crate::errors::adapters::error_report::ErrorKindDto>::sse_decode(deserializer);
         let mut var_details = <String>::sse_decode(deserializer);
-        return crate::api::error_report::ErrorReportDto {
+        return crate::errors::adapters::error_report::ErrorReportDto {
             kind: var_kind,
             details: var_details,
         };
@@ -738,7 +743,9 @@ impl SseDecode for crate::api::authentication::LoginOutcomeDto {
             }
             1 => {
                 let mut var_report =
-                    <crate::api::error_report::ErrorReportDto>::sse_decode(deserializer);
+                    <crate::errors::adapters::error_report::ErrorReportDto>::sse_decode(
+                        deserializer,
+                    );
                 return crate::api::authentication::LoginOutcomeDto::SuccessfulWithoutRemembering {
                     report: var_report,
                 };
@@ -748,7 +755,9 @@ impl SseDecode for crate::api::authentication::LoginOutcomeDto {
             }
             3 => {
                 let mut var_report =
-                    <crate::api::error_report::ErrorReportDto>::sse_decode(deserializer);
+                    <crate::errors::adapters::error_report::ErrorReportDto>::sse_decode(
+                        deserializer,
+                    );
                 return crate::api::authentication::LoginOutcomeDto::Failure { report: var_report };
             }
             _ => {
@@ -768,7 +777,9 @@ impl SseDecode for crate::api::authentication::LogoutOutcomeDto {
             }
             1 => {
                 let mut var_report =
-                    <crate::api::error_report::ErrorReportDto>::sse_decode(deserializer);
+                    <crate::errors::adapters::error_report::ErrorReportDto>::sse_decode(
+                        deserializer,
+                    );
                 return crate::api::authentication::LogoutOutcomeDto::Failure {
                     report: var_report,
                 };
@@ -908,7 +919,9 @@ impl SseDecode for crate::api::authentication::RestoreSessionOutcomeDto {
             }
             2 => {
                 let mut var_report =
-                    <crate::api::error_report::ErrorReportDto>::sse_decode(deserializer);
+                    <crate::errors::adapters::error_report::ErrorReportDto>::sse_decode(
+                        deserializer,
+                    );
                 return crate::api::authentication::RestoreSessionOutcomeDto::Failure {
                     report: var_report,
                 };
@@ -934,7 +947,9 @@ impl SseDecode for crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto {
             }
             1 => {
                 let mut var_report =
-                    <crate::api::error_report::ErrorReportDto>::sse_decode(deserializer);
+                    <crate::errors::adapters::error_report::ErrorReportDto>::sse_decode(
+                        deserializer,
+                    );
                 return crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto::Failure {
                     report: var_report,
                 };
@@ -960,7 +975,9 @@ impl SseDecode for crate::api::lessons::RetrieveStudentLessonsOutcomeDto {
             }
             1 => {
                 let mut var_report =
-                    <crate::api::error_report::ErrorReportDto>::sse_decode(deserializer);
+                    <crate::errors::adapters::error_report::ErrorReportDto>::sse_decode(
+                        deserializer,
+                    );
                 return crate::api::lessons::RetrieveStudentLessonsOutcomeDto::Failure {
                     report: var_report,
                 };
@@ -1268,7 +1285,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::lessons::DateDto>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::error_report::ErrorKindDto {
+impl flutter_rust_bridge::IntoDart for crate::errors::adapters::error_report::ErrorKindDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::Network => 0.into_dart(),
@@ -1281,18 +1298,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::error_report::ErrorKindDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::error_report::ErrorKindDto
+    for crate::errors::adapters::error_report::ErrorKindDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::error_report::ErrorKindDto>
-    for crate::api::error_report::ErrorKindDto
+impl flutter_rust_bridge::IntoIntoDart<crate::errors::adapters::error_report::ErrorKindDto>
+    for crate::errors::adapters::error_report::ErrorKindDto
 {
-    fn into_into_dart(self) -> crate::api::error_report::ErrorKindDto {
+    fn into_into_dart(self) -> crate::errors::adapters::error_report::ErrorKindDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::error_report::ErrorReportDto {
+impl flutter_rust_bridge::IntoDart for crate::errors::adapters::error_report::ErrorReportDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.kind.into_into_dart().into_dart(),
@@ -1302,13 +1319,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::error_report::ErrorReportDto 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::error_report::ErrorReportDto
+    for crate::errors::adapters::error_report::ErrorReportDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::error_report::ErrorReportDto>
-    for crate::api::error_report::ErrorReportDto
+impl flutter_rust_bridge::IntoIntoDart<crate::errors::adapters::error_report::ErrorReportDto>
+    for crate::errors::adapters::error_report::ErrorReportDto
 {
-    fn into_into_dart(self) -> crate::api::error_report::ErrorReportDto {
+    fn into_into_dart(self) -> crate::errors::adapters::error_report::ErrorReportDto {
         self
     }
 }
@@ -1722,7 +1739,9 @@ impl SseEncode for crate::api::progress::AssessStudentProgressOutcomeDto {
             }
             crate::api::progress::AssessStudentProgressOutcomeDto::Failure { report } => {
                 <i32>::sse_encode(4, serializer);
-                <crate::api::error_report::ErrorReportDto>::sse_encode(report, serializer);
+                <crate::errors::adapters::error_report::ErrorReportDto>::sse_encode(
+                    report, serializer,
+                );
             }
             _ => {
                 unimplemented!("");
@@ -1782,16 +1801,16 @@ impl SseEncode for crate::api::lessons::DateDto {
     }
 }
 
-impl SseEncode for crate::api::error_report::ErrorKindDto {
+impl SseEncode for crate::errors::adapters::error_report::ErrorKindDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(
             match self {
-                crate::api::error_report::ErrorKindDto::Network => 0,
-                crate::api::error_report::ErrorKindDto::UnexpectedResponse => 1,
-                crate::api::error_report::ErrorKindDto::SessionExpired => 2,
-                crate::api::error_report::ErrorKindDto::LocalStorage => 3,
-                crate::api::error_report::ErrorKindDto::Unknown => 4,
+                crate::errors::adapters::error_report::ErrorKindDto::Network => 0,
+                crate::errors::adapters::error_report::ErrorKindDto::UnexpectedResponse => 1,
+                crate::errors::adapters::error_report::ErrorKindDto::SessionExpired => 2,
+                crate::errors::adapters::error_report::ErrorKindDto::LocalStorage => 3,
+                crate::errors::adapters::error_report::ErrorKindDto::Unknown => 4,
                 _ => {
                     unimplemented!("");
                 }
@@ -1801,10 +1820,10 @@ impl SseEncode for crate::api::error_report::ErrorKindDto {
     }
 }
 
-impl SseEncode for crate::api::error_report::ErrorReportDto {
+impl SseEncode for crate::errors::adapters::error_report::ErrorReportDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <crate::api::error_report::ErrorKindDto>::sse_encode(self.kind, serializer);
+        <crate::errors::adapters::error_report::ErrorKindDto>::sse_encode(self.kind, serializer);
         <String>::sse_encode(self.details, serializer);
     }
 }
@@ -1970,14 +1989,18 @@ impl SseEncode for crate::api::authentication::LoginOutcomeDto {
                 report,
             } => {
                 <i32>::sse_encode(1, serializer);
-                <crate::api::error_report::ErrorReportDto>::sse_encode(report, serializer);
+                <crate::errors::adapters::error_report::ErrorReportDto>::sse_encode(
+                    report, serializer,
+                );
             }
             crate::api::authentication::LoginOutcomeDto::InvalidEmailOrPassword => {
                 <i32>::sse_encode(2, serializer);
             }
             crate::api::authentication::LoginOutcomeDto::Failure { report } => {
                 <i32>::sse_encode(3, serializer);
-                <crate::api::error_report::ErrorReportDto>::sse_encode(report, serializer);
+                <crate::errors::adapters::error_report::ErrorReportDto>::sse_encode(
+                    report, serializer,
+                );
             }
             _ => {
                 unimplemented!("");
@@ -1995,7 +2018,9 @@ impl SseEncode for crate::api::authentication::LogoutOutcomeDto {
             }
             crate::api::authentication::LogoutOutcomeDto::Failure { report } => {
                 <i32>::sse_encode(1, serializer);
-                <crate::api::error_report::ErrorReportDto>::sse_encode(report, serializer);
+                <crate::errors::adapters::error_report::ErrorReportDto>::sse_encode(
+                    report, serializer,
+                );
             }
             _ => {
                 unimplemented!("");
@@ -2116,7 +2141,9 @@ impl SseEncode for crate::api::authentication::RestoreSessionOutcomeDto {
             }
             crate::api::authentication::RestoreSessionOutcomeDto::Failure { report } => {
                 <i32>::sse_encode(2, serializer);
-                <crate::api::error_report::ErrorReportDto>::sse_encode(report, serializer);
+                <crate::errors::adapters::error_report::ErrorReportDto>::sse_encode(
+                    report, serializer,
+                );
             }
             _ => {
                 unimplemented!("");
@@ -2135,7 +2162,9 @@ impl SseEncode for crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto {
             }
             crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto::Failure { report } => {
                 <i32>::sse_encode(1, serializer);
-                <crate::api::error_report::ErrorReportDto>::sse_encode(report, serializer);
+                <crate::errors::adapters::error_report::ErrorReportDto>::sse_encode(
+                    report, serializer,
+                );
             }
             _ => {
                 unimplemented!("");
@@ -2154,7 +2183,9 @@ impl SseEncode for crate::api::lessons::RetrieveStudentLessonsOutcomeDto {
             }
             crate::api::lessons::RetrieveStudentLessonsOutcomeDto::Failure { report } => {
                 <i32>::sse_encode(1, serializer);
-                <crate::api::error_report::ErrorReportDto>::sse_encode(report, serializer);
+                <crate::errors::adapters::error_report::ErrorReportDto>::sse_encode(
+                    report, serializer,
+                );
             }
             _ => {
                 unimplemented!("");

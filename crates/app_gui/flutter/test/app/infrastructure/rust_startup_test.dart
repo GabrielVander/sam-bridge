@@ -4,7 +4,7 @@ import 'package:sam_bridge/app/infrastructure/rust_startup.dart';
 import 'package:sam_bridge/app/use_cases/ports/start_application.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
-import 'package:sam_bridge/rust/api/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 void main() {
   test('an application Rust builds is started', () async {

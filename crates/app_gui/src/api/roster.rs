@@ -2,7 +2,7 @@ use lib_student::{
     Instrument, MusicianLevel, OrganistLevel, Student, StudentGatewayError, StudentPosition,
 };
 
-use crate::api::error_report::ErrorReportDto;
+use crate::errors::adapters::error_report::ErrorReportDto;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RetrieveAllAvailableStudentsOutcomeDto {

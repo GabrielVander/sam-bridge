@@ -1,6 +1,6 @@
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
-import 'package:sam_bridge/rust/api/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 class ErrorReportMapper {
   static ErrorReport fromThrown(Object error) => switch (error) {

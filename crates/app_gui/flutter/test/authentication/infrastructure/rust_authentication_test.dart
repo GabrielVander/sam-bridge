@@ -6,7 +6,7 @@ import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_ca
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 import 'package:sam_bridge/rust/api/authentication.dart';
-import 'package:sam_bridge/rust/api/error_report.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 const _details = "Request failed for operation 'authentication'";
 

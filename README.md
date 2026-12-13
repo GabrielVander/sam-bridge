@@ -205,7 +205,7 @@ Tests are the low-level documentation of the code, in both stacks.
   DTOs into the outcomes its use-case ports declare (enums, `DateTime`) and
   turns a thrown bridge error into the failure outcome, through `callRust`.
 - Errors cross as `ErrorReportDto { kind, details }`. Every error-to-report
-  mapping is in `api/error_report.rs`, except the startup one in
+  mapping is in `errors/adapters/error_report.rs`, except the startup one in
   `infrastructure/startup.rs`. `details` is the error source chain and
   must never contain credentials.
 - `ApplicationFacade` methods are one-liners that hold use cases, never gateways.

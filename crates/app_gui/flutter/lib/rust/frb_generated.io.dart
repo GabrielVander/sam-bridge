@@ -5,7 +5,6 @@
 
 import 'api.dart';
 import 'api/authentication.dart';
-import 'api/error_report.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
@@ -14,6 +13,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;
 
+import 'errors/adapters/error_report.dart';
 import 'frb_generated.dart';
 import 'infrastructure/startup.dart';
 

@@ -1,5 +1,4 @@
 pub mod authentication;
-pub mod error_report;
 pub mod lessons;
 pub mod progress;
 pub mod roster;
