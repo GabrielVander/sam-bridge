@@ -28,14 +28,19 @@ impl<State: Clone> StateStream<State> {
         }
     }
 
-    // Subscribers are called under the lock, so they all see the states in the same order.
     pub fn emit(&self, state: State) {
+        self.shown().change_to(state);
+    }
+
+    /// Answers whether the state was emitted. Nothing can change it between the check and that.
+    pub fn emit_if(&self, allowed: impl FnOnce(&State) -> bool, state: State) -> bool {
         let mut shown = self.shown();
 
-        shown
-            .subscribers
-            .retain(|subscriber| subscriber(state.clone()));
-        shown.state = state;
+        let emits: bool = allowed(&shown.state);
+        if emits {
+            shown.change_to(state);
+        }
+        emits
     }
 
     fn shown(&self) -> MutexGuard<'_, Shown<State>> {
@@ -46,6 +51,15 @@ impl<State: Clone> StateStream<State> {
 struct Shown<State> {
     state: State,
     subscribers: Vec<Subscriber<State>>,
+}
+
+impl<State: Clone> Shown<State> {
+    // Subscribers are called under the stream's lock, so all see the states in the same order.
+    fn change_to(&mut self, state: State) {
+        self.subscribers
+            .retain(|subscriber| subscriber(state.clone()));
+        self.state = state;
+    }
 }
 
 type Subscriber<State> = Box<dyn Fn(State) -> bool + Send>;
