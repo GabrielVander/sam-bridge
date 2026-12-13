@@ -62,16 +62,12 @@ class ProgressAssessmentDto {
   final List<CheckpointDto> checkpoints;
   final double msaRelativePercent;
   final double methodRelativePercent;
-  final double combinedPercent;
-  final double overallCheckpointPercent;
   final ProgressionLevelDto? nextLevel;
 
   const ProgressAssessmentDto({
     required this.checkpoints,
     required this.msaRelativePercent,
     required this.methodRelativePercent,
-    required this.combinedPercent,
-    required this.overallCheckpointPercent,
     this.nextLevel,
   });
 
@@ -80,8 +76,6 @@ class ProgressAssessmentDto {
       checkpoints.hashCode ^
       msaRelativePercent.hashCode ^
       methodRelativePercent.hashCode ^
-      combinedPercent.hashCode ^
-      overallCheckpointPercent.hashCode ^
       nextLevel.hashCode;
 
   @override
@@ -92,8 +86,6 @@ class ProgressAssessmentDto {
           checkpoints == other.checkpoints &&
           msaRelativePercent == other.msaRelativePercent &&
           methodRelativePercent == other.methodRelativePercent &&
-          combinedPercent == other.combinedPercent &&
-          overallCheckpointPercent == other.overallCheckpointPercent &&
           nextLevel == other.nextLevel;
 }
 

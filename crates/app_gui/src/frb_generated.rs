@@ -867,16 +867,12 @@ impl SseDecode for crate::api::progress::ProgressAssessmentDto {
             <Vec<crate::api::progress::CheckpointDto>>::sse_decode(deserializer);
         let mut var_msaRelativePercent = <f64>::sse_decode(deserializer);
         let mut var_methodRelativePercent = <f64>::sse_decode(deserializer);
-        let mut var_combinedPercent = <f64>::sse_decode(deserializer);
-        let mut var_overallCheckpointPercent = <f64>::sse_decode(deserializer);
         let mut var_nextLevel =
             <Option<crate::api::progress::ProgressionLevelDto>>::sse_decode(deserializer);
         return crate::api::progress::ProgressAssessmentDto {
             checkpoints: var_checkpoints,
             msa_relative_percent: var_msaRelativePercent,
             method_relative_percent: var_methodRelativePercent,
-            combined_percent: var_combinedPercent,
-            overall_checkpoint_percent: var_overallCheckpointPercent,
             next_level: var_nextLevel,
         };
     }
@@ -1473,8 +1469,6 @@ impl flutter_rust_bridge::IntoDart for crate::api::progress::ProgressAssessmentD
             self.checkpoints.into_into_dart().into_dart(),
             self.msa_relative_percent.into_into_dart().into_dart(),
             self.method_relative_percent.into_into_dart().into_dart(),
-            self.combined_percent.into_into_dart().into_dart(),
-            self.overall_checkpoint_percent.into_into_dart().into_dart(),
             self.next_level.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -2121,8 +2115,6 @@ impl SseEncode for crate::api::progress::ProgressAssessmentDto {
         <Vec<crate::api::progress::CheckpointDto>>::sse_encode(self.checkpoints, serializer);
         <f64>::sse_encode(self.msa_relative_percent, serializer);
         <f64>::sse_encode(self.method_relative_percent, serializer);
-        <f64>::sse_encode(self.combined_percent, serializer);
-        <f64>::sse_encode(self.overall_checkpoint_percent, serializer);
         <Option<crate::api::progress::ProgressionLevelDto>>::sse_encode(
             self.next_level,
             serializer,

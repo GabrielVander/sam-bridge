@@ -50,16 +50,12 @@ class ProgressAssessment extends Equatable {
   final List<Checkpoint> checkpoints;
   final double msaRelativePercent;
   final double methodRelativePercent;
-  final double combinedPercent;
-  final double overallCheckpointPercent;
   final Level? nextLevel;
 
   const ProgressAssessment({
     required this.checkpoints,
     required this.msaRelativePercent,
     required this.methodRelativePercent,
-    required this.combinedPercent,
-    required this.overallCheckpointPercent,
     this.nextLevel,
   });
 
@@ -68,8 +64,6 @@ class ProgressAssessment extends Equatable {
     checkpoints,
     msaRelativePercent,
     methodRelativePercent,
-    combinedPercent,
-    overallCheckpointPercent,
     nextLevel,
   ];
 }

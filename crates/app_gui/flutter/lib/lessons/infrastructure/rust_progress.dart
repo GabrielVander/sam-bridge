@@ -38,8 +38,6 @@ class RustProgress {
         checkpoints: dto.checkpoints.map(_checkpoint).toList(),
         msaRelativePercent: dto.msaRelativePercent,
         methodRelativePercent: dto.methodRelativePercent,
-        combinedPercent: dto.combinedPercent,
-        overallCheckpointPercent: dto.overallCheckpointPercent,
         nextLevel: switch (dto.nextLevel) {
           final level? => _level(level),
           null => null,

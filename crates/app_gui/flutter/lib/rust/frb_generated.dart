@@ -777,15 +777,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ProgressAssessmentDto dco_decode_progress_assessment_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = dcoDecodeList(raw);
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return ProgressAssessmentDto(
       checkpoints: dco_decode_list_checkpoint_dto(arr[0]),
       msaRelativePercent: dco_decode_f_64(arr[1]),
       methodRelativePercent: dco_decode_f_64(arr[2]),
-      combinedPercent: dco_decode_f_64(arr[3]),
-      overallCheckpointPercent: dco_decode_f_64(arr[4]),
-      nextLevel: dco_decode_opt_box_autoadd_progression_level_dto(arr[5]),
+      nextLevel: dco_decode_opt_box_autoadd_progression_level_dto(arr[3]),
     );
   }
 
@@ -1402,8 +1400,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_checkpoints = sse_decode_list_checkpoint_dto(deserializer);
     var var_msaRelativePercent = sse_decode_f_64(deserializer);
     var var_methodRelativePercent = sse_decode_f_64(deserializer);
-    var var_combinedPercent = sse_decode_f_64(deserializer);
-    var var_overallCheckpointPercent = sse_decode_f_64(deserializer);
     var var_nextLevel = sse_decode_opt_box_autoadd_progression_level_dto(
       deserializer,
     );
@@ -1411,8 +1407,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       checkpoints: var_checkpoints,
       msaRelativePercent: var_msaRelativePercent,
       methodRelativePercent: var_methodRelativePercent,
-      combinedPercent: var_combinedPercent,
-      overallCheckpointPercent: var_overallCheckpointPercent,
       nextLevel: var_nextLevel,
     );
   }
@@ -2032,8 +2026,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_list_checkpoint_dto(self.checkpoints, serializer);
     sse_encode_f_64(self.msaRelativePercent, serializer);
     sse_encode_f_64(self.methodRelativePercent, serializer);
-    sse_encode_f_64(self.combinedPercent, serializer);
-    sse_encode_f_64(self.overallCheckpointPercent, serializer);
     sse_encode_opt_box_autoadd_progression_level_dto(
       self.nextLevel,
       serializer,

@@ -103,8 +103,6 @@ void main() {
         checkpoints: [],
         msaRelativePercent: 50,
         methodRelativePercent: 25,
-        combinedPercent: 37.5,
-        overallCheckpointPercent: 60,
         nextLevel: Level.officialService,
       );
 

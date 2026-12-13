@@ -537,8 +537,6 @@ fn an_assessment_carries_every_checkpoint_and_percentage() {
                 ],
                 msa_relative_percent: 50.0,
                 method_relative_percent: 100.0,
-                combined_percent: 75.0,
-                overall_checkpoint_percent: 35.0,
                 next_level: Some(ProgressionLevelDto::YouthService),
             }
         }

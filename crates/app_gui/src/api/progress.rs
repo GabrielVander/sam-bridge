@@ -16,8 +16,6 @@ pub struct ProgressAssessmentDto {
     pub checkpoints: Vec<CheckpointDto>,
     pub msa_relative_percent: f64,
     pub method_relative_percent: f64,
-    pub combined_percent: f64,
-    pub overall_checkpoint_percent: f64,
     pub next_level: Option<ProgressionLevelDto>,
 }
 
@@ -76,8 +74,6 @@ impl From<lib_student::ProgressAssessment> for ProgressAssessmentDto {
                 .collect(),
             msa_relative_percent: assessment.msa_relative_percent,
             method_relative_percent: assessment.method_relative_percent,
-            combined_percent: assessment.combined_percent,
-            overall_checkpoint_percent: assessment.overall_checkpoint_percent,
             next_level: assessment.next_level.map(ProgressionLevelDto::from),
         }
     }

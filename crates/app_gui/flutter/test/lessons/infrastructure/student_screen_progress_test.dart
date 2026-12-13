@@ -261,8 +261,6 @@ ProgressAssessed assessed({
     checkpoints: checkpoints,
     msaRelativePercent: msaRelativePercent,
     methodRelativePercent: methodRelativePercent,
-    combinedPercent: 0,
-    overallCheckpointPercent: 0,
     nextLevel: nextLevel,
   ),
 );
