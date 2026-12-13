@@ -8,6 +8,8 @@ import 'api/authentication.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
+import 'authentication/adapters/auth_state.dart';
+import 'authentication/infrastructure/auth_bridge.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -31,9 +33,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   get rust_arc_decrement_strong_count_ApplicationFacadePtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacadePtr;
 
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_AuthBridgePtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridgePtr;
+
+  @protected
+  AnyhowException dco_decode_AnyhowException(dynamic raw);
+
   @protected
   ApplicationFacade
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+    dynamic raw,
+  );
+
+  @protected
+  AuthBridge
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
     dynamic raw,
   );
 
@@ -44,10 +59,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  AuthBridge
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
+    dynamic raw,
+  );
+
+  @protected
   ApplicationFacade
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     dynamic raw,
   );
+
+  @protected
+  AuthBridge
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
+    dynamic raw,
+  );
+
+  @protected
+  RustStreamSink<AuthState> dco_decode_StreamSink_auth_state_Sse(dynamic raw);
 
   @protected
   String dco_decode_String(dynamic raw);
@@ -55,6 +85,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   AssessStudentProgressOutcomeDto
   dco_decode_assess_student_progress_outcome_dto(dynamic raw);
+
+  @protected
+  AuthState dco_decode_auth_state(dynamic raw);
 
   @protected
   ClefDto dco_decode_box_autoadd_clef_dto(dynamic raw);
@@ -140,6 +173,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DateDto? dco_decode_opt_box_autoadd_date_dto(dynamic raw);
 
   @protected
+  ErrorReportDto? dco_decode_opt_box_autoadd_error_report_dto(dynamic raw);
+
+  @protected
   InstrumentDto? dco_decode_opt_box_autoadd_instrument_dto(dynamic raw);
 
   @protected
@@ -192,8 +228,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt dco_decode_usize(dynamic raw);
 
   @protected
+  AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
+
+  @protected
   ApplicationFacade
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  AuthBridge
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
     SseDeserializer deserializer,
   );
 
@@ -204,8 +249,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  AuthBridge
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ApplicationFacade
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  AuthBridge
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<AuthState> sse_decode_StreamSink_auth_state_Sse(
     SseDeserializer deserializer,
   );
 
@@ -215,6 +277,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   AssessStudentProgressOutcomeDto
   sse_decode_assess_student_progress_outcome_dto(SseDeserializer deserializer);
+
+  @protected
+  AuthState sse_decode_auth_state(SseDeserializer deserializer);
 
   @protected
   ClefDto sse_decode_box_autoadd_clef_dto(SseDeserializer deserializer);
@@ -314,6 +379,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DateDto? sse_decode_opt_box_autoadd_date_dto(SseDeserializer deserializer);
 
   @protected
+  ErrorReportDto? sse_decode_opt_box_autoadd_error_report_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   InstrumentDto? sse_decode_opt_box_autoadd_instrument_dto(
     SseDeserializer deserializer,
   );
@@ -385,9 +455,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  void sse_encode_AnyhowException(
+    AnyhowException self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     ApplicationFacade self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
+    AuthBridge self,
     SseSerializer serializer,
   );
 
@@ -400,8 +483,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
+    AuthBridge self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade(
     ApplicationFacade self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
+    AuthBridge self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_auth_state_Sse(
+    RustStreamSink<AuthState> self,
     SseSerializer serializer,
   );
 
@@ -413,6 +516,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     AssessStudentProgressOutcomeDto self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_auth_state(AuthState self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_clef_dto(ClefDto self, SseSerializer serializer);
@@ -540,6 +646,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_date_dto(
     DateDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_error_report_dto(
+    ErrorReportDto? self,
     SseSerializer serializer,
   );
 
@@ -674,5 +786,39 @@ class RustLibWire implements BaseWire {
       );
   late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacade =
       _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplicationFacadePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridgePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_sam_bridge_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridgePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridgePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_sam_bridge_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridge =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerAuthBridgePtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 }

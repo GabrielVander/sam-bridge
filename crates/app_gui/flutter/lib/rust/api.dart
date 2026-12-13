@@ -7,6 +7,7 @@ import 'api/authentication.dart';
 import 'api/lessons.dart';
 import 'api/progress.dart';
 import 'api/roster.dart';
+import 'authentication/infrastructure/auth_bridge.dart';
 import 'errors/adapters/error_report.dart';
 import 'frb_generated.dart';
 
@@ -20,6 +21,8 @@ abstract class ApplicationFacade implements RustOpaqueInterface {
   Future<AssessStudentProgressOutcomeDto> assessStudentProgress({
     required String studentId,
   });
+
+  AuthBridge authentication();
 
   Future<LoginOutcomeDto> login({
     required String email,

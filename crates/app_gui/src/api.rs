@@ -3,6 +3,8 @@ pub mod lessons;
 pub mod progress;
 pub mod roster;
 
+use std::sync::Arc;
+
 use flutter_rust_bridge::frb;
 use lib_authentication::{
     LoginAndRememberCredentialsUseCase, LogoutUseCase, RestoreSessionUseCase,
@@ -16,16 +18,32 @@ use crate::api::authentication::{LoginOutcomeDto, LogoutOutcomeDto, RestoreSessi
 use crate::api::lessons::RetrieveStudentLessonsOutcomeDto;
 use crate::api::progress::AssessStudentProgressOutcomeDto;
 use crate::api::roster::RetrieveAllAvailableStudentsOutcomeDto;
+use crate::authentication::adapters::auth_presenter::{AuthPresenter, AuthUseCases};
+use crate::authentication::infrastructure::auth_bridge::AuthBridge;
 
 pub struct ApplicationFacade {
     use_cases: UseCases,
+    authentication: Arc<AuthPresenter>,
 }
 
 impl ApplicationFacade {
     #[frb(ignore)]
     #[must_use]
-    pub const fn new(use_cases: UseCases) -> Self {
-        Self { use_cases }
+    pub fn new(use_cases: UseCases) -> Self {
+        Self {
+            authentication: Arc::new(AuthPresenter::new(AuthUseCases {
+                login_and_remember_credentials: use_cases.login_and_remember_credentials.clone(),
+                restore_session: use_cases.restore_session.clone(),
+                logout: use_cases.logout.clone(),
+            })),
+            use_cases,
+        }
+    }
+
+    #[frb(sync)]
+    #[must_use]
+    pub fn authentication(&self) -> AuthBridge {
+        AuthBridge::over(self.authentication.clone())
     }
 
     #[must_use]

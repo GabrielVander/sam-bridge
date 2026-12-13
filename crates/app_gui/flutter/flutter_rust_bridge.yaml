@@ -1,3 +1,3 @@
-rust_input: crate::api,crate::errors::adapters,crate::infrastructure::startup
+rust_input: crate::api,crate::authentication::adapters::auth_state,crate::authentication::infrastructure,crate::errors::adapters::error_report,crate::infrastructure::startup
 rust_root: ..
 dart_output: lib/rust/
