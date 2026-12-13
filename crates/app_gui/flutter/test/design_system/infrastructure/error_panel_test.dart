@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
 
-import '../recorded_clipboard.dart';
 import '../../l10n/localized_app.dart';
+import '../recorded_clipboard.dart';
 
 const _details = 'Request failed for operation dashboard: connection refused';
 

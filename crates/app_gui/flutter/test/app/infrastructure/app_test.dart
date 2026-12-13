@@ -1,13 +1,13 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sam_bridge/app/infrastructure/main_screen.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/login_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/logout_use_case.dart';
 import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
-import 'package:sam_bridge/app/infrastructure/main_screen.dart';
 
 import '../fake_app.dart';
 

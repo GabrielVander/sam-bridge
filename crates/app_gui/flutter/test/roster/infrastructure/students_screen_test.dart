@@ -1,11 +1,11 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_reason.dart';
 import 'package:sam_bridge/errors/use_cases/ports/error_report.dart';
+import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
+import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
 import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
 import 'package:sam_bridge/roster/use_cases/ports/student_position.dart';
-import 'package:sam_bridge/roster/use_cases/ports/instrument.dart';
-import 'package:sam_bridge/musician_level/use_cases/ports/level.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 import '../roster_screen.dart';
 

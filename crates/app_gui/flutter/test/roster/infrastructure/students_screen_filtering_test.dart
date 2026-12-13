@@ -1,6 +1,6 @@
-import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sam_bridge/roster/use_cases/ports/retrieve_students_use_case.dart';
 
 import '../roster_screen.dart';
 

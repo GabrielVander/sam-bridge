@@ -1,6 +1,6 @@
-import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/authentication/use_cases/ports/restore_session_use_case.dart';
 
 import '../../app/fake_app.dart';
 
