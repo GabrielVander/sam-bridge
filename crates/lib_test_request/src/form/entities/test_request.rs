@@ -3,6 +3,10 @@ use chrono::NaiveDate;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TestRequest {
     pub date: NaiveDate,
+    pub student: String,
+    pub congregation: String,
+    pub instrument: String,
+    pub method: String,
     pub kind: Option<RequestKind>,
 }
 

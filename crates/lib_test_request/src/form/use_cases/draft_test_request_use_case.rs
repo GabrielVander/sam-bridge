@@ -21,6 +21,10 @@ impl DraftTestRequestUseCase {
         Ok(TestRequest {
             date: self.calendar.today(),
             kind: record.stage.next_request_kind(record.instrument.as_deref()),
+            student: record.name,
+            congregation: record.congregation,
+            instrument: record.instrument.unwrap_or_default(),
+            method: record.method.unwrap_or_default(),
         })
     }
 }
