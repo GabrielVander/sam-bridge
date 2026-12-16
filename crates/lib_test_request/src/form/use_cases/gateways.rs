@@ -1,7 +1,7 @@
 use chrono::NaiveDate;
 use thiserror::Error;
 
-use crate::form::{MusicianStage, StudentId};
+use crate::form::{MusicianStage, StudentId, TestRequest};
 
 pub trait StudentRecordGateway: Send + Sync {
     fn record_of(&self, student: &StudentId) -> Result<StudentRecord, StudentRecordGatewayError>;
@@ -28,4 +28,20 @@ pub enum StudentRecordGatewayError {
 
 pub trait Calendar: Send + Sync {
     fn today(&self) -> NaiveDate;
+}
+
+pub trait FormTypesetter: Send + Sync {
+    fn typeset(&self, request: &TestRequest) -> Result<RenderedForm, TypesettingError>;
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RenderedForm {
+    pub pdf: Vec<u8>,
+    pub preview: Vec<u8>,
+}
+
+#[derive(Error, Debug, Clone, PartialEq, Eq)]
+#[error("Unable to typeset the form: {details}")]
+pub struct TypesettingError {
+    pub details: String,
 }

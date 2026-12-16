@@ -1,6 +1,7 @@
 mod form;
 
 pub use form::{
-    Calendar, DraftTestRequestUseCase, MusicianStage, RequestKind, StudentId, StudentRecord,
-    StudentRecordGateway, StudentRecordGatewayError, TestRequest,
+    Calendar, DraftTestRequestUseCase, FormTypesetter, MusicianStage, RenderTestRequestUseCase,
+    RenderedForm, RequestKind, StudentId, StudentRecord, StudentRecordGateway,
+    StudentRecordGatewayError, TestRequest, TypesettingError,
 };
