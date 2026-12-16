@@ -20,6 +20,41 @@ fn a_student_preparing_for_the_youth_meeting_is_drafted_for_a_youth_meeting_test
 }
 
 #[test]
+fn a_musician_playing_in_the_youth_meeting_is_drafted_for_an_official_service_test() {
+    let request = draft_for(record_at(MusicianStage::PlaysInYouthMeeting));
+
+    assert_eq!(
+        request.map(|request| request.kind),
+        Ok(Some(RequestKind::OfficialService))
+    );
+}
+
+#[test]
+fn a_musician_playing_in_the_official_service_is_drafted_for_a_change_from_their_instrument() {
+    let record = StudentRecord {
+        instrument: Some("Violino".to_owned()),
+        ..record_at(MusicianStage::PlaysInOfficialService)
+    };
+
+    let request = draft_for(record);
+
+    assert_eq!(
+        request.map(|request| request.kind),
+        Ok(Some(RequestKind::InstrumentChange {
+            from: "Violino".to_owned(),
+            to: String::new(),
+        }))
+    );
+}
+
+#[test]
+fn a_musician_at_an_unknown_stage_is_drafted_without_a_request_kind() {
+    let request = draft_for(record_at(MusicianStage::Unknown));
+
+    assert_eq!(request.map(|request| request.kind), Ok(None));
+}
+
+#[test]
 fn the_request_is_dated_the_day_it_is_drafted() {
     let request = draft_for(record_at(MusicianStage::Unknown));
 
