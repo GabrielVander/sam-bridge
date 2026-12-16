@@ -2432,8 +2432,10 @@ dependencies = [
 name = "lib_test_request"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "pdf-extract",
  "pretty_assertions",
+ "thiserror",
  "typst",
  "typst-layout",
  "typst-pdf",

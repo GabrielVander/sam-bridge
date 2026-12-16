@@ -1,0 +1,26 @@
+use std::sync::Arc;
+
+use crate::form::{
+    Calendar, StudentId, StudentRecordGateway, StudentRecordGatewayError, TestRequest,
+};
+
+#[derive(Clone)]
+pub struct DraftTestRequestUseCase {
+    students: Arc<dyn StudentRecordGateway>,
+    calendar: Arc<dyn Calendar>,
+}
+
+impl DraftTestRequestUseCase {
+    pub fn new(students: Arc<dyn StudentRecordGateway>, calendar: Arc<dyn Calendar>) -> Self {
+        Self { students, calendar }
+    }
+
+    pub fn execute(&self, student: &StudentId) -> Result<TestRequest, StudentRecordGatewayError> {
+        let record = self.students.record_of(student)?;
+
+        Ok(TestRequest {
+            date: self.calendar.today(),
+            kind: record.stage.next_request_kind(),
+        })
+    }
+}
