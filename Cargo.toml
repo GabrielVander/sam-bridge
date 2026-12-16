@@ -4,6 +4,7 @@ members = [
   "crates/app_gui",
   "crates/lib_sam_portal",
   "crates/lib_student",
+  "crates/lib_test_request",
 ]
 resolver = "3"
 
@@ -11,6 +12,7 @@ resolver = "3"
 lib_authentication = { path = "crates/lib_authentication" }
 lib_student = { path = "crates/lib_student" }
 lib_sam_portal = { path = "crates/lib_sam_portal" }
+lib_test_request = { path = "crates/lib_test_request" }
 thiserror = "2.0.21"
 chrono = "0.4.45"
 pretty_assertions = "1.4.1"
@@ -28,7 +30,12 @@ scraper = "0.27.0"
 serde = "1.0.229"
 serde_json = "1.0.151"
 strsim = "0.11.1"
+pdf-extract = "=0.12.1"
 tempfile = "3"
+typst = "=0.15.1"
+typst-layout = "=0.15.1"
+typst-pdf = "=0.15.1"
+typst-render = "=0.15.1"
 unicode-normalization = "0.1.26"
 wiremock = "0.6.5"
 webpki-root-certs = "1.0.8"

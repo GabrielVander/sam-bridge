@@ -1,0 +1,17 @@
+[package]
+name = "lib_test_request"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+typst = { workspace = true }
+typst-layout = { workspace = true }
+typst-pdf = { workspace = true }
+typst-render = { workspace = true }
+
+[dev-dependencies]
+pdf-extract = { workspace = true }
+pretty_assertions = { workspace = true }
+
+[lints]
+workspace = true
