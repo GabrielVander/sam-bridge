@@ -126,12 +126,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  drafting,TResult Function( TestRequestDto request,  Uint8List pdf,  Uint8List preview)?  editing,TResult Function( ErrorReportDto report)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  drafting,TResult Function( TestRequestDto request,  Uint8List pdf,  Uint8List preview,  String fileName)?  editing,TResult Function( ErrorReportDto report)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case TestRequestState_Idle() when idle != null:
 return idle();case TestRequestState_Drafting() when drafting != null:
 return drafting();case TestRequestState_Editing() when editing != null:
-return editing(_that.request,_that.pdf,_that.preview);case TestRequestState_Failure() when failure != null:
+return editing(_that.request,_that.pdf,_that.preview,_that.fileName);case TestRequestState_Failure() when failure != null:
 return failure(_that.report);case _:
   return orElse();
 
@@ -150,12 +150,12 @@ return failure(_that.report);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  drafting,required TResult Function( TestRequestDto request,  Uint8List pdf,  Uint8List preview)  editing,required TResult Function( ErrorReportDto report)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  drafting,required TResult Function( TestRequestDto request,  Uint8List pdf,  Uint8List preview,  String fileName)  editing,required TResult Function( ErrorReportDto report)  failure,}) {final _that = this;
 switch (_that) {
 case TestRequestState_Idle():
 return idle();case TestRequestState_Drafting():
 return drafting();case TestRequestState_Editing():
-return editing(_that.request,_that.pdf,_that.preview);case TestRequestState_Failure():
+return editing(_that.request,_that.pdf,_that.preview,_that.fileName);case TestRequestState_Failure():
 return failure(_that.report);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -170,12 +170,12 @@ return failure(_that.report);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  drafting,TResult? Function( TestRequestDto request,  Uint8List pdf,  Uint8List preview)?  editing,TResult? Function( ErrorReportDto report)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  drafting,TResult? Function( TestRequestDto request,  Uint8List pdf,  Uint8List preview,  String fileName)?  editing,TResult? Function( ErrorReportDto report)?  failure,}) {final _that = this;
 switch (_that) {
 case TestRequestState_Idle() when idle != null:
 return idle();case TestRequestState_Drafting() when drafting != null:
 return drafting();case TestRequestState_Editing() when editing != null:
-return editing(_that.request,_that.pdf,_that.preview);case TestRequestState_Failure() when failure != null:
+return editing(_that.request,_that.pdf,_that.preview,_that.fileName);case TestRequestState_Failure() when failure != null:
 return failure(_that.report);case _:
   return null;
 
@@ -252,12 +252,13 @@ String toString() {
 
 
 class TestRequestState_Editing extends TestRequestState {
-  const TestRequestState_Editing({required this.request, required this.pdf, required this.preview}): super._();
+  const TestRequestState_Editing({required this.request, required this.pdf, required this.preview, required this.fileName}): super._();
   
 
  final  TestRequestDto request;
  final  Uint8List pdf;
  final  Uint8List preview;
+ final  String fileName;
 
 /// Create a copy of TestRequestState
 /// with the given fields replaced by the non-null parameter values.
@@ -269,18 +270,18 @@ $TestRequestState_EditingCopyWith<TestRequestState_Editing> get copyWith => _$Te
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is TestRequestState_Editing&&(identical(other.request, request) || other.request == request)&&const DeepCollectionEquality().equals(other.pdf, pdf)&&const DeepCollectionEquality().equals(other.preview, preview));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TestRequestState_Editing&&(identical(other.request, request) || other.request == request)&&const DeepCollectionEquality().equals(other.pdf, pdf)&&const DeepCollectionEquality().equals(other.preview, preview)&&(identical(other.fileName, fileName) || other.fileName == fileName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,request,const DeepCollectionEquality().hash(pdf),const DeepCollectionEquality().hash(preview));
+    return Object.hash(runtimeType,request,const DeepCollectionEquality().hash(pdf),const DeepCollectionEquality().hash(preview),fileName);
 }
 
 @override
 String toString() {
-    return 'TestRequestState.editing(request: $request, pdf: $pdf, preview: $preview)';
+    return 'TestRequestState.editing(request: $request, pdf: $pdf, preview: $preview, fileName: $fileName)';
 }
 
 
@@ -291,7 +292,7 @@ abstract mixin class $TestRequestState_EditingCopyWith<$Res> implements $TestReq
   factory $TestRequestState_EditingCopyWith(TestRequestState_Editing value, $Res Function(TestRequestState_Editing) _then) = _$TestRequestState_EditingCopyWithImpl;
 @useResult
 $Res call({
- TestRequestDto request, Uint8List pdf, Uint8List preview
+ TestRequestDto request, Uint8List pdf, Uint8List preview, String fileName
 });
 
 
@@ -308,12 +309,13 @@ class _$TestRequestState_EditingCopyWithImpl<$Res>
 
 /// Create a copy of TestRequestState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? request = null,Object? pdf = null,Object? preview = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? request = null,Object? pdf = null,Object? preview = null,Object? fileName = null,}) {
   return _then(TestRequestState_Editing(
 request: null == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
 as TestRequestDto,pdf: null == pdf ? _self.pdf : pdf // ignore: cast_nullable_to_non_nullable
 as Uint8List,preview: null == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
-as Uint8List,
+as Uint8List,fileName: null == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

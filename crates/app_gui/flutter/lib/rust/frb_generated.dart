@@ -1561,6 +1561,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TestRequestDto dco_decode_box_test_request_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_test_request_dto(raw);
+  }
+
+  @protected
   CheckpointDto dco_decode_checkpoint_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = dcoDecodeList(raw);
@@ -2003,9 +2009,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return TestRequestState_Drafting();
       case 2:
         return TestRequestState_Editing(
-          request: dco_decode_box_autoadd_test_request_dto(arr[1]),
+          request: dco_decode_box_test_request_dto(arr[1]),
           pdf: dco_decode_list_prim_u_8_strict(arr[2]),
           preview: dco_decode_list_prim_u_8_strict(arr[3]),
+          fileName: dco_decode_String(arr[4]),
         );
       case 3:
         return TestRequestState_Failure(
@@ -2379,6 +2386,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TestRequestDto sse_decode_box_autoadd_test_request_dto(
     SseDeserializer deserializer,
   ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_test_request_dto(deserializer));
+  }
+
+  @protected
+  TestRequestDto sse_decode_box_test_request_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_test_request_dto(deserializer));
   }
@@ -2947,13 +2960,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 1:
         return TestRequestState_Drafting();
       case 2:
-        var var_request = sse_decode_box_autoadd_test_request_dto(deserializer);
+        var var_request = sse_decode_box_test_request_dto(deserializer);
         var var_pdf = sse_decode_list_prim_u_8_strict(deserializer);
         var var_preview = sse_decode_list_prim_u_8_strict(deserializer);
+        var var_fileName = sse_decode_String(deserializer);
         return TestRequestState_Editing(
           request: var_request,
           pdf: var_pdf,
           preview: var_preview,
+          fileName: var_fileName,
         );
       case 3:
         var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
@@ -3377,6 +3392,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_box_autoadd_test_request_dto(
+    TestRequestDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_test_request_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_test_request_dto(
     TestRequestDto self,
     SseSerializer serializer,
   ) {
@@ -3895,11 +3919,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         request: final request,
         pdf: final pdf,
         preview: final preview,
+        fileName: final fileName,
       ):
         sse_encode_i_32(2, serializer);
-        sse_encode_box_autoadd_test_request_dto(request, serializer);
+        sse_encode_box_test_request_dto(request, serializer);
         sse_encode_list_prim_u_8_strict(pdf, serializer);
         sse_encode_list_prim_u_8_strict(preview, serializer);
+        sse_encode_String(fileName, serializer);
       case TestRequestState_Failure(report: final report):
         sse_encode_i_32(3, serializer);
         sse_encode_box_autoadd_error_report_dto(report, serializer);

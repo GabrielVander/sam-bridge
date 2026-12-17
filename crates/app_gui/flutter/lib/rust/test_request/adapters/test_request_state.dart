@@ -78,6 +78,7 @@ sealed class TestRequestState with _$TestRequestState {
     required TestRequestDto request,
     required Uint8List pdf,
     required Uint8List preview,
+    required String fileName,
   }) = TestRequestState_Editing;
   const factory TestRequestState.failure({required ErrorReportDto report}) =
       TestRequestState_Failure;

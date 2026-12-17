@@ -48,13 +48,14 @@ fn drafting_shows_the_drafted_request_with_its_typeset_form() {
     assert_eq!(
         states.recv_timeout(SOON),
         Ok(TestRequestState::Editing {
-            request: TestRequestDto {
+            request: Box::new(TestRequestDto {
                 student: "Maria Silva".to_owned(),
                 congregation: "Jardim Esperança".to_owned(),
                 ..blank_request()
-            },
+            }),
             pdf: b"PDF of Maria Silva".to_vec(),
             preview: b"PNG of Maria Silva".to_vec(),
+            file_name: "Pedido de teste - Maria Silva.pdf".to_owned(),
         })
     );
 }
@@ -230,9 +231,10 @@ fn a_revised_request_is_typeset_again_as_revised() {
     assert_eq!(
         presenter.states().current(),
         TestRequestState::Editing {
-            request: revised,
+            request: Box::new(revised),
             pdf: b"PDF of Maria S. Silva".to_vec(),
             preview: b"PNG of Maria S. Silva".to_vec(),
+            file_name: "Pedido de teste - Maria S. Silva.pdf".to_owned(),
         }
     );
 }
@@ -320,7 +322,34 @@ fn a_late_form_of_an_earlier_revision_is_ignored() {
 
     assert!(presenter.states().shows(|state| matches!(
         state,
-        TestRequestState::Editing { request, .. } if *request == later
+        TestRequestState::Editing { request, .. } if **request == later
+    )));
+}
+
+#[test]
+fn a_form_of_a_name_with_slashes_is_named_without_them() {
+    let presenter = presenter_over(FakeSam::default());
+
+    presenter.revise(TestRequestDto {
+        student: "Ana/Beto\\Silva".to_owned(),
+        ..blank_request()
+    });
+
+    assert!(presenter.states().shows(|state| matches!(
+        state,
+        TestRequestState::Editing { file_name, .. } if file_name == "Pedido de teste - Ana-Beto-Silva.pdf"
+    )));
+}
+
+#[test]
+fn a_form_without_a_student_is_named_after_the_form_alone() {
+    let presenter = presenter_over(FakeSam::default());
+
+    presenter.revise(blank_request());
+
+    assert!(presenter.states().shows(|state| matches!(
+        state,
+        TestRequestState::Editing { file_name, .. } if file_name == "Pedido de teste.pdf"
     )));
 }
 
@@ -363,7 +392,7 @@ fn drafted_by(sam: FakeSam) -> TestRequestDto {
 
     presenter.draft(STUDENT_ID.to_owned());
     match presenter.states().current() {
-        TestRequestState::Editing { request, .. } => request,
+        TestRequestState::Editing { request, .. } => *request,
         other => panic!("not drafted: {other:?}"),
     }
 }

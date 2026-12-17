@@ -7,6 +7,8 @@ use crate::errors::adapters::panic_report::reporting_panics;
 use crate::presentation::adapters::state_stream::StateStream;
 use crate::test_request::adapters::test_request_state::{TestRequestDto, TestRequestState};
 
+const FORM_NAME: &str = "Pedido de teste";
+
 pub struct TestRequestPresenter {
     use_cases: TestRequestUseCases,
     states: StateStream<TestRequestState>,
@@ -85,12 +87,22 @@ impl TestRequestPresenter {
     fn typeset(&self, request: TestRequest) -> TestRequestState {
         match self.use_cases.render_test_request.execute(&request) {
             Ok(form) => TestRequestState::Editing {
-                request: request.into(),
+                file_name: file_name_for(&request.student),
+                request: Box::new(request.into()),
                 pdf: form.pdf,
                 preview: form.preview,
             },
             Err(error) => failure(error.into()),
         }
+    }
+}
+
+// The name ends up in a file path, so a student's name may not add folders to it.
+fn file_name_for(student: &str) -> String {
+    if student.is_empty() {
+        format!("{FORM_NAME}.pdf")
+    } else {
+        format!("{FORM_NAME} - {}.pdf", student.replace(['/', '\\'], "-"))
     }
 }
 

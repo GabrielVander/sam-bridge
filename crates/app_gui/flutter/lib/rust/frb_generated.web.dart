@@ -212,6 +212,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TestRequestDto dco_decode_box_autoadd_test_request_dto(dynamic raw);
 
   @protected
+  TestRequestDto dco_decode_box_test_request_dto(dynamic raw);
+
+  @protected
   CheckpointDto dco_decode_checkpoint_dto(dynamic raw);
 
   @protected
@@ -503,6 +506,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TestRequestDto sse_decode_box_autoadd_test_request_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  TestRequestDto sse_decode_box_test_request_dto(SseDeserializer deserializer);
 
   @protected
   CheckpointDto sse_decode_checkpoint_dto(SseDeserializer deserializer);
@@ -848,6 +854,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_test_request_dto(
+    TestRequestDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_test_request_dto(
     TestRequestDto self,
     SseSerializer serializer,
   );

@@ -9,9 +9,10 @@ pub enum TestRequestState {
     Idle,
     Drafting,
     Editing {
-        request: TestRequestDto,
+        request: Box<TestRequestDto>,
         pdf: Vec<u8>,
         preview: Vec<u8>,
+        file_name: String,
     },
     Failure {
         report: ErrorReportDto,

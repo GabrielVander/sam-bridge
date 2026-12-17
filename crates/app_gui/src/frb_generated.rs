@@ -1545,6 +1545,17 @@ impl SseDecode for bool {
     }
 }
 
+impl SseDecode for Box<crate::test_request::adapters::test_request_state::TestRequestDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        return Box::new(
+            <crate::test_request::adapters::test_request_state::TestRequestDto>::sse_decode(
+                deserializer,
+            ),
+        );
+    }
+}
+
 impl SseDecode for crate::lessons::adapters::progress::CheckpointDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2277,13 +2288,13 @@ impl SseDecode for crate::test_request::adapters::test_request_state::TestReques
                 return crate::test_request::adapters::test_request_state::TestRequestState::Drafting;
             }
             2 => {
-                let mut var_request =
-                    <crate::test_request::adapters::test_request_state::TestRequestDto>::sse_decode(
-                        deserializer,
-                    );
+                let mut var_request = <Box<
+                    crate::test_request::adapters::test_request_state::TestRequestDto,
+                >>::sse_decode(deserializer);
                 let mut var_pdf = <Vec<u8>>::sse_decode(deserializer);
                 let mut var_preview = <Vec<u8>>::sse_decode(deserializer);
-                return crate::test_request::adapters::test_request_state::TestRequestState::Editing{request: var_request, pdf: var_pdf, preview: var_preview};
+                let mut var_fileName = <String>::sse_decode(deserializer);
+                return crate::test_request::adapters::test_request_state::TestRequestState::Editing{request: var_request, pdf: var_pdf, preview: var_preview, file_name: var_fileName};
             }
             3 => {
                 let mut var_report =
@@ -3127,11 +3138,13 @@ impl flutter_rust_bridge::IntoDart
                 request,
                 pdf,
                 preview,
+                file_name,
             } => [
                 2.into_dart(),
                 request.into_into_dart().into_dart(),
                 pdf.into_into_dart().into_dart(),
                 preview.into_into_dart().into_dart(),
+                file_name.into_into_dart().into_dart(),
             ]
             .into_dart(),
             crate::test_request::adapters::test_request_state::TestRequestState::Failure {
@@ -3349,6 +3362,15 @@ impl SseEncode for bool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         serializer.cursor.write_u8(self as _).unwrap();
+    }
+}
+
+impl SseEncode for Box<crate::test_request::adapters::test_request_state::TestRequestDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::test_request::adapters::test_request_state::TestRequestDto>::sse_encode(
+            *self, serializer,
+        );
     }
 }
 
@@ -3992,13 +4014,13 @@ impl SseEncode for crate::test_request::adapters::test_request_state::TestReques
                 request,
                 pdf,
                 preview,
+                file_name,
             } => {
                 <i32>::sse_encode(2, serializer);
-                <crate::test_request::adapters::test_request_state::TestRequestDto>::sse_encode(
-                    request, serializer,
-                );
+                <Box<crate::test_request::adapters::test_request_state::TestRequestDto>>::sse_encode(request, serializer);
                 <Vec<u8>>::sse_encode(pdf, serializer);
                 <Vec<u8>>::sse_encode(preview, serializer);
+                <String>::sse_encode(file_name, serializer);
             }
             crate::test_request::adapters::test_request_state::TestRequestState::Failure {
                 report,
