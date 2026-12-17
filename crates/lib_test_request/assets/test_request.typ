@@ -92,8 +92,10 @@
 #label(8, 245, 533)[TESTE PARA TROCA DE INSTRUMENTO]
 #label-ending(7.5, 551, 533)[DE:]
 #rule(555, 854, 541)
+#answer(555, 541, field.at("from", default: ""))
 #label-ending(7.5, 551, 571)[PARA:]
 #rule(555, 854, 579)
+#answer(555, 579, field.at("to", default: ""))
 
 // ---------- MINISTÉRIO LOCAL ----------
 #frame(109, 597, 883, 788)

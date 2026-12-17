@@ -78,6 +78,10 @@ fn inputs_of(request: &TestRequest) -> Dict {
         inputs.insert(key.into(), value.as_str().into_value());
     }
     inputs.insert("kind".into(), key_of(request.kind.as_ref()).into_value());
+    if let Some(RequestKind::InstrumentChange { from, to }) = &request.kind {
+        inputs.insert("from".into(), from.as_str().into_value());
+        inputs.insert("to".into(), to.as_str().into_value());
+    }
     inputs
 }
 

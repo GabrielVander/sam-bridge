@@ -73,6 +73,24 @@ fn no_box_is_marked_without_a_requested_kind() {
     assert_eq!(marked_boxes_of(None), [false, false, false]);
 }
 
+#[test]
+fn an_instrument_change_names_both_instruments() {
+    let request = TestRequest {
+        kind: Some(RequestKind::InstrumentChange {
+            from: "Clarinete".to_owned(),
+            to: "Fagote".to_owned(),
+        }),
+        ..blank_request()
+    };
+
+    let text = pdf_text_of(&typeset(&request));
+
+    assert!(
+        text.contains("Clarinete") && text.contains("Fagote"),
+        "{text}"
+    );
+}
+
 fn typeset(request: &TestRequest) -> RenderedForm {
     TypstTypesetter::new().typeset(request).expect("typeset")
 }
