@@ -13,6 +13,7 @@ typst-render = { workspace = true }
 
 [dev-dependencies]
 pdf-extract = { workspace = true }
+png = { workspace = true }
 pretty_assertions = { workspace = true }
 
 [lints]

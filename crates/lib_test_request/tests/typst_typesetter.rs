@@ -1,7 +1,20 @@
-#![allow(clippy::expect_used)]
+#![allow(
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::arithmetic_side_effects
+)]
 
 use chrono::NaiveDate;
-use lib_test_request::{FormTypesetter, RenderedForm, TestRequest, TypstTypesetter};
+use lib_test_request::{FormTypesetter, RenderedForm, RequestKind, TestRequest, TypstTypesetter};
+use pretty_assertions::assert_eq;
+
+// Centres of the request kind boxes, in pixels at 110 dpi on the original form.
+const YOUTH_MEETING_BOX: (f64, f64) = (219.0, 487.5);
+const OFFICIAL_SERVICE_BOX: (f64, f64) = (219.0, 511.5);
+const INSTRUMENT_CHANGE_BOX: (f64, f64) = (219.0, 535.5);
+const FORM_DOTS_PER_INCH: f64 = 110.0;
+const A4_WIDTH_IN_INCHES: f64 = 210.0 / 25.4;
+const DARK: u8 = 128;
 
 #[test]
 fn the_form_identifies_the_student_their_congregation_instrument_and_method() {
@@ -32,8 +45,50 @@ fn the_form_is_dated_day_month_and_year() {
     assert!(text.contains("07/03/2026"), "{text}");
 }
 
+#[test]
+fn only_the_box_of_the_requested_kind_is_marked() {
+    let kinds = [
+        RequestKind::YouthMeeting,
+        RequestKind::OfficialService,
+        RequestKind::InstrumentChange {
+            from: String::new(),
+            to: String::new(),
+        },
+    ];
+
+    let marked = kinds.map(|kind| marked_boxes_of(Some(kind)));
+
+    assert_eq!(
+        marked,
+        [
+            [true, false, false],
+            [false, true, false],
+            [false, false, true]
+        ]
+    );
+}
+
+#[test]
+fn no_box_is_marked_without_a_requested_kind() {
+    assert_eq!(marked_boxes_of(None), [false, false, false]);
+}
+
 fn typeset(request: &TestRequest) -> RenderedForm {
     TypstTypesetter::new().typeset(request).expect("typeset")
+}
+
+fn marked_boxes_of(kind: Option<RequestKind>) -> [bool; 3] {
+    let preview = Preview::of(&typeset(&TestRequest {
+        kind,
+        ..blank_request()
+    }));
+
+    [
+        YOUTH_MEETING_BOX,
+        OFFICIAL_SERVICE_BOX,
+        INSTRUMENT_CHANGE_BOX,
+    ]
+    .map(|centre| preview.is_dark_at(centre))
 }
 
 fn pdf_text_of(form: &RenderedForm) -> String {
@@ -49,4 +104,44 @@ fn blank_request() -> TestRequest {
         method: String::new(),
         kind: None,
     }
+}
+
+struct Preview {
+    pixels: Vec<u8>,
+    width: usize,
+    channels: usize,
+}
+
+impl Preview {
+    fn of(form: &RenderedForm) -> Self {
+        let mut reader = png::Decoder::new(std::io::Cursor::new(&form.preview))
+            .read_info()
+            .expect("a png");
+        let mut pixels = vec![0; reader.output_buffer_size().expect("sized")];
+        let frame = reader.next_frame(&mut pixels).expect("a frame");
+
+        Self {
+            width: usize::try_from(frame.width).expect("fits"),
+            channels: frame.color_type.samples(),
+            pixels,
+        }
+    }
+
+    fn is_dark_at(&self, (x, y): (f64, f64)) -> bool {
+        let scale = f64::from(u32::try_from(self.width).expect("fits"))
+            / (A4_WIDTH_IN_INCHES * FORM_DOTS_PER_INCH);
+        let column = pixel_at(x * scale);
+        let row = pixel_at(y * scale);
+
+        self.pixels[(row * self.width + column) * self.channels] < DARK
+    }
+}
+
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::as_conversions
+)]
+const fn pixel_at(position: f64) -> usize {
+    position.round() as usize
 }

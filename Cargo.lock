@@ -2434,6 +2434,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "pdf-extract",
+ "png",
  "pretty_assertions",
  "thiserror",
  "typst",

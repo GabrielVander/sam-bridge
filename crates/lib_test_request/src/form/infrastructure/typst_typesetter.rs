@@ -11,7 +11,7 @@ use typst_layout::PagedDocument;
 use typst_pdf::PdfOptions;
 use typst_render::RenderOptions;
 
-use crate::form::{FormTypesetter, RenderedForm, TestRequest, TypesettingError};
+use crate::form::{FormTypesetter, RenderedForm, RequestKind, TestRequest, TypesettingError};
 
 const TEMPLATE: &str = include_str!("../../../assets/test_request.typ");
 const LOGO: &[u8] = include_bytes!("../../../assets/logo.png");
@@ -77,7 +77,17 @@ fn inputs_of(request: &TestRequest) -> Dict {
     ] {
         inputs.insert(key.into(), value.as_str().into_value());
     }
+    inputs.insert("kind".into(), key_of(request.kind.as_ref()).into_value());
     inputs
+}
+
+const fn key_of(kind: Option<&RequestKind>) -> &'static str {
+    match kind {
+        Some(RequestKind::YouthMeeting) => "youth-meeting",
+        Some(RequestKind::OfficialService) => "official-service",
+        Some(RequestKind::InstrumentChange { .. }) => "instrument-change",
+        None => "",
+    }
 }
 
 fn diagnosed(diagnostics: impl IntoIterator<Item = SourceDiagnostic>) -> TypesettingError {

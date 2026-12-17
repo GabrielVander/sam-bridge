@@ -32,12 +32,14 @@
   rect(width: (x2 - x1) * px, height: (y2 - y1) * px, stroke: 1.7pt),
 )
 #let rule(x1, x2, y) = place(top + left, line(start: (x1 * px, y * px), end: (x2 * px, y * px), stroke: 0.9pt))
-#let checkbox(x, y, width) = place(
-  top + left,
-  dx: x * px,
-  dy: y * px,
-  rect(width: width * px, height: 17 * px, stroke: 1.2pt),
-)
+#let checkbox(x, y, width, marked: false) = {
+  place(top + left, dx: x * px, dy: y * px, rect(width: width * px, height: 17 * px, stroke: 1.2pt))
+  if marked {
+    place(top + left, line(start: (x * px, y * px), end: ((x + width) * px, (y + 17) * px), stroke: 1.2pt))
+    place(top + left, line(start: (x * px, (y + 17) * px), end: ((x + width) * px, y * px), stroke: 1.2pt))
+  }
+}
+#let requested = field.at("kind", default: "")
 #let signature(y, body, offset: 9) = {
   rule(254, 578, y)
   rule(625, 854, y)
@@ -82,11 +84,11 @@
 #answer(254, 455, field.at("method", default: ""))
 #label(9, 139, 470)[PEDIDO:]
 
-#checkbox(207, 479, 24)
+#checkbox(207, 479, 24, marked: requested == "youth-meeting")
 #label(8, 245, 486)[TESTE PARA REUNIÃO DE JOVENS E MENORES]
-#checkbox(207, 503, 24)
+#checkbox(207, 503, 24, marked: requested == "official-service")
 #label(8, 245, 510)[TESTE PARA CULTO OFICIAL]
-#checkbox(207, 527, 24)
+#checkbox(207, 527, 24, marked: requested == "instrument-change")
 #label(8, 245, 533)[TESTE PARA TROCA DE INSTRUMENTO]
 #label-ending(7.5, 551, 533)[DE:]
 #rule(555, 854, 541)
