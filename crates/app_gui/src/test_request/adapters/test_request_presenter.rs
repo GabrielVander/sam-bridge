@@ -1,3 +1,5 @@
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
 use lib_test_request::{DraftTestRequestUseCase, RenderTestRequestUseCase, StudentId, TestRequest};
 
 use crate::errors::adapters::error_report::ErrorReportDto;
@@ -8,6 +10,7 @@ use crate::test_request::adapters::test_request_state::{TestRequestDto, TestRequ
 pub struct TestRequestPresenter {
     use_cases: TestRequestUseCases,
     states: StateStream<TestRequestState>,
+    latest_work: Mutex<u64>,
 }
 
 impl TestRequestPresenter {
@@ -16,6 +19,7 @@ impl TestRequestPresenter {
         Self {
             use_cases,
             states: StateStream::starting_with(TestRequestState::Idle),
+            latest_work: Mutex::default(),
         }
     }
 
@@ -24,16 +28,44 @@ impl TestRequestPresenter {
     }
 
     pub fn draft(&self, student_id: String) {
-        self.states.emit(TestRequestState::Drafting);
+        let this_draft: u64 = self.start_drafting();
 
         let student = StudentId::new(student_id);
-        self.states
-            .emit(reporting_panics(|| self.drafted(&student)).unwrap_or_else(failure));
+        self.finish(
+            this_draft,
+            reporting_panics(|| self.drafted(&student)).unwrap_or_else(failure),
+        );
     }
 
     pub fn revise(&self, request: TestRequestDto) {
-        self.states
-            .emit(reporting_panics(|| self.revised(request)).unwrap_or_else(failure));
+        let this_revision: u64 = advance(&mut self.latest_work());
+
+        self.finish(
+            this_revision,
+            reporting_panics(|| self.revised(request)).unwrap_or_else(failure),
+        );
+    }
+
+    fn start_drafting(&self) -> u64 {
+        let mut latest_work = self.latest_work();
+
+        self.states.emit(TestRequestState::Drafting);
+        advance(&mut latest_work)
+    }
+
+    // The lock is held while emitting, so newer work cannot start in between.
+    fn finish(&self, work: u64, state: TestRequestState) {
+        let latest_work = self.latest_work();
+
+        if *latest_work == work {
+            self.states.emit(state);
+        }
+    }
+
+    fn latest_work(&self) -> MutexGuard<'_, u64> {
+        self.latest_work
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
     fn drafted(&self, student: &StudentId) -> TestRequestState {
@@ -60,6 +92,11 @@ impl TestRequestPresenter {
             Err(error) => failure(error.into()),
         }
     }
+}
+
+const fn advance(latest_work: &mut u64) -> u64 {
+    *latest_work = latest_work.wrapping_add(1);
+    *latest_work
 }
 
 const fn failure(report: ErrorReportDto) -> TestRequestState {

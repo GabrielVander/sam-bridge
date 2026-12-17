@@ -1,7 +1,8 @@
 #![allow(clippy::panic, clippy::panic_in_result_fn, clippy::unwrap_used)]
 
-use std::sync::Arc;
-use std::sync::mpsc::{self, Receiver};
+use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::{Arc, Mutex};
+use std::thread;
 use std::time::Duration;
 
 use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
@@ -289,6 +290,40 @@ fn a_panic_while_typesetting_is_a_failure_instead_of_an_endless_wait() {
     );
 }
 
+#[test]
+fn a_late_form_of_an_earlier_revision_is_ignored() {
+    let (typesetting, typesetting_started) = mpsc::channel();
+    let (release, released) = mpsc::channel();
+    let typesetter = Arc::new(GatedTypesetter {
+        held_student: "Earlier".to_owned(),
+        started: Mutex::new(typesetting),
+        released: Mutex::new(released),
+    });
+    let presenter = presenter_typesetting_with(FakeSam::default(), typesetter);
+    let later = TestRequestDto {
+        student: "Later".to_owned(),
+        ..blank_request()
+    };
+
+    thread::scope(|scope| {
+        scope.spawn(|| {
+            presenter.revise(TestRequestDto {
+                student: "Earlier".to_owned(),
+                ..blank_request()
+            });
+        });
+        typesetting_started.recv_timeout(SOON).unwrap();
+
+        presenter.revise(later.clone());
+        release.send(()).unwrap();
+    });
+
+    assert!(presenter.states().shows(|state| matches!(
+        state,
+        TestRequestState::Editing { request, .. } if *request == later
+    )));
+}
+
 fn reasons_of_every_kind() -> [ErrorReportDto; 3] {
     [
         ErrorKindDto::Network,
@@ -476,5 +511,22 @@ struct PanickingTypesetter;
 impl FormTypesetter for PanickingTypesetter {
     fn typeset(&self, _request: &TestRequest) -> Result<RenderedForm, TypesettingError> {
         panic!("{REASON}")
+    }
+}
+
+/// Typesets like `NamingTypesetter`, but holds the held student's form until released.
+struct GatedTypesetter {
+    held_student: String,
+    started: Mutex<Sender<()>>,
+    released: Mutex<Receiver<()>>,
+}
+
+impl FormTypesetter for GatedTypesetter {
+    fn typeset(&self, request: &TestRequest) -> Result<RenderedForm, TypesettingError> {
+        if request.student == self.held_student {
+            self.started.lock().unwrap().send(()).unwrap();
+            self.released.lock().unwrap().recv_timeout(SOON).unwrap();
+        }
+        NamingTypesetter.typeset(request)
     }
 }
