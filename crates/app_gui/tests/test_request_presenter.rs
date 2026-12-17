@@ -14,7 +14,7 @@ use app_gui::test_request::adapters::test_request_state::{
 };
 use chrono::NaiveDate;
 use lib_student::{
-    Instrument, MusicianLevel, Student, StudentGateway, StudentGatewayError, StudentId,
+    Instrument, Lesson, MusicianLevel, Student, StudentGateway, StudentGatewayError, StudentId,
     StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError, StudentPosition,
 };
 use lib_test_request::{
@@ -125,8 +125,39 @@ fn each_instrument_is_written_by_its_portuguese_name() {
     }
 }
 
+#[test]
+fn the_method_is_the_one_of_the_most_recent_method_lesson() {
+    let sam = FakeSam {
+        lessons: Ok(StudentLessons {
+            msa: vec![method_lesson("2026-11-30", "MSA")],
+            method: vec![
+                method_lesson("2026-01-10", "Laoureux 1"),
+                method_lesson("2026-06-02", "Laoureux 3"),
+                method_lesson("2026-03-15", "Laoureux 2"),
+            ],
+        }),
+        ..FakeSam::listing("Maria Silva", "Centro")
+    };
+
+    let request = drafted_by(sam);
+
+    assert_eq!(request.method, "Laoureux 3");
+}
+
+fn method_lesson(date: &str, method: &str) -> Lesson {
+    Lesson {
+        date: Some(date.parse().unwrap()),
+        method: Some(method.to_owned()),
+        ..Lesson::default()
+    }
+}
+
 fn drafted_for(position: StudentPosition) -> TestRequestDto {
-    let presenter = presenter_over(FakeSam::listing_as(position));
+    drafted_by(FakeSam::listing_as(position))
+}
+
+fn drafted_by(sam: FakeSam) -> TestRequestDto {
+    let presenter = presenter_over(sam);
 
     presenter.draft(STUDENT_ID.to_owned());
     match presenter.states().current() {

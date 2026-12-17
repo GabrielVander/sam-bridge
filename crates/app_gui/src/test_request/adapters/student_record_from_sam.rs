@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use lib_student::{
-    Instrument, MusicianLevel, Student, StudentGateway, StudentLessonsGateway, StudentPosition,
+    Instrument, Lesson, MusicianLevel, Student, StudentGateway, StudentLessons,
+    StudentLessonsGateway, StudentPosition,
 };
 use lib_test_request::{
     MusicianStage, StudentId, StudentRecord, StudentRecordGateway, StudentRecordGatewayError,
@@ -21,27 +22,55 @@ impl StudentRecordFromSam {
 
 impl StudentRecordGateway for StudentRecordFromSam {
     fn record_of(&self, student: &StudentId) -> Result<StudentRecord, StudentRecordGatewayError> {
-        let _ = &self.lessons;
-        let listed: Student = self
-            .students
-            .get_available_records()
-            .map_err(|_| StudentRecordGatewayError::UnexpectedResponse {
-                details: String::new(),
-            })?
-            .into_iter()
-            .find(|listed| listed.id.as_str() == student.as_str())
-            .ok_or_else(|| StudentRecordGatewayError::UnexpectedResponse {
-                details: String::new(),
-            })?;
+        let sam_id = lib_student::StudentId::new(student.as_str().to_owned());
+        let listed: Student = self.listed(&sam_id)?;
+        let lessons: StudentLessons = self.lessons_of(&sam_id)?;
 
         Ok(StudentRecord {
             name: listed.name,
             congregation: listed.location,
             stage: stage_of(&listed.position),
             instrument: instrument_of(&listed.position),
-            method: None,
+            method: latest_method_in(lessons.method),
         })
     }
+}
+
+impl StudentRecordFromSam {
+    fn listed(
+        &self,
+        student: &lib_student::StudentId,
+    ) -> Result<Student, StudentRecordGatewayError> {
+        self.students
+            .get_available_records()
+            .map_err(|_| StudentRecordGatewayError::UnexpectedResponse {
+                details: String::new(),
+            })?
+            .into_iter()
+            .find(|listed| listed.id == *student)
+            .ok_or_else(|| StudentRecordGatewayError::UnexpectedResponse {
+                details: String::new(),
+            })
+    }
+
+    fn lessons_of(
+        &self,
+        student: &lib_student::StudentId,
+    ) -> Result<StudentLessons, StudentRecordGatewayError> {
+        self.lessons
+            .get_all_for_student_with_id(student)
+            .map_err(|_| StudentRecordGatewayError::UnexpectedResponse {
+                details: String::new(),
+            })
+    }
+}
+
+fn latest_method_in(lessons: Vec<Lesson>) -> Option<String> {
+    lessons
+        .into_iter()
+        .filter(|lesson| lesson.method.is_some())
+        .max_by_key(|lesson| lesson.date)
+        .and_then(|lesson| lesson.method)
 }
 
 const fn stage_of(position: &StudentPosition) -> MusicianStage {
