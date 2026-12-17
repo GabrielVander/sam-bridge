@@ -103,6 +103,15 @@ fn the_form_names_the_locality_it_is_requested_from() {
     assert!(text.contains("Campinas"), "{text}");
 }
 
+#[test]
+fn a_blank_request_is_typeset_as_the_bare_accented_form() {
+    let text = pdf_text_of(&typeset(&blank_request()));
+
+    for heading in ["PEDIDO DE TESTE PARA MÚSICO", "CONGREGAÇÃO:", "ANCIÃO:"] {
+        assert!(text.contains(heading), "{heading} missing from {text}");
+    }
+}
+
 fn typeset(request: &TestRequest) -> RenderedForm {
     TypstTypesetter::new().typeset(request).expect("typeset")
 }
