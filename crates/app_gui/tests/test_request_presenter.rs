@@ -9,11 +9,13 @@ use app_gui::test_request::adapters::student_record_from_sam::StudentRecordFromS
 use app_gui::test_request::adapters::test_request_presenter::{
     TestRequestPresenter, TestRequestUseCases,
 };
-use app_gui::test_request::adapters::test_request_state::{TestRequestDto, TestRequestState};
+use app_gui::test_request::adapters::test_request_state::{
+    RequestKindDto, TestRequestDto, TestRequestState,
+};
 use chrono::NaiveDate;
 use lib_student::{
-    Student, StudentGateway, StudentGatewayError, StudentId, StudentLessons, StudentLessonsGateway,
-    StudentLessonsGatewayError, StudentPosition,
+    MusicianLevel, Student, StudentGateway, StudentGatewayError, StudentId, StudentLessons,
+    StudentLessonsGateway, StudentLessonsGatewayError, StudentPosition,
 };
 use lib_test_request::{
     Calendar, DraftTestRequestUseCase, FormTypesetter, RenderTestRequestUseCase, RenderedForm,
@@ -52,6 +54,51 @@ fn drafting_shows_the_drafted_request_with_its_typeset_form() {
             preview: b"PNG of Maria Silva".to_vec(),
         })
     );
+}
+
+#[test]
+fn each_level_sam_lists_is_drafted_for_the_test_that_follows_it() {
+    let levels = [
+        MusicianLevel::Candidate,
+        MusicianLevel::Practice,
+        MusicianLevel::YouthService,
+        MusicianLevel::YouthServicePractice,
+        MusicianLevel::OfficialService,
+        MusicianLevel::Officialized,
+        MusicianLevel::Unknown("NOVO".to_owned()),
+    ];
+
+    let kinds = levels.map(|level| drafted_for(musician_at(level)).kind);
+
+    assert_eq!(
+        kinds,
+        [
+            Some(RequestKindDto::YouthMeeting),
+            Some(RequestKindDto::YouthMeeting),
+            Some(RequestKindDto::OfficialService),
+            Some(RequestKindDto::OfficialService),
+            Some(RequestKindDto::InstrumentChange),
+            Some(RequestKindDto::InstrumentChange),
+            None,
+        ]
+    );
+}
+
+fn drafted_for(position: StudentPosition) -> TestRequestDto {
+    let presenter = presenter_over(FakeSam::listing_as(position));
+
+    presenter.draft(STUDENT_ID.to_owned());
+    match presenter.states().current() {
+        TestRequestState::Editing { request, .. } => request,
+        other => panic!("not drafted: {other:?}"),
+    }
+}
+
+const fn musician_at(level: MusicianLevel) -> StudentPosition {
+    StudentPosition::Musician {
+        level,
+        instrument: None,
+    }
 }
 
 const fn blank_request() -> TestRequestDto {
@@ -99,13 +146,26 @@ struct FakeSam {
 
 impl FakeSam {
     fn listing(name: &str, location: &str) -> Self {
+        Self::listing_student(Student {
+            id: StudentId::new(STUDENT_ID.to_owned()),
+            name: name.to_owned(),
+            position: StudentPosition::Unknown(String::new()),
+            location: location.to_owned(),
+        })
+    }
+
+    fn listing_as(position: StudentPosition) -> Self {
+        Self::listing_student(Student {
+            id: StudentId::new(STUDENT_ID.to_owned()),
+            name: String::new(),
+            position,
+            location: String::new(),
+        })
+    }
+
+    fn listing_student(student: Student) -> Self {
         Self {
-            students: Ok(vec![Student {
-                id: StudentId::new(STUDENT_ID.to_owned()),
-                name: name.to_owned(),
-                position: StudentPosition::Unknown(String::new()),
-                location: location.to_owned(),
-            }]),
+            students: Ok(vec![student]),
             ..Self::default()
         }
     }

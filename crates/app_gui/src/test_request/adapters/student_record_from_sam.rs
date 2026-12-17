@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
-use lib_student::Student;
-use lib_student::{StudentGateway, StudentLessonsGateway};
+use lib_student::{MusicianLevel, Student, StudentGateway, StudentLessonsGateway, StudentPosition};
 use lib_test_request::{
     MusicianStage, StudentId, StudentRecord, StudentRecordGateway, StudentRecordGatewayError,
 };
@@ -36,9 +35,29 @@ impl StudentRecordGateway for StudentRecordFromSam {
         Ok(StudentRecord {
             name: listed.name,
             congregation: listed.location,
-            stage: MusicianStage::Unknown,
+            stage: stage_of(&listed.position),
             instrument: None,
             method: None,
         })
+    }
+}
+
+const fn stage_of(position: &StudentPosition) -> MusicianStage {
+    match position {
+        StudentPosition::Musician { level, .. } => match level {
+            MusicianLevel::Candidate | MusicianLevel::Practice => {
+                MusicianStage::PreparingForYouthMeeting
+            }
+            MusicianLevel::YouthService | MusicianLevel::YouthServicePractice => {
+                MusicianStage::PlaysInYouthMeeting
+            }
+            MusicianLevel::OfficialService | MusicianLevel::Officialized => {
+                MusicianStage::PlaysInOfficialService
+            }
+            MusicianLevel::Unknown(_) => MusicianStage::Unknown,
+        },
+        StudentPosition::Organist { .. }
+        | StudentPosition::GemSecretary
+        | StudentPosition::Unknown(_) => MusicianStage::Unknown,
     }
 }
