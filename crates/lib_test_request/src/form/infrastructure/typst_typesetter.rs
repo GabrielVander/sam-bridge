@@ -70,6 +70,7 @@ fn inputs_of(request: &TestRequest) -> Dict {
 
     for (key, value) in [
         ("date", &date),
+        ("locality", &request.locality),
         ("student", &request.student),
         ("congregation", &request.congregation),
         ("instrument", &request.instrument),

@@ -37,6 +37,7 @@ fn a_failure_to_typeset_keeps_its_reason() {
 fn request_of(student: &str) -> TestRequest {
     TestRequest {
         date: NaiveDate::default(),
+        locality: String::new(),
         student: student.to_owned(),
         congregation: String::new(),
         instrument: String::new(),

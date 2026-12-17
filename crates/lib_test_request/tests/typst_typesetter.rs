@@ -91,6 +91,18 @@ fn an_instrument_change_names_both_instruments() {
     );
 }
 
+#[test]
+fn the_form_names_the_locality_it_is_requested_from() {
+    let request = TestRequest {
+        locality: "Campinas".to_owned(),
+        ..blank_request()
+    };
+
+    let text = pdf_text_of(&typeset(&request));
+
+    assert!(text.contains("Campinas"), "{text}");
+}
+
 fn typeset(request: &TestRequest) -> RenderedForm {
     TypstTypesetter::new().typeset(request).expect("typeset")
 }
@@ -116,6 +128,7 @@ fn pdf_text_of(form: &RenderedForm) -> String {
 fn blank_request() -> TestRequest {
     TestRequest {
         date: NaiveDate::default(),
+        locality: String::new(),
         student: String::new(),
         congregation: String::new(),
         instrument: String::new(),

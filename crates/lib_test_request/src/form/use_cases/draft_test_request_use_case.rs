@@ -20,6 +20,7 @@ impl DraftTestRequestUseCase {
 
         Ok(TestRequest {
             date: self.calendar.today(),
+            locality: String::new(),
             kind: record.stage.next_request_kind(record.instrument.as_deref()),
             student: record.name,
             congregation: record.congregation,
