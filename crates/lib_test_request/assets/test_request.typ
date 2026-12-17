@@ -60,7 +60,7 @@
 #frame(109, 155, 883, 231)
 #rule(137, 578, 205)
 #label-centred(8, 357, 213)[LOCALIDADE]
-#label-centred(16, 763, 190)[\_\_/\_\_/\_\_\_\_]
+#label-centred(14, 763, 190, field.at("date", default: "__/__/____"))
 #label-centred(8, 763, 213)[DATA]
 
 // ---------- IDENTIFICAÇÃO ----------

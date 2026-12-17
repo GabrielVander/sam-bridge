@@ -20,6 +20,18 @@ fn the_form_identifies_the_student_their_congregation_instrument_and_method() {
     }
 }
 
+#[test]
+fn the_form_is_dated_day_month_and_year() {
+    let request = TestRequest {
+        date: NaiveDate::from_ymd_opt(2026, 3, 7).expect("a valid date"),
+        ..blank_request()
+    };
+
+    let text = pdf_text_of(&typeset(&request));
+
+    assert!(text.contains("07/03/2026"), "{text}");
+}
+
 fn typeset(request: &TestRequest) -> RenderedForm {
     TypstTypesetter::new().typeset(request).expect("typeset")
 }

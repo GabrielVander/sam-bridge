@@ -22,6 +22,7 @@ const FONTS: [&[u8]; 2] = [
 const TEMPLATE_PATH: &str = "/test_request.typ";
 const LOGO_PATH: &str = "/logo.png";
 const PREVIEW_PIXELS_PER_POINT: f64 = 2.0;
+const DATE_FORMAT: &str = "%d/%m/%Y";
 
 pub struct TypstTypesetter {
     fonts: Vec<Font>,
@@ -65,8 +66,10 @@ impl FormTypesetter for TypstTypesetter {
 
 fn inputs_of(request: &TestRequest) -> Dict {
     let mut inputs = Dict::new();
+    let date = request.date.format(DATE_FORMAT).to_string();
 
     for (key, value) in [
+        ("date", &date),
         ("student", &request.student),
         ("congregation", &request.congregation),
         ("instrument", &request.instrument),
