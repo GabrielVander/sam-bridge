@@ -114,6 +114,36 @@ fn a_blank_request_is_typeset_as_the_bare_accented_form() {
     }
 }
 
+#[test]
+fn a_form_that_does_not_compile_fails_with_typst_s_diagnosis() {
+    let broken = FormTemplate::new("#undefined-field");
+
+    let result = TypstTypesetter::new(broken).typeset(&blank_request());
+
+    assert!(
+        result.is_err_and(|error| error.details.contains("undefined-field")),
+        "the diagnosis names what is wrong"
+    );
+}
+
+#[test]
+fn a_form_file_outside_the_form_root_fails() {
+    let escaping = FormTemplate::new("").with_file("/../logo.png", Vec::new());
+
+    let result = TypstTypesetter::new(escaping).typeset(&blank_request());
+
+    assert!(result.is_err());
+}
+
+#[test]
+fn a_form_cannot_read_today_s_date_from_the_clock() {
+    let clock_reading = FormTemplate::new("#datetime.today().display()");
+
+    let result = TypstTypesetter::new(clock_reading).typeset(&blank_request());
+
+    assert!(result.is_err());
+}
+
 fn typeset(request: &TestRequest) -> RenderedForm {
     TypstTypesetter::new(FormTemplate::test_request())
         .typeset(request)
