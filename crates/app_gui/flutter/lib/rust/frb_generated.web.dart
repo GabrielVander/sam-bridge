@@ -25,6 +25,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_web.dart';
 import 'roster/adapters/roster_state.dart';
 import 'roster/adapters/student.dart';
 import 'roster/infrastructure/roster_bridge.dart';
+import 'test_request/adapters/test_request_state.dart';
+import 'test_request/infrastructure/test_request_bridge.dart';
 
 abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RustLibApiImplPlatform({
@@ -49,6 +51,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_RosterBridgePtr => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_TestRequestBridgePtr => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge;
 
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw);
@@ -78,6 +84,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  TestRequestBridge
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    dynamic raw,
+  );
+
+  @protected
   Application
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
     dynamic raw,
@@ -98,6 +110,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RosterBridge
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+    dynamic raw,
+  );
+
+  @protected
+  TestRequestBridge
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
     dynamic raw,
   );
 
@@ -126,6 +144,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  TestRequestBridge
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    dynamic raw,
+  );
+
+  @protected
   RustStreamSink<AuthState> dco_decode_StreamSink_auth_state_Sse(dynamic raw);
 
   @protected
@@ -135,6 +159,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RustStreamSink<RosterState> dco_decode_StreamSink_roster_state_Sse(
+    dynamic raw,
+  );
+
+  @protected
+  RustStreamSink<TestRequestState> dco_decode_StreamSink_test_request_state_Sse(
     dynamic raw,
   );
 
@@ -174,7 +203,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ProgressionLevelDto dco_decode_box_autoadd_progression_level_dto(dynamic raw);
 
   @protected
+  RequestKindDto dco_decode_box_autoadd_request_kind_dto(dynamic raw);
+
+  @protected
   RosterListingDto dco_decode_box_autoadd_roster_listing_dto(dynamic raw);
+
+  @protected
+  TestRequestDto dco_decode_box_autoadd_test_request_dto(dynamic raw);
 
   @protected
   CheckpointDto dco_decode_checkpoint_dto(dynamic raw);
@@ -251,6 +286,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RequestKindDto? dco_decode_opt_box_autoadd_request_kind_dto(dynamic raw);
+
+  @protected
   List<String>? dco_decode_opt_list_String(dynamic raw);
 
   @protected
@@ -263,6 +301,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ProgressionLevelDto dco_decode_progression_level_dto(dynamic raw);
 
   @protected
+  RequestKindDto dco_decode_request_kind_dto(dynamic raw);
+
+  @protected
   RosterListingDto dco_decode_roster_listing_dto(dynamic raw);
 
   @protected
@@ -273,6 +314,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   StudentPositionDto dco_decode_student_position_dto(dynamic raw);
+
+  @protected
+  TestRequestDto dco_decode_test_request_dto(dynamic raw);
+
+  @protected
+  TestRequestState dco_decode_test_request_state(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -314,6 +361,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  TestRequestBridge
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   Application
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
     SseDeserializer deserializer,
@@ -334,6 +387,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   RosterBridge
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TestRequestBridge
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
     SseDeserializer deserializer,
   );
 
@@ -362,6 +421,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  TestRequestBridge
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RustStreamSink<AuthState> sse_decode_StreamSink_auth_state_Sse(
     SseDeserializer deserializer,
   );
@@ -373,6 +438,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RustStreamSink<RosterState> sse_decode_StreamSink_roster_state_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<TestRequestState> sse_decode_StreamSink_test_request_state_Sse(
     SseDeserializer deserializer,
   );
 
@@ -420,7 +490,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RequestKindDto sse_decode_box_autoadd_request_kind_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RosterListingDto sse_decode_box_autoadd_roster_listing_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TestRequestDto sse_decode_box_autoadd_test_request_dto(
     SseDeserializer deserializer,
   );
 
@@ -513,6 +593,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RequestKindDto? sse_decode_opt_box_autoadd_request_kind_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<String>? sse_decode_opt_list_String(SseDeserializer deserializer);
 
   @protected
@@ -529,6 +614,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RequestKindDto sse_decode_request_kind_dto(SseDeserializer deserializer);
+
+  @protected
   RosterListingDto sse_decode_roster_listing_dto(SseDeserializer deserializer);
 
   @protected
@@ -541,6 +629,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   StudentPositionDto sse_decode_student_position_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  TestRequestDto sse_decode_test_request_dto(SseDeserializer deserializer);
+
+  @protected
+  TestRequestState sse_decode_test_request_state(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -590,6 +684,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    TestRequestBridge self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
     Application self,
     SseSerializer serializer,
@@ -613,6 +714,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
     RosterBridge self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    TestRequestBridge self,
     SseSerializer serializer,
   );
 
@@ -645,6 +753,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    TestRequestBridge self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_StreamSink_auth_state_Sse(
     RustStreamSink<AuthState> self,
     SseSerializer serializer,
@@ -659,6 +774,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_StreamSink_roster_state_Sse(
     RustStreamSink<RosterState> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_test_request_state_Sse(
+    RustStreamSink<TestRequestState> self,
     SseSerializer serializer,
   );
 
@@ -714,8 +835,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_request_kind_dto(
+    RequestKindDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_roster_listing_dto(
     RosterListingDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_test_request_dto(
+    TestRequestDto self,
     SseSerializer serializer,
   );
 
@@ -828,6 +961,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_request_kind_dto(
+    RequestKindDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_list_String(List<String>? self, SseSerializer serializer);
 
   @protected
@@ -842,6 +981,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_progression_level_dto(
     ProgressionLevelDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_request_kind_dto(
+    RequestKindDto self,
     SseSerializer serializer,
   );
 
@@ -863,6 +1008,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_student_position_dto(
     StudentPositionDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_test_request_dto(
+    TestRequestDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_test_request_state(
+    TestRequestState self,
     SseSerializer serializer,
   );
 
@@ -947,6 +1104,22 @@ class RustLibWire implements BaseWire {
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
         ptr,
       );
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+        ptr,
+      );
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+        ptr,
+      );
 }
 
 @JS('wasm_bindgen')
@@ -992,6 +1165,16 @@ extension type RustLibWasmModule._(JSObject _) implements JSObject {
 
   external void
   rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge(
+    int ptr,
+  );
+
+  external void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    int ptr,
+  );
+
+  external void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
     int ptr,
   );
 }

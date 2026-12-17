@@ -11,12 +11,20 @@ use lib_student::{
     AssessStudentProgressUseCase, RetrieveAllAvailableStudentsUseCase,
     RetrieveStudentLessonsUseCase, StudentLessonsGateway,
 };
+use lib_test_request::{
+    DraftTestRequestUseCase, FormTemplate, RenderTestRequestUseCase, TypstTypesetter,
+};
 
 use crate::app::infrastructure::application::Application;
 use crate::authentication::adapters::auth_presenter::{AuthPresenter, AuthUseCases};
 use crate::lessons::adapters::lessons_presenter::{LessonsPresenter, LessonsUseCases};
 use crate::roster::adapters::roster_presenter::RosterPresenter;
 use crate::roster::infrastructure::file_chosen_locations::FileChosenLocations;
+use crate::test_request::adapters::student_record_from_sam::StudentRecordFromSam;
+use crate::test_request::adapters::test_request_presenter::{
+    TestRequestPresenter, TestRequestUseCases,
+};
+use crate::test_request::infrastructure::system_calendar::SystemCalendar;
 
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 const STUDENTS_CACHE_TTL: Duration = Duration::from_secs(300);
@@ -64,6 +72,7 @@ pub fn build_application_with(
         auth_presenter(credential_store, &sam_portal),
         roster_presenter(data_directory, &sam_portal),
         lessons_presenter(&sam_portal),
+        test_request_presenter(&sam_portal),
     ))
 }
 
@@ -124,6 +133,23 @@ fn lessons_presenter(sam_portal: &SamPortal) -> LessonsPresenter {
             sam_portal.musician_profile_gateway(),
             lessons,
         ),
+    })
+}
+
+fn test_request_presenter(sam_portal: &SamPortal) -> TestRequestPresenter {
+    let records = StudentRecordFromSam::new(
+        sam_portal.student_gateway(),
+        sam_portal.student_lessons_gateway(),
+    );
+
+    TestRequestPresenter::new(TestRequestUseCases {
+        draft_test_request: DraftTestRequestUseCase::new(
+            Arc::new(records),
+            Arc::new(SystemCalendar),
+        ),
+        render_test_request: RenderTestRequestUseCase::new(Arc::new(TypstTypesetter::new(
+            FormTemplate::test_request(),
+        ))),
     })
 }
 

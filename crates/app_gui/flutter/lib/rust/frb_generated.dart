@@ -24,6 +24,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'roster/adapters/roster_state.dart';
 import 'roster/adapters/student.dart';
 import 'roster/infrastructure/roster_bridge.dart';
+import 'test_request/adapters/test_request_state.dart';
+import 'test_request/infrastructure/test_request_bridge.dart';
 
 /// Main entrypoint of the Rust API
 class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
@@ -78,7 +80,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.14.0-beta.2';
 
   @override
-  int get rustContentHash => 917255723;
+  int get rustContentHash => -590642026;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -99,6 +101,10 @@ abstract class RustLibApi extends BaseApi {
   });
 
   RosterBridge crateAppInfrastructureApplicationApplicationRoster({
+    required Application that,
+  });
+
+  TestRequestBridge crateAppInfrastructureApplicationApplicationTestRequest({
     required Application that,
   });
 
@@ -183,6 +189,28 @@ abstract class RustLibApi extends BaseApi {
     required RosterBridge that,
   });
 
+  Future<void>
+  crateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeDraft({
+    required TestRequestBridge that,
+    required String studentId,
+  });
+
+  Future<void>
+  crateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeRevise({
+    required TestRequestBridge that,
+    required TestRequestDto request,
+  });
+
+  TestRequestState
+  crateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeState({
+    required TestRequestBridge that,
+  });
+
+  Stream<TestRequestState>
+  crateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeStates({
+    required TestRequestBridge that,
+  });
+
   Future<Application> crateAppInfrastructureStartupBuildMainApplication({
     required String dataDirectory,
   });
@@ -219,6 +247,15 @@ abstract class RustLibApi extends BaseApi {
   get rust_arc_decrement_strong_count_RosterBridge;
 
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_RosterBridgePtr;
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_TestRequestBridge;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_TestRequestBridge;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_TestRequestBridgePtr;
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -325,6 +362,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "Application_roster", argNames: ["that"]);
 
   @override
+  TestRequestBridge crateAppInfrastructureApplicationApplicationTestRequest({
+    required Application that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateAppInfrastructureApplicationApplicationTestRequestConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateAppInfrastructureApplicationApplicationTestRequestConstMeta =>
+      const TaskConstMeta(
+        debugName: "Application_test_request",
+        argNames: ["that"],
+      );
+
+  @override
   Future<void> crateAuthenticationInfrastructureAuthBridgeAuthBridgeLogIn({
     required AuthBridge that,
     required String email,
@@ -343,7 +414,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 5,
             port: port_,
           );
         },
@@ -382,7 +453,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 6,
             port: port_,
           );
         },
@@ -420,7 +491,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 7,
             port: port_,
           );
         },
@@ -452,7 +523,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_auth_state,
@@ -489,7 +560,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 8,
+              funcId: 9,
               port: port_,
             );
           },
@@ -531,7 +602,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 10,
             port: port_,
           );
         },
@@ -566,7 +637,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_lessons_state,
@@ -603,7 +674,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 11,
+              funcId: 12,
               port: port_,
             );
           },
@@ -642,7 +713,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_list_String(locations, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -675,7 +746,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -708,7 +779,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -744,7 +815,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 16,
             port: port_,
           );
         },
@@ -779,7 +850,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 17,
             port: port_,
           );
         },
@@ -813,7 +884,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_String(location, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -848,7 +919,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_String(name, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -881,7 +952,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -914,7 +985,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_roster_state,
@@ -950,7 +1021,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 21,
+              funcId: 22,
               port: port_,
             );
           },
@@ -976,6 +1047,166 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void>
+  crateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeDraft({
+    required TestRequestBridge that,
+    required String studentId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+            that,
+            serializer,
+          );
+          sse_encode_String(studentId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 23,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeDraftConstMeta,
+        argValues: [that, studentId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeDraftConstMeta =>
+      const TaskConstMeta(
+        debugName: "TestRequestBridge_draft",
+        argNames: ["that", "studentId"],
+      );
+
+  @override
+  Future<void>
+  crateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeRevise({
+    required TestRequestBridge that,
+    required TestRequestDto request,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+            that,
+            serializer,
+          );
+          sse_encode_box_autoadd_test_request_dto(request, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 24,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeReviseConstMeta,
+        argValues: [that, request],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeReviseConstMeta =>
+      const TaskConstMeta(
+        debugName: "TestRequestBridge_revise",
+        argNames: ["that", "request"],
+      );
+
+  @override
+  TestRequestState
+  crateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeState({
+    required TestRequestBridge that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 25)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_test_request_state,
+          decodeErrorData: null,
+        ),
+        constMeta:
+            kCrateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeStateConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeStateConstMeta =>
+      const TaskConstMeta(
+        debugName: "TestRequestBridge_state",
+        argNames: ["that"],
+      );
+
+  @override
+  Stream<TestRequestState>
+  crateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeStates({
+    required TestRequestBridge that,
+  }) {
+    final sink = RustStreamSink<TestRequestState>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+              that,
+              serializer,
+            );
+            sse_encode_StreamSink_test_request_state_Sse(sink, serializer);
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 26,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: null,
+          ),
+          constMeta:
+              kCrateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeStatesConstMeta,
+          argValues: [that, sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta
+  get kCrateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeStatesConstMeta =>
+      const TaskConstMeta(
+        debugName: "TestRequestBridge_states",
+        argNames: ["that", "sink"],
+      );
+
+  @override
   Future<Application> crateAppInfrastructureStartupBuildMainApplication({
     required String dataDirectory,
   }) {
@@ -987,7 +1218,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1042,6 +1273,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   get rust_arc_decrement_strong_count_RosterBridge => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRosterBridge;
 
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_TestRequestBridge => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_TestRequestBridge => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge;
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -1085,6 +1324,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TestRequestBridge
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return TestRequestBridgeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
+  }
+
+  @protected
   Application
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
     dynamic raw,
@@ -1118,6 +1366,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return RosterBridgeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
+  }
+
+  @protected
+  TestRequestBridge
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return TestRequestBridgeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
   }
 
   @protected
@@ -1157,6 +1414,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TestRequestBridge
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return TestRequestBridgeImpl.frbInternalDcoDecode(dcoDecodeList(raw));
+  }
+
+  @protected
   RustStreamSink<AuthState> dco_decode_StreamSink_auth_state_Sse(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     throw UnimplementedError();
@@ -1172,6 +1438,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   RustStreamSink<RosterState> dco_decode_StreamSink_roster_state_Sse(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
+  RustStreamSink<TestRequestState> dco_decode_StreamSink_test_request_state_Sse(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -1269,9 +1543,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RequestKindDto dco_decode_box_autoadd_request_kind_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_request_kind_dto(raw);
+  }
+
+  @protected
   RosterListingDto dco_decode_box_autoadd_roster_listing_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_roster_listing_dto(raw);
+  }
+
+  @protected
+  TestRequestDto dco_decode_box_autoadd_test_request_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_test_request_dto(raw);
   }
 
   @protected
@@ -1534,6 +1820,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RequestKindDto? dco_decode_opt_box_autoadd_request_kind_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_request_kind_dto(raw);
+  }
+
+  @protected
   List<String>? dco_decode_opt_list_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_list_String(raw);
@@ -1581,6 +1873,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ProgressionLevelDto dco_decode_progression_level_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return ProgressionLevelDto.values[dcoDecodePrimitiveInt(raw)];
+  }
+
+  @protected
+  RequestKindDto dco_decode_request_kind_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RequestKindDto.values[dcoDecodePrimitiveInt(raw)];
   }
 
   @protected
@@ -1676,6 +1974,49 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TestRequestDto dco_decode_test_request_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = dcoDecodeList(raw);
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return TestRequestDto(
+      date: dco_decode_date_dto(arr[0]),
+      locality: dco_decode_String(arr[1]),
+      student: dco_decode_String(arr[2]),
+      congregation: dco_decode_String(arr[3]),
+      instrument: dco_decode_String(arr[4]),
+      method: dco_decode_String(arr[5]),
+      kind: dco_decode_opt_box_autoadd_request_kind_dto(arr[6]),
+      changedFrom: dco_decode_String(arr[7]),
+      changedTo: dco_decode_String(arr[8]),
+    );
+  }
+
+  @protected
+  TestRequestState dco_decode_test_request_state(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = dcoDecodeList(raw);
+    switch (dcoDecodePrimitiveInt(arr[0])) {
+      case 0:
+        return TestRequestState_Idle();
+      case 1:
+        return TestRequestState_Drafting();
+      case 2:
+        return TestRequestState_Editing(
+          request: dco_decode_box_autoadd_test_request_dto(arr[1]),
+          pdf: dco_decode_list_prim_u_8_strict(arr[2]),
+          preview: dco_decode_list_prim_u_8_strict(arr[3]),
+        );
+      case 3:
+        return TestRequestState_Failure(
+          report: dco_decode_box_autoadd_error_report_dto(arr[1]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
   int dco_decode_u_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodePrimitiveInt(raw);
@@ -1755,6 +2096,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TestRequestBridge
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return TestRequestBridgeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   Application
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
     SseDeserializer deserializer,
@@ -1797,6 +2150,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return RosterBridgeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  TestRequestBridge
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return TestRequestBridgeImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -1851,6 +2216,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TestRequestBridge
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return TestRequestBridgeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   RustStreamSink<AuthState> sse_decode_StreamSink_auth_state_Sse(
     SseDeserializer deserializer,
   ) {
@@ -1868,6 +2245,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   RustStreamSink<RosterState> sse_decode_StreamSink_roster_state_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
+  RustStreamSink<TestRequestState> sse_decode_StreamSink_test_request_state_Sse(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -1975,11 +2360,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RequestKindDto sse_decode_box_autoadd_request_kind_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_request_kind_dto(deserializer));
+  }
+
+  @protected
   RosterListingDto sse_decode_box_autoadd_roster_listing_dto(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_roster_listing_dto(deserializer));
+  }
+
+  @protected
+  TestRequestDto sse_decode_box_autoadd_test_request_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_test_request_dto(deserializer));
   }
 
   @protected
@@ -2313,6 +2714,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RequestKindDto? sse_decode_opt_box_autoadd_request_kind_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_request_kind_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   List<String>? sse_decode_opt_list_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -2375,6 +2789,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return ProgressionLevelDto.values[inner];
+  }
+
+  @protected
+  RequestKindDto sse_decode_request_kind_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return RequestKindDto.values[inner];
   }
 
   @protected
@@ -2491,6 +2912,58 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TestRequestDto sse_decode_test_request_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_date = sse_decode_date_dto(deserializer);
+    var var_locality = sse_decode_String(deserializer);
+    var var_student = sse_decode_String(deserializer);
+    var var_congregation = sse_decode_String(deserializer);
+    var var_instrument = sse_decode_String(deserializer);
+    var var_method = sse_decode_String(deserializer);
+    var var_kind = sse_decode_opt_box_autoadd_request_kind_dto(deserializer);
+    var var_changedFrom = sse_decode_String(deserializer);
+    var var_changedTo = sse_decode_String(deserializer);
+    return TestRequestDto(
+      date: var_date,
+      locality: var_locality,
+      student: var_student,
+      congregation: var_congregation,
+      instrument: var_instrument,
+      method: var_method,
+      kind: var_kind,
+      changedFrom: var_changedFrom,
+      changedTo: var_changedTo,
+    );
+  }
+
+  @protected
+  TestRequestState sse_decode_test_request_state(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        return TestRequestState_Idle();
+      case 1:
+        return TestRequestState_Drafting();
+      case 2:
+        var var_request = sse_decode_box_autoadd_test_request_dto(deserializer);
+        var var_pdf = sse_decode_list_prim_u_8_strict(deserializer);
+        var var_preview = sse_decode_list_prim_u_8_strict(deserializer);
+        return TestRequestState_Editing(
+          request: var_request,
+          pdf: var_pdf,
+          preview: var_preview,
+        );
+      case 3:
+        var var_report = sse_decode_box_autoadd_error_report_dto(deserializer);
+        return TestRequestState_Failure(report: var_report);
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
   int sse_decode_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint32();
@@ -2576,6 +3049,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    TestRequestBridge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as TestRequestBridgeImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
+  }
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApplication(
     Application self,
     SseSerializer serializer,
@@ -2622,6 +3108,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as RosterBridgeImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    TestRequestBridge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as TestRequestBridgeImpl).frbInternalSseEncode(move: false),
       serializer,
     );
   }
@@ -2679,6 +3178,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTestRequestBridge(
+    TestRequestBridge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as TestRequestBridgeImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
+  }
+
+  @protected
   void sse_encode_StreamSink_auth_state_Sse(
     RustStreamSink<AuthState> self,
     SseSerializer serializer,
@@ -2722,6 +3234,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       self.setupAndSerialize(
         codec: SseCodec(
           decodeSuccessData: sse_decode_roster_state,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
+  void sse_encode_StreamSink_test_request_state_Sse(
+    RustStreamSink<TestRequestState> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_test_request_state,
           decodeErrorData: sse_decode_AnyhowException,
         ),
       ),
@@ -2829,12 +3358,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_request_kind_dto(
+    RequestKindDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_request_kind_dto(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_roster_listing_dto(
     RosterListingDto self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_roster_listing_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_test_request_dto(
+    TestRequestDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_test_request_dto(self, serializer);
   }
 
   @protected
@@ -3145,6 +3692,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_request_kind_dto(
+    RequestKindDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_request_kind_dto(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_list_String(
     List<String>? self,
     SseSerializer serializer,
@@ -3195,6 +3755,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   void sse_encode_progression_level_dto(
     ProgressionLevelDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_request_kind_dto(
+    RequestKindDto self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -3295,6 +3864,49 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_test_request_dto(
+    TestRequestDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_date_dto(self.date, serializer);
+    sse_encode_String(self.locality, serializer);
+    sse_encode_String(self.student, serializer);
+    sse_encode_String(self.congregation, serializer);
+    sse_encode_String(self.instrument, serializer);
+    sse_encode_String(self.method, serializer);
+    sse_encode_opt_box_autoadd_request_kind_dto(self.kind, serializer);
+    sse_encode_String(self.changedFrom, serializer);
+    sse_encode_String(self.changedTo, serializer);
+  }
+
+  @protected
+  void sse_encode_test_request_state(
+    TestRequestState self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case TestRequestState_Idle():
+        sse_encode_i_32(0, serializer);
+      case TestRequestState_Drafting():
+        sse_encode_i_32(1, serializer);
+      case TestRequestState_Editing(
+        request: final request,
+        pdf: final pdf,
+        preview: final preview,
+      ):
+        sse_encode_i_32(2, serializer);
+        sse_encode_box_autoadd_test_request_dto(request, serializer);
+        sse_encode_list_prim_u_8_strict(pdf, serializer);
+        sse_encode_list_prim_u_8_strict(preview, serializer);
+      case TestRequestState_Failure(report: final report):
+        sse_encode_i_32(3, serializer);
+        sse_encode_box_autoadd_error_report_dto(report, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_u_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint32(self);
@@ -3345,6 +3957,9 @@ class ApplicationImpl extends RustOpaque implements Application {
 
   RosterBridge roster() => RustLib.instance.api
       .crateAppInfrastructureApplicationApplicationRoster(that: this);
+
+  TestRequestBridge testRequest() => RustLib.instance.api
+      .crateAppInfrastructureApplicationApplicationTestRequest(that: this);
 }
 
 @sealed
@@ -3484,4 +4099,50 @@ class RosterBridgeImpl extends RustOpaque implements RosterBridge {
 
   Stream<RosterState> states() => RustLib.instance.api
       .crateRosterInfrastructureRosterBridgeRosterBridgeStates(that: this);
+}
+
+@sealed
+class TestRequestBridgeImpl extends RustOpaque implements TestRequestBridge {
+  // Not to be used by end users
+  TestRequestBridgeImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  TestRequestBridgeImpl.frbInternalSseDecode(
+    BigInt ptr,
+    int externalSizeOnNative,
+  ) : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount:
+        RustLib.instance.api.rust_arc_increment_strong_count_TestRequestBridge,
+    rustArcDecrementStrongCount:
+        RustLib.instance.api.rust_arc_decrement_strong_count_TestRequestBridge,
+    rustArcDecrementStrongCountPtr: RustLib
+        .instance
+        .api
+        .rust_arc_decrement_strong_count_TestRequestBridgePtr,
+  );
+
+  Future<void> draft({required String studentId}) => RustLib.instance.api
+      .crateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeDraft(
+        that: this,
+        studentId: studentId,
+      );
+
+  Future<void> revise({required TestRequestDto request}) => RustLib.instance.api
+      .crateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeRevise(
+        that: this,
+        request: request,
+      );
+
+  TestRequestState state() => RustLib.instance.api
+      .crateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeState(
+        that: this,
+      );
+
+  Stream<TestRequestState> states() => RustLib.instance.api
+      .crateTestRequestInfrastructureTestRequestBridgeTestRequestBridgeStates(
+        that: this,
+      );
 }

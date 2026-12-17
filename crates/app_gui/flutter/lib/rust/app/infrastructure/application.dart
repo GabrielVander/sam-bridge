@@ -7,6 +7,7 @@ import '../../authentication/infrastructure/auth_bridge.dart';
 import '../../frb_generated.dart';
 import '../../lessons/infrastructure/lessons_bridge.dart';
 import '../../roster/infrastructure/roster_bridge.dart';
+import '../../test_request/infrastructure/test_request_bridge.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -19,4 +20,6 @@ abstract class Application implements RustOpaqueInterface {
   LessonsBridge lessons();
 
   RosterBridge roster();
+
+  TestRequestBridge testRequest();
 }

@@ -10,6 +10,7 @@ use app_gui::authentication::adapters::auth_state::AuthState;
 use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::lessons::adapters::lessons_state::LessonsState;
 use app_gui::roster::adapters::roster_state::{RosterListingDto, RosterState};
+use app_gui::test_request::adapters::test_request_state::TestRequestState;
 use lib_sam_portal::{SamEndpoints, SamSite};
 use pretty_assertions::assert_eq;
 use tempfile::TempDir;
@@ -17,6 +18,7 @@ use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 const EMPTY_LISTING: &str = r#"{"draw":"1","recordsTotal":0,"recordsFiltered":0,"data":[]}"#;
+const NO_LESSONS: &str = r#"<html><body><div id="msa"><table id="datatable1"><thead><tr><th>Data da Lição</th></tr></thead></table></div><table id="datatable3"><thead><tr><th>Páginas</th></tr></thead></table></body></html>"#;
 
 #[test]
 fn a_login_redirect_is_read_as_success_instead_of_being_followed() {
@@ -192,6 +194,29 @@ fn the_lessons_are_asked_for_the_opened_student() {
         matches!(state, LessonsState::Failure { .. }),
         "got {state:?}"
     );
+}
+
+#[test]
+fn a_test_request_is_drafted_from_sam_and_typeset_as_a_pdf() {
+    let sam = sam_listing_ana_in_centro_and_beto_in_jardim();
+    smol::block_on(
+        Mock::given(method("GET"))
+            .and(path("/licoes/index/1"))
+            .respond_with(ResponseTemplate::new(200).set_body_string(NO_LESSONS))
+            .mount(&sam),
+    );
+    let (application, _data_directory) = application_talking_to(&sam, REQUEST_TIMEOUT);
+
+    application.test_request().draft("1".to_owned());
+
+    let TestRequestState::Editing { request, pdf, .. } = application.test_request().state() else {
+        panic!("a request should be drafted");
+    };
+    assert_eq!(
+        (request.student.as_str(), request.congregation.as_str()),
+        ("ANA", "CENTRO")
+    );
+    assert!(pdf.starts_with(b"%PDF"));
 }
 
 #[test]
