@@ -1,4 +1,4 @@
-#![allow(clippy::panic, clippy::unwrap_used)]
+#![allow(clippy::panic, clippy::panic_in_result_fn, clippy::unwrap_used)]
 
 use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver};
@@ -236,6 +236,59 @@ fn a_revised_request_is_typeset_again_as_revised() {
     );
 }
 
+#[test]
+fn a_revision_on_a_day_that_does_not_exist_is_a_failure() {
+    let presenter = presenter_over(FakeSam::default());
+    let impossible = TestRequestDto {
+        date: DateDto {
+            year: 2026,
+            month: 2,
+            day: 30,
+        },
+        ..blank_request()
+    };
+
+    presenter.revise(impossible);
+
+    assert!(presenter.states().shows(|state| matches!(
+        state,
+        TestRequestState::Failure { report } if report.kind == ErrorKindDto::Unknown
+    )));
+}
+
+#[test]
+fn a_form_that_cannot_be_typeset_is_an_unknown_failure_with_its_reason() {
+    let presenter = presenter_typesetting_with(FakeSam::default(), Arc::new(FailingTypesetter));
+
+    presenter.revise(blank_request());
+
+    assert_eq!(
+        presenter.states().current(),
+        TestRequestState::Failure {
+            report: ErrorReportDto {
+                kind: ErrorKindDto::Unknown,
+                details: REASON.to_owned(),
+            }
+        }
+    );
+}
+
+#[test]
+fn a_panic_while_typesetting_is_a_failure_instead_of_an_endless_wait() {
+    let presenter = presenter_typesetting_with(
+        FakeSam::listing("Maria Silva", "Centro"),
+        Arc::new(PanickingTypesetter),
+    );
+
+    presenter.draft(STUDENT_ID.to_owned());
+
+    assert!(
+        presenter
+            .states()
+            .shows(|state| matches!(state, TestRequestState::Failure { .. }))
+    );
+}
+
 fn reasons_of_every_kind() -> [ErrorReportDto; 3] {
     [
         ErrorKindDto::Network,
@@ -315,12 +368,19 @@ fn states_of(presenter: &TestRequestPresenter) -> Receiver<TestRequestState> {
 }
 
 fn presenter_over(sam: FakeSam) -> TestRequestPresenter {
+    presenter_typesetting_with(sam, Arc::new(NamingTypesetter))
+}
+
+fn presenter_typesetting_with(
+    sam: FakeSam,
+    typesetter: Arc<dyn FormTypesetter>,
+) -> TestRequestPresenter {
     let sam = Arc::new(sam);
     let records = StudentRecordFromSam::new(sam.clone(), sam);
 
     TestRequestPresenter::new(TestRequestUseCases {
         draft_test_request: DraftTestRequestUseCase::new(Arc::new(records), Arc::new(Today)),
-        render_test_request: RenderTestRequestUseCase::new(Arc::new(NamingTypesetter)),
+        render_test_request: RenderTestRequestUseCase::new(typesetter),
     })
 }
 
@@ -398,5 +458,23 @@ impl FormTypesetter for NamingTypesetter {
             pdf: format!("PDF of {}", request.student).into_bytes(),
             preview: format!("PNG of {}", request.student).into_bytes(),
         })
+    }
+}
+
+struct FailingTypesetter;
+
+impl FormTypesetter for FailingTypesetter {
+    fn typeset(&self, _request: &TestRequest) -> Result<RenderedForm, TypesettingError> {
+        Err(TypesettingError {
+            details: REASON.to_owned(),
+        })
+    }
+}
+
+struct PanickingTypesetter;
+
+impl FormTypesetter for PanickingTypesetter {
+    fn typeset(&self, _request: &TestRequest) -> Result<RenderedForm, TypesettingError> {
+        panic!("{REASON}")
     }
 }
