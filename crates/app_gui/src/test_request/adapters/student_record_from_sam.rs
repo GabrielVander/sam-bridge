@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
-use lib_student::{MusicianLevel, Student, StudentGateway, StudentLessonsGateway, StudentPosition};
+use lib_student::{
+    Instrument, MusicianLevel, Student, StudentGateway, StudentLessonsGateway, StudentPosition,
+};
 use lib_test_request::{
     MusicianStage, StudentId, StudentRecord, StudentRecordGateway, StudentRecordGatewayError,
 };
@@ -36,7 +38,7 @@ impl StudentRecordGateway for StudentRecordFromSam {
             name: listed.name,
             congregation: listed.location,
             stage: stage_of(&listed.position),
-            instrument: None,
+            instrument: instrument_of(&listed.position),
             method: None,
         })
     }
@@ -59,5 +61,44 @@ const fn stage_of(position: &StudentPosition) -> MusicianStage {
         StudentPosition::Organist { .. }
         | StudentPosition::GemSecretary
         | StudentPosition::Unknown(_) => MusicianStage::Unknown,
+    }
+}
+
+// The form is always in Portuguese, whatever the language of the app.
+fn instrument_of(position: &StudentPosition) -> Option<String> {
+    match position {
+        StudentPosition::Musician {
+            instrument: Some(instrument),
+            ..
+        } => Some(portuguese_name_of(instrument).to_owned()),
+        _ => None,
+    }
+}
+
+fn portuguese_name_of(instrument: &Instrument) -> &str {
+    match instrument {
+        Instrument::Violin => "Violino",
+        Instrument::Viola => "Viola",
+        Instrument::Cello => "Violoncelo",
+        Instrument::Flute => "Flauta",
+        Instrument::Oboe => "Oboé",
+        Instrument::Bassoon => "Fagote",
+        Instrument::Clarinet => "Clarinete",
+        Instrument::AltoClarinet => "Clarinete alto",
+        Instrument::BassClarinet => "Clarinete baixo",
+        Instrument::AltoSaxophone => "Saxofone alto",
+        Instrument::CurvedSopranoSaxophone => "Saxofone soprano curvo",
+        Instrument::StraightSopranoSaxophone => "Saxofone soprano reto",
+        Instrument::TenorSaxophone => "Saxofone tenor",
+        Instrument::Trumpet => "Trompete",
+        Instrument::Cornet => "Cornet",
+        Instrument::Flugelhorn => "Flugelhorn",
+        Instrument::FrenchHorn => "Trompa",
+        Instrument::Trombone => "Trombone",
+        Instrument::Euphonium => "Euphonium",
+        Instrument::Tuba => "Tuba",
+        Instrument::EnglishHorn => "Corne inglês",
+        Instrument::ContraltoViolin => "Violino contralto",
+        Instrument::Unknown(spelled_by_sam) => spelled_by_sam,
     }
 }

@@ -14,8 +14,8 @@ use app_gui::test_request::adapters::test_request_state::{
 };
 use chrono::NaiveDate;
 use lib_student::{
-    MusicianLevel, Student, StudentGateway, StudentGatewayError, StudentId, StudentLessons,
-    StudentLessonsGateway, StudentLessonsGatewayError, StudentPosition,
+    Instrument, MusicianLevel, Student, StudentGateway, StudentGatewayError, StudentId,
+    StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError, StudentPosition,
 };
 use lib_test_request::{
     Calendar, DraftTestRequestUseCase, FormTypesetter, RenderTestRequestUseCase, RenderedForm,
@@ -82,6 +82,47 @@ fn each_level_sam_lists_is_drafted_for_the_test_that_follows_it() {
             None,
         ]
     );
+}
+
+#[test]
+fn each_instrument_is_written_by_its_portuguese_name() {
+    let instruments = [
+        (Instrument::Violin, "Violino"),
+        (Instrument::Viola, "Viola"),
+        (Instrument::Cello, "Violoncelo"),
+        (Instrument::Flute, "Flauta"),
+        (Instrument::Oboe, "Oboé"),
+        (Instrument::Bassoon, "Fagote"),
+        (Instrument::Clarinet, "Clarinete"),
+        (Instrument::AltoClarinet, "Clarinete alto"),
+        (Instrument::BassClarinet, "Clarinete baixo"),
+        (Instrument::AltoSaxophone, "Saxofone alto"),
+        (Instrument::CurvedSopranoSaxophone, "Saxofone soprano curvo"),
+        (
+            Instrument::StraightSopranoSaxophone,
+            "Saxofone soprano reto",
+        ),
+        (Instrument::TenorSaxophone, "Saxofone tenor"),
+        (Instrument::Trumpet, "Trompete"),
+        (Instrument::Cornet, "Cornet"),
+        (Instrument::Flugelhorn, "Flugelhorn"),
+        (Instrument::FrenchHorn, "Trompa"),
+        (Instrument::Trombone, "Trombone"),
+        (Instrument::Euphonium, "Euphonium"),
+        (Instrument::Tuba, "Tuba"),
+        (Instrument::EnglishHorn, "Corne inglês"),
+        (Instrument::ContraltoViolin, "Violino contralto"),
+        (Instrument::Unknown("BANDOLIM".to_owned()), "BANDOLIM"),
+    ];
+
+    for (instrument, name) in instruments {
+        let request = drafted_for(StudentPosition::Musician {
+            level: MusicianLevel::Candidate,
+            instrument: Some(instrument),
+        });
+
+        assert_eq!(request.instrument, name);
+    }
 }
 
 fn drafted_for(position: StudentPosition) -> TestRequestDto {
