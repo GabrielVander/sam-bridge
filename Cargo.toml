@@ -46,6 +46,12 @@ zeroize = "1"
 # all of the tests' CPU time, so the two crates that hold it are optimised even in
 # dev/test builds: `cocoon`, because the generic PBKDF2/HMAC loop is compiled
 # inside it, and `sha2`, which holds the block function.
+# Full debug info for every dependency made each Typst test binary about 600 MB,
+# and linking them dominated test runs. Dependencies keep line tables, so
+# backtraces still name files and lines; our crates keep full debug info.
+[profile.dev.package."*"]
+debug = "line-tables-only"
+
 [profile.dev.package.cocoon]
 opt-level = 3
 
