@@ -11,42 +11,37 @@ use typst_layout::PagedDocument;
 use typst_pdf::PdfOptions;
 use typst_render::RenderOptions;
 
-use crate::form::{FormTypesetter, RenderedForm, RequestKind, TestRequest, TypesettingError};
+use crate::form::{
+    FormTemplate, FormTypesetter, RenderedForm, RequestKind, TestRequest, TypesettingError,
+};
 
-const TEMPLATE: &str = include_str!("../../../assets/test_request.typ");
-const LOGO: &[u8] = include_bytes!("../../../assets/logo.png");
 const FONTS: [&[u8]; 2] = [
     include_bytes!("../../../assets/fonts/LiberationSans-Regular.ttf"),
     include_bytes!("../../../assets/fonts/LiberationSans-Bold.ttf"),
 ];
-const TEMPLATE_PATH: &str = "/test_request.typ";
-const LOGO_PATH: &str = "/logo.png";
+const TEMPLATE_PATH: &str = "/form.typ";
 const PREVIEW_PIXELS_PER_POINT: f64 = 2.0;
 const DATE_FORMAT: &str = "%d/%m/%Y";
 
 pub struct TypstTypesetter {
+    template: FormTemplate,
     fonts: Vec<Font>,
     book: LazyHash<FontBook>,
 }
 
 impl TypstTypesetter {
     #[must_use]
-    pub fn new() -> Self {
+    pub fn new(template: FormTemplate) -> Self {
         let fonts: Vec<Font> = FONTS
             .into_iter()
             .flat_map(|font| Font::iter(Bytes::new(font)))
             .collect();
 
         Self {
+            template,
             book: LazyHash::new(FontBook::from_fonts(&fonts)),
             fonts,
         }
-    }
-}
-
-impl Default for TypstTypesetter {
-    fn default() -> Self {
-        Self::new()
     }
 }
 
@@ -126,7 +121,7 @@ struct FormWorld<'a> {
     typesetter: &'a TypstTypesetter,
     library: LazyHash<Library>,
     template: Source,
-    logo: FileId,
+    files: Vec<(FileId, Bytes)>,
 }
 
 impl<'a> FormWorld<'a> {
@@ -137,8 +132,13 @@ impl<'a> FormWorld<'a> {
         Ok(Self {
             typesetter,
             library: LazyHash::new(Library::builder().with_inputs(inputs).build()),
-            template: Source::new(file_at(TEMPLATE_PATH)?, TEMPLATE.to_owned()),
-            logo: file_at(LOGO_PATH)?,
+            template: Source::new(file_at(TEMPLATE_PATH)?, typesetter.template.source.clone()),
+            files: typesetter
+                .template
+                .files
+                .iter()
+                .map(|(path, bytes)| Ok((file_at(path)?, bytes.clone())))
+                .collect::<Result<_, TypesettingError>>()?,
         })
     }
 }
@@ -163,8 +163,10 @@ impl World for FormWorld<'_> {
     }
 
     fn file(&self, id: FileId) -> FileResult<Bytes> {
-        (id == self.logo)
-            .then(|| Bytes::new(LOGO))
+        self.files
+            .iter()
+            .find(|(file, _)| *file == id)
+            .map(|(_, bytes)| bytes.clone())
             .ok_or(FileError::AccessDenied)
     }
 

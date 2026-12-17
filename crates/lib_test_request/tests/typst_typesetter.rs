@@ -5,7 +5,9 @@
 )]
 
 use chrono::NaiveDate;
-use lib_test_request::{FormTypesetter, RenderedForm, RequestKind, TestRequest, TypstTypesetter};
+use lib_test_request::{
+    FormTemplate, FormTypesetter, RenderedForm, RequestKind, TestRequest, TypstTypesetter,
+};
 use pretty_assertions::assert_eq;
 
 // Centres of the request kind boxes, in pixels at 110 dpi on the original form.
@@ -113,7 +115,9 @@ fn a_blank_request_is_typeset_as_the_bare_accented_form() {
 }
 
 fn typeset(request: &TestRequest) -> RenderedForm {
-    TypstTypesetter::new().typeset(request).expect("typeset")
+    TypstTypesetter::new(FormTemplate::test_request())
+        .typeset(request)
+        .expect("typeset")
 }
 
 fn marked_boxes_of(kind: Option<RequestKind>) -> [bool; 3] {
