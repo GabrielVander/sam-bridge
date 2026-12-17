@@ -3,7 +3,7 @@ use lib_test_request::{DraftTestRequestUseCase, RenderTestRequestUseCase, Studen
 use crate::errors::adapters::error_report::ErrorReportDto;
 use crate::errors::adapters::panic_report::reporting_panics;
 use crate::presentation::adapters::state_stream::StateStream;
-use crate::test_request::adapters::test_request_state::TestRequestState;
+use crate::test_request::adapters::test_request_state::{TestRequestDto, TestRequestState};
 
 pub struct TestRequestPresenter {
     use_cases: TestRequestUseCases,
@@ -31,8 +31,20 @@ impl TestRequestPresenter {
             .emit(reporting_panics(|| self.drafted(&student)).unwrap_or_else(failure));
     }
 
+    pub fn revise(&self, request: TestRequestDto) {
+        self.states
+            .emit(reporting_panics(|| self.revised(request)).unwrap_or_else(failure));
+    }
+
     fn drafted(&self, student: &StudentId) -> TestRequestState {
         match self.use_cases.draft_test_request.execute(student) {
+            Ok(request) => self.typeset(request),
+            Err(error) => failure(error.into()),
+        }
+    }
+
+    fn revised(&self, request: TestRequestDto) -> TestRequestState {
+        match TestRequest::try_from(request) {
             Ok(request) => self.typeset(request),
             Err(error) => failure(error.into()),
         }

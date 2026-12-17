@@ -5,6 +5,8 @@ use lib_student::{
 };
 use lib_test_request::{StudentRecordGatewayError, TypesettingError};
 
+use crate::test_request::adapters::test_request_state::ImpossibleDate;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ErrorReportDto {
     pub kind: ErrorKindDto,
@@ -119,6 +121,12 @@ impl From<StudentRecordGatewayError> for ErrorReportDto {
 impl From<TypesettingError> for ErrorReportDto {
     fn from(error: TypesettingError) -> Self {
         Self::from_failure(ErrorKindDto::Unknown, error.details)
+    }
+}
+
+impl From<ImpossibleDate> for ErrorReportDto {
+    fn from(error: ImpossibleDate) -> Self {
+        Self::describing(ErrorKindDto::Unknown, &error)
     }
 }
 

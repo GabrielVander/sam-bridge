@@ -211,6 +211,31 @@ fn every_failure_to_retrieve_the_lessons_keeps_its_kind_and_reason() {
     assert_eq!(reports, reasons_of_every_kind());
 }
 
+#[test]
+fn a_revised_request_is_typeset_again_as_revised() {
+    let presenter = presenter_over(FakeSam::listing("Maria Silva", "Centro"));
+    presenter.draft(STUDENT_ID.to_owned());
+    let revised = TestRequestDto {
+        student: "Maria S. Silva".to_owned(),
+        locality: "Campinas".to_owned(),
+        kind: Some(RequestKindDto::InstrumentChange),
+        changed_from: "Violino".to_owned(),
+        changed_to: "Viola".to_owned(),
+        ..blank_request()
+    };
+
+    presenter.revise(revised.clone());
+
+    assert_eq!(
+        presenter.states().current(),
+        TestRequestState::Editing {
+            request: revised,
+            pdf: b"PDF of Maria S. Silva".to_vec(),
+            preview: b"PNG of Maria S. Silva".to_vec(),
+        }
+    );
+}
+
 fn reasons_of_every_kind() -> [ErrorReportDto; 3] {
     [
         ErrorKindDto::Network,
