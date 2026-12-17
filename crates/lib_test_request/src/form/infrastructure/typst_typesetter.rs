@@ -157,19 +157,15 @@ impl World for FormWorld<'_> {
     }
 
     fn source(&self, id: FileId) -> FileResult<Source> {
-        if id == self.template.id() {
-            Ok(self.template.clone())
-        } else {
-            Err(FileError::AccessDenied)
-        }
+        (id == self.template.id())
+            .then(|| self.template.clone())
+            .ok_or(FileError::AccessDenied)
     }
 
     fn file(&self, id: FileId) -> FileResult<Bytes> {
-        if id == self.logo {
-            Ok(Bytes::new(LOGO))
-        } else {
-            Err(FileError::AccessDenied)
-        }
+        (id == self.logo)
+            .then(|| Bytes::new(LOGO))
+            .ok_or(FileError::AccessDenied)
     }
 
     fn font(&self, index: usize) -> Option<Font> {
