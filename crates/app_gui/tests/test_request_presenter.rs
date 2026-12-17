@@ -1,0 +1,156 @@
+#![allow(clippy::panic, clippy::unwrap_used)]
+
+use std::sync::Arc;
+use std::sync::mpsc::{self, Receiver};
+use std::time::Duration;
+
+use app_gui::lessons::adapters::lessons_state::DateDto;
+use app_gui::test_request::adapters::student_record_from_sam::StudentRecordFromSam;
+use app_gui::test_request::adapters::test_request_presenter::{
+    TestRequestPresenter, TestRequestUseCases,
+};
+use app_gui::test_request::adapters::test_request_state::{TestRequestDto, TestRequestState};
+use chrono::NaiveDate;
+use lib_student::{
+    Student, StudentGateway, StudentGatewayError, StudentId, StudentLessons, StudentLessonsGateway,
+    StudentLessonsGatewayError, StudentPosition,
+};
+use lib_test_request::{
+    Calendar, DraftTestRequestUseCase, FormTypesetter, RenderTestRequestUseCase, RenderedForm,
+    TestRequest, TypesettingError,
+};
+use pretty_assertions::assert_eq;
+
+const STUDENT_ID: &str = "500132";
+const SOON: Duration = Duration::from_secs(5);
+
+#[test]
+fn it_starts_idle() {
+    let presenter = presenter_over(FakeSam::default());
+
+    assert_eq!(presenter.states().current(), TestRequestState::Idle);
+}
+
+#[test]
+fn drafting_shows_the_drafted_request_with_its_typeset_form() {
+    let presenter = presenter_over(FakeSam::listing("Maria Silva", "Jardim Esperança"));
+    let states = states_of(&presenter);
+
+    presenter.draft(STUDENT_ID.to_owned());
+
+    assert_eq!(states.recv_timeout(SOON), Ok(TestRequestState::Idle));
+    assert_eq!(states.recv_timeout(SOON), Ok(TestRequestState::Drafting));
+    assert_eq!(
+        states.recv_timeout(SOON),
+        Ok(TestRequestState::Editing {
+            request: TestRequestDto {
+                student: "Maria Silva".to_owned(),
+                congregation: "Jardim Esperança".to_owned(),
+                ..blank_request()
+            },
+            pdf: b"PDF of Maria Silva".to_vec(),
+            preview: b"PNG of Maria Silva".to_vec(),
+        })
+    );
+}
+
+const fn blank_request() -> TestRequestDto {
+    TestRequestDto {
+        date: DateDto {
+            year: 2026,
+            month: 12,
+            day: 17,
+        },
+        locality: String::new(),
+        student: String::new(),
+        congregation: String::new(),
+        instrument: String::new(),
+        method: String::new(),
+        kind: None,
+        changed_from: String::new(),
+        changed_to: String::new(),
+    }
+}
+
+fn states_of(presenter: &TestRequestPresenter) -> Receiver<TestRequestState> {
+    let (sender, states) = mpsc::channel();
+
+    presenter
+        .states()
+        .subscribe(move |state| sender.send(state).is_ok());
+    states
+}
+
+fn presenter_over(sam: FakeSam) -> TestRequestPresenter {
+    let sam = Arc::new(sam);
+    let records = StudentRecordFromSam::new(sam.clone(), sam);
+
+    TestRequestPresenter::new(TestRequestUseCases {
+        draft_test_request: DraftTestRequestUseCase::new(Arc::new(records), Arc::new(Today)),
+        render_test_request: RenderTestRequestUseCase::new(Arc::new(NamingTypesetter)),
+    })
+}
+
+/// By default SAM lists nobody and records no lessons.
+struct FakeSam {
+    students: Result<Vec<Student>, StudentGatewayError>,
+    lessons: Result<StudentLessons, StudentLessonsGatewayError>,
+}
+
+impl FakeSam {
+    fn listing(name: &str, location: &str) -> Self {
+        Self {
+            students: Ok(vec![Student {
+                id: StudentId::new(STUDENT_ID.to_owned()),
+                name: name.to_owned(),
+                position: StudentPosition::Unknown(String::new()),
+                location: location.to_owned(),
+            }]),
+            ..Self::default()
+        }
+    }
+}
+
+impl Default for FakeSam {
+    fn default() -> Self {
+        Self {
+            students: Ok(Vec::new()),
+            lessons: Ok(StudentLessons::default()),
+        }
+    }
+}
+
+impl StudentGateway for FakeSam {
+    fn get_available_records(&self) -> Result<Vec<Student>, StudentGatewayError> {
+        self.students.clone()
+    }
+}
+
+impl StudentLessonsGateway for FakeSam {
+    fn get_all_for_student_with_id(
+        &self,
+        _id: &StudentId,
+    ) -> Result<StudentLessons, StudentLessonsGatewayError> {
+        self.lessons.clone()
+    }
+}
+
+struct Today;
+
+impl Calendar for Today {
+    fn today(&self) -> NaiveDate {
+        NaiveDate::from_ymd_opt(2026, 12, 17).unwrap()
+    }
+}
+
+/// Typesets a request as bytes that name its student.
+struct NamingTypesetter;
+
+impl FormTypesetter for NamingTypesetter {
+    fn typeset(&self, request: &TestRequest) -> Result<RenderedForm, TypesettingError> {
+        Ok(RenderedForm {
+            pdf: format!("PDF of {}", request.student).into_bytes(),
+            preview: format!("PNG of {}", request.student).into_bytes(),
+        })
+    }
+}

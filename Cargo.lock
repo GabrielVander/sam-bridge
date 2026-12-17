@@ -122,6 +122,7 @@ dependencies = [
  "lib_authentication",
  "lib_sam_portal",
  "lib_student",
+ "lib_test_request",
  "pretty_assertions",
  "reqwest",
  "serde_json",

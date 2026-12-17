@@ -10,6 +10,7 @@ crate-type = ["cdylib", "staticlib", "lib"]
 lib_authentication = { workspace = true }
 lib_sam_portal = { workspace = true }
 lib_student = { workspace = true }
+lib_test_request = { workspace = true }
 flutter_rust_bridge = { workspace = true }
 reqwest = { workspace = true }
 chrono = { workspace = true }

@@ -3,6 +3,7 @@ use lib_student::{
     AssessError, AssessStudentProgressError, MusicianProfileGatewayError, StudentGatewayError,
     StudentLessonsGatewayError,
 };
+use lib_test_request::{StudentRecordGatewayError, TypesettingError};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ErrorReportDto {
@@ -96,6 +97,28 @@ impl From<AssessStudentProgressError> for ErrorReportDto {
                 Self::describing(ErrorKindDto::Unknown, &error)
             }
         }
+    }
+}
+
+impl From<StudentRecordGatewayError> for ErrorReportDto {
+    fn from(error: StudentRecordGatewayError) -> Self {
+        match error {
+            StudentRecordGatewayError::Transient { details } => {
+                Self::from_failure(ErrorKindDto::Network, details)
+            }
+            StudentRecordGatewayError::UnexpectedResponse { details } => {
+                Self::from_failure(ErrorKindDto::UnexpectedResponse, details)
+            }
+            StudentRecordGatewayError::SessionExpired { details } => {
+                Self::from_failure(ErrorKindDto::SessionExpired, details)
+            }
+        }
+    }
+}
+
+impl From<TypesettingError> for ErrorReportDto {
+    fn from(error: TypesettingError) -> Self {
+        Self::from_failure(ErrorKindDto::Unknown, error.details)
     }
 }
 
