@@ -4,6 +4,7 @@ use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver};
 use std::time::Duration;
 
+use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::lessons::adapters::lessons_state::DateDto;
 use app_gui::test_request::adapters::student_record_from_sam::StudentRecordFromSam;
 use app_gui::test_request::adapters::test_request_presenter::{
@@ -14,8 +15,8 @@ use app_gui::test_request::adapters::test_request_state::{
 };
 use chrono::NaiveDate;
 use lib_student::{
-    Instrument, Lesson, MusicianLevel, Student, StudentGateway, StudentGatewayError, StudentId,
-    StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError, StudentPosition,
+    Instrument, Lesson, MusicianLevel, OrganistLevel, Student, StudentGateway, StudentGatewayError,
+    StudentId, StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError, StudentPosition,
 };
 use lib_test_request::{
     Calendar, DraftTestRequestUseCase, FormTypesetter, RenderTestRequestUseCase, RenderedForm,
@@ -24,6 +25,7 @@ use lib_test_request::{
 use pretty_assertions::assert_eq;
 
 const STUDENT_ID: &str = "500132";
+const REASON: &str = "what went wrong";
 const SOON: Duration = Duration::from_secs(5);
 
 #[test]
@@ -142,6 +144,93 @@ fn the_method_is_the_one_of_the_most_recent_method_lesson() {
     let request = drafted_by(sam);
 
     assert_eq!(request.method, "Laoureux 3");
+}
+
+#[test]
+fn someone_who_is_not_a_musician_is_drafted_without_a_kind_or_instrument() {
+    let request = drafted_for(StudentPosition::Organist {
+        level: OrganistLevel::Candidate,
+    });
+
+    assert_eq!((request.kind, request.instrument.as_str()), (None, ""));
+}
+
+#[test]
+fn a_student_sam_does_not_list_is_an_unexpected_response() {
+    let report = failure_drafting_with(FakeSam::default());
+
+    assert_eq!(report.kind, ErrorKindDto::UnexpectedResponse);
+    assert!(report.details.contains(STUDENT_ID), "{}", report.details);
+}
+
+#[test]
+fn every_failure_to_list_the_student_keeps_its_kind_and_reason() {
+    let failures = [
+        StudentGatewayError::Transient {
+            details: REASON.to_owned(),
+        },
+        StudentGatewayError::UnexpectedResponse {
+            details: REASON.to_owned(),
+        },
+        StudentGatewayError::SessionExpired {
+            details: REASON.to_owned(),
+        },
+    ];
+
+    let reports = failures.map(|failure| {
+        failure_drafting_with(FakeSam {
+            students: Err(failure),
+            ..FakeSam::default()
+        })
+    });
+
+    assert_eq!(reports, reasons_of_every_kind());
+}
+
+#[test]
+fn every_failure_to_retrieve_the_lessons_keeps_its_kind_and_reason() {
+    let failures = [
+        StudentLessonsGatewayError::Transient {
+            details: REASON.to_owned(),
+        },
+        StudentLessonsGatewayError::UnexpectedResponse {
+            details: REASON.to_owned(),
+        },
+        StudentLessonsGatewayError::SessionExpired {
+            details: REASON.to_owned(),
+        },
+    ];
+
+    let reports = failures.map(|failure| {
+        failure_drafting_with(FakeSam {
+            lessons: Err(failure),
+            ..FakeSam::listing("Maria Silva", "Centro")
+        })
+    });
+
+    assert_eq!(reports, reasons_of_every_kind());
+}
+
+fn reasons_of_every_kind() -> [ErrorReportDto; 3] {
+    [
+        ErrorKindDto::Network,
+        ErrorKindDto::UnexpectedResponse,
+        ErrorKindDto::SessionExpired,
+    ]
+    .map(|kind| ErrorReportDto {
+        kind,
+        details: REASON.to_owned(),
+    })
+}
+
+fn failure_drafting_with(sam: FakeSam) -> ErrorReportDto {
+    let presenter = presenter_over(sam);
+
+    presenter.draft(STUDENT_ID.to_owned());
+    match presenter.states().current() {
+        TestRequestState::Failure { report } => report,
+        other => panic!("not a failure: {other:?}"),
+    }
 }
 
 fn method_lesson(date: &str, method: &str) -> Lesson {

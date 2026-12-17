@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use lib_student::{
-    Instrument, Lesson, MusicianLevel, Student, StudentGateway, StudentLessons,
-    StudentLessonsGateway, StudentPosition,
+    Instrument, Lesson, MusicianLevel, Student, StudentGateway, StudentGatewayError,
+    StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError, StudentPosition,
 };
 use lib_test_request::{
     MusicianStage, StudentId, StudentRecord, StudentRecordGateway, StudentRecordGatewayError,
@@ -43,13 +43,11 @@ impl StudentRecordFromSam {
     ) -> Result<Student, StudentRecordGatewayError> {
         self.students
             .get_available_records()
-            .map_err(|_| StudentRecordGatewayError::UnexpectedResponse {
-                details: String::new(),
-            })?
+            .map_err(unlisted)?
             .into_iter()
             .find(|listed| listed.id == *student)
             .ok_or_else(|| StudentRecordGatewayError::UnexpectedResponse {
-                details: String::new(),
+                details: format!("SAM does not list the student {}", student.as_str()),
             })
     }
 
@@ -59,9 +57,35 @@ impl StudentRecordFromSam {
     ) -> Result<StudentLessons, StudentRecordGatewayError> {
         self.lessons
             .get_all_for_student_with_id(student)
-            .map_err(|_| StudentRecordGatewayError::UnexpectedResponse {
-                details: String::new(),
-            })
+            .map_err(without_lessons)
+    }
+}
+
+fn unlisted(error: StudentGatewayError) -> StudentRecordGatewayError {
+    match error {
+        StudentGatewayError::Transient { details } => {
+            StudentRecordGatewayError::Transient { details }
+        }
+        StudentGatewayError::UnexpectedResponse { details } => {
+            StudentRecordGatewayError::UnexpectedResponse { details }
+        }
+        StudentGatewayError::SessionExpired { details } => {
+            StudentRecordGatewayError::SessionExpired { details }
+        }
+    }
+}
+
+fn without_lessons(error: StudentLessonsGatewayError) -> StudentRecordGatewayError {
+    match error {
+        StudentLessonsGatewayError::Transient { details } => {
+            StudentRecordGatewayError::Transient { details }
+        }
+        StudentLessonsGatewayError::UnexpectedResponse { details } => {
+            StudentRecordGatewayError::UnexpectedResponse { details }
+        }
+        StudentLessonsGatewayError::SessionExpired { details } => {
+            StudentRecordGatewayError::SessionExpired { details }
+        }
     }
 }
 
