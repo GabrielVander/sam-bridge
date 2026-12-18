@@ -11,6 +11,11 @@ const TestRequestState _failure = TestRequestState.failure(
   report: ErrorReportDto(kind: ErrorKindDto.network, details: 'offline'),
 );
 
+final TestRequestDto _change = drafted(
+  kind: RequestKindDto.instrumentChange,
+  changedFrom: 'Violino',
+);
+
 void main() {
   testWidgets('drafts the request of the student it is for', (tester) async {
     final bridge = await pumpTestRequest(tester);
@@ -79,16 +84,39 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('sends the request revised as typed', (tester) async {
-    final bridge = await pumpTestRequest(tester);
+  for (final (label, revision) in <(String, TestRequestDto)>[
+    ('Localidade', drafted().revisedAs(locality: 'Typed')),
+    ('Nome', drafted().revisedAs(student: 'Typed')),
+    ('Comum congregação', drafted().revisedAs(congregation: 'Typed')),
+    ('Instrumento', drafted().revisedAs(instrument: 'Typed')),
+    ('Método do instrumento', drafted().revisedAs(method: 'Typed')),
+  ]) {
+    testWidgets('sends the request revised as typed in $label', (tester) async {
+      final bridge = await pumpTestRequest(tester);
 
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Nome'),
-      'Maria S. Silva',
-    );
+      await tester.enterText(find.widgetWithText(TextField, label), 'Typed');
 
-    expect(bridge.revised, [drafted().revisedAs(student: 'Maria S. Silva')]);
-  });
+      expect(bridge.revised, [revision]);
+    });
+  }
+
+  for (final (label, revision) in <(String, TestRequestDto)>[
+    ('De', _change.revisedAs(changedFrom: 'Typed')),
+    ('Para', _change.revisedAs(changedTo: 'Typed')),
+  ]) {
+    testWidgets('sends the instrument change revised as typed in $label', (
+      tester,
+    ) async {
+      final bridge = await pumpTestRequest(
+        tester,
+        states: [editing(request: _change)],
+      );
+
+      await tester.enterText(find.widgetWithText(TextField, label), 'Typed');
+
+      expect(bridge.revised, [revision]);
+    });
+  }
 
   testWidgets('sends each revision with every earlier one', (tester) async {
     final bridge = await pumpTestRequest(tester);
@@ -144,22 +172,10 @@ void main() {
     expect(find.widgetWithText(TextField, 'Para'), findsOneWidget);
   });
 
-  testWidgets('sends the instruments an instrument change is between', (
-    tester,
-  ) async {
-    final change = drafted(
-      kind: RequestKindDto.instrumentChange,
-      changedFrom: 'Violino',
-    );
-    final bridge = await pumpTestRequest(
-      tester,
-      states: [editing(request: change)],
-    );
+  testWidgets('shows where an instrument change starts from', (tester) async {
+    await pumpTestRequest(tester, states: [editing(request: _change)]);
 
     expect(textIn('De'), 'Violino');
-    await tester.enterText(find.widgetWithText(TextField, 'Para'), 'Viola');
-
-    expect(bridge.revised, [change.revisedAs(changedTo: 'Viola')]);
   });
 
   testWidgets('sends the date picked for the request', (tester) async {
