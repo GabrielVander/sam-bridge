@@ -36,6 +36,8 @@ dev_dependencies:
     sdk: flutter
   freezed: ^4.0.2
   build_runner: ^2.15.1
+  plugin_platform_interface: ^2.1.8
+  pdf: ^3.13.1
 
 flutter:
   generate: true
