@@ -342,4 +342,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get version => 'Version';
+
+  @override
+  String get testRequestTitle => 'Test request';
+
+  @override
+  String get testRequestLocality => 'Locality';
+
+  @override
+  String get testRequestDate => 'Date';
+
+  @override
+  String get testRequestStudent => 'Name';
+
+  @override
+  String get testRequestCongregation => 'Congregation';
+
+  @override
+  String get testRequestInstrument => 'Instrument';
+
+  @override
+  String get testRequestMethod => 'Instrument method';
+
+  @override
+  String get testRequestKind => 'Request';
+
+  @override
+  String get testRequestYouthMeeting => 'Youth meeting test';
+
+  @override
+  String get testRequestOfficialService => 'Official service test';
+
+  @override
+  String get testRequestInstrumentChange => 'Instrument change test';
+
+  @override
+  String get testRequestChangedFrom => 'From';
+
+  @override
+  String get testRequestChangedTo => 'To';
+
+  @override
+  String get testRequestPreview => 'Request preview';
+
+  @override
+  String get testRequestPrint => 'Print';
+
+  @override
+  String get testRequestShare => 'Share';
 }

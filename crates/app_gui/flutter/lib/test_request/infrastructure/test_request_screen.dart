@@ -1,10 +1,16 @@
+import 'dart:typed_data';
+
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
+import 'package:sam_bridge/l10n/l10n.dart';
+import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
 import 'package:sam_bridge/rust/test_request/adapters/test_request_state.dart';
 import 'package:sam_bridge/test_request/infrastructure/test_request_presenter.dart';
 import 'package:sam_bridge/test_request/use_cases/ports/document_outlet.dart';
+
+const double _a4WidthOverHeight = 210 / 297;
 
 class TestRequestScreen extends StatefulWidget {
   final String studentId;
@@ -40,7 +46,10 @@ final class _TestRequestScreenState extends State<TestRequestScreen> {
       body: BlocSignalBuilder<TestRequestPresenter, TestRequestState>(
         builder: (context, state) => switch (state) {
           TestRequestState_Drafting() => const LoadingIndicator(),
-          TestRequestState_Editing() => const SizedBox.shrink(),
+          TestRequestState_Editing() => _TestRequestEditor(
+            key: ValueKey(widget.studentId),
+            state: state,
+          ),
           TestRequestState_Failure(:final report) => ErrorPanel(
             report: report,
             onRetry: _draft,
@@ -50,4 +59,174 @@ final class _TestRequestScreenState extends State<TestRequestScreen> {
       ),
     );
   }
+}
+
+final class _TestRequestEditor extends StatelessWidget {
+  final TestRequestState_Editing state;
+
+  const _TestRequestEditor({super.key, required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    final form = _TestRequestForm(drafted: state.request);
+    final preview = _FormPreview(preview: state.preview);
+
+    return LayoutBuilder(
+      builder: (context, constraints) => constraints.maxWidth >= 840
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: SingleChildScrollView(child: form)),
+                Expanded(child: SingleChildScrollView(child: preview)),
+              ],
+            )
+          : ListView(children: [form, preview]),
+    );
+  }
+}
+
+final class _TestRequestForm extends StatefulWidget {
+  final TestRequestDto drafted;
+
+  const _TestRequestForm({required this.drafted});
+
+  @override
+  State<_TestRequestForm> createState() => _TestRequestFormState();
+}
+
+/// Keeps the request being edited, so that a change sent before Rust answers
+/// the previous one still carries every earlier change.
+final class _TestRequestFormState extends State<_TestRequestForm> {
+  late TestRequestDto _request = widget.drafted;
+
+  void _revise(TestRequestDto request) {
+    setState(() => _request = request);
+    context.read<TestRequestPresenter>().rust.revise(request: request);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final DateDto date = _request.date;
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          _Field(
+            label: l10n.testRequestLocality,
+            text: _request.locality,
+            onChanged: (text) => _revise(_request.copyWith(locality: text)),
+          ),
+          InputDecorator(
+            decoration: InputDecoration(labelText: l10n.testRequestDate),
+            child: Text(
+              context.shortDate(DateTime(date.year, date.month, date.day)),
+            ),
+          ),
+          _Field(
+            label: l10n.testRequestStudent,
+            text: _request.student,
+            onChanged: (text) => _revise(_request.copyWith(student: text)),
+          ),
+          _Field(
+            label: l10n.testRequestCongregation,
+            text: _request.congregation,
+            onChanged: (text) => _revise(_request.copyWith(congregation: text)),
+          ),
+          _Field(
+            label: l10n.testRequestInstrument,
+            text: _request.instrument,
+            onChanged: (text) => _revise(_request.copyWith(instrument: text)),
+          ),
+          _Field(
+            label: l10n.testRequestMethod,
+            text: _request.method,
+            onChanged: (text) => _revise(_request.copyWith(method: text)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final class _Field extends StatefulWidget {
+  final String label;
+  final String text;
+  final ValueChanged<String> onChanged;
+
+  const _Field({
+    required this.label,
+    required this.text,
+    required this.onChanged,
+  });
+
+  @override
+  State<_Field> createState() => _FieldState();
+}
+
+final class _FieldState extends State<_Field> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.text,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: _controller,
+    decoration: InputDecoration(labelText: widget.label),
+    onChanged: widget.onChanged,
+  );
+}
+
+final class _FormPreview extends StatelessWidget {
+  final Uint8List preview;
+
+  const _FormPreview({required this.preview});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(16),
+    child: Semantics(
+      container: true,
+      image: true,
+      label: context.l10n.testRequestPreview,
+      child: AspectRatio(
+        aspectRatio: _a4WidthOverHeight,
+        child: Image.memory(
+          preview,
+          gaplessPlayback: true,
+          fit: BoxFit.contain,
+          excludeFromSemantics: true,
+        ),
+      ),
+    ),
+  );
+}
+
+extension on TestRequestDto {
+  TestRequestDto copyWith({
+    String? locality,
+    String? student,
+    String? congregation,
+    String? instrument,
+    String? method,
+  }) => TestRequestDto(
+    date: date,
+    locality: locality ?? this.locality,
+    student: student ?? this.student,
+    congregation: congregation ?? this.congregation,
+    instrument: instrument ?? this.instrument,
+    method: method ?? this.method,
+    kind: kind,
+    changedFrom: changedFrom,
+    changedTo: changedTo,
+  );
 }

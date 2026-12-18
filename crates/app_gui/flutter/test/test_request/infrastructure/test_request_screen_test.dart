@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
 import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 import 'package:sam_bridge/rust/test_request/adapters/test_request_state.dart';
@@ -46,4 +47,39 @@ void main() {
 
     expect(find.byType(LoadingIndicator), findsOneWidget);
   });
+
+  testWidgets('shows every field of the drafted request with its form', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpTestRequest(tester);
+
+    expect(
+      {
+        for (final label in [
+          'Localidade',
+          'Nome',
+          'Comum congregação',
+          'Instrumento',
+          'Método do instrumento',
+        ])
+          label: textIn(label),
+      },
+      {
+        'Localidade': 'Campinas',
+        'Nome': 'Maria Silva',
+        'Comum congregação': 'Jardim Esperança',
+        'Instrumento': 'Violino',
+        'Método do instrumento': 'Laoureux 1',
+      },
+    );
+    expect(find.text('17/12/2026'), findsOneWidget);
+    expect(find.bySemanticsLabel('Pré-visualização do pedido'), findsOneWidget);
+    semantics.dispose();
+  });
 }
+
+String textIn(String label) => fieldLabelled(label).controller!.text;
+
+TextField fieldLabelled(String label) =>
+    find.widgetWithText(TextField, label).evaluate().single.widget as TextField;

@@ -341,4 +341,53 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get version => 'Versão';
+
+  @override
+  String get testRequestTitle => 'Pedido de teste';
+
+  @override
+  String get testRequestLocality => 'Localidade';
+
+  @override
+  String get testRequestDate => 'Data';
+
+  @override
+  String get testRequestStudent => 'Nome';
+
+  @override
+  String get testRequestCongregation => 'Comum congregação';
+
+  @override
+  String get testRequestInstrument => 'Instrumento';
+
+  @override
+  String get testRequestMethod => 'Método do instrumento';
+
+  @override
+  String get testRequestKind => 'Pedido';
+
+  @override
+  String get testRequestYouthMeeting =>
+      'Teste para Reunião de Jovens e Menores';
+
+  @override
+  String get testRequestOfficialService => 'Teste para Culto Oficial';
+
+  @override
+  String get testRequestInstrumentChange => 'Teste para troca de instrumento';
+
+  @override
+  String get testRequestChangedFrom => 'De';
+
+  @override
+  String get testRequestChangedTo => 'Para';
+
+  @override
+  String get testRequestPreview => 'Pré-visualização do pedido';
+
+  @override
+  String get testRequestPrint => 'Imprimir';
+
+  @override
+  String get testRequestShare => 'Compartilhar';
 }

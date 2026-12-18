@@ -194,5 +194,21 @@
   "language": "Idioma",
   "languageName": "Português",
   "systemLanguage": "Idioma do sistema",
-  "version": "Versão"
+  "version": "Versão",
+  "testRequestTitle": "Pedido de teste",
+  "testRequestLocality": "Localidade",
+  "testRequestDate": "Data",
+  "testRequestStudent": "Nome",
+  "testRequestCongregation": "Comum congregação",
+  "testRequestInstrument": "Instrumento",
+  "testRequestMethod": "Método do instrumento",
+  "testRequestKind": "Pedido",
+  "testRequestYouthMeeting": "Teste para Reunião de Jovens e Menores",
+  "testRequestOfficialService": "Teste para Culto Oficial",
+  "testRequestInstrumentChange": "Teste para troca de instrumento",
+  "testRequestChangedFrom": "De",
+  "testRequestChangedTo": "Para",
+  "testRequestPreview": "Pré-visualização do pedido",
+  "testRequestPrint": "Imprimir",
+  "testRequestShare": "Compartilhar"
 }

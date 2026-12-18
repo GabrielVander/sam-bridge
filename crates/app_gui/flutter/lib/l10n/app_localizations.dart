@@ -679,6 +679,102 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Versão'**
   String get version;
+
+  /// No description provided for @testRequestTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido de teste'**
+  String get testRequestTitle;
+
+  /// No description provided for @testRequestLocality.
+  ///
+  /// In pt, this message translates to:
+  /// **'Localidade'**
+  String get testRequestLocality;
+
+  /// No description provided for @testRequestDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data'**
+  String get testRequestDate;
+
+  /// No description provided for @testRequestStudent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get testRequestStudent;
+
+  /// No description provided for @testRequestCongregation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comum congregação'**
+  String get testRequestCongregation;
+
+  /// No description provided for @testRequestInstrument.
+  ///
+  /// In pt, this message translates to:
+  /// **'Instrumento'**
+  String get testRequestInstrument;
+
+  /// No description provided for @testRequestMethod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Método do instrumento'**
+  String get testRequestMethod;
+
+  /// No description provided for @testRequestKind.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido'**
+  String get testRequestKind;
+
+  /// No description provided for @testRequestYouthMeeting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Teste para Reunião de Jovens e Menores'**
+  String get testRequestYouthMeeting;
+
+  /// No description provided for @testRequestOfficialService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Teste para Culto Oficial'**
+  String get testRequestOfficialService;
+
+  /// No description provided for @testRequestInstrumentChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Teste para troca de instrumento'**
+  String get testRequestInstrumentChange;
+
+  /// No description provided for @testRequestChangedFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'De'**
+  String get testRequestChangedFrom;
+
+  /// No description provided for @testRequestChangedTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para'**
+  String get testRequestChangedTo;
+
+  /// No description provided for @testRequestPreview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pré-visualização do pedido'**
+  String get testRequestPreview;
+
+  /// No description provided for @testRequestPrint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Imprimir'**
+  String get testRequestPrint;
+
+  /// No description provided for @testRequestShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar'**
+  String get testRequestShare;
 }
 
 class _AppLocalizationsDelegate

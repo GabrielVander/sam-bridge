@@ -96,5 +96,21 @@
   "language": "Language",
   "languageName": "English",
   "systemLanguage": "System language",
-  "version": "Version"
+  "version": "Version",
+  "testRequestTitle": "Test request",
+  "testRequestLocality": "Locality",
+  "testRequestDate": "Date",
+  "testRequestStudent": "Name",
+  "testRequestCongregation": "Congregation",
+  "testRequestInstrument": "Instrument",
+  "testRequestMethod": "Instrument method",
+  "testRequestKind": "Request",
+  "testRequestYouthMeeting": "Youth meeting test",
+  "testRequestOfficialService": "Official service test",
+  "testRequestInstrumentChange": "Instrument change test",
+  "testRequestChangedFrom": "From",
+  "testRequestChangedTo": "To",
+  "testRequestPreview": "Request preview",
+  "testRequestPrint": "Print",
+  "testRequestShare": "Share"
 }

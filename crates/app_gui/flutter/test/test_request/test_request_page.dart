@@ -19,6 +19,9 @@ Future<FakeTestRequestBridge> pumpTestRequest(
   DocumentOutlet? outlet,
 }) async {
   final bridge = FakeTestRequestBridge(states ?? [editing()]);
+  // Every test shows the same preview bytes, and a preview already decoded by an
+  // earlier test drops out of the semantics tree the tests find it in.
+  tester.binding.imageCache.clear();
 
   await tester.pumpWidget(
     BlocSignalProvider<TestRequestPresenter>.value(
