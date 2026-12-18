@@ -47,7 +47,7 @@ const Size desktop = Size(1280, 900);
 
 TestRequestState editing({TestRequestDto? request}) => TestRequestState.editing(
   request: request ?? drafted(),
-  pdf: Uint8List.fromList([1, 2, 3]),
+  pdf: typesetPdf,
   preview: transparentPixel,
   fileName: 'Pedido de teste - Maria Silva.pdf',
 );
@@ -99,6 +99,8 @@ class RecordingOutlet implements DocumentOutlet {
   Future<void> share(Uint8List pdf, {required String fileName}) async =>
       handed.add(('share', pdf, fileName));
 }
+
+final Uint8List typesetPdf = Uint8List.fromList(const [1, 2, 3]);
 
 final Uint8List transparentPixel = Uint8List.fromList(const [
   0x89,

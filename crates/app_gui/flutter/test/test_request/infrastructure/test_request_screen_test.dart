@@ -160,6 +160,25 @@ void main() {
 
     expect(bridge.revised, [change.revisedAs(changedTo: 'Viola')]);
   });
+
+  for (final (button, way) in [
+    ('Imprimir', 'print'),
+    ('Compartilhar', 'share'),
+  ]) {
+    testWidgets('hands the typeset form over when tapping $button', (
+      tester,
+    ) async {
+      final outlet = RecordingOutlet();
+      await pumpTestRequest(tester, outlet: outlet);
+
+      await tester.tap(find.text(button));
+      await tester.pumpAndSettle();
+
+      expect(outlet.handed, [
+        (way, typesetPdf, 'Pedido de teste - Maria Silva.pdf'),
+      ]);
+    });
+  }
 }
 
 String textIn(String label) => fieldLabelled(label).controller!.text;

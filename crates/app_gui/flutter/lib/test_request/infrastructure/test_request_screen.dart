@@ -49,6 +49,7 @@ final class _TestRequestScreenState extends State<TestRequestScreen> {
           TestRequestState_Editing() => _TestRequestEditor(
             key: ValueKey(widget.studentId),
             state: state,
+            outlet: widget.outlet,
           ),
           TestRequestState_Failure(:final report) => ErrorPanel(
             report: report,
@@ -63,8 +64,67 @@ final class _TestRequestScreenState extends State<TestRequestScreen> {
 
 final class _TestRequestEditor extends StatelessWidget {
   final TestRequestState_Editing state;
+  final DocumentOutlet outlet;
 
-  const _TestRequestEditor({super.key, required this.state});
+  const _TestRequestEditor({
+    super.key,
+    required this.state,
+    required this.outlet,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _EditorHeader(state: state, outlet: outlet),
+        const Divider(height: 1),
+        Expanded(child: _FormBesidePreview(state: state)),
+      ],
+    );
+  }
+}
+
+final class _EditorHeader extends StatelessWidget {
+  final TestRequestState_Editing state;
+  final DocumentOutlet outlet;
+
+  const _EditorHeader({required this.state, required this.outlet});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: Text(
+              l10n.testRequestTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          FilledButton.tonalIcon(
+            icon: const Icon(Icons.print_outlined),
+            label: Text(l10n.testRequestPrint),
+            onPressed: () => outlet.print(state.pdf, fileName: state.fileName),
+          ),
+          FilledButton.icon(
+            icon: const Icon(Icons.share_outlined),
+            label: Text(l10n.testRequestShare),
+            onPressed: () => outlet.share(state.pdf, fileName: state.fileName),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final class _FormBesidePreview extends StatelessWidget {
+  final TestRequestState_Editing state;
+
+  const _FormBesidePreview({required this.state});
 
   @override
   Widget build(BuildContext context) {
