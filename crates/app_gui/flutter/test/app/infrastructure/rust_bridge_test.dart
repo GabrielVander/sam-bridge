@@ -12,6 +12,7 @@ import 'package:sam_bridge/rust/authentication/infrastructure/auth_bridge.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
 import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
 import 'package:sam_bridge/rust/roster/adapters/roster_state.dart';
+import 'package:sam_bridge/rust/test_request/adapters/test_request_state.dart';
 
 // `flutter test` builds the Rust library here, where FRB's own lookup does not search.
 const String _rustLibrary = 'build/native_assets/linux/libapp_gui.so';
@@ -37,21 +38,19 @@ void main() {
     ]);
   });
 
-  test(
-    'the roster and the lessons show nothing until they are asked for',
-    () async {
-      final Application application = await _application();
+  test('the roster, the lessons and the test request show nothing until they are asked for', () async {
+    final Application application = await _application();
 
-      expect(
-        await application.roster().states().first,
-        const RosterState.idle(),
-      );
-      expect(
-        await application.lessons().states().first,
-        const LessonsState.idle(),
-      );
-    },
-  );
+    expect(await application.roster().states().first, const RosterState.idle());
+    expect(
+      await application.lessons().states().first,
+      const LessonsState.idle(),
+    );
+    expect(
+      await application.testRequest().states().first,
+      const TestRequestState.idle(),
+    );
+  });
 
   test('with nothing remembered nobody is signed in', () async {
     final AuthBridge authentication = await _authentication();
