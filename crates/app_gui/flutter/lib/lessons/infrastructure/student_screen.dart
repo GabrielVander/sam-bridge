@@ -1,4 +1,6 @@
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sam_bridge/app/infrastructure/router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
@@ -37,7 +39,14 @@ final class _StudentScreenState extends State<StudentScreen> {
     return Scaffold(
       body: Column(
         children: [
-          BackBar(studentName: widget.studentName),
+          BackBar(
+            studentName: widget.studentName,
+            trailing: FilledButton.tonalIcon(
+              icon: const Icon(Icons.assignment_outlined),
+              label: Text(context.l10n.testRequestTitle),
+              onPressed: () => context.go(Routes.testRequest(widget.studentId)),
+            ),
+          ),
           const Divider(height: 1),
           Expanded(
             child: BlocSignalBuilder<LessonsPresenter, LessonsState>(

@@ -15,6 +15,8 @@ import 'package:sam_bridge/rust/authentication/infrastructure/auth_bridge.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
+import 'package:sam_bridge/test_request/infrastructure/printing_document_outlet.dart';
+import 'package:sam_bridge/test_request/infrastructure/test_request_presenter.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
 import 'package:sam_bridge/window/infrastructure/desktop_window.dart'
     if (dart.library.js_interop) 'package:sam_bridge/window/infrastructure/desktop_window_web.dart';
@@ -50,6 +52,8 @@ Future<void> main() async {
       authPresenter: await _restoredAuthPresenter(application),
       rosterPresenter: rosterPresenterOver(application.roster()),
       lessonsPresenter: lessonsPresenterOver(application.lessons()),
+      testRequestPresenter: testRequestPresenterOver(application.testRequest()),
+      documentOutlet: const PrintingDocumentOutlet(),
       settingsPresenter: settingsPresenter,
       windowControls: windowControls,
     ),

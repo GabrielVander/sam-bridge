@@ -209,6 +209,25 @@ void main() {
       expect(find.text('Jane Doe'), findsOneWidget);
     });
   });
+
+  group('opening the test request of a student', () {
+    testWidgets('shows it and can return to the student', (tester) async {
+      await pumpApp(tester, composeFakeApp(shown: const AuthState.signedIn()));
+      await tester.tap(find.text('Jane Doe'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Pedido de teste'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Imprimir'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Voltar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lista de alunos'), findsOneWidget);
+      expect(find.text('Imprimir'), findsNothing);
+    });
+  });
   testWidgets('closing the app releases everything it was following', (
     tester,
   ) async {

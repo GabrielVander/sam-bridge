@@ -1,7 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sam_bridge/app/infrastructure/router.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
@@ -43,20 +45,57 @@ final class _TestRequestScreenState extends State<TestRequestScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocSignalBuilder<TestRequestPresenter, TestRequestState>(
-        builder: (context, state) => switch (state) {
-          TestRequestState_Drafting() => const LoadingIndicator(),
-          TestRequestState_Editing() => _TestRequestEditor(
-            key: ValueKey(widget.studentId),
-            state: state,
-            outlet: widget.outlet,
+      body: Column(
+        children: [
+          _BackToStudent(studentId: widget.studentId),
+          const Divider(height: 1),
+          Expanded(child: _content()),
+        ],
+      ),
+    );
+  }
+
+  Widget _content() {
+    return BlocSignalBuilder<TestRequestPresenter, TestRequestState>(
+      builder: (context, state) => switch (state) {
+        TestRequestState_Drafting() => const LoadingIndicator(),
+        TestRequestState_Editing() => _TestRequestEditor(
+          key: ValueKey(widget.studentId),
+          state: state,
+          outlet: widget.outlet,
+        ),
+        TestRequestState_Failure(:final report) => ErrorPanel(
+          report: report,
+          onRetry: _draft,
+        ),
+        TestRequestState_Idle() => const SizedBox.shrink(),
+      },
+    );
+  }
+}
+
+final class _BackToStudent extends StatelessWidget {
+  final String studentId;
+
+  const _BackToStudent({required this.studentId});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: context.l10n.back,
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => context.go(Routes.student(studentId)),
           ),
-          TestRequestState_Failure(:final report) => ErrorPanel(
-            report: report,
-            onRetry: _draft,
+          const SizedBox(width: 4),
+          Text(
+            context.l10n.testRequestTitle,
+            style: Theme.of(context).textTheme.titleMedium,
           ),
-          TestRequestState_Idle() => const SizedBox.shrink(),
-        },
+        ],
       ),
     );
   }
@@ -99,12 +138,7 @@ final class _EditorHeader extends StatelessWidget {
       child: Row(
         spacing: 8,
         children: [
-          Expanded(
-            child: Text(
-              l10n.testRequestTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
+          const Spacer(),
           FilledButton.tonalIcon(
             icon: const Icon(Icons.print_outlined),
             label: Text(l10n.testRequestPrint),

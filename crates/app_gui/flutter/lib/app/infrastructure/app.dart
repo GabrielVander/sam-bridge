@@ -10,6 +10,8 @@ import 'package:sam_bridge/roster/infrastructure/roster_presenter.dart';
 import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
+import 'package:sam_bridge/test_request/infrastructure/test_request_presenter.dart';
+import 'package:sam_bridge/test_request/use_cases/ports/document_outlet.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
 
 class SamSiteApp extends StatefulWidget {
@@ -17,6 +19,8 @@ class SamSiteApp extends StatefulWidget {
   final AuthPresenter authPresenter;
   final RosterPresenter rosterPresenter;
   final LessonsPresenter lessonsPresenter;
+  final TestRequestPresenter testRequestPresenter;
+  final DocumentOutlet documentOutlet;
   final SettingsPresenter settingsPresenter;
   final WindowControls? windowControls;
 
@@ -26,6 +30,8 @@ class SamSiteApp extends StatefulWidget {
     required this.authPresenter,
     required this.rosterPresenter,
     required this.lessonsPresenter,
+    required this.testRequestPresenter,
+    required this.documentOutlet,
     required this.settingsPresenter,
     this.windowControls,
   });
@@ -39,6 +45,7 @@ class _SamSiteAppState extends State<SamSiteApp> {
     appVersion: widget.versionDisplay,
     windowControls: widget.windowControls,
     authPresenter: widget.authPresenter,
+    documentOutlet: widget.documentOutlet,
   );
 
   @override
@@ -51,6 +58,9 @@ class _SamSiteAppState extends State<SamSiteApp> {
         ),
         BlocSignalProvider<LessonsPresenter>.value(
           value: widget.lessonsPresenter,
+        ),
+        BlocSignalProvider<TestRequestPresenter>.value(
+          value: widget.testRequestPresenter,
         ),
         BlocSignalProvider<SettingsPresenter>.value(
           value: widget.settingsPresenter,

@@ -5,8 +5,9 @@ import 'package:sam_bridge/l10n/l10n.dart';
 
 final class BackBar extends StatelessWidget {
   final String? studentName;
+  final Widget? trailing;
 
-  const BackBar({super.key, this.studentName});
+  const BackBar({super.key, this.studentName, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +26,11 @@ final class BackBar extends StatelessWidget {
             context.l10n.studentList,
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          if (name != null && name.isNotEmpty) _StudentNameCrumb(name: name),
+          if (name != null && name.isNotEmpty)
+            _StudentNameCrumb(name: name)
+          else
+            const Spacer(),
+          ?trailing,
         ],
       ),
     );

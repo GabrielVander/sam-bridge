@@ -7,12 +7,15 @@ import 'package:sam_bridge/authentication/infrastructure/login_screen.dart';
 import 'package:sam_bridge/lessons/infrastructure/student_screen.dart';
 import 'package:sam_bridge/roster/infrastructure/students_screen.dart';
 import 'package:sam_bridge/settings/infrastructure/settings_screen.dart';
+import 'package:sam_bridge/test_request/infrastructure/test_request_screen.dart';
+import 'package:sam_bridge/test_request/use_cases/ports/document_outlet.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
 
 GoRouter buildRouter({
   required String appVersion,
   required WindowControls? windowControls,
   required AuthPresenter authPresenter,
+  required DocumentOutlet documentOutlet,
 }) {
   return GoRouter(
     navigatorKey: GlobalKey<NavigatorState>(),
@@ -54,6 +57,16 @@ GoRouter buildRouter({
                   studentId: state.pathParameters['studentId']!,
                   studentName: state.extra as String?,
                 ),
+                routes: [
+                  GoRoute(
+                    path: 'test-request',
+                    builder: (BuildContext _, GoRouterState state) =>
+                        TestRequestScreen(
+                          studentId: state.pathParameters['studentId']!,
+                          outlet: documentOutlet,
+                        ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -82,4 +95,7 @@ abstract final class Routes {
   static const String settings = '/settings';
 
   static String student(String id) => '$students/$id';
+
+  static String testRequest(String studentId) =>
+      '${student(studentId)}/test-request';
 }

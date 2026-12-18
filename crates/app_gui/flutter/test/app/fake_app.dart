@@ -9,6 +9,7 @@ import 'package:sam_bridge/roster/infrastructure/roster_presenter.dart';
 import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
+import 'package:sam_bridge/test_request/infrastructure/test_request_presenter.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
 
 import '../authentication/fake_auth_bridge.dart';
@@ -16,6 +17,8 @@ import '../l10n/localized_app.dart';
 import '../lessons/fake_lessons_bridge.dart';
 import '../roster/fake_roster_bridge.dart';
 import '../roster/roster_screen.dart';
+import '../test_request/fake_test_request_bridge.dart';
+import '../test_request/test_request_page.dart';
 
 Finder get loginForm => find.text('Entre com seu usuário SAM');
 
@@ -56,6 +59,10 @@ SamSiteApp composeFakeApp({
     authPresenter: authPresenter,
     rosterPresenter: rosterPresenter,
     lessonsPresenter: lessonsPresenter,
+    testRequestPresenter: testRequestPresenterOver(
+      FakeTestRequestBridge([editing()]),
+    ),
+    documentOutlet: RecordingOutlet(),
     settingsPresenter: SettingsPresenter(
       spokenLanguageCodes: spokenLanguageCodes,
       rememberedLanguage: rememberedLanguage,
