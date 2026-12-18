@@ -10,7 +10,7 @@ use app_gui::authentication::adapters::auth_state::AuthState;
 use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::lessons::adapters::lessons_state::LessonsState;
 use app_gui::roster::adapters::roster_state::{RosterListingDto, RosterState};
-use app_gui::test_request::adapters::test_request_state::TestRequestState;
+use app_gui::test_request::adapters::test_request_state::{TestRequestDto, TestRequestState};
 use lib_sam_portal::{SamEndpoints, SamSite};
 use pretty_assertions::assert_eq;
 use tempfile::TempDir;
@@ -217,6 +217,32 @@ fn a_test_request_is_drafted_from_sam_and_typeset_as_a_pdf() {
         ("ANA", "CENTRO")
     );
     assert!(pdf.starts_with(b"%PDF"));
+}
+
+#[test]
+fn a_revised_test_request_is_typeset_again_with_the_revision() {
+    let sam = sam_listing_ana_in_centro_and_beto_in_jardim();
+    smol::block_on(
+        Mock::given(method("GET"))
+            .and(path("/licoes/index/1"))
+            .respond_with(ResponseTemplate::new(200).set_body_string(NO_LESSONS))
+            .mount(&sam),
+    );
+    let (application, _data_directory) = application_talking_to(&sam, REQUEST_TIMEOUT);
+    application.test_request().draft("1".to_owned());
+    let TestRequestState::Editing { request, .. } = application.test_request().state() else {
+        panic!("a request should be drafted");
+    };
+
+    application.test_request().revise(TestRequestDto {
+        locality: "Sumaré".to_owned(),
+        ..*request
+    });
+
+    let TestRequestState::Editing { request, .. } = application.test_request().state() else {
+        panic!("the revised request should be typeset");
+    };
+    assert_eq!(request.locality, "Sumaré");
 }
 
 #[test]
