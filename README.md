@@ -3,8 +3,9 @@
 A cross-platform application built with Flutter and Rust that bridges the SAM
 (Sistema de Administração Musical) portal. Flutter Rust Bridge (FRB) offloads
 stateful HTTP sessions, HTML parsing, business orchestration and the presenters
-of the login, roster and lessons screens to Rust, while Flutter renders their
-states and forwards events.
+of the login, roster, lessons and test request screens to Rust, while Flutter
+renders their states and forwards events. From a student's page it drafts the
+"Pedido de Teste para Músico" from SAM data and typesets it as a PDF with Typst.
 
 ## Principles
 
@@ -44,12 +45,14 @@ component "app_gui::flutter" as ui <<Infrastructure + Adapters>>
 component app_gui <<Adapters + Infrastructure>>
 component lib_authentication <<Entities + Use Cases + Adapters>>
 component lib_student <<Entities + Use Cases>>
+component lib_test_request <<Entities + Use Cases + Infrastructure>>
 component lib_sam_portal <<Adapters + Infrastructure>>
 
 ui --> app_gui
 
 app_gui --> lib_authentication
 app_gui --> lib_student
+app_gui --> lib_test_request
 app_gui --> lib_sam_portal
 
 lib_sam_portal --> lib_authentication
@@ -61,6 +64,7 @@ lib_sam_portal --> lib_student
 crates/
   lib_authentication/   the authentication context, with the encrypted credential store (cocoon)
   lib_student/          the student context
+  lib_test_request/     the test request context, with the form typeset by Typst
   lib_sam_portal/       SAM gateways for both contexts (reqwest, scraper)
   app_gui/              presenters, FRB bridges, Rust composition root and the Flutter app
 ```
@@ -87,8 +91,12 @@ crates/
   every slice has a slice of its own: `app` in `app_gui` and in Flutter, and
   `portal` in `lib_sam_portal`, which composes the gateways over `site`, the
   client of the SAM website.
-- The login, roster and lessons screens follow the Humble Object pattern, with
-  the bridge between presenter and view:
+- `lib_test_request` owns its form: the Typst template, fonts and logo live in
+  `assets/` and are embedded into the binary, so typesetting needs no files or
+  TeX installation on any platform. `app_gui` adapts the student context to its
+  `StudentRecordGateway`, because contexts never depend on each other.
+- The login, roster, lessons and test request screens follow the Humble Object
+  pattern, with the bridge between presenter and view:
 
   ```
   widget ──event──> <feature>/infrastructure/*_bridge.rs ──> presenter ──> use case
@@ -229,10 +237,13 @@ Tests are the low-level documentation of the code, in both stacks.
 
 - Widgets only render the state and forward user events, with no decisions of
   their own (Humble Object).
-- The login, roster and lessons screens use the generated Rust types directly.
+- The login, roster, lessons and test request screens use the generated Rust
+  types directly.
   `RustPresenter` holds the latest state, and widgets send events to its `rust`
   bridge. These features have only an `infrastructure/` layer, plus the Dart
-  presenter of the location picker in `roster/adapters/`.
+  presenter of the location picker in `roster/adapters/` and the port through
+  which the test request is printed or shared, `test_request/use_cases/ports/`,
+  implemented over the `printing` package.
 - What never reaches Rust (settings, the location picker, the loading indicator,
   routing, window controls) keeps its presenters in `adapters/` and its ports in
   `use_cases/ports/`.
@@ -261,5 +272,6 @@ Tests are the low-level documentation of the code, in both stacks.
 - Run `scripts/coverage.sh` to check coverage.
 - Regenerate and commit the FRB bindings after changing a module FRB scans, and
   the localizations after changing an ARB file.
-- Commit scopes in use: `auth`, `student`, `sam`, `gui`, `docs`, `tooling`
+- Commit scopes in use: `auth`, `student`, `request`, `sam`, `gui`, `docs`,
+  `tooling`
   (toolchains and dependencies).
