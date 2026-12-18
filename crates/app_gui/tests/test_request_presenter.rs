@@ -21,7 +21,7 @@ use lib_student::{
 };
 use lib_test_request::{
     Calendar, DraftTestRequestUseCase, FormTypesetter, RenderTestRequestUseCase, RenderedForm,
-    TestRequest, TypesettingError,
+    RequestKind, TestRequest, TypesettingError,
 };
 use pretty_assertions::assert_eq;
 
@@ -236,6 +236,39 @@ fn a_revised_request_is_typeset_again_as_revised() {
             preview: b"PNG of Maria S. Silva".to_vec(),
             file_name: "Pedido de teste - Maria S. Silva.pdf".to_owned(),
         }
+    );
+}
+
+#[test]
+fn each_kind_chosen_is_typeset_as_that_kind() {
+    let typesetter = Arc::new(RecordingTypesetter::default());
+    let presenter = presenter_typesetting_with(FakeSam::default(), typesetter.clone());
+
+    for kind in [
+        None,
+        Some(RequestKindDto::YouthMeeting),
+        Some(RequestKindDto::OfficialService),
+        Some(RequestKindDto::InstrumentChange),
+    ] {
+        presenter.revise(TestRequestDto {
+            kind,
+            changed_from: "Violino".to_owned(),
+            changed_to: "Viola".to_owned(),
+            ..blank_request()
+        });
+    }
+
+    assert_eq!(
+        typesetter.kinds_typeset(),
+        [
+            None,
+            Some(RequestKind::YouthMeeting),
+            Some(RequestKind::OfficialService),
+            Some(RequestKind::InstrumentChange {
+                from: "Violino".to_owned(),
+                to: "Viola".to_owned(),
+            }),
+        ]
     );
 }
 
@@ -522,6 +555,25 @@ impl FormTypesetter for NamingTypesetter {
             pdf: format!("PDF of {}", request.student).into_bytes(),
             preview: format!("PNG of {}", request.student).into_bytes(),
         })
+    }
+}
+
+/// Remembers the kind of every request it typesets.
+#[derive(Default)]
+struct RecordingTypesetter {
+    kinds: Mutex<Vec<Option<RequestKind>>>,
+}
+
+impl RecordingTypesetter {
+    fn kinds_typeset(&self) -> Vec<Option<RequestKind>> {
+        self.kinds.lock().unwrap().clone()
+    }
+}
+
+impl FormTypesetter for RecordingTypesetter {
+    fn typeset(&self, request: &TestRequest) -> Result<RenderedForm, TypesettingError> {
+        self.kinds.lock().unwrap().push(request.kind.clone());
+        NamingTypesetter.typeset(request)
     }
 }
 
