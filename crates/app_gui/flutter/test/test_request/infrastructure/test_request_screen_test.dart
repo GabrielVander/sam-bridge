@@ -1,0 +1,49 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
+import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
+import 'package:sam_bridge/rust/test_request/adapters/test_request_state.dart';
+
+import '../test_request_page.dart';
+
+const TestRequestState _failure = TestRequestState.failure(
+  report: ErrorReportDto(kind: ErrorKindDto.network, details: 'offline'),
+);
+
+void main() {
+  testWidgets('drafts the request of the student it is for', (tester) async {
+    final bridge = await pumpTestRequest(tester);
+
+    expect(bridge.drafted, ['500132']);
+  });
+
+  testWidgets('says why the request could not be drafted', (tester) async {
+    await pumpTestRequest(tester, states: [_failure]);
+
+    expect(
+      find.textContaining('Não foi possível conectar ao SAM'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('drafts again when retrying after a failure', (tester) async {
+    final bridge = await pumpTestRequest(tester, states: [_failure, editing()]);
+
+    await tester.tap(find.text('Tentar novamente'));
+    await tester.pumpAndSettle();
+
+    expect(bridge.drafted, ['500132', '500132']);
+  });
+
+  testWidgets('shows that the request is being drafted', (tester) async {
+    await pumpTestRequest(
+      tester,
+      states: [_failure, const TestRequestState.drafting()],
+    );
+
+    await tester.tap(find.text('Tentar novamente'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(LoadingIndicator), findsOneWidget);
+  });
+}

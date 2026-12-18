@@ -1,0 +1,141 @@
+import 'dart:typed_data';
+
+import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
+import 'package:sam_bridge/rust/test_request/adapters/test_request_state.dart';
+import 'package:sam_bridge/test_request/infrastructure/test_request_presenter.dart';
+import 'package:sam_bridge/test_request/infrastructure/test_request_screen.dart';
+import 'package:sam_bridge/test_request/use_cases/ports/document_outlet.dart';
+
+import '../l10n/localized_app.dart';
+import 'fake_test_request_bridge.dart';
+
+/// Shows the test request of the student 500132, whose drafts Rust answers
+/// with the next of [states].
+Future<FakeTestRequestBridge> pumpTestRequest(
+  WidgetTester tester, {
+  List<TestRequestState>? states,
+  DocumentOutlet? outlet,
+}) async {
+  final bridge = FakeTestRequestBridge(states ?? [editing()]);
+
+  await tester.pumpWidget(
+    BlocSignalProvider<TestRequestPresenter>.value(
+      value: testRequestPresenterOver(bridge),
+      child: localizedApp(
+        home: TestRequestScreen(
+          studentId: '500132',
+          outlet: outlet ?? RecordingOutlet(),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return bridge;
+}
+
+TestRequestState editing({TestRequestDto? request}) => TestRequestState.editing(
+  request: request ?? drafted(),
+  pdf: Uint8List.fromList([1, 2, 3]),
+  preview: transparentPixel,
+  fileName: 'Pedido de teste - Maria Silva.pdf',
+);
+
+TestRequestDto drafted({
+  RequestKindDto? kind = RequestKindDto.youthMeeting,
+  String changedFrom = '',
+}) => TestRequestDto(
+  date: const DateDto(year: 2026, month: 12, day: 17),
+  locality: 'Campinas',
+  student: 'Maria Silva',
+  congregation: 'Jardim Esperança',
+  instrument: 'Violino',
+  method: 'Laoureux 1',
+  kind: kind,
+  changedFrom: changedFrom,
+  changedTo: '',
+);
+
+/// Remembers every document it was handed and how.
+class RecordingOutlet implements DocumentOutlet {
+  final List<(String, Uint8List, String)> handed = [];
+
+  @override
+  Future<void> print(Uint8List pdf, {required String fileName}) async =>
+      handed.add(('print', pdf, fileName));
+
+  @override
+  Future<void> share(Uint8List pdf, {required String fileName}) async =>
+      handed.add(('share', pdf, fileName));
+}
+
+final Uint8List transparentPixel = Uint8List.fromList(const [
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0x0D,
+  0x0A,
+  0x2D,
+  0xB4,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
+]);
