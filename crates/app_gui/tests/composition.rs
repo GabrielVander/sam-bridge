@@ -198,13 +198,7 @@ fn the_lessons_are_asked_for_the_opened_student() {
 
 #[test]
 fn a_test_request_is_drafted_from_sam_and_typeset_as_a_pdf() {
-    let sam = sam_listing_ana_in_centro_and_beto_in_jardim();
-    smol::block_on(
-        Mock::given(method("GET"))
-            .and(path("/licoes/index/1"))
-            .respond_with(ResponseTemplate::new(200).set_body_string(NO_LESSONS))
-            .mount(&sam),
-    );
+    let sam = sam_listing_ana_without_lessons();
     let (application, _data_directory) = application_talking_to(&sam, REQUEST_TIMEOUT);
 
     application.test_request().draft("1".to_owned());
@@ -221,13 +215,7 @@ fn a_test_request_is_drafted_from_sam_and_typeset_as_a_pdf() {
 
 #[test]
 fn a_revised_test_request_is_typeset_again_with_the_revision() {
-    let sam = sam_listing_ana_in_centro_and_beto_in_jardim();
-    smol::block_on(
-        Mock::given(method("GET"))
-            .and(path("/licoes/index/1"))
-            .respond_with(ResponseTemplate::new(200).set_body_string(NO_LESSONS))
-            .mount(&sam),
-    );
+    let sam = sam_listing_ana_without_lessons();
     let (application, _data_directory) = application_talking_to(&sam, REQUEST_TIMEOUT);
     application.test_request().draft("1".to_owned());
     let TestRequestState::Editing { request, .. } = application.test_request().state() else {
@@ -243,6 +231,17 @@ fn a_revised_test_request_is_typeset_again_with_the_revision() {
         panic!("the revised request should be typeset");
     };
     assert_eq!(request.locality, "Sumaré");
+}
+
+fn sam_listing_ana_without_lessons() -> MockServer {
+    let sam = sam_listing_ana_in_centro_and_beto_in_jardim();
+    smol::block_on(
+        Mock::given(method("GET"))
+            .and(path("/licoes/index/1"))
+            .respond_with(ResponseTemplate::new(200).set_body_string(NO_LESSONS))
+            .mount(&sam),
+    );
+    sam
 }
 
 #[test]
