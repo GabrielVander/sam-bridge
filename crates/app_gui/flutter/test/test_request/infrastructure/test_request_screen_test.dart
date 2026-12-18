@@ -128,6 +128,38 @@ void main() {
 
     expect(bridge.revised.single.kind, isNull);
   });
+
+  testWidgets('asks which instruments change only for an instrument change', (
+    tester,
+  ) async {
+    await pumpTestRequest(tester);
+
+    expect(find.widgetWithText(TextField, 'De'), findsNothing);
+
+    await tester.tap(find.text('Teste para troca de instrumento'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(TextField, 'De'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Para'), findsOneWidget);
+  });
+
+  testWidgets('sends the instruments an instrument change is between', (
+    tester,
+  ) async {
+    final change = drafted(
+      kind: RequestKindDto.instrumentChange,
+      changedFrom: 'Violino',
+    );
+    final bridge = await pumpTestRequest(
+      tester,
+      states: [editing(request: change)],
+    );
+
+    expect(textIn('De'), 'Violino');
+    await tester.enterText(find.widgetWithText(TextField, 'Para'), 'Viola');
+
+    expect(bridge.revised, [change.revisedAs(changedTo: 'Viola')]);
+  });
 }
 
 String textIn(String label) => fieldLabelled(label).controller!.text;

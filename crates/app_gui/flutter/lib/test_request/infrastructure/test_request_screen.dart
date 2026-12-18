@@ -150,6 +150,19 @@ final class _TestRequestFormState extends State<_TestRequestForm> {
             chosen: _request.kind,
             onChosen: (kind) => _revise(_request.withKind(kind)),
           ),
+          if (_request.kind == RequestKindDto.instrumentChange) ...[
+            _Field(
+              label: l10n.testRequestChangedFrom,
+              text: _request.changedFrom,
+              onChanged: (text) =>
+                  _revise(_request.copyWith(changedFrom: text)),
+            ),
+            _Field(
+              label: l10n.testRequestChangedTo,
+              text: _request.changedTo,
+              onChanged: (text) => _revise(_request.copyWith(changedTo: text)),
+            ),
+          ],
         ],
       ),
     );
@@ -254,6 +267,8 @@ extension on TestRequestDto {
     String? congregation,
     String? instrument,
     String? method,
+    String? changedFrom,
+    String? changedTo,
   }) => TestRequestDto(
     date: date,
     locality: locality ?? this.locality,
@@ -262,8 +277,8 @@ extension on TestRequestDto {
     instrument: instrument ?? this.instrument,
     method: method ?? this.method,
     kind: kind,
-    changedFrom: changedFrom,
-    changedTo: changedTo,
+    changedFrom: changedFrom ?? this.changedFrom,
+    changedTo: changedTo ?? this.changedTo,
   );
 
   TestRequestDto withKind(RequestKindDto? kind) => TestRequestDto(
