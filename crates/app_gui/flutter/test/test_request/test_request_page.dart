@@ -60,6 +60,26 @@ TestRequestDto drafted({
   changedTo: '',
 );
 
+extension Revision on TestRequestDto {
+  TestRequestDto revisedAs({
+    String? locality,
+    String? student,
+    RequestKindDto? kind,
+    String? changedFrom,
+    String? changedTo,
+  }) => TestRequestDto(
+    date: date,
+    locality: locality ?? this.locality,
+    student: student ?? this.student,
+    congregation: congregation,
+    instrument: instrument,
+    method: method,
+    kind: kind ?? this.kind,
+    changedFrom: changedFrom ?? this.changedFrom,
+    changedTo: changedTo ?? this.changedTo,
+  );
+}
+
 /// Remembers every document it was handed and how.
 class RecordingOutlet implements DocumentOutlet {
   final List<(String, Uint8List, String)> handed = [];

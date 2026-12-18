@@ -77,6 +77,35 @@ void main() {
     expect(find.bySemanticsLabel('Pré-visualização do pedido'), findsOneWidget);
     semantics.dispose();
   });
+
+  testWidgets('sends the request revised as typed', (tester) async {
+    final bridge = await pumpTestRequest(tester);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Nome'),
+      'Maria S. Silva',
+    );
+
+    expect(bridge.revised, [drafted().revisedAs(student: 'Maria S. Silva')]);
+  });
+
+  testWidgets('sends each revision with every earlier one', (tester) async {
+    final bridge = await pumpTestRequest(tester);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Nome'),
+      'Maria S. Silva',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Localidade'),
+      'Sumaré',
+    );
+
+    expect(
+      bridge.revised.last,
+      drafted().revisedAs(student: 'Maria S. Silva', locality: 'Sumaré'),
+    );
+  });
 }
 
 String textIn(String label) => fieldLabelled(label).controller!.text;
