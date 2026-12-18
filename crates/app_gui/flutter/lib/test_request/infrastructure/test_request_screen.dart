@@ -198,6 +198,23 @@ final class _TestRequestFormState extends State<_TestRequestForm> {
     context.read<TestRequestPresenter>().rust.revise(request: request);
   }
 
+  Future<void> _pickDate(DateDto shown) async {
+    final DateTime day = _dayOf(shown);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: day,
+      firstDate: DateTime(day.year - 1),
+      lastDate: DateTime(day.year + 1, 12, 31),
+    );
+
+    if (picked == null || !mounted) return;
+    _revise(
+      _request.copyWith(
+        date: DateDto(year: picked.year, month: picked.month, day: picked.day),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -214,10 +231,11 @@ final class _TestRequestFormState extends State<_TestRequestForm> {
             text: _request.locality,
             onChanged: (text) => _revise(_request.copyWith(locality: text)),
           ),
-          InputDecorator(
-            decoration: InputDecoration(labelText: l10n.testRequestDate),
-            child: Text(
-              context.shortDate(DateTime(date.year, date.month, date.day)),
+          InkWell(
+            onTap: () => _pickDate(date),
+            child: InputDecorator(
+              decoration: InputDecoration(labelText: l10n.testRequestDate),
+              child: Text(context.shortDate(_dayOf(date))),
             ),
           ),
           _Field(
@@ -354,8 +372,11 @@ final class _FormPreview extends StatelessWidget {
   );
 }
 
+DateTime _dayOf(DateDto date) => DateTime(date.year, date.month, date.day);
+
 extension on TestRequestDto {
   TestRequestDto copyWith({
+    DateDto? date,
     String? locality,
     String? student,
     String? congregation,
@@ -364,7 +385,7 @@ extension on TestRequestDto {
     String? changedFrom,
     String? changedTo,
   }) => TestRequestDto(
-    date: date,
+    date: date ?? this.date,
     locality: locality ?? this.locality,
     student: student ?? this.student,
     congregation: congregation ?? this.congregation,

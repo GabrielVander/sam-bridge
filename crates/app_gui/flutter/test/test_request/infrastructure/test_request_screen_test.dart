@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
 import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
+import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
 import 'package:sam_bridge/rust/test_request/adapters/test_request_state.dart';
 
 import '../test_request_page.dart';
@@ -159,6 +160,21 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Para'), 'Viola');
 
     expect(bridge.revised, [change.revisedAs(changedTo: 'Viola')]);
+  });
+
+  testWidgets('sends the date picked for the request', (tester) async {
+    final bridge = await pumpTestRequest(tester);
+
+    await tester.tap(find.text('17/12/2026'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('20'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect(
+      bridge.revised.single.date,
+      const DateDto(year: 2026, month: 12, day: 20),
+    );
   });
 
   for (final (button, way) in [
