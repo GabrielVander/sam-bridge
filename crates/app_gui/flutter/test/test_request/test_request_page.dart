@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
 import 'package:sam_bridge/rust/test_request/adapters/test_request_state.dart';
 import 'package:sam_bridge/test_request/infrastructure/test_request_presenter.dart';
@@ -22,6 +23,9 @@ Future<FakeTestRequestBridge> pumpTestRequest(
   // Every test shows the same preview bytes, and a preview already decoded by an
   // earlier test drops out of the semantics tree the tests find it in.
   tester.binding.imageCache.clear();
+  tester.view.physicalSize = desktop;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
     BlocSignalProvider<TestRequestPresenter>.value(
@@ -37,6 +41,9 @@ Future<FakeTestRequestBridge> pumpTestRequest(
   await tester.pumpAndSettle();
   return bridge;
 }
+
+/// Wide enough to show the form beside its preview.
+const Size desktop = Size(1280, 900);
 
 TestRequestState editing({TestRequestDto? request}) => TestRequestState.editing(
   request: request ?? drafted(),

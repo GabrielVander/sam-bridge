@@ -146,11 +146,47 @@ final class _TestRequestFormState extends State<_TestRequestForm> {
             text: _request.method,
             onChanged: (text) => _revise(_request.copyWith(method: text)),
           ),
+          _KindChoice(
+            chosen: _request.kind,
+            onChosen: (kind) => _revise(_request.withKind(kind)),
+          ),
         ],
       ),
     );
   }
 }
+
+final class _KindChoice extends StatelessWidget {
+  final RequestKindDto? chosen;
+  final ValueChanged<RequestKindDto?> onChosen;
+
+  const _KindChoice({required this.chosen, required this.onChosen});
+
+  @override
+  Widget build(BuildContext context) {
+    return InputDecorator(
+      decoration: InputDecoration(labelText: context.l10n.testRequestKind),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final kind in RequestKindDto.values)
+            ChoiceChip(
+              label: Text(_nameOf(context, kind)),
+              selected: kind == chosen,
+              onSelected: (selected) => onChosen(selected ? kind : null),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+String _nameOf(BuildContext context, RequestKindDto kind) => switch (kind) {
+  RequestKindDto.youthMeeting => context.l10n.testRequestYouthMeeting,
+  RequestKindDto.officialService => context.l10n.testRequestOfficialService,
+  RequestKindDto.instrumentChange => context.l10n.testRequestInstrumentChange,
+};
 
 final class _Field extends StatefulWidget {
   final String label;
@@ -225,6 +261,18 @@ extension on TestRequestDto {
     congregation: congregation ?? this.congregation,
     instrument: instrument ?? this.instrument,
     method: method ?? this.method,
+    kind: kind,
+    changedFrom: changedFrom,
+    changedTo: changedTo,
+  );
+
+  TestRequestDto withKind(RequestKindDto? kind) => TestRequestDto(
+    date: date,
+    locality: locality,
+    student: student,
+    congregation: congregation,
+    instrument: instrument,
+    method: method,
     kind: kind,
     changedFrom: changedFrom,
     changedTo: changedTo,

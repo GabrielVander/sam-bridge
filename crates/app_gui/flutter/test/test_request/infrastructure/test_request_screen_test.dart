@@ -106,6 +106,28 @@ void main() {
       drafted().revisedAs(student: 'Maria S. Silva', locality: 'Sumaré'),
     );
   });
+
+  testWidgets('sends the request kind chosen', (tester) async {
+    final bridge = await pumpTestRequest(tester);
+
+    await tester.tap(find.text('Teste para Culto Oficial'));
+    await tester.pumpAndSettle();
+
+    expect(bridge.revised, [
+      drafted().revisedAs(kind: RequestKindDto.officialService),
+    ]);
+  });
+
+  testWidgets('sends no request kind once the chosen one is tapped again', (
+    tester,
+  ) async {
+    final bridge = await pumpTestRequest(tester);
+
+    await tester.tap(find.text('Teste para Reunião de Jovens e Menores'));
+    await tester.pumpAndSettle();
+
+    expect(bridge.revised.single.kind, isNull);
+  });
 }
 
 String textIn(String label) => fieldLabelled(label).controller!.text;
