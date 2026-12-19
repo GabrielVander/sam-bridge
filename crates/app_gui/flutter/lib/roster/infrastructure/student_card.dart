@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sam_bridge/routing/infrastructure/routes.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/roster/infrastructure/instrument_name.dart';
 import 'package:sam_bridge/roster/infrastructure/position_name.dart';
+import 'package:sam_bridge/routing/infrastructure/routes.dart';
 import 'package:sam_bridge/rust/roster/adapters/roster_state.dart';
 
 final class StudentCard extends StatelessWidget {

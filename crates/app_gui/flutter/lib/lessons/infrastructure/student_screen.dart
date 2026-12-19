@@ -1,6 +1,5 @@
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sam_bridge/routing/infrastructure/routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
@@ -11,6 +10,7 @@ import 'package:sam_bridge/lessons/infrastructure/category_lessons_view.dart';
 import 'package:sam_bridge/lessons/infrastructure/checkpoint_timeline.dart';
 import 'package:sam_bridge/lessons/infrastructure/lessons_presenter.dart';
 import 'package:sam_bridge/lessons/infrastructure/unknown_level_banner.dart';
+import 'package:sam_bridge/routing/infrastructure/routes.dart';
 import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
 import 'package:sam_bridge/rust/lessons/adapters/progress.dart';
 

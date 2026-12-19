@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sam_bridge/routing/infrastructure/routes.dart';
 import 'package:sam_bridge/l10n/l10n.dart';
+import 'package:sam_bridge/routing/infrastructure/routes.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
 import 'package:sam_bridge/window/infrastructure/window_title_bar.dart';
 
