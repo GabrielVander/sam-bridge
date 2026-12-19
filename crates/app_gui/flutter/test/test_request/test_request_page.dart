@@ -7,7 +7,7 @@ import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
 import 'package:sam_bridge/rust/test_request/adapters/test_request_state.dart';
 import 'package:sam_bridge/test_request/infrastructure/test_request_presenter.dart';
 import 'package:sam_bridge/test_request/infrastructure/test_request_screen.dart';
-import 'package:sam_bridge/test_request/use_cases/ports/document_outlet.dart';
+import 'package:sam_bridge/test_request/adapters/gateways/document_outlet.dart';
 
 import '../l10n/localized_app.dart';
 import 'fake_test_request_bridge.dart';
@@ -17,7 +17,7 @@ import 'fake_test_request_bridge.dart';
 Future<FakeTestRequestBridge> pumpTestRequest(
   WidgetTester tester, {
   List<TestRequestState>? states,
-  DocumentOutlet? outlet,
+  DocumentOutletGateway? outlet,
 }) async {
   final bridge = FakeTestRequestBridge(states ?? [editing()]);
   // Every test shows the same preview bytes, and a preview already decoded by an
@@ -91,7 +91,7 @@ extension Revision on TestRequestDto {
 }
 
 /// Remembers every document it was handed and how.
-class RecordingOutlet implements DocumentOutlet {
+class RecordingOutlet implements DocumentOutletGateway {
   final List<(String, Uint8List, String)> handed = [];
 
   @override

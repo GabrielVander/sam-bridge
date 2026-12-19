@@ -10,13 +10,13 @@ import 'package:sam_bridge/l10n/l10n.dart';
 import 'package:sam_bridge/rust/lessons/adapters/lessons_state.dart';
 import 'package:sam_bridge/rust/test_request/adapters/test_request_state.dart';
 import 'package:sam_bridge/test_request/infrastructure/test_request_presenter.dart';
-import 'package:sam_bridge/test_request/use_cases/ports/document_outlet.dart';
+import 'package:sam_bridge/test_request/adapters/gateways/document_outlet.dart';
 
 const double _a4WidthOverHeight = 210 / 297;
 
 class TestRequestScreen extends StatefulWidget {
   final String studentId;
-  final DocumentOutlet outlet;
+  final DocumentOutletGateway outlet;
 
   const TestRequestScreen({
     super.key,
@@ -103,7 +103,7 @@ final class _BackToStudent extends StatelessWidget {
 
 final class _TestRequestEditor extends StatelessWidget {
   final TestRequestState_Editing state;
-  final DocumentOutlet outlet;
+  final DocumentOutletGateway outlet;
 
   const _TestRequestEditor({
     super.key,
@@ -125,7 +125,7 @@ final class _TestRequestEditor extends StatelessWidget {
 
 final class _EditorHeader extends StatelessWidget {
   final TestRequestState_Editing state;
-  final DocumentOutlet outlet;
+  final DocumentOutletGateway outlet;
 
   const _EditorHeader({required this.state, required this.outlet});
 

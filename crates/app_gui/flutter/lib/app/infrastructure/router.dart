@@ -8,14 +8,14 @@ import 'package:sam_bridge/lessons/infrastructure/student_screen.dart';
 import 'package:sam_bridge/roster/infrastructure/students_screen.dart';
 import 'package:sam_bridge/settings/infrastructure/settings_screen.dart';
 import 'package:sam_bridge/test_request/infrastructure/test_request_screen.dart';
-import 'package:sam_bridge/test_request/use_cases/ports/document_outlet.dart';
+import 'package:sam_bridge/test_request/adapters/gateways/document_outlet.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
 
 GoRouter buildRouter({
   required String appVersion,
   required WindowControls? windowControls,
   required AuthPresenter authPresenter,
-  required DocumentOutlet documentOutlet,
+  required DocumentOutletGateway documentOutlet,
 }) {
   return GoRouter(
     navigatorKey: GlobalKey<NavigatorState>(),

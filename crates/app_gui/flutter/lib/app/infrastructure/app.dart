@@ -11,7 +11,7 @@ import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
 import 'package:sam_bridge/test_request/infrastructure/test_request_presenter.dart';
-import 'package:sam_bridge/test_request/use_cases/ports/document_outlet.dart';
+import 'package:sam_bridge/test_request/adapters/gateways/document_outlet.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
 
 class SamSiteApp extends StatefulWidget {
@@ -20,7 +20,7 @@ class SamSiteApp extends StatefulWidget {
   final RosterPresenter rosterPresenter;
   final LessonsPresenter lessonsPresenter;
   final TestRequestPresenter testRequestPresenter;
-  final DocumentOutlet documentOutlet;
+  final DocumentOutletGateway documentOutlet;
   final SettingsPresenter settingsPresenter;
   final WindowControls? windowControls;
 

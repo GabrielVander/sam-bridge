@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
 import 'package:printing/printing.dart';
-import 'package:sam_bridge/test_request/use_cases/ports/document_outlet.dart';
+import 'package:sam_bridge/test_request/adapters/gateways/document_outlet.dart';
 
 /// Prints through the system print dialog and shares through the platform's
 /// share sheet (on Linux, the default PDF viewer).
-final class PrintingDocumentOutlet implements DocumentOutlet {
+final class PrintingDocumentOutlet implements DocumentOutletGateway {
   const PrintingDocumentOutlet();
 
   @override
