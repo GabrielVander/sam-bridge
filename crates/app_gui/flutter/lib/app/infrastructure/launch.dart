@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:sam_bridge/app/use_cases/ports/start_application.dart';
+import 'package:sam_bridge/app/infrastructure/start_application.dart';
 import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 Future<void> launch<Application>({

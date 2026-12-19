@@ -1,4 +1,4 @@
-import 'package:sam_bridge/app/use_cases/ports/start_application.dart';
+import 'package:sam_bridge/app/infrastructure/start_application.dart';
 import 'package:sam_bridge/errors/infrastructure/rust_call.dart';
 
 class RustStartup<Application> {

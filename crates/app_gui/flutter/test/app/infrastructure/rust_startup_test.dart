@@ -1,7 +1,7 @@
 import 'package:flutter_rust_bridge/flutter_rust_bridge.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/app/infrastructure/rust_startup.dart';
-import 'package:sam_bridge/app/use_cases/ports/start_application.dart';
+import 'package:sam_bridge/app/infrastructure/start_application.dart';
 import 'package:sam_bridge/rust/errors/adapters/error_report.dart';
 
 void main() {
