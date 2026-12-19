@@ -1,3 +1,3 @@
-mod student_gateway_sam_impl;
+mod student_sam_impl;
 
-pub use student_gateway_sam_impl::*;
+pub use student_sam_impl::*;
