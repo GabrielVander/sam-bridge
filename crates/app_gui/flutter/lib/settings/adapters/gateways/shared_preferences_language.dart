@@ -19,4 +19,8 @@ final class SharedPreferencesLanguage implements LanguageGateway {
 
   @override
   String? get rememberedLanguageCode => _preferences.getString(_languageKey);
+
+  @override
+  Future<void> remember(String languageCode) =>
+      _preferences.setString(_languageKey, languageCode);
 }
