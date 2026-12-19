@@ -1,4 +1,4 @@
-import 'package:sam_bridge/app/infrastructure/rust_presenter.dart';
+import 'package:sam_bridge/presentation/infrastructure/rust_presenter.dart';
 import 'package:sam_bridge/rust/test_request/adapters/test_request_state.dart';
 import 'package:sam_bridge/rust/test_request/infrastructure/test_request_bridge.dart';
 

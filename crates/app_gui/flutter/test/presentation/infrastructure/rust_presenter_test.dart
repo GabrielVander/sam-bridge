@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sam_bridge/app/infrastructure/rust_presenter.dart';
+import 'package:sam_bridge/presentation/infrastructure/rust_presenter.dart';
 
 void main() {
   test('shows the state Rust shows, then each one Rust emits', () async {

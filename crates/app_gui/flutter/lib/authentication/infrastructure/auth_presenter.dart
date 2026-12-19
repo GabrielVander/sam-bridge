@@ -1,4 +1,4 @@
-import 'package:sam_bridge/app/infrastructure/rust_presenter.dart';
+import 'package:sam_bridge/presentation/infrastructure/rust_presenter.dart';
 import 'package:sam_bridge/rust/authentication/adapters/auth_state.dart';
 import 'package:sam_bridge/rust/authentication/infrastructure/auth_bridge.dart';
 
