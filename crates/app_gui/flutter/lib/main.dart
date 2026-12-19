@@ -15,7 +15,7 @@ import 'package:sam_bridge/rust/authentication/infrastructure/auth_bridge.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
-import 'package:sam_bridge/test_request/infrastructure/printing_document_outlet.dart';
+import 'package:sam_bridge/test_request/adapters/gateways/printing_document_outlet.dart';
 import 'package:sam_bridge/test_request/infrastructure/test_request_presenter.dart';
 import 'package:sam_bridge/window/adapters/window_controls.dart';
 import 'package:sam_bridge/window/infrastructure/desktop_window.dart'

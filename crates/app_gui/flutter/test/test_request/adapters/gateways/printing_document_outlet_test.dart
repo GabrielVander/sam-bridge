@@ -8,7 +8,7 @@ import 'package:printing/printing.dart';
 // printing does not export its platform interface, the seam it gives tests.
 // ignore: implementation_imports
 import 'package:printing/src/interface.dart';
-import 'package:sam_bridge/test_request/infrastructure/printing_document_outlet.dart';
+import 'package:sam_bridge/test_request/adapters/gateways/printing_document_outlet.dart';
 
 final Uint8List _pdf = Uint8List.fromList(const [37, 80, 68, 70]);
 const String _fileName = 'Pedido de teste - Maria Silva.pdf';
