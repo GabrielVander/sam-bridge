@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:bloc_signals_flutter/bloc_signals_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sam_bridge/app/infrastructure/router.dart';
+import 'package:sam_bridge/routing/infrastructure/routes.dart';
 import 'package:sam_bridge/design_system/infrastructure/error_panel.dart';
 import 'package:sam_bridge/design_system/infrastructure/loading_indicator.dart';
 import 'package:sam_bridge/l10n/l10n.dart';

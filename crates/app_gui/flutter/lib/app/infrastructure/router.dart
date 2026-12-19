@@ -6,6 +6,7 @@ import 'package:sam_bridge/authentication/infrastructure/auth_presenter.dart';
 import 'package:sam_bridge/authentication/infrastructure/login_screen.dart';
 import 'package:sam_bridge/lessons/infrastructure/student_screen.dart';
 import 'package:sam_bridge/roster/infrastructure/students_screen.dart';
+import 'package:sam_bridge/routing/infrastructure/routes.dart';
 import 'package:sam_bridge/settings/infrastructure/settings_screen.dart';
 import 'package:sam_bridge/test_request/infrastructure/test_request_screen.dart';
 import 'package:sam_bridge/test_request/adapters/gateways/document_outlet.dart';
@@ -88,14 +89,3 @@ String? _pathOf(Destination? destination) => switch (destination) {
   Destination.students => Routes.students,
   null => null,
 };
-
-abstract final class Routes {
-  static const String login = '/login';
-  static const String students = '/students';
-  static const String settings = '/settings';
-
-  static String student(String id) => '$students/$id';
-
-  static String testRequest(String studentId) =>
-      '${student(studentId)}/test-request';
-}
