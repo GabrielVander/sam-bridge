@@ -1,0 +1,73 @@
+name: Platforms
+
+# Checks, without releasing, that every release target bundles the Rust library where
+# flutter_rust_bridge looks for it, and that the built desktop apps start with it.
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Check ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: android
+            os: ubuntu-latest
+            library: lib/arm64-v8a/libapp_gui.so lib/armeabi-v7a/libapp_gui.so lib/x86_64/libapp_gui.so
+          - target: linux
+            os: ubuntu-latest
+            library: build/linux/x64/release/bundle/lib/libapp_gui.so
+          - target: windows
+            os: windows-latest
+            library: build/windows/x64/runner/Release/app_gui.dll
+          - target: macos
+            os: macos-latest
+            library: build/macos/Build/Products/Release/SAM.app/Contents/Frameworks/app_gui.framework/app_gui
+    defaults:
+      run:
+        shell: bash
+        working-directory: crates/app_gui/flutter
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/flutter-rust-setup
+        with:
+          target: ${{ matrix.target }}
+
+      - name: Build
+        run: |
+          case "${{ matrix.target }}" in
+            android) flutter build apk --release ;;
+            *) flutter build "${{ matrix.target }}" --release ;;
+          esac
+
+      - name: Check the Rust library is bundled
+        run: |
+          case "${{ matrix.target }}" in
+            android) bundled=$(unzip -Z1 build/app/outputs/flutter-apk/app-release.apk) ;;
+            *) bundled="" ;;
+          esac
+          missing=0
+          for library in ${{ matrix.library }}; do
+            if { [ -n "$bundled" ] && grep -qx "$library" <<<"$bundled"; } || [ -f "$library" ]; then
+              echo "Found $library"
+            else
+              echo "::error::$library is missing"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Install a virtual display
+        if: matrix.target == 'linux'
+        run: sudo apt-get install -y xvfb
+
+      - name: Start the built app
+        if: matrix.target != 'android'
+        run: |
+          case "${{ matrix.target }}" in
+            linux) xvfb-run -a flutter test integration_test -d linux ;;
+            *) flutter test integration_test -d "${{ matrix.target }}" ;;
+          esac
