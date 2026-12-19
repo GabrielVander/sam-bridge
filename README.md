@@ -139,6 +139,7 @@ flutter pub get
 dart format .
 flutter analyze
 flutter test
+flutter test integration_test -d linux   # starts the built app, loading Rust as shipped
 flutter run linux
 flutter build linux --debug     # rm -rf build/linux if CMake cache goes stale
 
@@ -278,6 +279,12 @@ Tests are the low-level documentation of the code, in both stacks.
   an event is the Rust presenter's rule, tested in `crates/app_gui/tests/`.
 - `rust_bridge_test.dart` loads the real library (Linux only). Never log in
   there: it talks to the real SAM.
+- `integration_test/` starts the built app through `startSamBridge` over an
+  empty data directory, so FRB loads the Rust library from where the platform
+  bundles it and no remembered credential logs in to the real SAM. The
+  Platforms workflow (`.github/workflows/platforms.yml`, run by hand) builds
+  every release target, checks the library is bundled and runs this test on
+  each desktop.
 - A helper that several tests share lives in its feature's test folder, named
   after what it offers (`app/fake_app.dart`, `roster/roster_screen.dart`).
 - Tests find widgets by label, tooltip or text, never by position. Where an icon
