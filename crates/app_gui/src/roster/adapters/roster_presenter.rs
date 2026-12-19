@@ -1,5 +1,4 @@
 use std::collections::BTreeSet;
-use std::io;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use lib_student::{RetrieveAllAvailableStudentsUseCase, Student};
@@ -7,6 +6,7 @@ use lib_student::{RetrieveAllAvailableStudentsUseCase, Student};
 use crate::errors::adapters::error_report::ErrorReportDto;
 use crate::errors::adapters::panic_report::reporting_panics;
 use crate::presentation::adapters::state_stream::StateStream;
+use crate::roster::adapters::gateways::ChosenLocationsGateway;
 use crate::roster::adapters::name_search::{NameSearch, SearchableName};
 use crate::roster::adapters::roster_state::{
     LocationFilterDto, RosterListingDto, RosterState, StudentItemDto,
@@ -14,7 +14,7 @@ use crate::roster::adapters::roster_state::{
 
 pub struct RosterPresenter {
     retrieve_students: RetrieveAllAvailableStudentsUseCase,
-    chosen_locations: Arc<dyn ChosenLocationsStore>,
+    chosen_locations: Arc<dyn ChosenLocationsGateway>,
     roster: Mutex<Roster>,
     states: StateStream<RosterState>,
 }
@@ -23,7 +23,7 @@ impl RosterPresenter {
     #[must_use]
     pub fn new(
         retrieve_students: RetrieveAllAvailableStudentsUseCase,
-        chosen_locations: Arc<dyn ChosenLocationsStore>,
+        chosen_locations: Arc<dyn ChosenLocationsGateway>,
     ) -> Self {
         Self {
             retrieve_students,
@@ -128,13 +128,6 @@ impl RosterPresenter {
     fn roster(&self) -> MutexGuard<'_, Roster> {
         self.roster.lock().unwrap_or_else(PoisonError::into_inner)
     }
-}
-
-/// Where the locations chosen last are kept between runs of the app.
-pub trait ChosenLocationsStore: Send + Sync {
-    fn load(&self) -> Vec<String>;
-
-    fn save(&self, locations: &[String]) -> io::Result<()>;
 }
 
 #[derive(Default)]

@@ -8,7 +8,8 @@ use std::thread;
 use std::time::Duration;
 
 use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
-use app_gui::roster::adapters::roster_presenter::{ChosenLocationsStore, RosterPresenter};
+use app_gui::roster::adapters::gateways::ChosenLocationsGateway;
+use app_gui::roster::adapters::roster_presenter::RosterPresenter;
 use app_gui::roster::adapters::roster_state::{
     LocationFilterDto, RosterListingDto, RosterState, StudentItemDto,
 };
@@ -803,7 +804,7 @@ impl RememberedLocations {
     }
 }
 
-impl ChosenLocationsStore for RememberedLocations {
+impl ChosenLocationsGateway for RememberedLocations {
     fn load(&self) -> Vec<String> {
         self.from_before.clone()
     }

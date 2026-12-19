@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::{fs, io};
 
-use crate::roster::adapters::roster_presenter::ChosenLocationsStore;
+use crate::roster::adapters::gateways::ChosenLocationsGateway;
 
 const APP_DIRECTORY: &str = "sam_bridge";
 const LOCATIONS_FILE: &str = "chosen_locations.json";
@@ -20,7 +20,7 @@ impl FileChosenLocations {
     }
 }
 
-impl ChosenLocationsStore for FileChosenLocations {
+impl ChosenLocationsGateway for FileChosenLocations {
     fn load(&self) -> Vec<String> {
         let file = fs::read(self.directory.join(LOCATIONS_FILE)).unwrap_or_default();
 
