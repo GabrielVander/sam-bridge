@@ -19,8 +19,8 @@ use lib_test_request::{
 use crate::app::infrastructure::application::Application;
 use crate::authentication::adapters::auth_presenter::{AuthPresenter, AuthUseCases};
 use crate::lessons::adapters::lessons_presenter::{LessonsPresenter, LessonsUseCases};
+use crate::roster::adapters::gateways::FileChosenLocations;
 use crate::roster::adapters::roster_presenter::RosterPresenter;
-use crate::roster::infrastructure::file_chosen_locations::FileChosenLocations;
 use crate::test_request::adapters::gateways::StudentRecordFromSam;
 use crate::test_request::adapters::test_request_presenter::{
     TestRequestPresenter, TestRequestUseCases,

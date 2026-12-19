@@ -1,7 +1,6 @@
 #![allow(clippy::unwrap_used)]
 
-use app_gui::roster::adapters::gateways::ChosenLocationsGateway;
-use app_gui::roster::infrastructure::file_chosen_locations::FileChosenLocations;
+use app_gui::roster::adapters::gateways::{ChosenLocationsGateway, FileChosenLocations};
 use pretty_assertions::assert_eq;
 
 #[test]
