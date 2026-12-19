@@ -16,8 +16,8 @@ use crate::form::{
 };
 
 const FONTS: [&[u8]; 2] = [
-    include_bytes!("../../../assets/fonts/LiberationSans-Regular.ttf"),
-    include_bytes!("../../../assets/fonts/LiberationSans-Bold.ttf"),
+    include_bytes!("../../../../assets/fonts/LiberationSans-Regular.ttf"),
+    include_bytes!("../../../../assets/fonts/LiberationSans-Bold.ttf"),
 ];
 const TEMPLATE_PATH: &str = "/form.typ";
 const PREVIEW_PIXELS_PER_POINT: f64 = 2.0;

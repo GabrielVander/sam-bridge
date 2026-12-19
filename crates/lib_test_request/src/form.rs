@@ -1,7 +1,7 @@
+mod adapters;
 mod entities;
-mod infrastructure;
 mod use_cases;
 
+pub use adapters::*;
 pub use entities::*;
-pub use infrastructure::*;
 pub use use_cases::*;

@@ -1,7 +1,7 @@
 use typst::foundations::Bytes;
 
-const TEST_REQUEST: &str = include_str!("../../../assets/test_request.typ");
-const LOGO: &[u8] = include_bytes!("../../../assets/logo.png");
+const TEST_REQUEST: &str = include_str!("../../../../assets/test_request.typ");
+const LOGO: &[u8] = include_bytes!("../../../../assets/logo.png");
 
 /// A Typst form and the files it reads, each at its absolute virtual path.
 /// The request reaches the form as `sys.inputs`.
