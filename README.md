@@ -194,6 +194,8 @@ Tests are the low-level documentation of the code, in both stacks.
   (no `mod.rs`).
 - Expose only a crate's public API with `pub`. Everything else is `pub(crate)`
   or private.
+- A gateway port trait ends in `Gateway`; its file in `use_cases/gateways/`
+  drops that suffix (`StudentRecordGateway` lives in `student_record.rs`).
 - Tests are integration tests in each crate's `tests/` folder, against the public
   API. Never widen that API for a test: reach entities and domain services
   through the use case that owns them.
