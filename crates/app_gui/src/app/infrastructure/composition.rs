@@ -12,7 +12,8 @@ use lib_student::{
     RetrieveStudentLessonsUseCase, StudentLessonsGateway,
 };
 use lib_test_request::{
-    DraftTestRequestUseCase, FormTemplate, RenderTestRequestUseCase, TypstTypesetter,
+    DraftTestRequestUseCase, FormTemplate, RenderTestRequestUseCase, SystemCalendar,
+    TypstTypesetter,
 };
 
 use crate::app::infrastructure::application::Application;
@@ -24,7 +25,6 @@ use crate::test_request::adapters::gateways::StudentRecordFromSam;
 use crate::test_request::adapters::test_request_presenter::{
     TestRequestPresenter, TestRequestUseCases,
 };
-use crate::test_request::infrastructure::system_calendar::SystemCalendar;
 
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 const STUDENTS_CACHE_TTL: Duration = Duration::from_secs(300);
