@@ -33,9 +33,9 @@ slices (`<slice>/{entities,use_cases,adapters}`).
 | Circle | Holds | Lives in |
 |---|---|---|
 | Entities | Entities, value objects, domain services | `<context>/src/<slice>/entities/` |
-| Use Cases | Use cases, gateway ports, the ports the Dart-only features declare | `<context>/src/<slice>/use_cases/`, `flutter/lib/<feature>/use_cases/` |
-| Adapters | Gateway implementations, the SAM client port, presenters, their states and DTOs | `<context>/src/<slice>/adapters/`, `lib_sam_portal/src/<slice>/adapters/`, `lib_sam_portal/src/site/adapters/`, `app_gui/src/<feature>/adapters/`, `flutter/lib/<feature>/adapters/` |
-| Infrastructure | HTTP and HTML (reqwest, scraper), files, the FRB bridges, widgets, the Main components | `lib_sam_portal/src/site/infrastructure/`, `lib_sam_portal/src/portal/infrastructure/`, `app_gui/src/<feature>/infrastructure/`, `app_gui/src/app/infrastructure/`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
+| Use Cases | Use cases and the gateway ports they call | `<context>/src/<slice>/use_cases/` |
+| Adapters | Gateway implementations, the gateway ports presenters call, the SAM client port, presenters, their states and DTOs | `<context>/src/<slice>/adapters/`, `lib_sam_portal/src/<slice>/adapters/`, `lib_sam_portal/src/site/adapters/`, `app_gui/src/<feature>/adapters/`, `flutter/lib/<feature>/adapters/` |
+| Infrastructure | HTTP and HTML (reqwest, scraper), the FRB bridges, widgets, the Main components | `lib_sam_portal/src/site/infrastructure/`, `lib_sam_portal/src/portal/infrastructure/`, `app_gui/src/<feature>/infrastructure/`, `app_gui/src/app/infrastructure/`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
 
 ```plantuml
 @startuml
@@ -45,7 +45,7 @@ component "app_gui::flutter" as ui <<Infrastructure + Adapters>>
 component app_gui <<Adapters + Infrastructure>>
 component lib_authentication <<Entities + Use Cases + Adapters>>
 component lib_student <<Entities + Use Cases>>
-component lib_test_request <<Entities + Use Cases + Infrastructure>>
+component lib_test_request <<Entities + Use Cases + Adapters>>
 component lib_sam_portal <<Adapters + Infrastructure>>
 
 ui --> app_gui
@@ -86,6 +86,15 @@ crates/
   HTTP client and HTML parser.
 - Inside a context crate, `entities/` and `use_cases/` never import from
   `adapters/`.
+- Gateways are Data Gateways (Clean Architecture ch. 22 and 23), so every
+  gateway implementation is an interface adapter and lives in
+  `adapters/gateways/`, even when it uses the framework or driver it adapts
+  (the file system, the clock, cocoon, Typst, `shared_preferences`,
+  `printing`). A port lives in the `gateways/` folder of the layer that calls
+  it: `use_cases/gateways/` for a use case, `adapters/gateways/` for a
+  presenter or a widget. Infrastructure holds only frameworks, drivers and the
+  Main components; `site/infrastructure/` in `lib_sam_portal` is the HTTP and
+  HTML driver behind `SamClient`, which the SAM gateways share.
 - A slice holds only the layers it has. Never create an empty layer folder.
 - A layer folder never stands directly under `src/` or `lib/`. Code that wires
   every slice has a slice of its own: `app` in `app_gui` and in Flutter, and
@@ -194,9 +203,9 @@ Tests are the low-level documentation of the code, in both stacks.
   (no `mod.rs`).
 - Expose only a crate's public API with `pub`. Everything else is `pub(crate)`
   or private.
-- A gateway port trait ends in `Gateway`. Ports live in `use_cases/gateways/`
-  and their implementations in `adapters/gateways/`, one per file, and the file
-  names drop that suffix (`StudentRecordGateway` lives in `student_record.rs`,
+- A gateway port trait ends in `Gateway`. Ports and implementations live one
+  per file in the `gateways/` folders the Architecture section names, and the
+  file names drop that suffix (`StudentRecordGateway` lives in `student_record.rs`,
   `StudentGatewaySamImpl` in `student_sam_impl.rs`).
 - Tests are integration tests in each crate's `tests/` folder, against the public
   API. Never widen that API for a test: reach entities and domain services
@@ -245,12 +254,15 @@ Tests are the low-level documentation of the code, in both stacks.
   types directly.
   `RustPresenter` holds the latest state, and widgets send events to its `rust`
   bridge. These features have only an `infrastructure/` layer, plus the Dart
-  presenter of the location picker in `roster/adapters/` and the port through
-  which the test request is printed or shared, `test_request/use_cases/ports/`,
-  implemented over the `printing` package.
+  presenter of the location picker in `roster/adapters/` and the
+  `DocumentOutletGateway` through which the test request is printed or shared,
+  implemented over the `printing` package in `test_request/adapters/gateways/`.
 - What never reaches Rust (settings, the location picker, the loading indicator,
-  routing, window controls) keeps its presenters in `adapters/` and its ports in
-  `use_cases/ports/`.
+  routing, window controls) keeps its presenters in `adapters/` and their
+  gateways in `adapters/gateways/`, named as in Rust (`ChosenLanguageGateway`
+  in `chosen_language.dart`).
+- Flutter has no use cases, so it has no `use_cases/` folder. Its circles are
+  Adapters and Infrastructure.
 - Only startup calls Rust outside a presenter. It goes through `callRust`, which
   turns a thrown bridge error into the failure outcome.
 - `test/` mirrors the feature and layer folders of `lib/`, but tests go
