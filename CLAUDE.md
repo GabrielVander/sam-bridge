@@ -42,7 +42,7 @@ Source dependencies point only inward. Data crossing a boundary is plain and own
 |---|---|---|
 | Entities | Entities, value objects, enterprise business rules | Nothing outside the entities |
 | Use Cases | Use cases, their request/response models and the ports they declare | Entities |
-| Adapters | Port implementations, controllers, presenters (Humble Object), DTO mapping | Use Cases, Entities |
+| Adapters | Port implementations (gateways), controllers, presenters (Humble Object), DTO mapping | Use Cases, Entities, and the third-party frameworks and drivers they adapt |
 | Infrastructure | Frameworks and drivers: UI, HTTP, storage, and the Main component that wires everything | Everything; nothing depends on it |
 
 - Each circle is a folder named after it. A slice holds only the layers it has. Never create an empty layer folder.
