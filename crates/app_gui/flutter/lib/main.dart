@@ -13,6 +13,7 @@ import 'package:sam_bridge/rust/app/infrastructure/application.dart';
 import 'package:sam_bridge/rust/app/infrastructure/startup.dart';
 import 'package:sam_bridge/rust/authentication/infrastructure/auth_bridge.dart';
 import 'package:sam_bridge/rust/frb_generated.dart';
+import 'package:sam_bridge/settings/adapters/gateways/shared_preferences_chosen_language.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
 import 'package:sam_bridge/settings/infrastructure/app_locale.dart';
 import 'package:sam_bridge/test_request/adapters/gateways/printing_document_outlet.dart';
@@ -20,23 +21,17 @@ import 'package:sam_bridge/test_request/infrastructure/test_request_presenter.da
 import 'package:sam_bridge/window/adapters/window_controls.dart';
 import 'package:sam_bridge/window/infrastructure/desktop_window.dart'
     if (dart.library.js_interop) 'package:sam_bridge/window/infrastructure/desktop_window_web.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-const String _languageKey = 'settings.language';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final PackageInfo packageInfo = await PackageInfo.fromPlatform();
-  final SharedPreferencesWithCache preferences =
-      await SharedPreferencesWithCache.create(
-        cacheOptions: const SharedPreferencesWithCacheOptions(
-          allowList: {_languageKey},
-        ),
-      );
   final String dataDirectory = (await getApplicationSupportDirectory()).path;
   final WindowControls? windowControls = await frameDesktopWindow();
-  final SettingsPresenter settingsPresenter = _settingsPresenter(preferences);
+  final SettingsPresenter settingsPresenter = SettingsPresenter(
+    spokenLanguageCodes: spokenLanguageCodes,
+    chosenLanguage: await SharedPreferencesChosenLanguage.load(),
+  );
 
   await launch(
     startApplication: RustStartup(
@@ -65,15 +60,6 @@ Future<void> main() async {
     ),
   );
 }
-
-SettingsPresenter _settingsPresenter(SharedPreferencesWithCache preferences) =>
-    SettingsPresenter(
-      spokenLanguageCodes: spokenLanguageCodes,
-      rememberedLanguage: preferences.getString(_languageKey),
-      rememberLanguage: (languageCode) => languageCode == null
-          ? preferences.remove(_languageKey)
-          : preferences.setString(_languageKey, languageCode),
-    );
 
 // FRB throws when initialised twice, and starting again after a failure loads it again.
 Future<void> _loadBridgeOnce() async {

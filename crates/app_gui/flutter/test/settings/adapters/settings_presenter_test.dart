@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sam_bridge/settings/adapters/settings_presenter.dart';
-import 'package:sam_bridge/settings/use_cases/ports/remember_language.dart';
+
+import '../recorded_chosen_language.dart';
 
 void main() {
   group('SettingsPresenter', () {
@@ -34,19 +35,19 @@ void main() {
     });
 
     test('remembers the language the user chooses', () {
-      final remembered = <String?>[];
+      final chosenLanguage = RecordedChosenLanguage();
       final presenter = _presenterSpeakingEnglishAndPortuguese(
-        rememberLanguage: (languageCode) async => remembered.add(languageCode),
+        chosenLanguage: chosenLanguage,
       );
 
       presenter.choose(const SpecificLanguage('pt'));
 
-      expect(remembered, ['pt']);
+      expect(chosenLanguage.remembered, ['pt']);
     });
 
     test('starts in the language the user chose before', () {
       final presenter = _presenterSpeakingEnglishAndPortuguese(
-        rememberedLanguage: 'en',
+        chosenLanguage: RecordedChosenLanguage(rememberedLanguageCode: 'en'),
       );
 
       expect(presenter.stateValue.appLanguageCode, 'en');
@@ -58,22 +59,23 @@ void main() {
 
     test('forgets the chosen language when the user goes back to the system '
         'language', () {
-      final remembered = <String?>[];
+      final chosenLanguage = RecordedChosenLanguage(
+        rememberedLanguageCode: 'en',
+      );
       final presenter = _presenterSpeakingEnglishAndPortuguese(
-        rememberedLanguage: 'en',
-        rememberLanguage: (languageCode) async => remembered.add(languageCode),
+        chosenLanguage: chosenLanguage,
       );
 
       presenter.choose(const SystemLanguage());
 
       expect(presenter.stateValue.appLanguageCode, isNull);
-      expect(remembered, [null]);
+      expect(chosenLanguage.remembered, [null]);
     });
 
     test('follows the system language when the remembered one is no longer '
         'spoken', () {
       final presenter = _presenterSpeakingEnglishAndPortuguese(
-        rememberedLanguage: 'fr',
+        chosenLanguage: RecordedChosenLanguage(rememberedLanguageCode: 'fr'),
       );
 
       expect(presenter.stateValue.appLanguageCode, isNull);
@@ -83,12 +85,8 @@ void main() {
 }
 
 SettingsPresenter _presenterSpeakingEnglishAndPortuguese({
-  String? rememberedLanguage,
-  RememberLanguage rememberLanguage = _rememberNothing,
+  RecordedChosenLanguage? chosenLanguage,
 }) => SettingsPresenter(
   spokenLanguageCodes: const ['en', 'pt'],
-  rememberedLanguage: rememberedLanguage,
-  rememberLanguage: rememberLanguage,
+  chosenLanguage: chosenLanguage ?? RecordedChosenLanguage(),
 );
-
-Future<void> _rememberNothing(String? _) async {}

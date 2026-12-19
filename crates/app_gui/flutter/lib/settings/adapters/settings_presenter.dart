@@ -2,36 +2,31 @@ import 'dart:async';
 
 import 'package:bloc_signals/bloc_signals.dart';
 import 'package:equatable/equatable.dart';
-import 'package:sam_bridge/settings/use_cases/ports/remember_language.dart';
+import 'package:sam_bridge/settings/adapters/gateways/chosen_language.dart';
 
 class SettingsPresenter extends CubitSignal<SettingsState> {
   final List<Language> _languages;
-  final RememberLanguage _rememberLanguage;
+  final ChosenLanguageGateway _chosenLanguage;
 
   SettingsPresenter({
     required List<String> spokenLanguageCodes,
-    String? rememberedLanguage,
-    RememberLanguage rememberLanguage = _rememberNothing,
+    required ChosenLanguageGateway chosenLanguage,
   }) : this._offering(
          _languagesOf(spokenLanguageCodes),
-         rememberedLanguage: rememberedLanguage,
-         rememberLanguage: rememberLanguage,
+         chosenLanguage: chosenLanguage,
        );
 
-  SettingsPresenter._offering(
-    this._languages, {
-    required String? rememberedLanguage,
-    required this._rememberLanguage,
-  }) : super(
-         initialState: _stateOf(
-           _languages,
-           _languageOf(_languages, rememberedLanguage),
-         ),
-       );
+  SettingsPresenter._offering(this._languages, {required this._chosenLanguage})
+    : super(
+        initialState: _stateOf(
+          _languages,
+          _languageOf(_languages, _chosenLanguage.rememberedLanguageCode),
+        ),
+      );
 
   void choose(Language language) {
     emit(_stateOf(_languages, language));
-    unawaited(_rememberLanguage(language.languageCode));
+    unawaited(_chosenLanguage.remember(language.languageCode));
   }
 
   static List<Language> _languagesOf(List<String> spokenLanguageCodes) =>
@@ -49,8 +44,6 @@ class SettingsPresenter extends CubitSignal<SettingsState> {
 
   static SettingsState _stateOf(List<Language> languages, Language language) =>
       SettingsState(languages: languages, selectedLanguage: language);
-
-  static Future<void> _rememberNothing(String? _) async {}
 }
 
 final class SettingsState {

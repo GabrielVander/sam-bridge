@@ -17,6 +17,7 @@ import '../l10n/localized_app.dart';
 import '../lessons/fake_lessons_bridge.dart';
 import '../roster/fake_roster_bridge.dart';
 import '../roster/roster_screen.dart';
+import '../settings/recorded_chosen_language.dart';
 import '../test_request/fake_test_request_bridge.dart';
 import '../test_request/test_request_page.dart';
 
@@ -65,7 +66,9 @@ SamSiteApp composeFakeApp({
     documentOutlet: RecordingOutlet(),
     settingsPresenter: SettingsPresenter(
       spokenLanguageCodes: spokenLanguageCodes,
-      rememberedLanguage: rememberedLanguage,
+      chosenLanguage: RecordedChosenLanguage(
+        rememberedLanguageCode: rememberedLanguage,
+      ),
     ),
     windowControls: windowControls,
   );
