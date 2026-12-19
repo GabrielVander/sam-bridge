@@ -35,7 +35,7 @@ slices (`<slice>/{entities,use_cases,adapters}`).
 | Entities | Entities, value objects, domain services | `<context>/src/<slice>/entities/` |
 | Use Cases | Use cases and the gateway ports they call | `<context>/src/<slice>/use_cases/` |
 | Adapters | Gateway implementations, the gateway ports presenters call, the SAM client port, presenters, their states and DTOs | `<context>/src/<slice>/adapters/`, `lib_sam_portal/src/<slice>/adapters/`, `lib_sam_portal/src/site/adapters/`, `app_gui/src/<feature>/adapters/`, `flutter/lib/<feature>/adapters/` |
-| Infrastructure | HTTP and HTML (reqwest, scraper), the FRB bridges, widgets, the Main components | `lib_sam_portal/src/site/infrastructure/`, `lib_sam_portal/src/portal/infrastructure/`, `app_gui/src/<feature>/infrastructure/`, `app_gui/src/app/infrastructure/`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/main.dart` |
+| Infrastructure | HTTP and HTML (reqwest, scraper), the FRB bridges, widgets, `RustPresenter`, the route paths, the Main components | `lib_sam_portal/src/site/infrastructure/`, `lib_sam_portal/src/portal/infrastructure/`, `app_gui/src/<feature>/infrastructure/`, `app_gui/src/app/infrastructure/`, `flutter/lib/<feature>/infrastructure/`, `flutter/lib/presentation/infrastructure/`, `flutter/lib/routing/infrastructure/`, `flutter/lib/main.dart` |
 
 ```plantuml
 @startuml
@@ -116,6 +116,10 @@ crates/
   the entry Dart calls at startup. `main.dart` wires the Dart side and decides nothing: `RustStartup`
   turns every startup failure into an outcome, and `launch` shows the app or the
   failure screen.
+- Nothing but the entry point depends on Main (Clean Architecture ch. 26), so no
+  slice imports `app` in either stack. What the features share lives in slices
+  of its own: `presentation` (`StateStream` in Rust, `RustPresenter` in Dart)
+  and `routing` (the route paths screens navigate to).
 - Code uses the domain's ubiquitous language in English. User-facing text (pt-BR
   and English) appears only in the ARB files.
 
