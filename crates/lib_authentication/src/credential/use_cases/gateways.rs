@@ -1,3 +1,3 @@
-mod authorization_gateway;
+mod authorize_credential;
 
-pub use authorization_gateway::*;
+pub use authorize_credential::*;

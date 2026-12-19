@@ -1,7 +1,7 @@
-mod clear_credential_gateway;
-mod load_credential_gateway;
-mod save_credential_gateway;
+mod clear_credential;
+mod load_credential;
+mod save_credential;
 
-pub use clear_credential_gateway::*;
-pub use load_credential_gateway::*;
-pub use save_credential_gateway::*;
+pub use clear_credential::*;
+pub use load_credential::*;
+pub use save_credential::*;
