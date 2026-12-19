@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use app_gui::errors::adapters::error_report::{ErrorKindDto, ErrorReportDto};
 use app_gui::lessons::adapters::lessons_state::DateDto;
-use app_gui::test_request::adapters::student_record_from_sam::StudentRecordFromSam;
+use app_gui::test_request::adapters::gateways::StudentRecordFromSam;
 use app_gui::test_request::adapters::test_request_presenter::{
     TestRequestPresenter, TestRequestUseCases,
 };

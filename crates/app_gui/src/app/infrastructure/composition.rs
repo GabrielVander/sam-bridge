@@ -20,7 +20,7 @@ use crate::authentication::adapters::auth_presenter::{AuthPresenter, AuthUseCase
 use crate::lessons::adapters::lessons_presenter::{LessonsPresenter, LessonsUseCases};
 use crate::roster::adapters::roster_presenter::RosterPresenter;
 use crate::roster::infrastructure::file_chosen_locations::FileChosenLocations;
-use crate::test_request::adapters::student_record_from_sam::StudentRecordFromSam;
+use crate::test_request::adapters::gateways::StudentRecordFromSam;
 use crate::test_request::adapters::test_request_presenter::{
     TestRequestPresenter, TestRequestUseCases,
 };
