@@ -2,5 +2,7 @@
 abstract interface class LanguageGateway {
   String? get rememberedLanguageCode;
 
-  Future<void> remember(String languageCode);
+  /// A null [languageCode] stands for the system language, so the chosen one
+  /// is forgotten.
+  Future<void> remember(String? languageCode);
 }

@@ -23,4 +23,15 @@ void main() {
 
     expect(nextRun.rememberedLanguageCode, 'pt');
   });
+
+  test('forgets the chosen language once the system language is chosen '
+      'again', () async {
+    final firstRun = await SharedPreferencesLanguage.load();
+    await firstRun.remember('pt');
+    await firstRun.remember(null);
+
+    final nextRun = await SharedPreferencesLanguage.load();
+
+    expect(nextRun.rememberedLanguageCode, isNull);
+  });
 }
