@@ -25,8 +25,14 @@ import 'package:sam_bridge/window/infrastructure/desktop_window.dart'
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await startSamBridge(
+    dataDirectory: (await getApplicationSupportDirectory()).path,
+  );
+}
+
+/// Starts the app over [dataDirectory], where Rust keeps the remembered credential.
+Future<void> startSamBridge({required String dataDirectory}) async {
   final PackageInfo packageInfo = await PackageInfo.fromPlatform();
-  final String dataDirectory = (await getApplicationSupportDirectory()).path;
   final WindowControls? windowControls = await frameDesktopWindow();
   final SettingsPresenter settingsPresenter = SettingsPresenter(
     spokenLanguageCodes: spokenLanguageCodes,
