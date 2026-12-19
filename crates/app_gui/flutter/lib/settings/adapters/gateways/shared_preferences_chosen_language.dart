@@ -1,15 +1,15 @@
-import 'package:sam_bridge/settings/adapters/gateways/language.dart';
+import 'package:sam_bridge/settings/adapters/gateways/chosen_language.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _languageKey = 'settings.language';
 
-final class SharedPreferencesLanguage implements LanguageGateway {
+final class SharedPreferencesChosenLanguage implements ChosenLanguageGateway {
   final SharedPreferencesWithCache _preferences;
 
-  const SharedPreferencesLanguage._(this._preferences);
+  const SharedPreferencesChosenLanguage._(this._preferences);
 
-  static Future<SharedPreferencesLanguage> load() async =>
-      SharedPreferencesLanguage._(
+  static Future<SharedPreferencesChosenLanguage> load() async =>
+      SharedPreferencesChosenLanguage._(
         await SharedPreferencesWithCache.create(
           cacheOptions: const SharedPreferencesWithCacheOptions(
             allowList: {_languageKey},
