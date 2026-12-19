@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use chrono::NaiveDate;
 use lib_test_request::{
-    FormTypesetter, RenderTestRequestUseCase, RenderedForm, TestRequest, TypesettingError,
+    FormTypesetterGateway, RenderTestRequestUseCase, RenderedForm, TestRequest, TypesettingError,
 };
 use pretty_assertions::assert_eq;
 
@@ -64,7 +64,7 @@ impl FakeTypesetter {
     }
 }
 
-impl FormTypesetter for FakeTypesetter {
+impl FormTypesetterGateway for FakeTypesetter {
     fn typeset(&self, request: &TestRequest) -> Result<RenderedForm, TypesettingError> {
         self.typeset
             .lock()

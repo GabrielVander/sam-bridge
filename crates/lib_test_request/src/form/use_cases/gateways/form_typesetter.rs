@@ -2,7 +2,7 @@ use thiserror::Error;
 
 use crate::form::TestRequest;
 
-pub trait FormTypesetter: Send + Sync {
+pub trait FormTypesetterGateway: Send + Sync {
     fn typeset(&self, request: &TestRequest) -> Result<RenderedForm, TypesettingError>;
 }
 

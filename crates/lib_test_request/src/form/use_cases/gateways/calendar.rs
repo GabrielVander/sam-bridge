@@ -1,5 +1,5 @@
 use chrono::NaiveDate;
 
-pub trait Calendar: Send + Sync {
+pub trait CalendarGateway: Send + Sync {
     fn today(&self) -> NaiveDate;
 }

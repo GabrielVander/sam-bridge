@@ -1,14 +1,14 @@
 use std::sync::Arc;
 
-use crate::form::{FormTypesetter, RenderedForm, TestRequest, TypesettingError};
+use crate::form::{FormTypesetterGateway, RenderedForm, TestRequest, TypesettingError};
 
 #[derive(Clone)]
 pub struct RenderTestRequestUseCase {
-    typesetter: Arc<dyn FormTypesetter>,
+    typesetter: Arc<dyn FormTypesetterGateway>,
 }
 
 impl RenderTestRequestUseCase {
-    pub fn new(typesetter: Arc<dyn FormTypesetter>) -> Self {
+    pub fn new(typesetter: Arc<dyn FormTypesetterGateway>) -> Self {
         Self { typesetter }
     }
 

@@ -12,7 +12,7 @@ use typst_pdf::PdfOptions;
 use typst_render::RenderOptions;
 
 use crate::form::{
-    FormTemplate, FormTypesetter, RenderedForm, RequestKind, TestRequest, TypesettingError,
+    FormTemplate, FormTypesetterGateway, RenderedForm, RequestKind, TestRequest, TypesettingError,
 };
 
 const FONTS: [&[u8]; 2] = [
@@ -45,7 +45,7 @@ impl TypstTypesetter {
     }
 }
 
-impl FormTypesetter for TypstTypesetter {
+impl FormTypesetterGateway for TypstTypesetter {
     fn typeset(&self, request: &TestRequest) -> Result<RenderedForm, TypesettingError> {
         let world = FormWorld::filled_with(self, inputs_of(request))?;
         let document = typst::compile::<PagedDocument>(&world)

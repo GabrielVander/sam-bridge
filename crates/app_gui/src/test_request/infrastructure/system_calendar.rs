@@ -1,9 +1,9 @@
 use chrono::{Local, NaiveDate};
-use lib_test_request::Calendar;
+use lib_test_request::CalendarGateway;
 
 pub struct SystemCalendar;
 
-impl Calendar for SystemCalendar {
+impl CalendarGateway for SystemCalendar {
     fn today(&self) -> NaiveDate {
         Local::now().date_naive()
     }

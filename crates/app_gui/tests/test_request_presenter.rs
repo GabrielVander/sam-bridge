@@ -20,8 +20,8 @@ use lib_student::{
     StudentId, StudentLessons, StudentLessonsGateway, StudentLessonsGatewayError, StudentPosition,
 };
 use lib_test_request::{
-    Calendar, DraftTestRequestUseCase, FormTypesetter, RenderTestRequestUseCase, RenderedForm,
-    RequestKind, TestRequest, TypesettingError,
+    CalendarGateway, DraftTestRequestUseCase, FormTypesetterGateway, RenderTestRequestUseCase,
+    RenderedForm, RequestKind, TestRequest, TypesettingError,
 };
 use pretty_assertions::assert_eq;
 
@@ -470,7 +470,7 @@ fn presenter_over(sam: FakeSam) -> TestRequestPresenter {
 
 fn presenter_typesetting_with(
     sam: FakeSam,
-    typesetter: Arc<dyn FormTypesetter>,
+    typesetter: Arc<dyn FormTypesetterGateway>,
 ) -> TestRequestPresenter {
     let sam = Arc::new(sam);
     let records = StudentRecordFromSam::new(sam.clone(), sam);
@@ -540,7 +540,7 @@ impl StudentLessonsGateway for FakeSam {
 
 struct Today;
 
-impl Calendar for Today {
+impl CalendarGateway for Today {
     fn today(&self) -> NaiveDate {
         NaiveDate::from_ymd_opt(2026, 12, 17).unwrap()
     }
@@ -549,7 +549,7 @@ impl Calendar for Today {
 /// Typesets a request as bytes that name its student.
 struct NamingTypesetter;
 
-impl FormTypesetter for NamingTypesetter {
+impl FormTypesetterGateway for NamingTypesetter {
     fn typeset(&self, request: &TestRequest) -> Result<RenderedForm, TypesettingError> {
         Ok(RenderedForm {
             pdf: format!("PDF of {}", request.student).into_bytes(),
@@ -570,7 +570,7 @@ impl RecordingTypesetter {
     }
 }
 
-impl FormTypesetter for RecordingTypesetter {
+impl FormTypesetterGateway for RecordingTypesetter {
     fn typeset(&self, request: &TestRequest) -> Result<RenderedForm, TypesettingError> {
         self.kinds.lock().unwrap().push(request.kind.clone());
         NamingTypesetter.typeset(request)
@@ -579,7 +579,7 @@ impl FormTypesetter for RecordingTypesetter {
 
 struct FailingTypesetter;
 
-impl FormTypesetter for FailingTypesetter {
+impl FormTypesetterGateway for FailingTypesetter {
     fn typeset(&self, _request: &TestRequest) -> Result<RenderedForm, TypesettingError> {
         Err(TypesettingError {
             details: REASON.to_owned(),
@@ -589,7 +589,7 @@ impl FormTypesetter for FailingTypesetter {
 
 struct PanickingTypesetter;
 
-impl FormTypesetter for PanickingTypesetter {
+impl FormTypesetterGateway for PanickingTypesetter {
     fn typeset(&self, _request: &TestRequest) -> Result<RenderedForm, TypesettingError> {
         panic!("{REASON}")
     }
@@ -602,7 +602,7 @@ struct GatedTypesetter {
     released: Mutex<Receiver<()>>,
 }
 
-impl FormTypesetter for GatedTypesetter {
+impl FormTypesetterGateway for GatedTypesetter {
     fn typeset(&self, request: &TestRequest) -> Result<RenderedForm, TypesettingError> {
         if request.student == self.held_student {
             self.started.lock().unwrap().send(()).unwrap();

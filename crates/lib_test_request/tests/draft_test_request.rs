@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use chrono::NaiveDate;
 use lib_test_request::{
-    Calendar, DraftTestRequestUseCase, MusicianStage, RequestKind, StudentId, StudentRecord,
+    CalendarGateway, DraftTestRequestUseCase, MusicianStage, RequestKind, StudentId, StudentRecord,
     StudentRecordGateway, StudentRecordGatewayError, TestRequest,
 };
 use pretty_assertions::assert_eq;
@@ -146,7 +146,7 @@ impl StudentRecordGateway for FakeSam {
 
 struct FixedCalendar(NaiveDate);
 
-impl Calendar for FixedCalendar {
+impl CalendarGateway for FixedCalendar {
     fn today(&self) -> NaiveDate {
         self.0
     }

@@ -1,17 +1,20 @@
 use std::sync::Arc;
 
 use crate::form::{
-    Calendar, StudentId, StudentRecordGateway, StudentRecordGatewayError, TestRequest,
+    CalendarGateway, StudentId, StudentRecordGateway, StudentRecordGatewayError, TestRequest,
 };
 
 #[derive(Clone)]
 pub struct DraftTestRequestUseCase {
     students: Arc<dyn StudentRecordGateway>,
-    calendar: Arc<dyn Calendar>,
+    calendar: Arc<dyn CalendarGateway>,
 }
 
 impl DraftTestRequestUseCase {
-    pub fn new(students: Arc<dyn StudentRecordGateway>, calendar: Arc<dyn Calendar>) -> Self {
+    pub fn new(
+        students: Arc<dyn StudentRecordGateway>,
+        calendar: Arc<dyn CalendarGateway>,
+    ) -> Self {
         Self { students, calendar }
     }
 

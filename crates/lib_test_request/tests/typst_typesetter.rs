@@ -6,7 +6,7 @@
 
 use chrono::NaiveDate;
 use lib_test_request::{
-    FormTemplate, FormTypesetter, RenderedForm, RequestKind, TestRequest, TypstTypesetter,
+    FormTemplate, FormTypesetterGateway, RenderedForm, RequestKind, TestRequest, TypstTypesetter,
 };
 use pretty_assertions::assert_eq;
 
